@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#101216" />
+    <meta name="description" content="卫戍协议编队、配装与实时伤害模拟。" />
+    <link rel="icon" href="%PROJECT_FAVICON_URL%" />
+    <title>卫戍计算器 · 编队模拟</title>
+    <style>
+      /* 首屏在 app 样式加载前生效：先把底色和边距定好，避免白闪/黑闪 */
+      html, body { margin: 0; background: #101216; }
+      body { color: #e9ebee; overflow-x: hidden; }
+
+      /* ── 启动进度层：纯静态，React 挂载后由 createRoot 覆盖 #root ── */
+      .boot {
+        position: fixed; inset: 0; z-index: 1000;
+        display: flex; flex-direction: column;
+        transition: opacity .22s ease;
+        min-height: 100vh; min-height: 100dvh;
+        background:
+          radial-gradient(120% 80% at 18% -10%, #1a2029 0%, transparent 55%),
+          radial-gradient(90% 60% at 100% 0%, #171b22 0%, transparent 50%),
+          #101216;
+        /* 细网格 + 极淡扫描线质感，纯 CSS、无外部资源 */
+        background-image:
+          linear-gradient(#ffffff05 1px, transparent 1px),
+          linear-gradient(90deg, #ffffff05 1px, transparent 1px),
+          radial-gradient(120% 80% at 18% -10%, #1a2029 0%, transparent 55%),
+          radial-gradient(90% 60% at 100% 0%, #171b22 0%, transparent 50%);
+        background-size: 28px 28px, 28px 28px, auto, auto;
+        background-color: #101216;
+        font-family: 'Inter', 'Segoe UI', 'Microsoft YaHei UI', 'PingFang SC', system-ui, sans-serif;
+      }
+
+      /* 品牌角标 */
+      .boot-brand {
+        display: flex; align-items: center; gap: 11px;
+        padding: 22px 26px 0; color: #e9ebee;
+      }
+      .boot-brand .insignia {
+        width: 24px; height: 24px; display: inline-grid;
+        align-content: center; justify-items: center; gap: 2px;
+        background: #eda956;
+        clip-path: polygon(0 0, 78% 0, 100% 22%, 100% 100%, 22% 100%, 0 78%);
+      }
+      .boot-brand .insignia i { display: block; width: 11px; height: 3px; background: #25201a; transform: skewX(-29deg); }
+      .boot-brand .insignia i:nth-child(2) { width: 8px; }
+      .boot-brand .insignia i:nth-child(3) { width: 5px; }
+      .boot-brand strong { font-size: 15px; font-weight: 700; letter-spacing: .02em; }
+      .boot-brand .rule { width: 26px; height: 2px; background: #eda956; opacity: .8; border-radius: 1px; }
+
+      /* 居中启动区 */
+      .boot-stage {
+        flex: 1; display: flex; flex-direction: column;
+        align-items: center; justify-content: center;
+        padding: 24px; text-align: center;
+      }
+      .boot-label {
+        font-family: 'IBM Plex Mono', 'SFMono-Regular', Consolas, ui-monospace, monospace;
+        font-size: 11px; letter-spacing: .22em; text-transform: uppercase;
+        color: #8a929c; margin-bottom: 14px;
+      }
+      .boot-track {
+        position: relative; width: 280px; max-width: 78vw; height: 3px;
+        background: #2a2f37; border-radius: 2px; overflow: hidden;
+      }
+      /* 假进度填充：固定宽度的一段光条，用 transform 平移循环。只动合成层（translate3d + 透明度），
+         不碰 left/width 等布局属性，所以主线程忙时也不会卡顿。宽度 34%，平移量用自身宽度百分比，
+         从轨道左外侧(-100%)滑到右外侧(~294%)，循环往复直到 boot 层被移除。 */
+      .boot-track::after {
+        content: ""; position: absolute; top: 0; left: 0; height: 100%;
+        width: 34%; border-radius: 2px;
+        will-change: transform;
+        transform: translate3d(-100%, 0, 0);
+        background: linear-gradient(90deg, #eda95600, #eda956 55%, #f3bd77);
+        box-shadow: 0 0 10px #eda95699;
+        animation: boot-sweep 1.4s linear infinite;
+      }
+      .boot-status {
+        margin-top: 16px; font-size: 13px; color: #b7bec8; letter-spacing: .02em;
+      }
+      .boot-status::after { content: ""; display: inline-block; width: 6px; height: 6px; margin-left: 8px;
+        border-radius: 50%; background: #eda956; vertical-align: middle;
+        animation: boot-blink 1.1s steps(1) infinite; }
+
+      @keyframes boot-sweep {
+        0%   { transform: translate3d(-100%, 0, 0); }
+        100% { transform: translate3d(294%, 0, 0); }
+      }
+      @keyframes boot-blink { 0%, 60% { opacity: 1; } 61%, 100% { opacity: .25; } }
+
+      @media (prefers-reduced-motion: reduce) {
+        .boot-track::after { animation: none; transform: translate3d(97%, 0, 0); }
+        .boot-status::after { animation: none; }
+      }
+
+      .boot-done { opacity: 0; pointer-events: none; }
+
+      /* 无脚本兜底 */
+      .boot-noscript {
+        position: fixed; left: 0; right: 0; bottom: 0; z-index: 1001;
+        padding: 14px 20px; text-align: center; font-size: 13px;
+        color: #f0b874; background: #1b1f26; border-top: 1px solid #343a44;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="boot" class="boot" role="status" aria-live="polite" aria-busy="true">
+      <div class="boot-brand">
+        <span class="insignia" aria-hidden="true"><i></i><i></i><i></i></span>
+        <strong>卫戍计算器</strong>
+        <span class="rule" aria-hidden="true"></span>
+      </div>
+      <div class="boot-stage">
+        <div class="boot-label">BOOT / 编队数据</div>
+        <div class="boot-track" aria-hidden="true"></div>
+        <div class="boot-status">正在载入编队数据…</div>
+      </div>
+    </div>
+    <div id="root"></div>
+    <noscript>
+      <div class="boot-noscript">需要启用 JavaScript 才能使用编队模拟。</div>
+    </noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

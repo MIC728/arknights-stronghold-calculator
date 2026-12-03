@@ -1,0 +1,51 @@
+{
+ "schemaVersion": 1,
+ "season": "规程·序列Ⅰ",
+ "tickRate": {
+  "wave": 30,
+  "boss": 20
+ },
+ "enemyScaling": {
+  "atkFactor": 5,
+  "defFactor": 3,
+  "resFactor": 3,
+  "hpFactor": 1
+ },
+ "maxLevelCnt": 15,
+ "trust": 0,
+ "simBonus": {
+  "atkBaseMult": 1.1,
+  "defBaseMult": 1.1,
+  "hpBaseMult": 1.1
+ },
+ "cultivationTiers": [
+  {
+   "cultivateNum": 2060,
+   "atkPer": 10,
+   "defPer": 10,
+   "hpPer": 10
+  },
+  {
+   "cultivateNum": 2001,
+   "atkPer": 10,
+   "defPer": 5,
+   "hpPer": 5
+  },
+  {
+   "cultivateNum": 1001,
+   "atkPer": 5,
+   "defPer": 5,
+   "hpPer": 0
+  },
+  {
+   "cultivateNum": 1,
+   "atkPer": 0,
+   "defPer": 0,
+   "hpPer": 0
+  }
+ ],
+ "goldenRule": {
+  "copies": 3,
+  "consumes": 2
+ }
+}

@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <link rel="icon" href="data:;" />
+  <title>CV covenant template debug</title>
+  <style>
+    body { font: 13px/1.5 ui-monospace, Consolas, monospace; background: #111; color: #ddd; padding: 20px; }
+    pre { white-space: pre-wrap; }
+    table { border-collapse: collapse; margin: 12px 0; }
+    td, th { border: 1px solid #333; padding: 3px 8px; text-align: left; vertical-align: top; }
+    .hint { color: #9cf; margin-bottom: 10px; }
+  </style>
+</head>
+<body>
+<div class="hint">
+  Covenant icon templates (browser). Python reference uses the same alpha (&gt;36) bounds and
+  INTER_AREA sizes {40,46,52,58,64,69}. <code>checksum</code> = sum of the resized alpha bytes,
+  so it can be compared with Python's <code>int(template.sum())</code>.
+</div>
+<pre id="status">running…</pre>
+<table id="tbl">
+  <thead>
+    <tr><th>name</th><th>imageSize</th><th>boundsW×boundsH</th><th>sizes (w×h)</th><th>checksums</th></tr>
+  </thead>
+  <tbody></tbody>
+</table>
+<pre id="json"></pre>
+<script type="module">
+  import { loadOpenCv } from './src/cv/opencv.ts';
+  import { loadCovenants } from './src/cv/assets.ts';
+
+  const statusEl = document.getElementById('status');
+  const tbody = document.querySelector('#tbl tbody');
+  const jsonEl = document.getElementById('json');
+
+  // Python-compatible banker's rounding.
+  function pyRound(x) {
+    const f = Math.floor(x);
+    const d = x - f;
+    if (d < 0.5) return f;
+    if (d > 0.5) return f + 1;
+    return f % 2 === 0 ? f : f + 1;
+  }
+
+  // `alpha_bounds`: crop the alpha channel where alpha > 36.
+  function alphaBounds(image) {
+    const w = image.width;
+    const h = image.height;
+    let minX = w, minY = h, maxX = -1, maxY = -1;
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        if (image.data[(y * w + x) * 4 + 3] > 36) {
+          if (x < minX) minX = x;
+          if (x > maxX) maxX = x;
+          if (y < minY) minY = y;
+          if (y > maxY) maxY = y;
+        }
+      }
+    }
+    if (maxX < 0) return null;
+    const bw = maxX - minX + 1;
+    const bh = maxY - minY + 1;
+    const pixels = new Uint8Array(bw * bh);
+    for (let y = 0; y < bh; y++) {
+      for (let x = 0; x < bw; x++) {
+        pixels[y * bw + x] = image.data[((minY + y) * w + (minX + x)) * 4 + 3];
+      }
+    }
+    return { pixels, width: bw, height: bh };
+  }
+
+  (async () => {
+    try {
+      statusEl.textContent = 'loading OpenCV…';
+      const cv = await loadOpenCv();
+      statusEl.textContent = 'loading covenant pack…';
+      const covenants = await loadCovenants();
+
+      const rows = [];
+      for (const name of [...covenants.keys()].sort()) {
+        const image = covenants.get(name);
+        const bounds = alphaBounds(image);
+        if (!bounds) continue;
+        const maxSide = Math.max(bounds.height, bounds.width);
+        const src = new cv.Mat(bounds.height, bounds.width, cv.CV_8UC1);
+        src.data.set(bounds.pixels);
+        const sizes = [];
+        const checksums = [];
+        try {
+          for (const size of [40, 46, 52, 58, 64, 69]) {
+            const tw = Math.max(1, pyRound((size * bounds.width) / maxSide));
+            const th = Math.max(1, pyRound((size * bounds.height) / maxSide));
+            const dst = new cv.Mat();
+            try {
+              cv.resize(src, dst, new cv.Size(tw, th), 0, 0, cv.INTER_AREA);
+              let sum = 0;
+              for (let i = 0; i < dst.data.length; i++) sum += dst.data[i];
+              sizes.push({ w: tw, h: th });
+              checksums.push(sum);
+            } finally {
+              dst.delete();
+            }
+          }
+        } finally {
+          src.delete();
+        }
+        const row = {
+          name,
+          imageSize: [image.width, image.height],
+          boundsW: bounds.width,
+          boundsH: bounds.height,
+          sizes,
+          checksum: checksums,
+        };
+        rows.push(row);
+        const tr = document.createElement('tr');
+        tr.innerHTML =
+          `<td>${name}</td><td>${image.width}×${image.height}</td>` +
+          `<td>${bounds.width}×${bounds.height}</td>` +
+          `<td>${sizes.map((s) => `${s.w}×${s.h}`).join(' ')}</td>` +
+          `<td>${checksums.join(' ')}</td>`;
+        tbody.appendChild(tr);
+      }
+
+      statusEl.textContent = `done · ${rows.length} covenant templates`;
+      jsonEl.textContent = JSON.stringify(rows, null, 2);
+    } catch (error) {
+      statusEl.textContent = 'FAILED';
+      jsonEl.textContent = JSON.stringify({ ok: false, error: String(error?.stack || error) }, null, 2);
+    }
+  })();
+</script>
+</body>
+</html>

@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <link rel="icon" href="data:," />
+  <title>CV identity · operator + equipment matcher</title>
+  <style>
+    body { font: 13px/1.5 ui-monospace, Consolas, monospace; background: #111; color: #ddd; padding: 20px; }
+    pre { white-space: pre-wrap; }
+    table { border-collapse: collapse; margin: 12px 0; }
+    td, th { border: 1px solid #333; padding: 3px 8px; text-align: left; }
+    .ok { color: #6c6; } .bad { color: #e66; }
+  </style>
+</head>
+<body>
+<pre id="status">running…</pre>
+<table id="tbl"></table>
+<pre id="out"></pre>
+<script type="module">
+  import { loadOpenCv } from './src/cv/opencv.ts';
+  import { loadOperatorPack, loadEquipmentPack } from './src/cv/assets.ts';
+  import {
+    cropRgba,
+    matchOperator,
+    matchTallOperator,
+    matchEquipment,
+    equipmentTile,
+    equipmentGrade,
+  } from './src/cv/identity.ts';
+
+  const statusEl = document.getElementById('status');
+  const outEl = document.getElementById('out');
+  const tblEl = document.getElementById('tbl');
+  const say = (msg) => { statusEl.textContent = msg; };
+
+  // Python `recognize_screenshot.Config` defaults.
+  const OPERATOR_SCORE = 0.84;
+  const OPERATOR_MARGIN = 0.10;
+  const EQUIPMENT_SCORE = 0.70;
+  const EQUIPMENT_MARGIN = 0.14;
+
+  // Fixed boxes for sample_report.jpg (1224×2776).
+  // Operator crops are the card's top square: (x0, y0, x1, y0 + x1 - x0).
+  const OPERATOR_BOXES = [
+    { box: [79, 1627, 280, 1627 + (280 - 79)], name: '魔王' },
+    { box: [303, 1632, 495, 1632 + (495 - 303)], name: '纯烬艾雅法拉' },
+    { box: [513, 1627, 711, 1627 + (711 - 513)], name: '薇薇安娜' },
+    { box: [732, 1632, 927, 1632 + (927 - 732)], name: '霍尔海雅' },
+  ];
+  const EQUIPMENT_BOXES = [
+    { box: [86, 1843, 175, 1932], name: '可靠怀表' },
+    { box: [302, 1844, 392, 1934], name: '雪祀之衣' },
+    { box: [515, 1843, 607, 1935], name: '坚守盾牌' },
+    { box: [734, 1841, 827, 1933], name: '变形同构体' },
+  ];
+
+  // YOLO boxes from the local game-report regression. Repeated portraits must
+  // resolve to the same operator even when their crops differ.
+  const TALL_OPERATOR_BOXES = [
+    { box: [134, 103, 360, 371], name: '云迹' },
+    { box: [371, 98, 597, 376], name: '云迹' },
+    { box: [602, 103, 839, 371], name: '承曦格雷伊' },
+  ];
+
+  async function fetchImageData(url) {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`fetch ${url}: ${res.status}`);
+    const bitmap = await createImageBitmap(await res.blob());
+    try {
+      const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
+      const ctx = canvas.getContext('2d', { willReadFrequently: true });
+      if (!ctx) throw new Error('OffscreenCanvas 2D unavailable');
+      ctx.drawImage(bitmap, 0, 0);
+      return ctx.getImageData(0, 0, bitmap.width, bitmap.height);
+    } finally {
+      bitmap.close();
+    }
+  }
+
+  function row(label, expected, actual) {
+    const tr = document.createElement('tr');
+    const ok = actual === expected;
+    tr.innerHTML =
+      `<td>${label}</td><td>${expected}</td>` +
+      `<td class="${ok ? 'ok' : 'bad'}">${actual ?? '(null)'}</td>` +
+      `<td>${ok ? 'OK' : 'MISS'}</td>`;
+    tblEl.appendChild(tr);
+    return ok;
+  }
+
+  (async () => {
+    const t0 = performance.now();
+    try {
+      say('loading OpenCV…');
+      const cv = await loadOpenCv();
+      const tCv = performance.now();
+
+      say('loading packs…');
+      const opPack = await loadOperatorPack();
+      const eqPack = await loadEquipmentPack();
+      if (!opPack) throw new Error('operator pack missing');
+      if (!eqPack) throw new Error('equipment pack missing');
+      const tPack = performance.now();
+
+      say('decoding sample_report.jpg…');
+      const image = await fetchImageData('/cv/samples/sample_report.jpg');
+      const tImg = performance.now();
+
+      // Warm the equipment bank once (templates built lazily in Python).
+      say('building equipment bank…');
+      {
+        const warm = cropRgba(image, EQUIPMENT_BOXES[0].box);
+        const tile = equipmentTile(cv, warm);
+        const [grade] = equipmentGrade(cv, tile);
+        await matchEquipment(cv, warm, EQUIPMENT_SCORE, EQUIPMENT_MARGIN, { tile, grade });
+      }
+      const tBank = performance.now();
+
+      const operators = [];
+      let opHits = 0;
+      for (const item of OPERATOR_BOXES) {
+        say(`matching operator ${item.name}…`);
+        const crop = cropRgba(image, item.box);
+        const t = performance.now();
+        const result = await matchOperator(cv, crop, OPERATOR_SCORE, OPERATOR_MARGIN);
+        const ms = Math.round(performance.now() - t);
+        const topName = result.top?.name ?? null;
+        if (row(`operator ${item.name} (${ms}ms)`, item.name, topName)) opHits += 1;
+        operators.push({ box: item.box, expected: item.name, top: result.top, candidates: result.candidates });
+      }
+
+      const equipment = [];
+      let eqHits = 0;
+      for (const item of EQUIPMENT_BOXES) {
+        say(`matching equipment ${item.name}…`);
+        const crop = cropRgba(image, item.box);
+        // recognize_screenshot.read_equipment_identity: expand by 8% and take the
+        // border tile only if it stays close to the icon size; else use icon tile.
+        const side = Math.min(crop.width, crop.height);
+        const pad = side * 0.08;
+        const expanded = cropRgba(image, [
+          item.box[0] - pad, item.box[1] - pad, item.box[2] + pad, item.box[3] + pad,
+        ]);
+        let tile = equipmentTile(cv, expanded);
+        const th = tile.height;
+        const tw = tile.width;
+        const boundedByExpanded =
+          tile !== expanded &&
+          0.74 * side <= Math.min(th, tw) && Math.max(th, tw) <= 1.16 * side &&
+          Math.max(th, tw) <= 1.14 * Math.min(th, tw);
+        if (!boundedByExpanded) tile = equipmentTile(cv, crop);
+        const [grade] = equipmentGrade(cv, tile);
+        const t = performance.now();
+        const result = await matchEquipment(cv, crop, EQUIPMENT_SCORE, EQUIPMENT_MARGIN, { tile, grade });
+        const ms = Math.round(performance.now() - t);
+        const topName = result.top?.name ?? null;
+        if (row(`equipment ${item.name} (${ms}ms)`, item.name, topName)) eqHits += 1;
+        equipment.push({ box: item.box, expected: item.name, grade, top: result.top, candidates: result.candidates });
+      }
+
+      const tallImage = await fetchImageData('/cv/samples/root/bf51928b9e10ed56a5e587221aff4166.png');
+      const tallOperators = [];
+      for (const item of TALL_OPERATOR_BOXES) {
+        const result = await matchTallOperator(cv, cropRgba(tallImage, item.box), OPERATOR_SCORE, OPERATOR_MARGIN);
+        row('tall operator', item.name, result.top?.name ?? null);
+        tallOperators.push({ expected: item.name, top: result.top, candidates: result.candidates });
+      }
+      const tallHits = tallOperators.filter(item => item.expected === item.top?.name).length;
+
+      const tEnd = performance.now();
+      say('done');
+      const summary = {
+        ok: opHits === OPERATOR_BOXES.length && eqHits === EQUIPMENT_BOXES.length && tallHits === TALL_OPERATOR_BOXES.length,
+        timings_ms: {
+          opencv: Math.round(tCv - t0),
+          packs: Math.round(tPack - tCv),
+          image: Math.round(tImg - tPack),
+          equipmentBank: Math.round(tBank - tImg),
+          total: Math.round(tEnd - t0),
+        },
+        operators: { hits: opHits, total: OPERATOR_BOXES.length, items: operators },
+        tallOperators: { hits: tallHits, total: TALL_OPERATOR_BOXES.length, items: tallOperators },
+        equipment: { hits: eqHits, total: EQUIPMENT_BOXES.length, items: equipment },
+      };
+      outEl.textContent = JSON.stringify(
+        {
+          ok: summary.ok,
+          timings_ms: summary.timings_ms,
+          operators: [{ top: summary.operators.items[0]?.top ?? null, candidates: summary.operators.items[0]?.candidates ?? [] }],
+          equipment: [{ top: summary.equipment.items[0]?.top ?? null, candidates: summary.equipment.items[0]?.candidates ?? [] }],
+        },
+        null,
+        2,
+      );
+      // Full detail appended after the compact `#out` payload.
+      outEl.textContent += '\n\n// full\n' + JSON.stringify(summary, null, 2);
+      say(
+        `done · operators ${opHits}/${OPERATOR_BOXES.length} · ` +
+          `tall ${tallHits}/${TALL_OPERATOR_BOXES.length} · equipment ${eqHits}/${EQUIPMENT_BOXES.length} · ${Math.round(tEnd - t0)}ms`,
+      );
+    } catch (error) {
+      say('FAILED');
+      outEl.textContent = JSON.stringify({ ok: false, error: String(error?.stack || error) }, null, 2);
+    }
+  })();
+</script>
+</body>
+</html>

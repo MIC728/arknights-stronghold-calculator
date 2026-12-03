@@ -1,0 +1,12102 @@
+{
+ "schemaVersion": 1,
+ "operators": {
+  "char_610_acfend": {
+   "max": 0,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ]
+  },
+  "char_615_acspec": {
+   "max": 0,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ]
+  },
+  "char_4198_christ": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ],
+   "talents": {
+    "normal": [
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     }
+    ],
+    "golden": [
+     {
+      "values": {
+       "atk_scale": 1.2
+      }
+     },
+     {
+      "values": {
+       "atk_scale": 1.2
+      }
+     },
+     {
+      "values": {
+       "atk_scale": 1.2
+      }
+     },
+     {
+      "values": {
+       "atk_scale": 1.2
+      }
+     },
+     {
+      "values": {
+       "atk_scale": 1.3
+      }
+     },
+     {
+      "values": {
+       "atk_scale": 1.3
+      }
+     }
+    ]
+   }
+  },
+  "char_4179_monstr": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 25.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 25.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 25.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ],
+   "talents": {
+    "normal": [
+     {
+      "values": {
+       "cnt": 1.0,
+       "atk": 0.15,
+       "buff_duration": 10.0,
+       "attack_speed": 20.0
+      }
+     },
+     {
+      "values": {
+       "cnt": 1.0,
+       "atk": 0.15,
+       "buff_duration": 10.0,
+       "attack_speed": 20.0
+      }
+     },
+     {
+      "values": {
+       "cnt": 1.0,
+       "atk": 0.2,
+       "buff_duration": 10.0,
+       "attack_speed": 20.0
+      }
+     },
+     {
+      "values": {
+       "cnt": 1.0,
+       "atk": 0.2,
+       "buff_duration": 10.0,
+       "attack_speed": 20.0
+      }
+     },
+     {
+      "values": {
+       "cnt": 1.0,
+       "atk": 0.2,
+       "buff_duration": 10.0,
+       "attack_speed": 20.0
+      }
+     },
+     {
+      "values": {
+       "cnt": 1.0,
+       "atk": 0.2,
+       "buff_duration": 10.0,
+       "attack_speed": 22.0
+      }
+     }
+    ],
+    "golden": [
+     {
+      "values": {
+       "cnt": 1.0,
+       "atk": 0.15,
+       "buff_duration": 10.0,
+       "attack_speed": 20.0
+      }
+     },
+     {
+      "values": {
+       "cnt": 1.0,
+       "atk": 0.15,
+       "buff_duration": 10.0,
+       "attack_speed": 20.0
+      }
+     },
+     {
+      "values": {
+       "cnt": 1.0,
+       "atk": 0.2,
+       "buff_duration": 10.0,
+       "attack_speed": 20.0
+      }
+     },
+     {
+      "values": {
+       "cnt": 1.0,
+       "atk": 0.2,
+       "buff_duration": 10.0,
+       "attack_speed": 20.0
+      }
+     },
+     {
+      "values": {
+       "cnt": 1.0,
+       "atk": 0.2,
+       "buff_duration": 10.0,
+       "attack_speed": 20.0
+      }
+     },
+     {
+      "values": {
+       "cnt": 1.0,
+       "atk": 0.2,
+       "buff_duration": 10.0,
+       "attack_speed": 22.0
+      }
+     }
+    ]
+   }
+  },
+  "char_614_acsupo": {
+   "max": 0,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ]
+  },
+  "char_113_cqbw": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 35.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 35.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 35.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ]
+  },
+  "char_618_acrbot": {
+   "max": 0,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ],
+   "talents": {
+    "normal": [
+     {
+      "values": {}
+     }
+    ],
+    "golden": [
+     {
+      "values": {
+       "atk_scale": 1.5,
+       "stun": 5.0,
+       "projectile_range": 1.7,
+       "ability_range_forward_extend": 2.0,
+       "block_cnt": 1.0
+      }
+     }
+    ]
+   }
+  },
+  "char_4224_turdus": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 24.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 24.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 24.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ]
+  },
+  "char_4145_ulpia": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 250.0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 45.0,
+     "hp": 250.0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 45.0,
+     "hp": 250.0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 45.0,
+     "hp": 250.0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ]
+  },
+  "char_455_nothin": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 25.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 25.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 25.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ]
+  },
+  "char_4165_ctrail": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 25.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 25.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 25.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ],
+   "talents": {
+    "normal": [
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     }
+    ],
+    "golden": [
+     {
+      "values": {
+       "atk_scale": 1.1,
+       "def": 0.1
+      }
+     },
+     {
+      "values": {
+       "atk_scale": 1.1,
+       "def": 0.1
+      }
+     },
+     {
+      "values": {
+       "atk_scale": 1.1,
+       "def": 0.1
+      }
+     },
+     {
+      "values": {
+       "atk_scale": 1.1,
+       "def": 0.1
+      }
+     },
+     {
+      "values": {
+       "atk_scale": 1.12,
+       "def": 0.12
+      }
+     },
+     {
+      "values": {
+       "atk_scale": 1.12,
+       "def": 0.12
+      }
+     }
+    ]
+   }
+  },
+  "char_4082_qiubai": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 26.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 26.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 26.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ]
+  },
+  "char_355_ethan": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 150.0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 150.0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 150.0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ]
+  },
+  "char_427_vigil": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ]
+  },
+  "char_2026_yu": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 270.0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 270.0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 270.0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ]
+  },
+  "char_4058_pepe": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 35.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 35.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 35.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ]
+  },
+  "char_4231_clemnt": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 35.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 35.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 35.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ],
+   "talents": {
+    "normal": [
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     }
+    ],
+    "golden": [
+     {
+      "values": {
+       "t1_atk_scale": 1.35,
+       "prob_normal": 0.25,
+       "prob_special": 0.5,
+       "damage_resistance_normal": 0.3,
+       "damage_resistance_seamonster": 0.5,
+       "tag": 0.0
+      }
+     },
+     {
+      "values": {
+       "t1_atk_scale": 1.35,
+       "prob_normal": 0.25,
+       "prob_special": 0.5,
+       "damage_resistance_normal": 0.3,
+       "damage_resistance_seamonster": 0.5,
+       "tag": 0.0
+      }
+     },
+     {
+      "values": {
+       "t1_atk_scale": 1.5,
+       "prob_normal": 0.25,
+       "prob_special": 0.5,
+       "damage_resistance_normal": 0.3,
+       "damage_resistance_seamonster": 0.5,
+       "tag": 0.0
+      }
+     },
+     {
+      "values": {
+       "t1_atk_scale": 1.5,
+       "prob_normal": 0.25,
+       "prob_special": 0.5,
+       "damage_resistance_normal": 0.3,
+       "damage_resistance_seamonster": 0.5,
+       "tag": 0.0
+      }
+     },
+     {
+      "values": {
+       "t1_atk_scale": 1.5,
+       "prob_normal": 0.25,
+       "prob_special": 0.5,
+       "damage_resistance_normal": 0.35,
+       "damage_resistance_seamonster": 0.55,
+       "tag": 0.0
+      }
+     },
+     {
+      "values": {
+       "t1_atk_scale": 1.5,
+       "prob_normal": 0.25,
+       "prob_special": 0.5,
+       "damage_resistance_normal": 0.35,
+       "damage_resistance_seamonster": 0.55,
+       "tag": 0.0
+      }
+     }
+    ]
+   }
+  },
+  "char_4244_tocka": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 40.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 40.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 40.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ],
+   "talents": {
+    "normal": [
+     {
+      "values": {
+       "sp": 2.0,
+       "heal_scale": 0.8,
+       "attack@t2_buff_duration": 6.0,
+       "attack@t2_magic_atk_scale": 0.8,
+       "attack@projectile_range": 1.5,
+       "attack@t2_atk": -0.2
+      }
+     },
+     {
+      "values": {
+       "sp": 2.0,
+       "heal_scale": 0.8,
+       "attack@t2_buff_duration": 6.0,
+       "attack@t2_magic_atk_scale": 0.8,
+       "attack@projectile_range": 1.5,
+       "attack@t2_atk": -0.2
+      }
+     },
+     {
+      "values": {
+       "sp": 2.0,
+       "heal_scale": 1.0,
+       "attack@t2_buff_duration": 6.0,
+       "attack@t2_magic_atk_scale": 0.8,
+       "attack@projectile_range": 1.5,
+       "attack@t2_atk": -0.2
+      }
+     },
+     {
+      "values": {
+       "sp": 2.0,
+       "heal_scale": 1.0,
+       "attack@t2_buff_duration": 6.0,
+       "attack@t2_magic_atk_scale": 0.8,
+       "attack@projectile_range": 1.5,
+       "attack@t2_atk": -0.2
+      }
+     },
+     {
+      "values": {
+       "sp": 2.0,
+       "heal_scale": 1.0,
+       "attack@t2_buff_duration": 8.0,
+       "attack@t2_magic_atk_scale": 0.8,
+       "attack@projectile_range": 1.5,
+       "attack@t2_atk": -0.2
+      }
+     },
+     {
+      "values": {
+       "sp": 2.0,
+       "heal_scale": 1.0,
+       "attack@t2_buff_duration": 8.0,
+       "attack@t2_magic_atk_scale": 0.8,
+       "attack@projectile_range": 1.5,
+       "attack@t2_atk": -0.2
+      }
+     }
+    ],
+    "golden": [
+     {
+      "values": {
+       "sp": 2.0,
+       "heal_scale": 0.8,
+       "attack@t2_buff_duration": 6.0,
+       "attack@t2_magic_atk_scale": 0.8,
+       "attack@projectile_range": 1.5,
+       "attack@t2_atk": -0.2
+      }
+     },
+     {
+      "values": {
+       "sp": 2.0,
+       "heal_scale": 0.8,
+       "attack@t2_buff_duration": 6.0,
+       "attack@t2_magic_atk_scale": 0.8,
+       "attack@projectile_range": 1.5,
+       "attack@t2_atk": -0.2
+      }
+     },
+     {
+      "values": {
+       "sp": 2.0,
+       "heal_scale": 1.0,
+       "attack@t2_buff_duration": 6.0,
+       "attack@t2_magic_atk_scale": 0.8,
+       "attack@projectile_range": 1.5,
+       "attack@t2_atk": -0.2
+      }
+     },
+     {
+      "values": {
+       "sp": 2.0,
+       "heal_scale": 1.0,
+       "attack@t2_buff_duration": 6.0,
+       "attack@t2_magic_atk_scale": 0.8,
+       "attack@projectile_range": 1.5,
+       "attack@t2_atk": -0.2
+      }
+     },
+     {
+      "values": {
+       "sp": 2.0,
+       "heal_scale": 1.0,
+       "attack@t2_buff_duration": 8.0,
+       "attack@t2_magic_atk_scale": 0.8,
+       "attack@projectile_range": 1.5,
+       "attack@t2_atk": -0.2
+      }
+     },
+     {
+      "values": {
+       "sp": 2.0,
+       "heal_scale": 1.0,
+       "attack@t2_buff_duration": 8.0,
+       "attack@t2_magic_atk_scale": 0.8,
+       "attack@projectile_range": 1.5,
+       "attack@t2_atk": -0.2
+      }
+     }
+    ]
+   }
+  },
+  "char_1045_svash2": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 25.0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 180.0,
+     "def": 25.0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 180.0,
+     "def": 25.0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 180.0,
+     "def": 25.0,
+     "res": 0,
+     "aspd": 0
+    }
+   ],
+   "talents": {
+    "normal": [
+     {
+      "values": {
+       "respawn_time": 0.8,
+       "sp": 4.0,
+       "hp_recovery_per_sec_by_max_hp_ratio": 0.015,
+       "interval": 15.0,
+       "def": 60.0,
+       "cnt": 3.0
+      }
+     },
+     {
+      "values": {
+       "respawn_time": 0.8,
+       "sp": 4.0,
+       "hp_recovery_per_sec_by_max_hp_ratio": 0.015,
+       "interval": 15.0,
+       "def": 60.0,
+       "cnt": 3.0
+      }
+     },
+     {
+      "values": {
+       "respawn_time": 0.8,
+       "sp": 4.0,
+       "hp_recovery_per_sec_by_max_hp_ratio": 0.015,
+       "interval": 15.0,
+       "def": 60.0,
+       "cnt": 3.0
+      }
+     },
+     {
+      "values": {
+       "respawn_time": 0.8,
+       "sp": 4.0,
+       "hp_recovery_per_sec_by_max_hp_ratio": 0.015,
+       "interval": 15.0,
+       "def": 60.0,
+       "cnt": 3.0
+      }
+     },
+     {
+      "values": {
+       "respawn_time": 0.8,
+       "sp": 4.0,
+       "hp_recovery_per_sec_by_max_hp_ratio": 0.02,
+       "interval": 15.0,
+       "def": 80.0,
+       "cnt": 3.0
+      }
+     },
+     {
+      "values": {
+       "respawn_time": 0.8,
+       "sp": 4.0,
+       "hp_recovery_per_sec_by_max_hp_ratio": 0.02,
+       "interval": 15.0,
+       "def": 80.0,
+       "cnt": 3.0
+      }
+     }
+    ],
+    "golden": [
+     {
+      "values": {
+       "respawn_time": 0.8,
+       "sp": 4.0,
+       "hp_recovery_per_sec_by_max_hp_ratio": 0.015,
+       "interval": 15.0,
+       "def": 60.0,
+       "cnt": 3.0
+      }
+     },
+     {
+      "values": {
+       "respawn_time": 0.8,
+       "sp": 4.0,
+       "hp_recovery_per_sec_by_max_hp_ratio": 0.015,
+       "interval": 15.0,
+       "def": 60.0,
+       "cnt": 3.0
+      }
+     },
+     {
+      "values": {
+       "respawn_time": 0.8,
+       "sp": 4.0,
+       "hp_recovery_per_sec_by_max_hp_ratio": 0.015,
+       "interval": 15.0,
+       "def": 60.0,
+       "cnt": 3.0
+      }
+     },
+     {
+      "values": {
+       "respawn_time": 0.8,
+       "sp": 4.0,
+       "hp_recovery_per_sec_by_max_hp_ratio": 0.015,
+       "interval": 15.0,
+       "def": 60.0,
+       "cnt": 3.0
+      }
+     },
+     {
+      "values": {
+       "respawn_time": 0.8,
+       "sp": 4.0,
+       "hp_recovery_per_sec_by_max_hp_ratio": 0.02,
+       "interval": 15.0,
+       "def": 80.0,
+       "cnt": 3.0
+      }
+     },
+     {
+      "values": {
+       "respawn_time": 0.8,
+       "sp": 4.0,
+       "hp_recovery_per_sec_by_max_hp_ratio": 0.02,
+       "interval": 15.0,
+       "def": 80.0,
+       "cnt": 3.0
+      }
+     }
+    ]
+   }
+  },
+  "char_4162_cathy": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ]
+  },
+  "char_174_slbell": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 8.0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 8.0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 8.0,
+     "aspd": 0
+    }
+   ],
+   "talents": {
+    "normal": [
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     }
+    ],
+    "golden": [
+     {
+      "values": {
+       "hp_ratio": 0.4,
+       "damage_scale": 1.3,
+       "attack@max_target": 2.0
+      }
+     },
+     {
+      "values": {
+       "hp_ratio": 0.4,
+       "damage_scale": 1.3,
+       "attack@max_target": 2.0
+      }
+     },
+     {
+      "values": {
+       "hp_ratio": 0.4,
+       "damage_scale": 1.3,
+       "attack@max_target": 2.0
+      }
+     },
+     {
+      "values": {
+       "hp_ratio": 0.4,
+       "damage_scale": 1.3,
+       "attack@max_target": 2.0
+      }
+     },
+     {
+      "values": {
+       "hp_ratio": 0.4,
+       "damage_scale": 1.33,
+       "attack@max_target": 2.0
+      }
+     },
+     {
+      "values": {
+       "hp_ratio": 0.4,
+       "damage_scale": 1.33,
+       "attack@max_target": 2.0
+      }
+     }
+    ]
+   }
+  },
+  "char_171_bldsk": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 27.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 27.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 27.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ]
+  },
+  "char_426_billro": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 34.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 34.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 34.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ]
+  },
+  "char_328_cammou": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 6.0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 6.0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 6.0
+    }
+   ],
+   "talents": {
+    "normal": [
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     }
+    ],
+    "golden": [
+     {
+      "values": {
+       "attack_speed": 12.0
+      }
+     },
+     {
+      "values": {
+       "attack_speed": 12.0
+      }
+     },
+     {
+      "values": {
+       "attack_speed": 12.0
+      }
+     },
+     {
+      "values": {
+       "attack_speed": 12.0
+      }
+     },
+     {
+      "values": {
+       "attack_speed": 12.0
+      }
+     },
+     {
+      "values": {
+       "attack_speed": 12.0
+      }
+     }
+    ]
+   }
+  },
+  "char_1036_fang2": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 25.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 25.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 25.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ]
+  },
+  "char_4228_closur": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 25.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 25.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 8.0
+    },
+    {
+     "atk": 25.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 8.0
+    }
+   ]
+  },
+  "char_350_surtr": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 28.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 28.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 28.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ]
+  },
+  "char_4203_kichi": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 31.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 31.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 31.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ]
+  },
+  "char_4114_harold": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ],
+   "talents": {
+    "normal": [
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     }
+    ],
+    "golden": [
+     {
+      "values": {
+       "ep_damage_resistance": 0.15
+      }
+     },
+     {
+      "values": {
+       "ep_damage_resistance": 0.15
+      }
+     },
+     {
+      "values": {
+       "ep_damage_resistance": 0.15
+      }
+     },
+     {
+      "values": {
+       "ep_damage_resistance": 0.15
+      }
+     },
+     {
+      "values": {
+       "ep_damage_resistance": 0.18
+      }
+     },
+     {
+      "values": {
+       "ep_damage_resistance": 0.18
+      }
+     }
+    ]
+   }
+  },
+  "char_1046_sbell2": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 34.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 34.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 34.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ],
+   "talents": {
+    "normal": [
+     {
+      "values": {
+       "interval": 10.0,
+       "max_cast_cnt": 5.0,
+       "move_speed": -0.1,
+       "talent_magic_scale": 0.2,
+       "first_snow": 0.0
+      }
+     },
+     {
+      "values": {
+       "interval": 10.0,
+       "max_cast_cnt": 5.0,
+       "move_speed": -0.1,
+       "talent_magic_scale": 0.2,
+       "first_snow": 0.0
+      }
+     },
+     {
+      "values": {
+       "interval": 10.0,
+       "max_cast_cnt": 5.0,
+       "move_speed": -0.1,
+       "talent_magic_scale": 0.2,
+       "first_snow": 0.0
+      }
+     },
+     {
+      "values": {
+       "interval": 10.0,
+       "max_cast_cnt": 5.0,
+       "move_speed": -0.1,
+       "talent_magic_scale": 0.2,
+       "first_snow": 0.0
+      }
+     },
+     {
+      "values": {
+       "interval": 10.0,
+       "max_cast_cnt": 5.0,
+       "move_speed": -0.1,
+       "talent_magic_scale": 0.25,
+       "first_snow": 0.0
+      }
+     },
+     {
+      "values": {
+       "interval": 10.0,
+       "max_cast_cnt": 5.0,
+       "move_speed": -0.1,
+       "talent_magic_scale": 0.25,
+       "first_snow": 0.0
+      }
+     }
+    ],
+    "golden": [
+     {
+      "values": {
+       "interval": 5.5,
+       "max_cast_cnt": 5.0,
+       "move_speed": -0.12,
+       "talent_magic_scale": 0.75,
+       "first_snow": 0.0,
+       "hp_ratio": 1.0,
+       "cold": 1.5,
+       "freeze": 4.0,
+       "c2e_freeze": 8.0
+      }
+     },
+     {
+      "values": {
+       "interval": 5.5,
+       "max_cast_cnt": 5.0,
+       "move_speed": -0.12,
+       "talent_magic_scale": 0.75,
+       "first_snow": 0.0,
+       "hp_ratio": 1.0,
+       "cold": 1.5,
+       "freeze": 4.0,
+       "c2e_freeze": 8.0
+      }
+     },
+     {
+      "values": {
+       "interval": 5.5,
+       "max_cast_cnt": 5.0,
+       "move_speed": -0.12,
+       "talent_magic_scale": 0.75,
+       "first_snow": 0.0,
+       "hp_ratio": 1.0,
+       "cold": 2.0,
+       "freeze": 4.0,
+       "c2e_freeze": 8.0
+      }
+     },
+     {
+      "values": {
+       "interval": 5.5,
+       "max_cast_cnt": 5.0,
+       "move_speed": -0.12,
+       "talent_magic_scale": 0.75,
+       "first_snow": 0.0,
+       "hp_ratio": 1.0,
+       "cold": 2.0,
+       "freeze": 4.0,
+       "c2e_freeze": 8.0
+      }
+     },
+     {
+      "values": {
+       "interval": 5.5,
+       "max_cast_cnt": 5.0,
+       "move_speed": -0.12,
+       "talent_magic_scale": 0.8,
+       "first_snow": 0.0,
+       "hp_ratio": 1.0,
+       "cold": 2.0,
+       "freeze": 4.0,
+       "c2e_freeze": 8.0
+      }
+     },
+     {
+      "values": {
+       "interval": 5.5,
+       "max_cast_cnt": 5.0,
+       "move_speed": -0.12,
+       "talent_magic_scale": 0.8,
+       "first_snow": 0.0,
+       "hp_ratio": 1.0,
+       "cold": 2.0,
+       "freeze": 4.0,
+       "c2e_freeze": 8.0
+      }
+     }
+    ]
+   }
+  },
+  "char_183_skgoat": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 21.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 21.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 21.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ],
+   "talents": {
+    "normal": [
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     }
+    ],
+    "golden": [
+     {
+      "values": {
+       "sluggish": 0.1
+      }
+     },
+     {
+      "values": {
+       "sluggish": 0.1
+      }
+     },
+     {
+      "values": {
+       "sluggish": 0.1
+      }
+     },
+     {
+      "values": {
+       "sluggish": 0.1
+      }
+     },
+     {
+      "values": {
+       "sluggish": 0.13
+      }
+     },
+     {
+      "values": {
+       "sluggish": 0.13
+      }
+     }
+    ]
+   }
+  },
+  "char_4247_oxi": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 35.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 35.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 35.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ],
+   "talents": {
+    "normal": [
+     {
+      "values": {
+       "arcane_idle_delay": 3.0,
+       "arcane_step_interval": 0.5,
+       "arcane_step": 0.025,
+       "arcane_max": 0.15,
+       "ep_damage_ratio": 0.11,
+       "field_duration": 3.0,
+       "field_interval": 0.3,
+       "field_atk_scale": 0.12,
+       "max_count": 25.0
+      }
+     },
+     {
+      "values": {
+       "arcane_idle_delay": 3.0,
+       "arcane_step_interval": 0.5,
+       "arcane_step": 0.025,
+       "arcane_max": 0.15,
+       "ep_damage_ratio": 0.11,
+       "field_duration": 3.0,
+       "field_interval": 0.3,
+       "field_atk_scale": 0.12,
+       "max_count": 25.0
+      }
+     },
+     {
+      "values": {
+       "arcane_idle_delay": 3.0,
+       "arcane_step_interval": 0.5,
+       "arcane_step": 0.025,
+       "arcane_max": 0.15,
+       "ep_damage_ratio": 0.11,
+       "field_duration": 4.0,
+       "field_interval": 0.3,
+       "field_atk_scale": 0.15,
+       "max_count": 25.0
+      }
+     },
+     {
+      "values": {
+       "arcane_idle_delay": 3.0,
+       "arcane_step_interval": 0.5,
+       "arcane_step": 0.025,
+       "arcane_max": 0.15,
+       "ep_damage_ratio": 0.11,
+       "field_duration": 4.0,
+       "field_interval": 0.3,
+       "field_atk_scale": 0.15,
+       "max_count": 25.0
+      }
+     },
+     {
+      "values": {
+       "arcane_idle_delay": 3.0,
+       "arcane_step_interval": 0.5,
+       "arcane_step": 0.03,
+       "arcane_max": 0.18,
+       "ep_damage_ratio": 0.13,
+       "field_duration": 4.0,
+       "field_interval": 0.3,
+       "field_atk_scale": 0.15,
+       "max_count": 25.0
+      }
+     },
+     {
+      "values": {
+       "arcane_idle_delay": 3.0,
+       "arcane_step_interval": 0.5,
+       "arcane_step": 0.03,
+       "arcane_max": 0.18,
+       "ep_damage_ratio": 0.13,
+       "field_duration": 4.0,
+       "field_interval": 0.3,
+       "field_atk_scale": 0.15,
+       "max_count": 25.0
+      }
+     }
+    ],
+    "golden": [
+     {
+      "values": {
+       "arcane_idle_delay": 3.0,
+       "arcane_step_interval": 0.5,
+       "arcane_step": 0.025,
+       "arcane_max": 0.15,
+       "ep_damage_ratio": 0.11,
+       "field_duration": 3.0,
+       "field_interval": 0.3,
+       "field_atk_scale": 0.12,
+       "max_count": 25.0
+      }
+     },
+     {
+      "values": {
+       "arcane_idle_delay": 3.0,
+       "arcane_step_interval": 0.5,
+       "arcane_step": 0.025,
+       "arcane_max": 0.15,
+       "ep_damage_ratio": 0.11,
+       "field_duration": 3.0,
+       "field_interval": 0.3,
+       "field_atk_scale": 0.12,
+       "max_count": 25.0
+      }
+     },
+     {
+      "values": {
+       "arcane_idle_delay": 3.0,
+       "arcane_step_interval": 0.5,
+       "arcane_step": 0.025,
+       "arcane_max": 0.15,
+       "ep_damage_ratio": 0.11,
+       "field_duration": 4.0,
+       "field_interval": 0.3,
+       "field_atk_scale": 0.15,
+       "max_count": 25.0
+      }
+     },
+     {
+      "values": {
+       "arcane_idle_delay": 3.0,
+       "arcane_step_interval": 0.5,
+       "arcane_step": 0.025,
+       "arcane_max": 0.15,
+       "ep_damage_ratio": 0.11,
+       "field_duration": 4.0,
+       "field_interval": 0.3,
+       "field_atk_scale": 0.15,
+       "max_count": 25.0
+      }
+     },
+     {
+      "values": {
+       "arcane_idle_delay": 3.0,
+       "arcane_step_interval": 0.5,
+       "arcane_step": 0.03,
+       "arcane_max": 0.18,
+       "ep_damage_ratio": 0.13,
+       "field_duration": 4.0,
+       "field_interval": 0.3,
+       "field_atk_scale": 0.15,
+       "max_count": 25.0
+      }
+     },
+     {
+      "values": {
+       "arcane_idle_delay": 3.0,
+       "arcane_step_interval": 0.5,
+       "arcane_step": 0.03,
+       "arcane_max": 0.18,
+       "ep_damage_ratio": 0.13,
+       "field_duration": 4.0,
+       "field_interval": 0.3,
+       "field_atk_scale": 0.15,
+       "max_count": 25.0
+      }
+     }
+    ]
+   }
+  },
+  "char_202_demkni": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 27.0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 27.0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 27.0,
+     "res": 0,
+     "aspd": 0
+    }
+   ],
+   "talents": {
+    "normal": [
+     {
+      "values": {
+       "max_stack_cnt": 5.0,
+       "interval": 20.0,
+       "atk": 0.05,
+       "def": 0.04,
+       "sp": 1.0
+      }
+     },
+     {
+      "values": {
+       "max_stack_cnt": 5.0,
+       "interval": 20.0,
+       "atk": 0.05,
+       "def": 0.04,
+       "sp": 1.0
+      }
+     },
+     {
+      "values": {
+       "max_stack_cnt": 5.0,
+       "interval": 20.0,
+       "atk": 0.05,
+       "def": 0.04,
+       "sp": 1.0
+      }
+     },
+     {
+      "values": {
+       "max_stack_cnt": 5.0,
+       "interval": 20.0,
+       "atk": 0.05,
+       "def": 0.04,
+       "sp": 1.0
+      }
+     },
+     {
+      "values": {
+       "max_stack_cnt": 5.0,
+       "interval": 20.0,
+       "atk": 0.06,
+       "def": 0.05,
+       "sp": 1.0
+      }
+     },
+     {
+      "values": {
+       "max_stack_cnt": 5.0,
+       "interval": 20.0,
+       "atk": 0.06,
+       "def": 0.05,
+       "sp": 1.0
+      }
+     }
+    ],
+    "golden": [
+     {
+      "values": {
+       "max_stack_cnt": 5.0,
+       "interval": 20.0,
+       "atk": 0.05,
+       "def": 0.04,
+       "sp": 1.0
+      }
+     },
+     {
+      "values": {
+       "max_stack_cnt": 5.0,
+       "interval": 20.0,
+       "atk": 0.05,
+       "def": 0.04,
+       "sp": 1.0
+      }
+     },
+     {
+      "values": {
+       "max_stack_cnt": 5.0,
+       "interval": 20.0,
+       "atk": 0.05,
+       "def": 0.04,
+       "sp": 1.0
+      }
+     },
+     {
+      "values": {
+       "max_stack_cnt": 5.0,
+       "interval": 20.0,
+       "atk": 0.05,
+       "def": 0.04,
+       "sp": 1.0
+      }
+     },
+     {
+      "values": {
+       "max_stack_cnt": 5.0,
+       "interval": 20.0,
+       "atk": 0.06,
+       "def": 0.05,
+       "sp": 1.0
+      }
+     },
+     {
+      "values": {
+       "max_stack_cnt": 5.0,
+       "interval": 20.0,
+       "atk": 0.06,
+       "def": 0.05,
+       "sp": 1.0
+      }
+     }
+    ]
+   }
+  },
+  "char_4031_liesel": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 32.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 32.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 32.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ],
+   "talents": {
+    "normal": [
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     }
+    ],
+    "golden": [
+     {
+      "values": {
+       "damage_scale": 1.2,
+       "min_target_cnt": 3.0
+      }
+     },
+     {
+      "values": {
+       "damage_scale": 1.2,
+       "min_target_cnt": 3.0
+      }
+     },
+     {
+      "values": {
+       "damage_scale": 1.2,
+       "min_target_cnt": 3.0
+      }
+     },
+     {
+      "values": {
+       "damage_scale": 1.2,
+       "min_target_cnt": 3.0
+      }
+     },
+     {
+      "values": {
+       "damage_scale": 1.25,
+       "min_target_cnt": 3.0
+      }
+     },
+     {
+      "values": {
+       "damage_scale": 1.25,
+       "min_target_cnt": 3.0
+      }
+     }
+    ]
+   }
+  },
+  "char_492_quercu": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 160.0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 160.0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 160.0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ],
+   "talents": {
+    "normal": [
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     }
+    ],
+    "golden": [
+     {
+      "values": {
+       "hp_ratio": 0.7,
+       "damage_resistance": 0.14
+      }
+     },
+     {
+      "values": {
+       "hp_ratio": 0.7,
+       "damage_resistance": 0.14
+      }
+     },
+     {
+      "values": {
+       "hp_ratio": 0.7,
+       "damage_resistance": 0.14
+      }
+     },
+     {
+      "values": {
+       "hp_ratio": 0.7,
+       "damage_resistance": 0.14
+      }
+     },
+     {
+      "values": {
+       "hp_ratio": 0.7,
+       "damage_resistance": 0.16
+      }
+     },
+     {
+      "values": {
+       "hp_ratio": 0.7,
+       "damage_resistance": 0.16
+      }
+     }
+    ]
+   }
+  },
+  "char_2015_dusk": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 34.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 34.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 34.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ]
+  },
+  "char_179_cgbird": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 10.0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 10.0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 10.0,
+     "aspd": 0
+    }
+   ]
+  },
+  "char_4245_alga": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 26.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 26.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 26.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ]
+  },
+  "char_346_aosta": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 26.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 26.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 26.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ],
+   "talents": {
+    "normal": [
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     }
+    ],
+    "golden": [
+     {
+      "values": {
+       "atk_scale": 0.18,
+       "duration": 3.0
+      }
+     },
+     {
+      "values": {
+       "atk_scale": 0.18,
+       "duration": 3.0
+      }
+     },
+     {
+      "values": {
+       "atk_scale": 0.18,
+       "duration": 3.0
+      }
+     },
+     {
+      "values": {
+       "atk_scale": 0.18,
+       "duration": 3.0
+      }
+     },
+     {
+      "values": {
+       "atk_scale": 0.2,
+       "duration": 3.0
+      }
+     },
+     {
+      "values": {
+       "atk_scale": 0.2,
+       "duration": 3.0
+      }
+     }
+    ]
+   }
+  },
+  "char_4146_nymph": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 27.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 27.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 27.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ]
+  },
+  "char_218_cuttle": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 35.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 35.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 35.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ],
+   "talents": {
+    "normal": [
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     }
+    ],
+    "golden": [
+     {
+      "values": {
+       "attack_speed": 12.0
+      }
+     },
+     {
+      "values": {
+       "attack_speed": 12.0
+      }
+     },
+     {
+      "values": {
+       "attack_speed": 12.0
+      }
+     },
+     {
+      "values": {
+       "attack_speed": 12.0
+      }
+     },
+     {
+      "values": {
+       "attack_speed": 14.0
+      }
+     },
+     {
+      "values": {
+       "attack_speed": 14.0
+      }
+     }
+    ]
+   }
+  },
+  "char_291_aglina": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 25.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 25.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 25.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ]
+  },
+  "char_337_utage": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 23.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 23.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 23.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ],
+   "talents": {
+    "normal": [
+     {
+      "values": {
+       "min_attack_speed": 50.0,
+       "min_hp_ratio": 0.5
+      }
+     },
+     {
+      "values": {
+       "min_attack_speed": 50.0,
+       "min_hp_ratio": 0.5
+      }
+     },
+     {
+      "values": {
+       "min_attack_speed": 50.0,
+       "min_hp_ratio": 0.5
+      }
+     },
+     {
+      "values": {
+       "min_attack_speed": 50.0,
+       "min_hp_ratio": 0.5
+      }
+     },
+     {
+      "values": {
+       "min_attack_speed": 50.0,
+       "min_hp_ratio": 0.5
+      }
+     },
+     {
+      "values": {
+       "min_attack_speed": 50.0,
+       "min_hp_ratio": 0.5
+      }
+     }
+    ],
+    "golden": [
+     {
+      "values": {
+       "min_attack_speed": 100.0,
+       "min_hp_ratio": 0.3
+      }
+     },
+     {
+      "values": {
+       "min_attack_speed": 100.0,
+       "min_hp_ratio": 0.3
+      }
+     },
+     {
+      "values": {
+       "min_attack_speed": 100.0,
+       "min_hp_ratio": 0.3
+      }
+     },
+     {
+      "values": {
+       "min_attack_speed": 100.0,
+       "min_hp_ratio": 0.3
+      }
+     },
+     {
+      "values": {
+       "min_attack_speed": 100.0,
+       "min_hp_ratio": 0.3
+      }
+     },
+     {
+      "values": {
+       "min_attack_speed": 100.0,
+       "min_hp_ratio": 0.3
+      }
+     }
+    ]
+   }
+  },
+  "char_341_sntlla": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 32.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 32.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 32.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ]
+  },
+  "char_264_f12yin": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 24.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 24.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 24.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ]
+  },
+  "char_485_pallas": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 25.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 25.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 25.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ]
+  },
+  "char_143_ghost": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 27.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 27.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 27.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ],
+   "talents": {
+    "normal": [
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     }
+    ],
+    "golden": [
+     {
+      "values": {
+       "max_hp": 0.1,
+       "hp_recovery_per_sec_by_max_hp_ratio": 0.02
+      }
+     },
+     {
+      "values": {
+       "max_hp": 0.1,
+       "hp_recovery_per_sec_by_max_hp_ratio": 0.02
+      }
+     },
+     {
+      "values": {
+       "max_hp": 0.1,
+       "hp_recovery_per_sec_by_max_hp_ratio": 0.02
+      }
+     },
+     {
+      "values": {
+       "max_hp": 0.1,
+       "hp_recovery_per_sec_by_max_hp_ratio": 0.02
+      }
+     },
+     {
+      "values": {
+       "max_hp": 0.12,
+       "hp_recovery_per_sec_by_max_hp_ratio": 0.025
+      }
+     },
+     {
+      "values": {
+       "max_hp": 0.12,
+       "hp_recovery_per_sec_by_max_hp_ratio": 0.025
+      }
+     }
+    ]
+   }
+  },
+  "char_472_pasngr": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 32.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 32.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 32.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ]
+  },
+  "char_1039_thorn2": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 12.0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 12.0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 12.0,
+     "aspd": 0
+    }
+   ]
+  },
+  "char_1023_ghost2": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 33.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 33.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 33.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ]
+  },
+  "char_4026_vulpis": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 25.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 25.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 25.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ]
+  },
+  "char_1051_headb2": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 40.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 40.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 40.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ]
+  },
+  "char_185_frncat": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 26.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 26.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 26.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ],
+   "talents": {
+    "normal": [
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     }
+    ],
+    "golden": [
+     {
+      "values": {
+       "prob": 0.2
+      }
+     },
+     {
+      "values": {
+       "prob": 0.2
+      }
+     },
+     {
+      "values": {
+       "prob": 0.2
+      }
+     },
+     {
+      "values": {
+       "prob": 0.2
+      }
+     },
+     {
+      "values": {
+       "prob": 0.23
+      }
+     },
+     {
+      "values": {
+       "prob": 0.23
+      }
+     }
+    ]
+   }
+  },
+  "char_1027_greyy2": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 32.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 32.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 32.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ],
+   "talents": {
+    "normal": [
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     }
+    ],
+    "golden": [
+     {
+      "values": {
+       "attack@prob": 0.4,
+       "attack@sluggish": 2.0
+      }
+     },
+     {
+      "values": {
+       "attack@prob": 0.4,
+       "attack@sluggish": 2.0
+      }
+     },
+     {
+      "values": {
+       "attack@prob": 0.4,
+       "attack@sluggish": 2.0
+      }
+     },
+     {
+      "values": {
+       "attack@prob": 0.4,
+       "attack@sluggish": 2.0
+      }
+     },
+     {
+      "values": {
+       "attack@prob": 0.4,
+       "attack@sluggish": 2.0
+      }
+     },
+     {
+      "values": {
+       "attack@prob": 0.4,
+       "attack@sluggish": 2.0
+      }
+     }
+    ]
+   }
+  },
+  "char_499_kaitou": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 25.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 25.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 25.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ],
+   "talents": {
+    "normal": [
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     }
+    ],
+    "golden": [
+     {
+      "values": {
+       "atk": 0.18
+      }
+     },
+     {
+      "values": {
+       "atk": 0.18
+      }
+     },
+     {
+      "values": {
+       "atk": 0.18
+      }
+     },
+     {
+      "values": {
+       "atk": 0.18
+      }
+     },
+     {
+      "values": {
+       "atk": 0.21
+      }
+     },
+     {
+      "values": {
+       "atk": 0.21
+      }
+     }
+    ]
+   }
+  },
+  "char_4207_branch": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 250.0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 250.0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 250.0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ],
+   "talents": {
+    "normal": [
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     }
+    ],
+    "golden": [
+     {
+      "values": {
+       "hp_ratio": 0.5
+      }
+     },
+     {
+      "values": {
+       "hp_ratio": 0.5
+      }
+     },
+     {
+      "values": {
+       "hp_ratio": 0.5
+      }
+     },
+     {
+      "values": {
+       "hp_ratio": 0.5
+      }
+     },
+     {
+      "values": {
+       "hp_ratio": 0.6
+      }
+     },
+     {
+      "values": {
+       "hp_ratio": 0.6
+      }
+     }
+    ]
+   }
+  },
+  "char_140_whitew": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 25.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 25.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 25.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ],
+   "talents": {
+    "normal": [
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     }
+    ],
+    "golden": [
+     {
+      "values": {
+       "duration": 5.0
+      }
+     },
+     {
+      "values": {
+       "duration": 5.0
+      }
+     },
+     {
+      "values": {
+       "duration": 5.0
+      }
+     },
+     {
+      "values": {
+       "duration": 5.0
+      }
+     },
+     {
+      "values": {
+       "duration": 6.0
+      }
+     },
+     {
+      "values": {
+       "duration": 6.0
+      }
+     }
+    ]
+   }
+  },
+  "char_325_bison": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ],
+   "talents": {
+    "normal": [
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     }
+    ],
+    "golden": [
+     {
+      "values": {
+       "def": 50.0
+      }
+     },
+     {
+      "values": {
+       "def": 50.0
+      }
+     },
+     {
+      "values": {
+       "def": 50.0
+      }
+     },
+     {
+      "values": {
+       "def": 50.0
+      }
+     },
+     {
+      "values": {
+       "def": 70.0
+      }
+     },
+     {
+      "values": {
+       "def": 70.0
+      }
+     }
+    ]
+   }
+  },
+  "char_4166_varkis": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ],
+   "talents": {
+    "normal": [
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     }
+    ],
+    "golden": [
+     {
+      "values": {
+       "talent_atk_scale": 1.1
+      }
+     },
+     {
+      "values": {
+       "talent_atk_scale": 1.1
+      }
+     },
+     {
+      "values": {
+       "talent_atk_scale": 1.1
+      }
+     },
+     {
+      "values": {
+       "talent_atk_scale": 1.1
+      }
+     },
+     {
+      "values": {
+       "talent_atk_scale": 1.12
+      }
+     },
+     {
+      "values": {
+       "talent_atk_scale": 1.12
+      }
+     }
+    ]
+   }
+  },
+  "char_4065_judge": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 28.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 28.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 28.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ]
+  },
+  "char_263_skadi": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 33.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 33.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 33.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ]
+  },
+  "char_4232_hbound": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ]
+  },
+  "char_274_astesi": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 23.0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 23.0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 23.0,
+     "res": 0,
+     "aspd": 0
+    }
+   ],
+   "talents": {
+    "normal": [
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     }
+    ],
+    "golden": [
+     {
+      "values": {
+       "max_stack_cnt": 5.0,
+       "interval": 20.0,
+       "attack_speed": 5.0
+      }
+     },
+     {
+      "values": {
+       "max_stack_cnt": 5.0,
+       "interval": 20.0,
+       "attack_speed": 5.0
+      }
+     },
+     {
+      "values": {
+       "max_stack_cnt": 5.0,
+       "interval": 20.0,
+       "attack_speed": 5.0
+      }
+     },
+     {
+      "values": {
+       "max_stack_cnt": 5.0,
+       "interval": 20.0,
+       "attack_speed": 5.0
+      }
+     },
+     {
+      "values": {
+       "max_stack_cnt": 5.0,
+       "interval": 20.0,
+       "attack_speed": 5.0
+      }
+     },
+     {
+      "values": {
+       "max_stack_cnt": 5.0,
+       "interval": 20.0,
+       "attack_speed": 5.0
+      }
+     }
+    ]
+   }
+  },
+  "char_135_halo": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 28.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 28.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ],
+   "talents": {
+    "normal": [
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     }
+    ],
+    "golden": [
+     {
+      "values": {
+       "max_stack_cnt": 5.0,
+       "interval": 15.0,
+       "attack_speed": 4.0
+      }
+     },
+     {
+      "values": {
+       "max_stack_cnt": 5.0,
+       "interval": 15.0,
+       "attack_speed": 4.0
+      }
+     },
+     {
+      "values": {
+       "max_stack_cnt": 5.0,
+       "interval": 15.0,
+       "attack_speed": 4.0
+      }
+     },
+     {
+      "values": {
+       "max_stack_cnt": 5.0,
+       "interval": 15.0,
+       "attack_speed": 4.0
+      }
+     },
+     {
+      "values": {
+       "max_stack_cnt": 5.0,
+       "interval": 15.0,
+       "attack_speed": 4.0
+      }
+     },
+     {
+      "values": {
+       "max_stack_cnt": 5.0,
+       "interval": 15.0,
+       "attack_speed": 4.0
+      }
+     }
+    ]
+   }
+  },
+  "char_4230_mcnist": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 28.0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 28.0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 28.0,
+     "res": 0,
+     "aspd": 0
+    }
+   ]
+  },
+  "char_347_jaksel": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 21.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 21.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 21.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ],
+   "talents": {
+    "normal": [
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     }
+    ],
+    "golden": [
+     {
+      "values": {
+       "prob": 0.3,
+       "charge_atk_speed_on_evade.attack_speed": 12.0,
+       "charge_atk_speed_on_evade.duration": 5.0
+      }
+     },
+     {
+      "values": {
+       "prob": 0.3,
+       "charge_atk_speed_on_evade.attack_speed": 12.0,
+       "charge_atk_speed_on_evade.duration": 5.0
+      }
+     },
+     {
+      "values": {
+       "prob": 0.3,
+       "charge_atk_speed_on_evade.attack_speed": 12.0,
+       "charge_atk_speed_on_evade.duration": 5.0
+      }
+     },
+     {
+      "values": {
+       "prob": 0.3,
+       "charge_atk_speed_on_evade.attack_speed": 12.0,
+       "charge_atk_speed_on_evade.duration": 5.0
+      }
+     },
+     {
+      "values": {
+       "prob": 0.33,
+       "charge_atk_speed_on_evade.attack_speed": 12.0,
+       "charge_atk_speed_on_evade.duration": 5.0
+      }
+     },
+     {
+      "values": {
+       "prob": 0.33,
+       "charge_atk_speed_on_evade.attack_speed": 12.0,
+       "charge_atk_speed_on_evade.duration": 5.0
+      }
+     }
+    ]
+   }
+  },
+  "char_422_aurora": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 27.0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 27.0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 27.0,
+     "res": 0,
+     "aspd": 0
+    }
+   ]
+  },
+  "char_293_thorns": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 26.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 26.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 26.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ]
+  },
+  "char_416_zumama": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 27.0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 27.0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 27.0,
+     "res": 0,
+     "aspd": 0
+    }
+   ]
+  },
+  "char_474_glady": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ]
+  },
+  "char_437_mizuki": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 32.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 32.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 32.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ]
+  },
+  "char_4177_brigid": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ]
+  },
+  "char_381_bubble": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 25.0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 25.0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 25.0,
+     "res": 0,
+     "aspd": 0
+    }
+   ],
+   "talents": {
+    "normal": [
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     }
+    ],
+    "golden": [
+     {
+      "values": {
+       "atk": -0.08,
+       "duration": 5.0
+      }
+     },
+     {
+      "values": {
+       "atk": -0.08,
+       "duration": 5.0
+      }
+     },
+     {
+      "values": {
+       "atk": -0.08,
+       "duration": 5.0
+      }
+     },
+     {
+      "values": {
+       "atk": -0.08,
+       "duration": 5.0
+      }
+     },
+     {
+      "values": {
+       "atk": -0.08,
+       "duration": 5.0
+      }
+     },
+     {
+      "values": {
+       "atk": -0.08,
+       "duration": 5.0
+      }
+     }
+    ]
+   }
+  },
+  "char_258_podego": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 21.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 21.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 21.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ],
+   "talents": {
+    "normal": [
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     }
+    ],
+    "golden": [
+     {
+      "values": {
+       "atk": 0.09
+      }
+     },
+     {
+      "values": {
+       "atk": 0.09
+      }
+     },
+     {
+      "values": {
+       "atk": 0.09
+      }
+     },
+     {
+      "values": {
+       "atk": 0.09
+      }
+     },
+     {
+      "values": {
+       "atk": 0.11
+      }
+     },
+     {
+      "values": {
+       "atk": 0.11
+      }
+     }
+    ]
+   }
+  },
+  "char_4042_lumen": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ]
+  },
+  "char_1012_skadi2": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 27.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 27.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 27.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ]
+  },
+  "char_4066_highmo": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 160.0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 160.0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 160.0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ]
+  },
+  "char_1034_jesca2": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 28.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 28.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 28.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ]
+  },
+  "char_1031_slent2": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ]
+  },
+  "char_4137_udflow": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ]
+  },
+  "char_469_indigo": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 36.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 36.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 36.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ],
+   "talents": {
+    "normal": [
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     }
+    ],
+    "golden": [
+     {
+      "values": {
+       "prob": 0.18,
+       "duration": 4.0
+      }
+     },
+     {
+      "values": {
+       "prob": 0.18,
+       "duration": 4.0
+      }
+     },
+     {
+      "values": {
+       "prob": 0.18,
+       "duration": 4.0
+      }
+     },
+     {
+      "values": {
+       "prob": 0.18,
+       "duration": 4.0
+      }
+     },
+     {
+      "values": {
+       "prob": 0.2,
+       "duration": 4.0
+      }
+     },
+     {
+      "values": {
+       "prob": 0.2,
+       "duration": 4.0
+      }
+     }
+    ]
+   }
+  },
+  "char_4147_mitm": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 8.0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 8.0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 8.0
+    }
+   ],
+   "talents": {
+    "normal": [
+     {
+      "values": {
+       "cnt": 1.0
+      }
+     },
+     {
+      "values": {
+       "cnt": 1.0
+      }
+     },
+     {
+      "values": {
+       "cnt": 1.0
+      }
+     },
+     {
+      "values": {
+       "cnt": 1.0
+      }
+     },
+     {
+      "values": {
+       "cnt": 1.0
+      }
+     },
+     {
+      "values": {
+       "cnt": 1.0
+      }
+     }
+    ],
+    "golden": [
+     {
+      "values": {
+       "cnt": 1.0
+      }
+     },
+     {
+      "values": {
+       "cnt": 1.0
+      }
+     },
+     {
+      "values": {
+       "cnt": 1.0
+      }
+     },
+     {
+      "values": {
+       "cnt": 1.0
+      }
+     },
+     {
+      "values": {
+       "cnt": 1.0
+      }
+     },
+     {
+      "values": {
+       "cnt": 1.0
+      }
+     }
+    ]
+   }
+  },
+  "char_400_weedy": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 8.0
+    },
+    {
+     "atk": 0,
+     "hp": 140.0,
+     "def": 0,
+     "res": 0,
+     "aspd": 8.0
+    },
+    {
+     "atk": 0,
+     "hp": 140.0,
+     "def": 0,
+     "res": 0,
+     "aspd": 8.0
+    }
+   ]
+  },
+  "char_1047_halo2": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ]
+  },
+  "char_367_swllow": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 23.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 23.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 23.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ],
+   "talents": {
+    "normal": [
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     }
+    ],
+    "golden": [
+     {
+      "values": {
+       "attack_speed": 6.0,
+       "prob": 0.15,
+       "atk_scale": 1.5
+      }
+     },
+     {
+      "values": {
+       "attack_speed": 6.0,
+       "prob": 0.15,
+       "atk_scale": 1.5
+      }
+     },
+     {
+      "values": {
+       "attack_speed": 6.0,
+       "prob": 0.15,
+       "atk_scale": 1.5
+      }
+     },
+     {
+      "values": {
+       "attack_speed": 6.0,
+       "prob": 0.15,
+       "atk_scale": 1.5
+      }
+     },
+     {
+      "values": {
+       "attack_speed": 6.0,
+       "prob": 0.15,
+       "atk_scale": 1.5
+      }
+     },
+     {
+      "values": {
+       "attack_speed": 6.0,
+       "prob": 0.15,
+       "atk_scale": 1.5
+      }
+     }
+    ]
+   }
+  },
+  "char_206_gnosis": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 33.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 33.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 33.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ]
+  },
+  "char_194_leto": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 26.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 26.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 26.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ],
+   "talents": {
+    "normal": [
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     }
+    ],
+    "golden": [
+     {
+      "values": {
+       "attack_speed": 21.0
+      }
+     },
+     {
+      "values": {
+       "attack_speed": 21.0
+      }
+     },
+     {
+      "values": {
+       "attack_speed": 21.0
+      }
+     },
+     {
+      "values": {
+       "attack_speed": 21.0
+      }
+     },
+     {
+      "values": {
+       "attack_speed": 24.0
+      }
+     },
+     {
+      "values": {
+       "attack_speed": 24.0
+      }
+     }
+    ]
+   }
+  },
+  "char_1040_blaze2": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 31.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 31.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 31.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ],
+   "talents": {
+    "normal": [
+     {
+      "values": {
+       "ep_damage_scale": 3.5,
+       "hp_ratio": 0.12,
+       "hp_recovery_per_sec_by_max_hp_ratio": 0.03,
+       "stun": 5.0,
+       "dynamic": 6000.0
+      }
+     },
+     {
+      "values": {
+       "ep_damage_scale": 3.5,
+       "hp_ratio": 0.12,
+       "hp_recovery_per_sec_by_max_hp_ratio": 0.03,
+       "stun": 5.0,
+       "dynamic": 6000.0
+      }
+     },
+     {
+      "values": {
+       "ep_damage_scale": 3.5,
+       "hp_ratio": 0.12,
+       "hp_recovery_per_sec_by_max_hp_ratio": 0.035,
+       "stun": 5.0,
+       "dynamic": 6000.0
+      }
+     },
+     {
+      "values": {
+       "ep_damage_scale": 3.5,
+       "hp_ratio": 0.12,
+       "hp_recovery_per_sec_by_max_hp_ratio": 0.035,
+       "stun": 5.0,
+       "dynamic": 6000.0
+      }
+     },
+     {
+      "values": {
+       "ep_damage_scale": 3.8,
+       "hp_ratio": 0.15,
+       "hp_recovery_per_sec_by_max_hp_ratio": 0.035,
+       "stun": 5.0,
+       "dynamic": 6000.0
+      }
+     },
+     {
+      "values": {
+       "ep_damage_scale": 3.8,
+       "hp_ratio": 0.15,
+       "hp_recovery_per_sec_by_max_hp_ratio": 0.035,
+       "stun": 5.0,
+       "dynamic": 6000.0
+      }
+     }
+    ],
+    "golden": [
+     {
+      "values": {
+       "ep_damage_scale": 3.5,
+       "hp_ratio": 0.12,
+       "hp_recovery_per_sec_by_max_hp_ratio": 0.03,
+       "stun": 5.0,
+       "dynamic": 6000.0
+      }
+     },
+     {
+      "values": {
+       "ep_damage_scale": 3.5,
+       "hp_ratio": 0.12,
+       "hp_recovery_per_sec_by_max_hp_ratio": 0.03,
+       "stun": 5.0,
+       "dynamic": 6000.0
+      }
+     },
+     {
+      "values": {
+       "ep_damage_scale": 3.5,
+       "hp_ratio": 0.12,
+       "hp_recovery_per_sec_by_max_hp_ratio": 0.035,
+       "stun": 5.0,
+       "dynamic": 6000.0
+      }
+     },
+     {
+      "values": {
+       "ep_damage_scale": 3.5,
+       "hp_ratio": 0.12,
+       "hp_recovery_per_sec_by_max_hp_ratio": 0.035,
+       "stun": 5.0,
+       "dynamic": 6000.0
+      }
+     },
+     {
+      "values": {
+       "ep_damage_scale": 3.8,
+       "hp_ratio": 0.15,
+       "hp_recovery_per_sec_by_max_hp_ratio": 0.035,
+       "stun": 5.0,
+       "dynamic": 6000.0
+      }
+     },
+     {
+      "values": {
+       "ep_damage_scale": 3.8,
+       "hp_ratio": 0.15,
+       "hp_recovery_per_sec_by_max_hp_ratio": 0.035,
+       "stun": 5.0,
+       "dynamic": 6000.0
+      }
+     }
+    ]
+   }
+  },
+  "char_420_flamtl": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 25.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 25.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 25.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ]
+  },
+  "char_4064_mlynar": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 25.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 25.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 25.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ],
+   "talents": {
+    "normal": [
+     {
+      "values": {
+       "atk_scale_base": 1.1,
+       "cnt": 3.0,
+       "atk_scale_up": 1.15,
+       "damage_resistance": 0.15,
+       "taunt_level": 1.0,
+       "atk_scale": 0.15
+      }
+     },
+     {
+      "values": {
+       "atk_scale_base": 1.1,
+       "cnt": 3.0,
+       "atk_scale_up": 1.15,
+       "damage_resistance": 0.15,
+       "taunt_level": 1.0,
+       "atk_scale": 0.15
+      }
+     },
+     {
+      "values": {
+       "atk_scale_base": 1.13,
+       "cnt": 3.0,
+       "atk_scale_up": 1.18,
+       "damage_resistance": 0.15,
+       "taunt_level": 1.0,
+       "atk_scale": 0.15
+      }
+     },
+     {
+      "values": {
+       "atk_scale_base": 1.13,
+       "cnt": 3.0,
+       "atk_scale_up": 1.18,
+       "damage_resistance": 0.15,
+       "taunt_level": 1.0,
+       "atk_scale": 0.15
+      }
+     },
+     {
+      "values": {
+       "atk_scale_base": 1.13,
+       "cnt": 3.0,
+       "atk_scale_up": 1.18,
+       "damage_resistance": 0.15,
+       "taunt_level": 1.0,
+       "atk_scale": 0.18
+      }
+     },
+     {
+      "values": {
+       "atk_scale_base": 1.13,
+       "cnt": 3.0,
+       "atk_scale_up": 1.18,
+       "damage_resistance": 0.15,
+       "taunt_level": 1.0,
+       "atk_scale": 0.18
+      }
+     }
+    ],
+    "golden": [
+     {
+      "values": {
+       "atk_scale_base": 1.1,
+       "cnt": 3.0,
+       "atk_scale_up": 1.15,
+       "damage_resistance": 0.15,
+       "taunt_level": 1.0,
+       "atk_scale": 0.15
+      }
+     },
+     {
+      "values": {
+       "atk_scale_base": 1.1,
+       "cnt": 3.0,
+       "atk_scale_up": 1.15,
+       "damage_resistance": 0.15,
+       "taunt_level": 1.0,
+       "atk_scale": 0.15
+      }
+     },
+     {
+      "values": {
+       "atk_scale_base": 1.13,
+       "cnt": 3.0,
+       "atk_scale_up": 1.18,
+       "damage_resistance": 0.15,
+       "taunt_level": 1.0,
+       "atk_scale": 0.15
+      }
+     },
+     {
+      "values": {
+       "atk_scale_base": 1.13,
+       "cnt": 3.0,
+       "atk_scale_up": 1.18,
+       "damage_resistance": 0.15,
+       "taunt_level": 1.0,
+       "atk_scale": 0.15
+      }
+     },
+     {
+      "values": {
+       "atk_scale_base": 1.13,
+       "cnt": 3.0,
+       "atk_scale_up": 1.18,
+       "damage_resistance": 0.15,
+       "taunt_level": 1.0,
+       "atk_scale": 0.18
+      }
+     },
+     {
+      "values": {
+       "atk_scale_base": 1.13,
+       "cnt": 3.0,
+       "atk_scale_up": 1.18,
+       "damage_resistance": 0.15,
+       "taunt_level": 1.0,
+       "atk_scale": 0.18
+      }
+     }
+    ]
+   }
+  },
+  "char_423_blemsh": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 26.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 26.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 26.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ]
+  },
+  "char_4163_rosesa": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ],
+   "talents": {
+    "normal": [
+     {
+      "values": {
+       "atk": -0.05,
+       "heal_scale": 1.05
+      }
+     },
+     {
+      "values": {
+       "atk": -0.05,
+       "heal_scale": 1.05
+      }
+     },
+     {
+      "values": {
+       "atk": -0.05,
+       "heal_scale": 1.05
+      }
+     },
+     {
+      "values": {
+       "atk": -0.05,
+       "heal_scale": 1.05
+      }
+     },
+     {
+      "values": {
+       "atk": -0.05,
+       "heal_scale": 1.07
+      }
+     },
+     {
+      "values": {
+       "atk": -0.05,
+       "heal_scale": 1.07
+      }
+     }
+    ],
+    "golden": [
+     {
+      "values": {
+       "atk": -0.05,
+       "heal_scale": 1.15
+      }
+     },
+     {
+      "values": {
+       "atk": -0.05,
+       "heal_scale": 1.15
+      }
+     },
+     {
+      "values": {
+       "atk": -0.05,
+       "heal_scale": 1.15
+      }
+     },
+     {
+      "values": {
+       "atk": -0.05,
+       "heal_scale": 1.15
+      }
+     },
+     {
+      "values": {
+       "atk": -0.05,
+       "heal_scale": 1.17
+      }
+     },
+     {
+      "values": {
+       "atk": -0.05,
+       "heal_scale": 1.17
+      }
+     }
+    ]
+   }
+  },
+  "char_4072_ironmn": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 25.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 25.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 25.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ]
+  },
+  "char_616_pithst": {
+   "max": 0,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ]
+  },
+  "char_195_glassb": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 23.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 23.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 23.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ],
+   "talents": {
+    "normal": [
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     }
+    ],
+    "golden": [
+     {
+      "values": {
+       "def": -0.35,
+       "attack_speed": 18.0
+      }
+     },
+     {
+      "values": {
+       "def": -0.35,
+       "attack_speed": 18.0
+      }
+     },
+     {
+      "values": {
+       "def": -0.35,
+       "attack_speed": 18.0
+      }
+     },
+     {
+      "values": {
+       "def": -0.35,
+       "attack_speed": 18.0
+      }
+     },
+     {
+      "values": {
+       "def": -0.35,
+       "attack_speed": 21.0
+      }
+     },
+     {
+      "values": {
+       "def": -0.35,
+       "attack_speed": 21.0
+      }
+     }
+    ]
+   }
+  },
+  "char_4204_mantra": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 31.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 31.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 31.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ]
+  },
+  "char_4221_ju": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 34.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 34.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ],
+   "talents": {
+    "normal": [
+     {
+      "values": {
+       "move_speed": -0.8,
+       "sp": 1.0,
+       "interval": 10.0
+      }
+     },
+     {
+      "values": {
+       "move_speed": -0.8,
+       "sp": 1.0,
+       "interval": 10.0
+      }
+     },
+     {
+      "values": {
+       "move_speed": -0.8,
+       "sp": 1.0,
+       "interval": 10.0
+      }
+     },
+     {
+      "values": {
+       "move_speed": -0.8,
+       "sp": 1.0,
+       "interval": 10.0
+      }
+     },
+     {
+      "values": {
+       "move_speed": -0.8,
+       "sp": 1.0,
+       "interval": 10.0
+      }
+     },
+     {
+      "values": {
+       "move_speed": -0.8,
+       "sp": 1.0,
+       "interval": 10.0
+      }
+     }
+    ],
+    "golden": [
+     {
+      "values": {
+       "move_speed": -0.8,
+       "sp": 2.0,
+       "interval": 10.0
+      }
+     },
+     {
+      "values": {
+       "move_speed": -0.8,
+       "sp": 2.0,
+       "interval": 10.0
+      }
+     },
+     {
+      "values": {
+       "move_speed": -0.8,
+       "sp": 2.0,
+       "interval": 10.0
+      }
+     },
+     {
+      "values": {
+       "move_speed": -0.8,
+       "sp": 2.0,
+       "interval": 10.0
+      }
+     },
+     {
+      "values": {
+       "move_speed": -0.8,
+       "sp": 2.0,
+       "interval": 10.0
+      }
+     },
+     {
+      "values": {
+       "move_speed": -0.8,
+       "sp": 2.0,
+       "interval": 10.0
+      }
+     }
+    ]
+   }
+  },
+  "char_237_gravel": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 160.0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 160.0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 160.0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 160.0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ],
+   "talents": {
+    "normal": [
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     }
+    ],
+    "golden": [
+     {
+      "values": {
+       "cost": -1.0,
+       "def": 0.06,
+       "cond.cost": 10.0
+      }
+     },
+     {
+      "values": {
+       "cost": -1.0,
+       "def": 0.06,
+       "cond.cost": 10.0
+      }
+     },
+     {
+      "values": {
+       "cost": -1.0,
+       "def": 0.06,
+       "cond.cost": 10.0
+      }
+     },
+     {
+      "values": {
+       "cost": -1.0,
+       "def": 0.06,
+       "cond.cost": 10.0
+      }
+     },
+     {
+      "values": {
+       "cost": -1.0,
+       "def": 0.08,
+       "cond.cost": 10.0
+      }
+     },
+     {
+      "values": {
+       "cost": -1.0,
+       "def": 0.08,
+       "cond.cost": 10.0
+      }
+     }
+    ]
+   }
+  },
+  "char_332_archet": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 27.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 27.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 27.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ],
+   "talents": {
+    "normal": [
+     {
+      "values": {
+       "sp": 7.0,
+       "interval": 2.5
+      }
+     },
+     {
+      "values": {
+       "sp": 7.0,
+       "interval": 2.5
+      }
+     },
+     {
+      "values": {
+       "sp": 7.0,
+       "interval": 2.5
+      }
+     },
+     {
+      "values": {
+       "sp": 7.0,
+       "interval": 2.5
+      }
+     },
+     {
+      "values": {
+       "sp": 9.0,
+       "interval": 2.5
+      }
+     },
+     {
+      "values": {
+       "sp": 9.0,
+       "interval": 2.5
+      }
+     }
+    ],
+    "golden": [
+     {
+      "values": {
+       "sp": 7.0,
+       "interval": 2.5
+      }
+     },
+     {
+      "values": {
+       "sp": 7.0,
+       "interval": 2.5
+      }
+     },
+     {
+      "values": {
+       "sp": 7.0,
+       "interval": 2.5
+      }
+     },
+     {
+      "values": {
+       "sp": 7.0,
+       "interval": 2.5
+      }
+     },
+     {
+      "values": {
+       "sp": 9.0,
+       "interval": 2.5
+      }
+     },
+     {
+      "values": {
+       "sp": 9.0,
+       "interval": 2.5
+      }
+     }
+    ]
+   }
+  },
+  "char_1016_agoat2": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 23.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 23.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 23.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ]
+  },
+  "char_4226_veen": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ]
+  },
+  "char_1019_siege2": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 28.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 28.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 28.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ]
+  },
+  "char_249_mlyss": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 25.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 25.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 25.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ]
+  },
+  "char_484_robrta": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 35.0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 35.0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 35.0,
+     "res": 0,
+     "aspd": 0
+    }
+   ]
+  },
+  "char_1014_nearl2": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 35.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 35.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 35.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ]
+  },
+  "char_322_lmlee": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 30.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 30.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 30.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ]
+  },
+  "char_4013_kjera": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ]
+  },
+  "char_4054_malist": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ]
+  },
+  "char_127_estell": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 200.0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 200.0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 200.0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ],
+   "talents": {
+    "normal": [
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     }
+    ],
+    "golden": [
+     {
+      "values": {
+       "hp_ratio": 0.12
+      }
+     },
+     {
+      "values": {
+       "hp_ratio": 0.12
+      }
+     },
+     {
+      "values": {
+       "hp_ratio": 0.12
+      }
+     },
+     {
+      "values": {
+       "hp_ratio": 0.12
+      }
+     },
+     {
+      "values": {
+       "hp_ratio": 0.14
+      }
+     },
+     {
+      "values": {
+       "hp_ratio": 0.14
+      }
+     }
+    ]
+   }
+  },
+  "char_4009_irene": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 23.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 23.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 23.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ]
+  },
+  "char_180_amgoat": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 27.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 27.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 27.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ],
+   "talents": {
+    "normal": [
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     }
+    ],
+    "golden": [
+     {
+      "values": {
+       "atk": 0.14,
+       "sp_min": 7.0,
+       "sp_max": 16.0
+      }
+     },
+     {
+      "values": {
+       "atk": 0.14,
+       "sp_min": 7.0,
+       "sp_max": 16.0
+      }
+     },
+     {
+      "values": {
+       "atk": 0.14,
+       "sp_min": 10.0,
+       "sp_max": 20.0
+      }
+     },
+     {
+      "values": {
+       "atk": 0.14,
+       "sp_min": 10.0,
+       "sp_max": 20.0
+      }
+     },
+     {
+      "values": {
+       "atk": 0.14,
+       "sp_min": 10.0,
+       "sp_max": 20.0
+      }
+     },
+     {
+      "values": {
+       "atk": 0.16,
+       "sp_min": 10.0,
+       "sp_max": 20.0
+      }
+     }
+    ]
+   }
+  },
+  "char_1038_whitw2": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 25.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 25.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 25.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ],
+   "talents": {
+    "normal": [
+     {
+      "values": {
+       "interval": 20.0,
+       "scale": 1.1,
+       "attack@silence_duration": 2.0,
+       "sp": 5.0,
+       "attack_speed": 0.0,
+       "attack@cnt": 0.0
+      }
+     },
+     {
+      "values": {
+       "interval": 20.0,
+       "scale": 1.1,
+       "attack@silence_duration": 2.0,
+       "sp": 5.0,
+       "attack_speed": 0.0,
+       "attack@cnt": 0.0
+      }
+     },
+     {
+      "values": {
+       "interval": 20.0,
+       "scale": 1.1,
+       "attack@silence_duration": 2.0,
+       "sp": 6.0,
+       "attack_speed": 0.0,
+       "attack@cnt": 0.0
+      }
+     },
+     {
+      "values": {
+       "interval": 20.0,
+       "scale": 1.1,
+       "attack@silence_duration": 2.0,
+       "sp": 6.0,
+       "attack_speed": 0.0,
+       "attack@cnt": 0.0
+      }
+     },
+     {
+      "values": {
+       "interval": 20.0,
+       "scale": 1.1,
+       "attack@silence_duration": 2.0,
+       "sp": 6.0,
+       "attack_speed": 0.0,
+       "attack@cnt": 0.0
+      }
+     },
+     {
+      "values": {
+       "interval": 16.0,
+       "scale": 1.1,
+       "attack@silence_duration": 2.0,
+       "sp": 6.0,
+       "attack_speed": 0.0,
+       "attack@cnt": 0.0
+      }
+     }
+    ],
+    "golden": [
+     {
+      "values": {
+       "interval": 20.0,
+       "scale": 1.1,
+       "attack@silence_duration": 2.0,
+       "sp": 5.0,
+       "attack_speed": 0.0,
+       "attack@cnt": 0.0
+      }
+     },
+     {
+      "values": {
+       "interval": 20.0,
+       "scale": 1.1,
+       "attack@silence_duration": 2.0,
+       "sp": 5.0,
+       "attack_speed": 0.0,
+       "attack@cnt": 0.0
+      }
+     },
+     {
+      "values": {
+       "interval": 20.0,
+       "scale": 1.1,
+       "attack@silence_duration": 2.0,
+       "sp": 6.0,
+       "attack_speed": 0.0,
+       "attack@cnt": 0.0
+      }
+     },
+     {
+      "values": {
+       "interval": 20.0,
+       "scale": 1.1,
+       "attack@silence_duration": 2.0,
+       "sp": 6.0,
+       "attack_speed": 0.0,
+       "attack@cnt": 0.0
+      }
+     },
+     {
+      "values": {
+       "interval": 20.0,
+       "scale": 1.1,
+       "attack@silence_duration": 2.0,
+       "sp": 6.0,
+       "attack_speed": 0.0,
+       "attack@cnt": 0.0
+      }
+     },
+     {
+      "values": {
+       "interval": 16.0,
+       "scale": 1.1,
+       "attack@silence_duration": 2.0,
+       "sp": 6.0,
+       "attack_speed": 0.0,
+       "attack@cnt": 0.0
+      }
+     }
+    ]
+   }
+  },
+  "char_4139_papyrs": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ],
+   "talents": {
+    "normal": [
+     {
+      "values": {
+       "attack@scale": 0.05,
+       "attack@shield_duration": 8.0
+      }
+     },
+     {
+      "values": {
+       "attack@scale": 0.05,
+       "attack@shield_duration": 8.0
+      }
+     },
+     {
+      "values": {
+       "attack@scale": 0.05,
+       "attack@shield_duration": 8.0
+      }
+     },
+     {
+      "values": {
+       "attack@scale": 0.05,
+       "attack@shield_duration": 8.0
+      }
+     },
+     {
+      "values": {
+       "attack@scale": 0.07,
+       "attack@shield_duration": 8.0
+      }
+     },
+     {
+      "values": {
+       "attack@scale": 0.07,
+       "attack@shield_duration": 8.0
+      }
+     }
+    ],
+    "golden": [
+     {
+      "values": {
+       "attack@scale": 0.2,
+       "attack@shield_duration": 8.0
+      }
+     },
+     {
+      "values": {
+       "attack@scale": 0.2,
+       "attack@shield_duration": 8.0
+      }
+     },
+     {
+      "values": {
+       "attack@scale": 0.2,
+       "attack@shield_duration": 8.0
+      }
+     },
+     {
+      "values": {
+       "attack@scale": 0.2,
+       "attack@shield_duration": 8.0
+      }
+     },
+     {
+      "values": {
+       "attack@scale": 0.22,
+       "attack@shield_duration": 8.0
+      }
+     },
+     {
+      "values": {
+       "attack@scale": 0.22,
+       "attack@shield_duration": 8.0
+      }
+     }
+    ]
+   }
+  },
+  "char_129_bluep": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 24.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 24.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 24.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ],
+   "talents": {
+    "normal": [
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     }
+    ],
+    "golden": [
+     {
+      "values": {
+       "duration": 3.1,
+       "poison_damage": 75.0
+      }
+     },
+     {
+      "values": {
+       "duration": 3.1,
+       "poison_damage": 75.0
+      }
+     },
+     {
+      "values": {
+       "duration": 3.1,
+       "poison_damage": 75.0
+      }
+     },
+     {
+      "values": {
+       "duration": 3.1,
+       "poison_damage": 75.0
+      }
+     },
+     {
+      "values": {
+       "duration": 3.1,
+       "poison_damage": 85.0
+      }
+     },
+     {
+      "values": {
+       "duration": 3.1,
+       "poison_damage": 85.0
+      }
+     }
+    ]
+   }
+  },
+  "char_4193_lemuen": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 46.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 46.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 46.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ]
+  },
+  "char_4098_vvana": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 28.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 28.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 28.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ]
+  },
+  "char_150_snakek": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 27.0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 27.0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 27.0,
+     "res": 0,
+     "aspd": 0
+    }
+   ],
+   "talents": {
+    "normal": [
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     }
+    ],
+    "golden": [
+     {
+      "values": {
+       "def": 0.12
+      }
+     },
+     {
+      "values": {
+       "def": 0.12
+      }
+     },
+     {
+      "values": {
+       "def": 0.12
+      }
+     },
+     {
+      "values": {
+       "def": 0.12
+      }
+     },
+     {
+      "values": {
+       "def": 0.12
+      }
+     },
+     {
+      "values": {
+       "def": 0.12
+      }
+     }
+    ]
+   }
+  },
+  "char_4041_chnut": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 15.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 15.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 15.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ],
+   "talents": {
+    "normal": [
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     }
+    ],
+    "golden": [
+     {
+      "values": {
+       "ep_heal_scale": 1.2
+      }
+     },
+     {
+      "values": {
+       "ep_heal_scale": 1.2
+      }
+     },
+     {
+      "values": {
+       "ep_heal_scale": 1.2
+      }
+     },
+     {
+      "values": {
+       "ep_heal_scale": 1.2
+      }
+     },
+     {
+      "values": {
+       "ep_heal_scale": 1.23
+      }
+     },
+     {
+      "values": {
+       "ep_heal_scale": 1.23
+      }
+     }
+    ]
+   }
+  },
+  "char_199_yak": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 250.0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 250.0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 250.0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ],
+   "talents": {
+    "normal": [
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     }
+    ],
+    "golden": [
+     {
+      "values": {
+       "magic_resistance": 15.0
+      }
+     },
+     {
+      "values": {
+       "magic_resistance": 15.0
+      }
+     },
+     {
+      "values": {
+       "magic_resistance": 15.0
+      }
+     },
+     {
+      "values": {
+       "magic_resistance": 15.0
+      }
+     },
+     {
+      "values": {
+       "magic_resistance": 15.0
+      }
+     },
+     {
+      "values": {
+       "magic_resistance": 15.0
+      }
+     }
+    ]
+   }
+  },
+  "char_4037_demetr": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 24.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 24.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 24.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ]
+  },
+  "char_4088_hodrer": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 250.0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 45.0,
+     "hp": 250.0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 45.0,
+     "hp": 250.0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 45.0,
+     "hp": 250.0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ]
+  },
+  "char_188_helage": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 26.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 26.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 26.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ]
+  },
+  "char_4047_pianst": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ]
+  },
+  "char_430_fartth": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 40.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 40.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 40.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ]
+  },
+  "char_391_rosmon": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 32.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 32.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 32.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ]
+  },
+  "char_4133_logos": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 27.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 27.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 27.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ],
+   "talents": {
+    "normal": [
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     }
+    ],
+    "golden": [
+     {
+      "values": {
+       "prob": 0.4,
+       "atk_scale": 0.6,
+       "sluggish": 0.8,
+       "duration": 5.0,
+       "magic_resistance": -10.0,
+       "atk_addition": 150.0
+      }
+     },
+     {
+      "values": {
+       "prob": 0.4,
+       "atk_scale": 0.6,
+       "sluggish": 0.8,
+       "duration": 5.0,
+       "magic_resistance": -10.0,
+       "atk_addition": 150.0
+      }
+     },
+     {
+      "values": {
+       "prob": 0.4,
+       "atk_scale": 0.6,
+       "sluggish": 0.8,
+       "duration": 5.0,
+       "magic_resistance": -10.0,
+       "atk_addition": 165.0
+      }
+     },
+     {
+      "values": {
+       "prob": 0.4,
+       "atk_scale": 0.6,
+       "sluggish": 0.8,
+       "duration": 5.0,
+       "magic_resistance": -10.0,
+       "atk_addition": 165.0
+      }
+     },
+     {
+      "values": {
+       "prob": 0.4,
+       "atk_scale": 0.65,
+       "sluggish": 0.8,
+       "duration": 5.0,
+       "magic_resistance": -10.0,
+       "atk_addition": 165.0
+      }
+     },
+     {
+      "values": {
+       "prob": 0.4,
+       "atk_scale": 0.65,
+       "sluggish": 0.8,
+       "duration": 5.0,
+       "magic_resistance": -10.0,
+       "atk_addition": 165.0
+      }
+     }
+    ]
+   }
+  },
+  "char_4202_haruka": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 25.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 25.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 25.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ]
+  },
+  "char_1042_phatm2": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 23.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 23.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 23.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ]
+  },
+  "char_496_wildmn": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ],
+   "talents": {
+    "normal": [
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     }
+    ],
+    "golden": [
+     {
+      "values": {
+       "flag": 1.0,
+       "value": -1.0,
+       "max_stack_cnt": 5.0
+      }
+     },
+     {
+      "values": {
+       "flag": 1.0,
+       "value": -1.0,
+       "max_stack_cnt": 5.0
+      }
+     },
+     {
+      "values": {
+       "flag": 1.0,
+       "value": -1.0,
+       "max_stack_cnt": 5.0
+      }
+     },
+     {
+      "values": {
+       "flag": 1.0,
+       "value": -1.0,
+       "max_stack_cnt": 5.0
+      }
+     },
+     {
+      "values": {
+       "flag": 1.0,
+       "value": -1.0,
+       "max_stack_cnt": 5.0
+      }
+     },
+     {
+      "values": {
+       "flag": 1.0,
+       "value": -1.0,
+       "max_stack_cnt": 5.0
+      }
+     }
+    ]
+   }
+  },
+  "char_358_lisa": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 25.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 25.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 25.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ],
+   "talents": {
+    "normal": [
+     {
+      "values": {
+       "sp_recovery_per_sec": 0.4,
+       "damage_scale": 1.2,
+       "atk": 1.0
+      }
+     },
+     {
+      "values": {
+       "sp_recovery_per_sec": 0.4,
+       "damage_scale": 1.2,
+       "atk": 1.0
+      }
+     },
+     {
+      "values": {
+       "sp_recovery_per_sec": 0.4,
+       "damage_scale": 1.2,
+       "atk": 1.0
+      }
+     },
+     {
+      "values": {
+       "sp_recovery_per_sec": 0.4,
+       "damage_scale": 1.2,
+       "atk": 1.0
+      }
+     },
+     {
+      "values": {
+       "sp_recovery_per_sec": 0.4,
+       "damage_scale": 1.23,
+       "atk": 1.0
+      }
+     },
+     {
+      "values": {
+       "sp_recovery_per_sec": 0.4,
+       "damage_scale": 1.23,
+       "atk": 1.0
+      }
+     }
+    ],
+    "golden": [
+     {
+      "values": {
+       "sp_recovery_per_sec": 0.4,
+       "damage_scale": 1.2,
+       "atk": 1.0
+      }
+     },
+     {
+      "values": {
+       "sp_recovery_per_sec": 0.4,
+       "damage_scale": 1.2,
+       "atk": 1.0
+      }
+     },
+     {
+      "values": {
+       "sp_recovery_per_sec": 0.4,
+       "damage_scale": 1.2,
+       "atk": 1.0
+      }
+     },
+     {
+      "values": {
+       "sp_recovery_per_sec": 0.4,
+       "damage_scale": 1.2,
+       "atk": 1.0
+      }
+     },
+     {
+      "values": {
+       "sp_recovery_per_sec": 0.4,
+       "damage_scale": 1.23,
+       "atk": 1.0
+      }
+     },
+     {
+      "values": {
+       "sp_recovery_per_sec": 0.4,
+       "damage_scale": 1.23,
+       "atk": 1.0
+      }
+     }
+    ]
+   }
+  },
+  "char_333_sidero": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ],
+   "talents": {
+    "normal": [
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     }
+    ],
+    "golden": [
+     {
+      "values": {
+       "times": 7.0,
+       "attack_speed": 15.0,
+       "one_minus_status_resistance": -0.5
+      }
+     },
+     {
+      "values": {
+       "times": 7.0,
+       "attack_speed": 15.0,
+       "one_minus_status_resistance": -0.5
+      }
+     },
+     {
+      "values": {
+       "times": 7.0,
+       "attack_speed": 15.0,
+       "one_minus_status_resistance": -0.5
+      }
+     },
+     {
+      "values": {
+       "times": 7.0,
+       "attack_speed": 15.0,
+       "one_minus_status_resistance": -0.5
+      }
+     },
+     {
+      "values": {
+       "times": 5.0,
+       "attack_speed": 15.0,
+       "one_minus_status_resistance": -0.5
+      }
+     },
+     {
+      "values": {
+       "times": 5.0,
+       "attack_speed": 15.0,
+       "one_minus_status_resistance": -0.5
+      }
+     }
+    ]
+   }
+  },
+  "char_4116_blkkgt": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 23.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 23.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 23.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ]
+  },
+  "char_4151_tinman": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 8.0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 8.0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 8.0,
+     "aspd": 0
+    }
+   ],
+   "talents": {
+    "normal": [
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     }
+    ],
+    "golden": [
+     {
+      "values": {
+       "skill@damage_scale": 1.2
+      }
+     },
+     {
+      "values": {
+       "skill@damage_scale": 1.2
+      }
+     },
+     {
+      "values": {
+       "skill@damage_scale": 1.2
+      }
+     },
+     {
+      "values": {
+       "skill@damage_scale": 1.2
+      }
+     },
+     {
+      "values": {
+       "skill@damage_scale": 1.22
+      }
+     },
+     {
+      "values": {
+       "skill@damage_scale": 1.22
+      }
+     }
+    ]
+   }
+  },
+  "char_1037_amiya3": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 200.0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 200.0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 22.0,
+     "hp": 200.0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 22.0,
+     "hp": 200.0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 22.0,
+     "hp": 200.0,
+     "def": 0,
+     "res": 8.0,
+     "aspd": 0
+    }
+   ],
+   "talents": {
+    "normal": [
+     {
+      "values": {
+       "max_hp": 0.08,
+       "hp_recovery_per_sec_by_max_hp_ratio": 0.025
+      }
+     },
+     {
+      "values": {
+       "max_hp": 0.08,
+       "hp_recovery_per_sec_by_max_hp_ratio": 0.025
+      }
+     },
+     {
+      "values": {
+       "max_hp": 0.08,
+       "hp_recovery_per_sec_by_max_hp_ratio": 0.025
+      }
+     },
+     {
+      "values": {
+       "max_hp": 0.08,
+       "hp_recovery_per_sec_by_max_hp_ratio": 0.025
+      }
+     },
+     {
+      "values": {
+       "max_hp": 0.08,
+       "hp_recovery_per_sec_by_max_hp_ratio": 0.025
+      }
+     },
+     {
+      "values": {
+       "max_hp": 0.08,
+       "hp_recovery_per_sec_by_max_hp_ratio": 0.025
+      }
+     }
+    ],
+    "golden": [
+     {
+      "values": {
+       "max_hp": 0.08,
+       "hp_recovery_per_sec_by_max_hp_ratio": 0.025
+      }
+     },
+     {
+      "values": {
+       "max_hp": 0.08,
+       "hp_recovery_per_sec_by_max_hp_ratio": 0.025
+      }
+     },
+     {
+      "values": {
+       "max_hp": 0.08,
+       "hp_recovery_per_sec_by_max_hp_ratio": 0.025
+      }
+     },
+     {
+      "values": {
+       "max_hp": 0.08,
+       "hp_recovery_per_sec_by_max_hp_ratio": 0.025
+      }
+     },
+     {
+      "values": {
+       "max_hp": 0.08,
+       "hp_recovery_per_sec_by_max_hp_ratio": 0.025
+      }
+     },
+     {
+      "values": {
+       "max_hp": 0.08,
+       "hp_recovery_per_sec_by_max_hp_ratio": 0.025
+      }
+     }
+    ]
+   }
+  },
+  "char_002_amiya": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 200.0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 200.0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 30.0,
+     "hp": 200.0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 30.0,
+     "hp": 200.0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 30.0,
+     "hp": 200.0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ]
+  },
+  "char_219_meteo": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 35.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 35.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 35.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ],
+   "talents": {
+    "normal": [
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     }
+    ],
+    "golden": [
+     {
+      "values": {
+       "atk": 0.6,
+       "prob": 0.3
+      }
+     },
+     {
+      "values": {
+       "atk": 0.6,
+       "prob": 0.3
+      }
+     },
+     {
+      "values": {
+       "atk": 0.6,
+       "prob": 0.3
+      }
+     },
+     {
+      "values": {
+       "atk": 0.6,
+       "prob": 0.3
+      }
+     },
+     {
+      "values": {
+       "atk": 0.6,
+       "prob": 0.3
+      }
+     },
+     {
+      "values": {
+       "atk": 0.6,
+       "prob": 0.3
+      }
+     }
+    ]
+   }
+  },
+  "char_4010_etlchi": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 30.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 30.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 30.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ]
+  },
+  "char_4211_snhunt": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 32.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 32.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 32.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ],
+   "talents": {
+    "normal": [
+     {
+      "values": {
+       "atk_scale": 1.5,
+       "cold": 2.0
+      }
+     },
+     {
+      "values": {
+       "atk_scale": 1.5,
+       "cold": 2.0
+      }
+     },
+     {
+      "values": {
+       "atk_scale": 1.5,
+       "cold": 2.0
+      }
+     },
+     {
+      "values": {
+       "atk_scale": 1.5,
+       "cold": 2.0
+      }
+     },
+     {
+      "values": {
+       "atk_scale": 1.55,
+       "cold": 2.0
+      }
+     },
+     {
+      "values": {
+       "atk_scale": 1.55,
+       "cold": 2.0
+      }
+     }
+    ],
+    "golden": [
+     {
+      "values": {
+       "atk_scale": 1.8,
+       "cold": 3.0
+      }
+     },
+     {
+      "values": {
+       "atk_scale": 1.8,
+       "cold": 3.0
+      }
+     },
+     {
+      "values": {
+       "atk_scale": 1.8,
+       "cold": 3.0
+      }
+     },
+     {
+      "values": {
+       "atk_scale": 1.8,
+       "cold": 3.0
+      }
+     },
+     {
+      "values": {
+       "atk_scale": 1.85,
+       "cold": 3.0
+      }
+     },
+     {
+      "values": {
+       "atk_scale": 1.85,
+       "cold": 3.0
+      }
+     }
+    ]
+   }
+  },
+  "char_4027_heyak": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 27.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 27.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 27.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ]
+  },
+  "char_193_frostl": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 8.0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 8.0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 8.0
+    }
+   ],
+   "talents": {
+    "normal": [
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     },
+     {
+      "values": {}
+     }
+    ],
+    "golden": [
+     {
+      "values": {
+       "base_attack_time": 0.15
+      }
+     },
+     {
+      "values": {
+       "base_attack_time": 0.15
+      }
+     },
+     {
+      "values": {
+       "base_attack_time": 0.15
+      }
+     },
+     {
+      "values": {
+       "base_attack_time": 0.15
+      }
+     },
+     {
+      "values": {
+       "base_attack_time": 0.15
+      }
+     },
+     {
+      "values": {
+       "base_attack_time": 0.15
+      }
+     }
+    ]
+   }
+  },
+  "char_488_buildr": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 24.0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 24.0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 24.0,
+     "res": 0,
+     "aspd": 0
+    }
+   ]
+  },
+  "char_600_cpione": {
+   "max": 0,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ]
+  },
+  "char_601_cguard": {
+   "max": 0,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ]
+  },
+  "char_617_sharp2": {
+   "max": 0,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ]
+  },
+  "char_4016_kazema": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 27.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 27.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 27.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ]
+  },
+  "char_4222_taraxa": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 20.0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 20.0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 20.0,
+     "res": 0,
+     "aspd": 0
+    }
+   ]
+  },
+  "char_4134_cetsyr": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ],
+   "talents": {
+    "normal": [
+     {
+      "values": {
+       "cnt": 3.0,
+       "range_radius": 1.15,
+       "cooldown": 6.0,
+       "dynamic_spd": 30.0,
+       "talent_duration": 6.0,
+       "attack@trait_mul": 1.2
+      }
+     },
+     {
+      "values": {
+       "cnt": 3.0,
+       "range_radius": 1.15,
+       "cooldown": 6.0,
+       "dynamic_spd": 30.0,
+       "talent_duration": 6.0,
+       "attack@trait_mul": 1.2
+      }
+     },
+     {
+      "values": {
+       "cnt": 3.0,
+       "range_radius": 1.15,
+       "cooldown": 6.0,
+       "dynamic_spd": 30.0,
+       "talent_duration": 6.0,
+       "attack@trait_mul": 1.2
+      }
+     },
+     {
+      "values": {
+       "cnt": 3.0,
+       "range_radius": 1.15,
+       "cooldown": 6.0,
+       "dynamic_spd": 30.0,
+       "talent_duration": 6.0,
+       "attack@trait_mul": 1.2
+      }
+     },
+     {
+      "values": {
+       "cnt": 3.0,
+       "range_radius": 1.15,
+       "cooldown": 6.0,
+       "dynamic_spd": 30.0,
+       "talent_duration": 6.0,
+       "attack@trait_mul": 1.2
+      }
+     },
+     {
+      "values": {
+       "cnt": 3.0,
+       "range_radius": 1.15,
+       "cooldown": 6.0,
+       "dynamic_spd": 30.0,
+       "talent_duration": 6.0,
+       "attack@trait_mul": 1.2
+      }
+     }
+    ],
+    "golden": [
+     {
+      "values": {
+       "cnt": 3.0,
+       "range_radius": 1.15,
+       "cooldown": 6.0,
+       "dynamic_spd": 30.0,
+       "talent_duration": 6.0,
+       "attack@trait_mul": 1.5,
+       "damage_resistance": 0.1
+      }
+     },
+     {
+      "values": {
+       "cnt": 3.0,
+       "range_radius": 1.15,
+       "cooldown": 6.0,
+       "dynamic_spd": 30.0,
+       "talent_duration": 6.0,
+       "attack@trait_mul": 1.5,
+       "damage_resistance": 0.1
+      }
+     },
+     {
+      "values": {
+       "cnt": 3.0,
+       "range_radius": 1.15,
+       "cooldown": 6.0,
+       "dynamic_spd": 30.0,
+       "talent_duration": 6.0,
+       "attack@trait_mul": 1.5,
+       "damage_resistance": 0.1
+      }
+     },
+     {
+      "values": {
+       "cnt": 3.0,
+       "range_radius": 1.15,
+       "cooldown": 6.0,
+       "dynamic_spd": 30.0,
+       "talent_duration": 6.0,
+       "attack@trait_mul": 1.5,
+       "damage_resistance": 0.1
+      }
+     },
+     {
+      "values": {
+       "cnt": 3.0,
+       "range_radius": 1.15,
+       "cooldown": 6.0,
+       "dynamic_spd": 30.0,
+       "talent_duration": 6.0,
+       "attack@trait_mul": 1.5,
+       "damage_resistance": 0.15
+      }
+     },
+     {
+      "values": {
+       "cnt": 3.0,
+       "range_radius": 1.15,
+       "cooldown": 6.0,
+       "dynamic_spd": 30.0,
+       "talent_duration": 6.0,
+       "attack@trait_mul": 1.5,
+       "damage_resistance": 0.15
+      }
+     }
+    ]
+   }
+  },
+  "char_4055_bgsnow": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 30.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 30.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 30.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ]
+  },
+  "char_2025_shu": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 200.0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 25.0,
+     "hp": 200.0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 25.0,
+     "hp": 200.0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 25.0,
+     "hp": 200.0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ]
+  },
+  "char_4046_ebnhlz": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 52.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 52.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 52.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ]
+  },
+  "char_1050_chen3": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 28.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 28.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 28.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ],
+   "talents": {
+    "normal": [
+     {
+      "values": {
+       "atk": 0.13,
+       "attack_speed": 13.0,
+       "stack_time": 7.0,
+       "heal_atk_scale_min": 30.0,
+       "heal_atk_scale_max": 161.0
+      }
+     },
+     {
+      "values": {
+       "atk": 0.13,
+       "attack_speed": 13.0,
+       "stack_time": 7.0,
+       "heal_atk_scale_min": 30.0,
+       "heal_atk_scale_max": 161.0
+      }
+     },
+     {
+      "values": {
+       "atk": 0.13,
+       "attack_speed": 13.0,
+       "stack_time": 7.0,
+       "heal_atk_scale_min": 35.0,
+       "heal_atk_scale_max": 166.0
+      }
+     },
+     {
+      "values": {
+       "atk": 0.13,
+       "attack_speed": 13.0,
+       "stack_time": 7.0,
+       "heal_atk_scale_min": 35.0,
+       "heal_atk_scale_max": 166.0
+      }
+     },
+     {
+      "values": {
+       "atk": 0.16,
+       "attack_speed": 16.0,
+       "stack_time": 7.0,
+       "heal_atk_scale_min": 35.0,
+       "heal_atk_scale_max": 166.0
+      }
+     },
+     {
+      "values": {
+       "atk": 0.16,
+       "attack_speed": 16.0,
+       "stack_time": 7.0,
+       "heal_atk_scale_min": 35.0,
+       "heal_atk_scale_max": 166.0
+      }
+     }
+    ],
+    "golden": [
+     {
+      "values": {
+       "atk": 0.13,
+       "attack_speed": 13.0,
+       "stack_time": 7.0,
+       "heal_atk_scale_min": 30.0,
+       "heal_atk_scale_max": 161.0
+      }
+     },
+     {
+      "values": {
+       "atk": 0.13,
+       "attack_speed": 13.0,
+       "stack_time": 7.0,
+       "heal_atk_scale_min": 30.0,
+       "heal_atk_scale_max": 161.0
+      }
+     },
+     {
+      "values": {
+       "atk": 0.13,
+       "attack_speed": 13.0,
+       "stack_time": 7.0,
+       "heal_atk_scale_min": 35.0,
+       "heal_atk_scale_max": 166.0
+      }
+     },
+     {
+      "values": {
+       "atk": 0.13,
+       "attack_speed": 13.0,
+       "stack_time": 7.0,
+       "heal_atk_scale_min": 35.0,
+       "heal_atk_scale_max": 166.0
+      }
+     },
+     {
+      "values": {
+       "atk": 0.16,
+       "attack_speed": 16.0,
+       "stack_time": 7.0,
+       "heal_atk_scale_min": 35.0,
+       "heal_atk_scale_max": 166.0
+      }
+     },
+     {
+      "values": {
+       "atk": 0.16,
+       "attack_speed": 16.0,
+       "stack_time": 7.0,
+       "heal_atk_scale_min": 35.0,
+       "heal_atk_scale_max": 166.0
+      }
+     }
+    ]
+   }
+  },
+  "char_4182_oblvns": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 26.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 26.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 26.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ],
+   "talents": {
+    "normal": [
+     {
+      "values": {
+       "delay": 1.0,
+       "def_penetrate_ratio": 0.03,
+       "magic_resist_penetrate_ratio": 0.02,
+       "attack@angle": 20.0,
+       "max_cnt": 10.0,
+       "enable": 1.0,
+       "attack_speed": 12.0,
+       "cnt": 3.0
+      }
+     },
+     {
+      "values": {
+       "delay": 1.0,
+       "def_penetrate_ratio": 0.03,
+       "magic_resist_penetrate_ratio": 0.02,
+       "attack@angle": 20.0,
+       "max_cnt": 10.0,
+       "enable": 1.0,
+       "attack_speed": 12.0,
+       "cnt": 3.0
+      }
+     },
+     {
+      "values": {
+       "delay": 1.0,
+       "def_penetrate_ratio": 0.03,
+       "magic_resist_penetrate_ratio": 0.02,
+       "attack@angle": 20.0,
+       "max_cnt": 10.0,
+       "enable": 1.0,
+       "attack_speed": 12.0,
+       "cnt": 3.0
+      }
+     },
+     {
+      "values": {
+       "delay": 1.0,
+       "def_penetrate_ratio": 0.03,
+       "magic_resist_penetrate_ratio": 0.02,
+       "attack@angle": 20.0,
+       "max_cnt": 10.0,
+       "enable": 1.0,
+       "attack_speed": 12.0,
+       "cnt": 3.0
+      }
+     },
+     {
+      "values": {
+       "delay": 1.0,
+       "def_penetrate_ratio": 0.03,
+       "magic_resist_penetrate_ratio": 0.02,
+       "attack@angle": 20.0,
+       "max_cnt": 10.0,
+       "enable": 1.0,
+       "attack_speed": 16.0,
+       "cnt": 3.0
+      }
+     },
+     {
+      "values": {
+       "delay": 1.0,
+       "def_penetrate_ratio": 0.03,
+       "magic_resist_penetrate_ratio": 0.02,
+       "attack@angle": 20.0,
+       "max_cnt": 10.0,
+       "enable": 1.0,
+       "attack_speed": 16.0,
+       "cnt": 3.0
+      }
+     }
+    ],
+    "golden": [
+     {
+      "values": {
+       "delay": 1.0,
+       "def_penetrate_ratio": 0.03,
+       "magic_resist_penetrate_ratio": 0.02,
+       "attack@angle": 20.0,
+       "max_cnt": 10.0,
+       "enable": 1.0,
+       "attack_speed": 12.0,
+       "cnt": 3.0
+      }
+     },
+     {
+      "values": {
+       "delay": 1.0,
+       "def_penetrate_ratio": 0.03,
+       "magic_resist_penetrate_ratio": 0.02,
+       "attack@angle": 20.0,
+       "max_cnt": 10.0,
+       "enable": 1.0,
+       "attack_speed": 12.0,
+       "cnt": 3.0
+      }
+     },
+     {
+      "values": {
+       "delay": 1.0,
+       "def_penetrate_ratio": 0.03,
+       "magic_resist_penetrate_ratio": 0.02,
+       "attack@angle": 20.0,
+       "max_cnt": 10.0,
+       "enable": 1.0,
+       "attack_speed": 12.0,
+       "cnt": 3.0
+      }
+     },
+     {
+      "values": {
+       "delay": 1.0,
+       "def_penetrate_ratio": 0.03,
+       "magic_resist_penetrate_ratio": 0.02,
+       "attack@angle": 20.0,
+       "max_cnt": 10.0,
+       "enable": 1.0,
+       "attack_speed": 12.0,
+       "cnt": 3.0
+      }
+     },
+     {
+      "values": {
+       "delay": 1.0,
+       "def_penetrate_ratio": 0.03,
+       "magic_resist_penetrate_ratio": 0.02,
+       "attack@angle": 20.0,
+       "max_cnt": 10.0,
+       "enable": 1.0,
+       "attack_speed": 16.0,
+       "cnt": 3.0
+      }
+     },
+     {
+      "values": {
+       "delay": 1.0,
+       "def_penetrate_ratio": 0.03,
+       "magic_resist_penetrate_ratio": 0.02,
+       "attack@angle": 20.0,
+       "max_cnt": 10.0,
+       "enable": 1.0,
+       "attack_speed": 16.0,
+       "cnt": 3.0
+      }
+     }
+    ]
+   }
+  },
+  "char_1035_wisdel": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 32.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 32.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 32.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ],
+   "talents": {
+    "normal": [
+     {
+      "values": {
+       "attack@main_atk_scale": 1.15,
+       "attack@prob": 0.15,
+       "attack@bomb_atk_scale": 1.5,
+       "attack@stun": 1.0,
+       "attack@range_radius": 1.1
+      }
+     },
+     {
+      "values": {
+       "attack@main_atk_scale": 1.15,
+       "attack@prob": 0.15,
+       "attack@bomb_atk_scale": 1.5,
+       "attack@stun": 1.0,
+       "attack@range_radius": 1.1
+      }
+     },
+     {
+      "values": {
+       "attack@main_atk_scale": 1.15,
+       "attack@prob": 0.15,
+       "attack@bomb_atk_scale": 1.5,
+       "attack@stun": 1.0,
+       "attack@range_radius": 1.1
+      }
+     },
+     {
+      "values": {
+       "attack@main_atk_scale": 1.15,
+       "attack@prob": 0.15,
+       "attack@bomb_atk_scale": 1.5,
+       "attack@stun": 1.0,
+       "attack@range_radius": 1.1
+      }
+     },
+     {
+      "values": {
+       "attack@main_atk_scale": 1.15,
+       "attack@prob": 0.15,
+       "attack@bomb_atk_scale": 1.6,
+       "attack@stun": 1.0,
+       "attack@range_radius": 1.1
+      }
+     },
+     {
+      "values": {
+       "attack@main_atk_scale": 1.15,
+       "attack@prob": 0.15,
+       "attack@bomb_atk_scale": 1.6,
+       "attack@stun": 1.0,
+       "attack@range_radius": 1.1
+      }
+     }
+    ],
+    "golden": [
+     {
+      "values": {
+       "attack@main_atk_scale": 1.15,
+       "attack@prob": 0.15,
+       "attack@bomb_atk_scale": 1.5,
+       "attack@stun": 1.0,
+       "attack@range_radius": 1.1
+      }
+     },
+     {
+      "values": {
+       "attack@main_atk_scale": 1.15,
+       "attack@prob": 0.15,
+       "attack@bomb_atk_scale": 1.5,
+       "attack@stun": 1.0,
+       "attack@range_radius": 1.1
+      }
+     },
+     {
+      "values": {
+       "attack@main_atk_scale": 1.15,
+       "attack@prob": 0.15,
+       "attack@bomb_atk_scale": 1.5,
+       "attack@stun": 1.0,
+       "attack@range_radius": 1.1
+      }
+     },
+     {
+      "values": {
+       "attack@main_atk_scale": 1.15,
+       "attack@prob": 0.15,
+       "attack@bomb_atk_scale": 1.5,
+       "attack@stun": 1.0,
+       "attack@range_radius": 1.1
+      }
+     },
+     {
+      "values": {
+       "attack@main_atk_scale": 1.15,
+       "attack@prob": 0.15,
+       "attack@bomb_atk_scale": 1.6,
+       "attack@stun": 1.0,
+       "attack@range_radius": 1.1
+      }
+     },
+     {
+      "values": {
+       "attack@main_atk_scale": 1.15,
+       "attack@prob": 0.15,
+       "attack@bomb_atk_scale": 1.6,
+       "attack@stun": 1.0,
+       "attack@range_radius": 1.1
+      }
+     }
+    ]
+   }
+  },
+  "char_4169_caledo": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 25.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 25.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 25.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ]
+  },
+  "char_4078_bdhkgt": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ]
+  },
+  "char_308_swire": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 26.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 26.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 26.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ]
+  },
+  "char_4152_morphs": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 27.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 27.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 27.0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ],
+   "talents": {
+    "normal": [
+     {
+      "values": {
+       "max_token_cnt": 4.0,
+       "block_cnt": 1.0,
+       "spawn_prob": 0.6,
+       "spawn_prob_morphs": 1.0,
+       "damage_scale": 0.1,
+       "pen_per_stack": 0.8,
+       "morphs_t_2[penetrate].max_stack_cnt": 15.0,
+       "range_radius": 1.5,
+       "damage_duration": 0.5,
+       "interval": 0.1
+      }
+     },
+     {
+      "values": {
+       "max_token_cnt": 4.0,
+       "block_cnt": 1.0,
+       "spawn_prob": 0.6,
+       "spawn_prob_morphs": 1.0,
+       "damage_scale": 0.1,
+       "pen_per_stack": 0.8,
+       "morphs_t_2[penetrate].max_stack_cnt": 15.0,
+       "range_radius": 1.5,
+       "damage_duration": 0.5,
+       "interval": 0.1
+      }
+     },
+     {
+      "values": {
+       "max_token_cnt": 4.0,
+       "block_cnt": 1.0,
+       "spawn_prob": 0.68,
+       "spawn_prob_morphs": 1.0,
+       "damage_scale": 0.1,
+       "pen_per_stack": 0.8,
+       "morphs_t_2[penetrate].max_stack_cnt": 15.0,
+       "range_radius": 1.5,
+       "damage_duration": 0.5,
+       "interval": 0.1
+      }
+     },
+     {
+      "values": {
+       "max_token_cnt": 4.0,
+       "block_cnt": 1.0,
+       "spawn_prob": 0.68,
+       "spawn_prob_morphs": 1.0,
+       "damage_scale": 0.1,
+       "pen_per_stack": 0.8,
+       "morphs_t_2[penetrate].max_stack_cnt": 15.0,
+       "range_radius": 1.5,
+       "damage_duration": 0.5,
+       "interval": 0.1
+      }
+     },
+     {
+      "values": {
+       "max_token_cnt": 4.0,
+       "block_cnt": 1.0,
+       "spawn_prob": 0.68,
+       "spawn_prob_morphs": 1.0,
+       "damage_scale": 0.14,
+       "pen_per_stack": 1.0,
+       "morphs_t_2[penetrate].max_stack_cnt": 18.0,
+       "range_radius": 1.5,
+       "damage_duration": 0.5,
+       "interval": 0.1
+      }
+     },
+     {
+      "values": {
+       "max_token_cnt": 4.0,
+       "block_cnt": 1.0,
+       "spawn_prob": 0.68,
+       "spawn_prob_morphs": 1.0,
+       "damage_scale": 0.14,
+       "pen_per_stack": 1.0,
+       "morphs_t_2[penetrate].max_stack_cnt": 18.0,
+       "range_radius": 1.5,
+       "damage_duration": 0.5,
+       "interval": 0.1
+      }
+     }
+    ],
+    "golden": [
+     {
+      "values": {
+       "max_token_cnt": 4.0,
+       "block_cnt": 1.0,
+       "spawn_prob": 0.6,
+       "spawn_prob_morphs": 1.0,
+       "damage_scale": 0.1,
+       "pen_per_stack": 0.8,
+       "morphs_t_2[penetrate].max_stack_cnt": 15.0,
+       "range_radius": 1.5,
+       "damage_duration": 0.5,
+       "interval": 0.1
+      }
+     },
+     {
+      "values": {
+       "max_token_cnt": 4.0,
+       "block_cnt": 1.0,
+       "spawn_prob": 0.6,
+       "spawn_prob_morphs": 1.0,
+       "damage_scale": 0.1,
+       "pen_per_stack": 0.8,
+       "morphs_t_2[penetrate].max_stack_cnt": 15.0,
+       "range_radius": 1.5,
+       "damage_duration": 0.5,
+       "interval": 0.1
+      }
+     },
+     {
+      "values": {
+       "max_token_cnt": 4.0,
+       "block_cnt": 1.0,
+       "spawn_prob": 0.68,
+       "spawn_prob_morphs": 1.0,
+       "damage_scale": 0.1,
+       "pen_per_stack": 0.8,
+       "morphs_t_2[penetrate].max_stack_cnt": 15.0,
+       "range_radius": 1.5,
+       "damage_duration": 0.5,
+       "interval": 0.1
+      }
+     },
+     {
+      "values": {
+       "max_token_cnt": 4.0,
+       "block_cnt": 1.0,
+       "spawn_prob": 0.68,
+       "spawn_prob_morphs": 1.0,
+       "damage_scale": 0.1,
+       "pen_per_stack": 0.8,
+       "morphs_t_2[penetrate].max_stack_cnt": 15.0,
+       "range_radius": 1.5,
+       "damage_duration": 0.5,
+       "interval": 0.1
+      }
+     },
+     {
+      "values": {
+       "max_token_cnt": 4.0,
+       "block_cnt": 1.0,
+       "spawn_prob": 0.68,
+       "spawn_prob_morphs": 1.0,
+       "damage_scale": 0.14,
+       "pen_per_stack": 1.0,
+       "morphs_t_2[penetrate].max_stack_cnt": 18.0,
+       "range_radius": 1.5,
+       "damage_duration": 0.5,
+       "interval": 0.1
+      }
+     },
+     {
+      "values": {
+       "max_token_cnt": 4.0,
+       "block_cnt": 1.0,
+       "spawn_prob": 0.68,
+       "spawn_prob_morphs": 1.0,
+       "damage_scale": 0.14,
+       "pen_per_stack": 1.0,
+       "morphs_t_2[penetrate].max_stack_cnt": 18.0,
+       "range_radius": 1.5,
+       "damage_duration": 0.5,
+       "interval": 0.1
+      }
+     }
+    ]
+   }
+  }
+ }
+}

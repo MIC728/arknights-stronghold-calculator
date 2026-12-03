@@ -1,0 +1,2920 @@
+{
+ "season": "规程·序列Ⅰ",
+ "roster_source": "https://m.prts.wiki/w/%E5%8D%AB%E6%88%8D%E5%8D%8F%E8%AE%AE%C2%B7%E8%A7%84%E7%A8%8B/PRTS%E7%9B%9F%E7%BA%A6%E8%AE%B0%E5%BD%95",
+ "character_source": "https://raw.githubusercontent.com/Kengxxiao/ArknightsGameData/master/zh_CN/gamedata/excel/character_table.json",
+ "operators": [
+  {
+   "id": "char_610_acfend",
+   "name": "Mechanist",
+   "aliases": [
+    "Mechanist(卫戍协议)"
+   ],
+   "wiki_title": "Mechanist(卫戍协议)",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/prts_e33015256373daf2_base.png",
+     "source": "https://media.prts.wiki/c/ca/%E5%A4%B4%E5%83%8F_Mechanist%28%E5%8D%AB%E6%88%8D%E5%8D%8F%E8%AE%AE%29.png?v=g4esvoodw0agszi73nhv8iwyrkvcmb7"
+    }
+   ]
+  },
+  {
+   "id": "char_615_acspec",
+   "name": "Misery",
+   "aliases": [
+    "Misery(卫戍协议)"
+   ],
+   "wiki_title": "Misery(卫戍协议)",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/prts_602add322fb2c91c_base.png",
+     "source": "https://media.prts.wiki/e/ea/%E5%A4%B4%E5%83%8F_Misery%28%E5%8D%AB%E6%88%8D%E5%8D%8F%E8%AE%AE%29.png?v=m7ynwrwodruv9jbkyiewvsw8zt0x1uo"
+    }
+   ]
+  },
+  {
+   "id": "char_4198_christ",
+   "name": "Miss.Christine",
+   "aliases": [],
+   "wiki_title": "Miss.Christine",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_4198_christ_base.png",
+     "source": "https://media.prts.wiki/1/10/%E5%A4%B4%E5%83%8F_Miss.Christine.png?v=rwt3o4ftfdo8lsd9c0zgbxst7qbh6ex"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_4198_christ_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_4198_christ_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_4179_monstr",
+   "name": "Mon3tr",
+   "aliases": [],
+   "wiki_title": "Mon3tr",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_4179_monstr_base.png",
+     "source": "https://media.prts.wiki/2/2a/%E5%A4%B4%E5%83%8F_Mon3tr.png?v=hsy28wsqoxz5gtj0t3jzkeijnqvd3oy"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_4179_monstr_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_4179_monstr_2.png"
+    }
+   ]
+  },
+  {
+   "id": "prts_6cb24559e13fa474",
+   "name": "Pith",
+   "aliases": [
+    "Pith(卫戍协议)"
+   ],
+   "wiki_title": "Pith(卫戍协议)",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/prts_6cb24559e13fa474_base.png",
+     "source": "https://media.prts.wiki/7/76/%E5%A4%B4%E5%83%8F_Pith%28%E5%8D%AB%E6%88%8D%E5%8D%8F%E8%AE%AE%29.png?v=g0a4007v2z96xr43eko8oj6qb8miyxj"
+    }
+   ]
+  },
+  {
+   "id": "char_614_acsupo",
+   "name": "Raidian",
+   "aliases": [
+    "Raidian(卫戍协议)"
+   ],
+   "wiki_title": "Raidian(卫戍协议)",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/prts_97fec6632a0bf1af_base.png",
+     "source": "https://media.prts.wiki/7/75/%E5%A4%B4%E5%83%8F_Raidian%28%E5%8D%AB%E6%88%8D%E5%8D%8F%E8%AE%AE%29.png?v=pez5l79gy9w6p06uzk8s2yb1hiqp039"
+    }
+   ]
+  },
+  {
+   "id": "prts_6405ac63de23392a",
+   "name": "Sharp",
+   "aliases": [
+    "Sharp(卫戍协议)"
+   ],
+   "wiki_title": "Sharp(卫戍协议)",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/prts_6405ac63de23392a_base.png",
+     "source": "https://media.prts.wiki/5/59/%E5%A4%B4%E5%83%8F_Sharp%28%E5%8D%AB%E6%88%8D%E5%8D%8F%E8%AE%AE%29.png?v=clhsxd8os10ls701jwgojgtzstn1yvg"
+    }
+   ]
+  },
+  {
+   "id": "prts_aca02aef17bea08e",
+   "name": "Stormeye",
+   "aliases": [
+    "Stormeye(卫戍协议)"
+   ],
+   "wiki_title": "Stormeye(卫戍协议)",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/prts_aca02aef17bea08e_base.png",
+     "source": "https://media.prts.wiki/0/03/%E5%A4%B4%E5%83%8F_Stormeye%28%E5%8D%AB%E6%88%8D%E5%8D%8F%E8%AE%AE%29.png?v=ckph6dfo4tijuuh8ufh4dvztmzu5hcm"
+    }
+   ]
+  },
+  {
+   "id": "prts_f89b28d55cfa26b8",
+   "name": "Touch",
+   "aliases": [
+    "Touch(卫戍协议)"
+   ],
+   "wiki_title": "Touch(卫戍协议)",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/prts_f89b28d55cfa26b8_base.png",
+     "source": "https://media.prts.wiki/d/d4/%E5%A4%B4%E5%83%8F_Touch%28%E5%8D%AB%E6%88%8D%E5%8D%8F%E8%AE%AE%29.png?v=61emc9ya1hxd2asskey9vk6buid1v2q"
+    }
+   ]
+  },
+  {
+   "id": "char_113_cqbw",
+   "name": "W",
+   "aliases": [],
+   "wiki_title": "W",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_113_cqbw_base.png",
+     "source": "https://media.prts.wiki/d/d6/%E5%A4%B4%E5%83%8F_W.png?v=1pejgrnwpioapuod7nlh84k6uhdafwd"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_113_cqbw_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_113_cqbw_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_618_acrbot",
+   "name": "“暴躁铁皮”",
+   "aliases": [],
+   "wiki_title": "“暴躁铁皮”",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_618_acrbot_base.png",
+     "source": "https://media.prts.wiki/c/cf/%E5%A4%B4%E5%83%8F_%E2%80%9C%E6%9A%B4%E8%BA%81%E9%93%81%E7%9A%AE%E2%80%9D.png?v=mytdhtij4g6i965lyjfjjid7046dohb"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_618_acrbot_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_618_acrbot_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_4224_turdus",
+   "name": "乌啾",
+   "aliases": [],
+   "wiki_title": "乌啾",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_4224_turdus_base.png",
+     "source": "https://media.prts.wiki/5/55/%E5%A4%B4%E5%83%8F_%E4%B9%8C%E5%95%BE.png?v=7eczhlmlbz0q9osfk9d6vxzuxvf3k0n"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_4224_turdus_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_4224_turdus_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_4145_ulpia",
+   "name": "乌尔比安",
+   "aliases": [],
+   "wiki_title": "乌尔比安",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_4145_ulpia_base.png",
+     "source": "https://media.prts.wiki/3/33/%E5%A4%B4%E5%83%8F_%E4%B9%8C%E5%B0%94%E6%AF%94%E5%AE%89.png?v=erkdb9iq6ce7e44nsl5g670mto2a5ex"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_4145_ulpia_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_4145_ulpia_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_4165_ctrail",
+   "name": "云迹",
+   "aliases": [],
+   "wiki_title": "云迹",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_4165_ctrail_base.png",
+     "source": "https://media.prts.wiki/6/67/%E5%A4%B4%E5%83%8F_%E4%BA%91%E8%BF%B9.png?v=ijh395775g4gplnbynswv0ioucep1bf"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_4165_ctrail_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_4165_ctrail_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_4082_qiubai",
+   "name": "仇白",
+   "aliases": [],
+   "wiki_title": "仇白",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_4082_qiubai_base.png",
+     "source": "https://media.prts.wiki/8/8a/%E5%A4%B4%E5%83%8F_%E4%BB%87%E7%99%BD.png?v=d0m9sb0uavdepjuc45csvghm9tnkke2"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_4082_qiubai_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_4082_qiubai_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_355_ethan",
+   "name": "伊桑",
+   "aliases": [],
+   "wiki_title": "伊桑",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_355_ethan_base.png",
+     "source": "https://media.prts.wiki/c/c1/%E5%A4%B4%E5%83%8F_%E4%BC%8A%E6%A1%91.png?v=fsb0mf2gucy7txmuls9nqzslbu0anqg"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_355_ethan_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_355_ethan_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_427_vigil",
+   "name": "伺夜",
+   "aliases": [],
+   "wiki_title": "伺夜",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_427_vigil_base.png",
+     "source": "https://media.prts.wiki/d/df/%E5%A4%B4%E5%83%8F_%E4%BC%BA%E5%A4%9C.png?v=j6o5zlz47rejy73pdlv80d422atnyfw"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_427_vigil_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_427_vigil_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_2026_yu",
+   "name": "余",
+   "aliases": [],
+   "wiki_title": "余",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_2026_yu_base.png",
+     "source": "https://media.prts.wiki/6/66/%E5%A4%B4%E5%83%8F_%E4%BD%99.png?v=jhixa5atfjbt5g4qkkzo0f9a79ivhbd"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_2026_yu_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_2026_yu_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_4058_pepe",
+   "name": "佩佩",
+   "aliases": [],
+   "wiki_title": "佩佩",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_4058_pepe_base.png",
+     "source": "https://media.prts.wiki/8/85/%E5%A4%B4%E5%83%8F_%E4%BD%A9%E4%BD%A9.png?v=mwhtjm0zoeqjczr9tuejl4g9fdgmmln"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_4058_pepe_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_4058_pepe_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_4231_clemnt",
+   "name": "克莱门莎",
+   "aliases": [],
+   "wiki_title": "克莱门莎",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_4231_clemnt_base.png",
+     "source": "https://media.prts.wiki/3/34/%E5%A4%B4%E5%83%8F_%E5%85%8B%E8%8E%B1%E9%97%A8%E8%8E%8E.png?v=l9ke19kzbbk5lp65eipyhdlxgbkd8gd"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_4231_clemnt_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_4231_clemnt_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_4244_tocka",
+   "name": "冻河",
+   "aliases": [],
+   "wiki_title": "冻河",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_4244_tocka_base.png",
+     "source": "https://media.prts.wiki/f/f4/%E5%A4%B4%E5%83%8F_%E5%86%BB%E6%B2%B3.png?v=m2d16mw7znouj676j6tufnn93h3i0kj"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_4244_tocka_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_4244_tocka_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_1045_svash2",
+   "name": "凛御银灰",
+   "aliases": [],
+   "wiki_title": "凛御银灰",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_1045_svash2_base.png",
+     "source": "https://media.prts.wiki/3/3d/%E5%A4%B4%E5%83%8F_%E5%87%9B%E5%BE%A1%E9%93%B6%E7%81%B0.png?v=7p8rcgzgto0sdnd0p3l03jwb7d0e8ph"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_1045_svash2_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_1045_svash2_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_4162_cathy",
+   "name": "凯瑟琳",
+   "aliases": [],
+   "wiki_title": "凯瑟琳",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_4162_cathy_base.png",
+     "source": "https://media.prts.wiki/e/e9/%E5%A4%B4%E5%83%8F_%E5%87%AF%E7%91%9F%E7%90%B3.png?v=nz37o0kwf7wzrj6p3ziomotq0gpibyn"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_4162_cathy_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_4162_cathy_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_174_slbell",
+   "name": "初雪",
+   "aliases": [],
+   "wiki_title": "初雪",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_174_slbell_base.png",
+     "source": "https://media.prts.wiki/d/d7/%E5%A4%B4%E5%83%8F_%E5%88%9D%E9%9B%AA.png?v=j9nnlixq7s1s4vejqtws8ejyyx87rr2"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_174_slbell_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_174_slbell_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_171_bldsk",
+   "name": "华法琳",
+   "aliases": [],
+   "wiki_title": "华法琳",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_171_bldsk_base.png",
+     "source": "https://media.prts.wiki/3/30/%E5%A4%B4%E5%83%8F_%E5%8D%8E%E6%B3%95%E7%90%B3.png?v=ap3efof13o6k84yxaikiatacyl0t8za"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_171_bldsk_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_171_bldsk_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_426_billro",
+   "name": "卡涅利安",
+   "aliases": [],
+   "wiki_title": "卡涅利安",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_426_billro_base.png",
+     "source": "https://media.prts.wiki/d/dd/%E5%A4%B4%E5%83%8F_%E5%8D%A1%E6%B6%85%E5%88%A9%E5%AE%89.png?v=lqjdznxqkuh8787wbpksq63mdqbyb9b"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_426_billro_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_426_billro_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_328_cammou",
+   "name": "卡达",
+   "aliases": [],
+   "wiki_title": "卡达",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_328_cammou_base.png",
+     "source": "https://media.prts.wiki/4/43/%E5%A4%B4%E5%83%8F_%E5%8D%A1%E8%BE%BE.png?v=5oklixsqt7inz6pplzm2bip09sltayy"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_328_cammou_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_328_cammou_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_1036_fang2",
+   "name": "历阵锐枪芬",
+   "aliases": [],
+   "wiki_title": "历阵锐枪芬",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_1036_fang2_base.png",
+     "source": "https://media.prts.wiki/5/5a/%E5%A4%B4%E5%83%8F_%E5%8E%86%E9%98%B5%E9%94%90%E6%9E%AA%E8%8A%AC.png?v=buss1dvngyl5stotc31roi9yek4l1fn"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_1036_fang2_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_1036_fang2_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_4228_closur",
+   "name": "可露希尔",
+   "aliases": [],
+   "wiki_title": "可露希尔",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_4228_closur_base.png",
+     "source": "https://media.prts.wiki/a/a5/%E5%A4%B4%E5%83%8F_%E5%8F%AF%E9%9C%B2%E5%B8%8C%E5%B0%94.png?v=ql6tujf9vjygk689cv2z13let8duqhb"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_4228_closur_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_4228_closur_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_350_surtr",
+   "name": "史尔特尔",
+   "aliases": [],
+   "wiki_title": "史尔特尔",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_350_surtr_base.png",
+     "source": "https://media.prts.wiki/e/e1/%E5%A4%B4%E5%83%8F_%E5%8F%B2%E5%B0%94%E7%89%B9%E5%B0%94.png?v=fbm73bi4y8in4o3t3v2vn9ivd8k3ars"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_350_surtr_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_350_surtr_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_4203_kichi",
+   "name": "吉星",
+   "aliases": [],
+   "wiki_title": "吉星",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_4203_kichi_base.png",
+     "source": "https://media.prts.wiki/f/fa/%E5%A4%B4%E5%83%8F_%E5%90%89%E6%98%9F.png?v=qern7x3ct6vrtx8kue47kkbxy4xcyxa"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_4203_kichi_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_4203_kichi_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_4114_harold",
+   "name": "哈洛德",
+   "aliases": [],
+   "wiki_title": "哈洛德",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_4114_harold_base.png",
+     "source": "https://media.prts.wiki/2/22/%E5%A4%B4%E5%83%8F_%E5%93%88%E6%B4%9B%E5%BE%B7.png?v=kd790vy8hz90qgcqfkb6434b2xelyyp"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_4114_harold_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_4114_harold_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_1046_sbell2",
+   "name": "圣聆初雪",
+   "aliases": [],
+   "wiki_title": "圣聆初雪",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_1046_sbell2_base.png",
+     "source": "https://media.prts.wiki/a/ab/%E5%A4%B4%E5%83%8F_%E5%9C%A3%E8%81%86%E5%88%9D%E9%9B%AA.png?v=1yl1qxjdizjf8tlwppplu3v92mlrkcd"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_1046_sbell2_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_1046_sbell2_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_183_skgoat",
+   "name": "地灵",
+   "aliases": [],
+   "wiki_title": "地灵",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_183_skgoat_base.png",
+     "source": "https://media.prts.wiki/5/57/%E5%A4%B4%E5%83%8F_%E5%9C%B0%E7%81%B5.png?v=1jo6qw3deewg5wje9ax148uncyos1nc"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_183_skgoat_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_183_skgoat_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_4247_oxi",
+   "name": "塔露拉",
+   "aliases": [],
+   "wiki_title": "塔露拉",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_4247_oxi_base.png",
+     "source": "https://media.prts.wiki/c/cb/%E5%A4%B4%E5%83%8F_%E5%A1%94%E9%9C%B2%E6%8B%89.png?v=93yhq342id7fj65mjfpq7jqeuagkpwx"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_4247_oxi_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_4247_oxi_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_202_demkni",
+   "name": "塞雷娅",
+   "aliases": [],
+   "wiki_title": "塞雷娅",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_202_demkni_base.png",
+     "source": "https://media.prts.wiki/e/ee/%E5%A4%B4%E5%83%8F_%E5%A1%9E%E9%9B%B7%E5%A8%85.png?v=clcti2a1h3t8dir3xr5cj50ugdywmbk"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_202_demkni_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_202_demkni_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_4031_liesel",
+   "name": "复奏",
+   "aliases": [],
+   "wiki_title": "复奏",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_4031_liesel_base.png",
+     "source": "https://media.prts.wiki/6/61/%E5%A4%B4%E5%83%8F_%E5%A4%8D%E5%A5%8F.png?v=pqy2f80upbf1gqrmxwxin4ehwpdeiz9"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_4031_liesel_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_4031_liesel_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_492_quercu",
+   "name": "夏栎",
+   "aliases": [],
+   "wiki_title": "夏栎",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_492_quercu_base.png",
+     "source": "https://media.prts.wiki/0/08/%E5%A4%B4%E5%83%8F_%E5%A4%8F%E6%A0%8E.png?v=449wg0jopdfv0ouefpb0prudfiavpj6"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_492_quercu_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_492_quercu_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_2015_dusk",
+   "name": "夕",
+   "aliases": [],
+   "wiki_title": "夕",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_2015_dusk_base.png",
+     "source": "https://media.prts.wiki/6/6b/%E5%A4%B4%E5%83%8F_%E5%A4%95.png?v=05pgktprleudrjunncfez668l7fjh8i"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_2015_dusk_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_2015_dusk_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_179_cgbird",
+   "name": "夜莺",
+   "aliases": [],
+   "wiki_title": "夜莺",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_179_cgbird_base.png",
+     "source": "https://media.prts.wiki/6/64/%E5%A4%B4%E5%83%8F_%E5%A4%9C%E8%8E%BA.png?v=sz4x86g99r3b8efgf4i1wm7a4tp73ho"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_179_cgbird_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_179_cgbird_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_4245_alga",
+   "name": "奥尔佳",
+   "aliases": [],
+   "wiki_title": "奥尔佳",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_4245_alga_base.png",
+     "source": "https://media.prts.wiki/b/b6/%E5%A4%B4%E5%83%8F_%E5%A5%A5%E5%B0%94%E4%BD%B3.png?v=rj6irexye32j3jdwt3t1rf392i7dcra"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_4245_alga_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_4245_alga_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_346_aosta",
+   "name": "奥斯塔",
+   "aliases": [],
+   "wiki_title": "奥斯塔",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_346_aosta_base.png",
+     "source": "https://media.prts.wiki/4/49/%E5%A4%B4%E5%83%8F_%E5%A5%A5%E6%96%AF%E5%A1%94.png?v=6ubi7nggf9m8q0lto1c27bp50v5fkgu"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_346_aosta_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_346_aosta_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_4146_nymph",
+   "name": "妮芙",
+   "aliases": [],
+   "wiki_title": "妮芙",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_4146_nymph_base.png",
+     "source": "https://media.prts.wiki/1/1a/%E5%A4%B4%E5%83%8F_%E5%A6%AE%E8%8A%99.png?v=alvn9ms4isxfjifu7xnxxufdsxwlehg"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_4146_nymph_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_4146_nymph_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_218_cuttle",
+   "name": "安哲拉",
+   "aliases": [],
+   "wiki_title": "安哲拉",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_218_cuttle_base.png",
+     "source": "https://media.prts.wiki/3/36/%E5%A4%B4%E5%83%8F_%E5%AE%89%E5%93%B2%E6%8B%89.png?v=je6detb3osqjfuu33wu48ff57mjhx9u"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_218_cuttle_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_218_cuttle_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_291_aglina",
+   "name": "安洁莉娜",
+   "aliases": [],
+   "wiki_title": "安洁莉娜",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_291_aglina_base.png",
+     "source": "https://media.prts.wiki/c/ca/%E5%A4%B4%E5%83%8F_%E5%AE%89%E6%B4%81%E8%8E%89%E5%A8%9C.png?v=5g5aketczigelzqmzvu78lttrtcripr"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_291_aglina_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_291_aglina_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_337_utage",
+   "name": "宴",
+   "aliases": [],
+   "wiki_title": "宴",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_337_utage_base.png",
+     "source": "https://media.prts.wiki/f/f4/%E5%A4%B4%E5%83%8F_%E5%AE%B4.png?v=bygonrjb6ykudm220di4oae4n9l3s31"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_337_utage_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_337_utage_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_341_sntlla",
+   "name": "寒檀",
+   "aliases": [],
+   "wiki_title": "寒檀",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_341_sntlla_base.png",
+     "source": "https://media.prts.wiki/c/cd/%E5%A4%B4%E5%83%8F_%E5%AF%92%E6%AA%80.png?v=0exc5aep94hpws2y0xn4rsuaylvssy7"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_341_sntlla_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_341_sntlla_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_264_f12yin",
+   "name": "山",
+   "aliases": [],
+   "wiki_title": "山",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_264_f12yin_base.png",
+     "source": "https://media.prts.wiki/e/ec/%E5%A4%B4%E5%83%8F_%E5%B1%B1.png?v=dbptq9kaw5og7f52q0k9id3p6ytg7sv"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_264_f12yin_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_264_f12yin_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_485_pallas",
+   "name": "帕拉斯",
+   "aliases": [],
+   "wiki_title": "帕拉斯",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_485_pallas_base.png",
+     "source": "https://media.prts.wiki/a/ad/%E5%A4%B4%E5%83%8F_%E5%B8%95%E6%8B%89%E6%96%AF.png?v=n5nc6msesrosude2ol1d3xpvmo6zu8r"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_485_pallas_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_485_pallas_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_143_ghost",
+   "name": "幽灵鲨",
+   "aliases": [],
+   "wiki_title": "幽灵鲨",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_143_ghost_base.png",
+     "source": "https://media.prts.wiki/2/28/%E5%A4%B4%E5%83%8F_%E5%B9%BD%E7%81%B5%E9%B2%A8.png?v=kj2hb1e3pzd4p10olls6n69ybj44v53"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_143_ghost_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_143_ghost_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_472_pasngr",
+   "name": "异客",
+   "aliases": [],
+   "wiki_title": "异客",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_472_pasngr_base.png",
+     "source": "https://media.prts.wiki/d/d2/%E5%A4%B4%E5%83%8F_%E5%BC%82%E5%AE%A2.png?v=rlxzw7cekf6a0hc3cqwbqitnhwg37z4"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_472_pasngr_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_472_pasngr_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_1039_thorn2",
+   "name": "引星棘刺",
+   "aliases": [],
+   "wiki_title": "引星棘刺",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_1039_thorn2_base.png",
+     "source": "https://media.prts.wiki/3/3b/%E5%A4%B4%E5%83%8F_%E5%BC%95%E6%98%9F%E6%A3%98%E5%88%BA.png?v=hftp2zo8wg5lu3vvgo82rlhs8z985xr"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_1039_thorn2_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_1039_thorn2_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_1023_ghost2",
+   "name": "归溟幽灵鲨",
+   "aliases": [],
+   "wiki_title": "归溟幽灵鲨",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_1023_ghost2_base.png",
+     "source": "https://media.prts.wiki/b/be/%E5%A4%B4%E5%83%8F_%E5%BD%92%E6%BA%9F%E5%B9%BD%E7%81%B5%E9%B2%A8.png?v=ryhnqr5rd1f1qyk6ezx4f5hnr9xomst"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_1023_ghost2_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_1023_ghost2_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_4026_vulpis",
+   "name": "忍冬",
+   "aliases": [],
+   "wiki_title": "忍冬",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_4026_vulpis_base.png",
+     "source": "https://media.prts.wiki/7/79/%E5%A4%B4%E5%83%8F_%E5%BF%8D%E5%86%AC.png?v=jt5n1i7kpf58v844nhaqfryhs9j13ze"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_4026_vulpis_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_4026_vulpis_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_1051_headb2",
+   "name": "怒潮凛冬",
+   "aliases": [],
+   "wiki_title": "怒潮凛冬",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_1051_headb2_base.png",
+     "source": "https://media.prts.wiki/8/81/%E5%A4%B4%E5%83%8F_%E6%80%92%E6%BD%AE%E5%87%9B%E5%86%AC.png?v=0qsx94ns6idjpm6i6wfzbdvrabtm4te"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_1051_headb2_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_1051_headb2_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_185_frncat",
+   "name": "慕斯",
+   "aliases": [],
+   "wiki_title": "慕斯",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_185_frncat_base.png",
+     "source": "https://media.prts.wiki/f/fc/%E5%A4%B4%E5%83%8F_%E6%85%95%E6%96%AF.png?v=o1oma2o4dasi9paaa6mcccoutjwrdaa"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_185_frncat_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_185_frncat_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_1027_greyy2",
+   "name": "承曦格雷伊",
+   "aliases": [],
+   "wiki_title": "承曦格雷伊",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_1027_greyy2_base.png",
+     "source": "https://media.prts.wiki/e/e2/%E5%A4%B4%E5%83%8F_%E6%89%BF%E6%9B%A6%E6%A0%BC%E9%9B%B7%E4%BC%8A.png?v=iwtgmy8xqnn4hgf8ncvt5r8h5odttvd"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_1027_greyy2_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_1027_greyy2_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_499_kaitou",
+   "name": "折光",
+   "aliases": [],
+   "wiki_title": "折光",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_499_kaitou_base.png",
+     "source": "https://media.prts.wiki/c/c2/%E5%A4%B4%E5%83%8F_%E6%8A%98%E5%85%89.png?v=i7wvl3l0zhwmzgeinr6zl1kgq6io0bf"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_499_kaitou_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_499_kaitou_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_4207_branch",
+   "name": "折桠",
+   "aliases": [],
+   "wiki_title": "折桠",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_4207_branch_base.png",
+     "source": "https://media.prts.wiki/a/a0/%E5%A4%B4%E5%83%8F_%E6%8A%98%E6%A1%A0.png?v=4e3p8d74e19eqfk8uuoue4vigm21gve"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_4207_branch_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_4207_branch_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_140_whitew",
+   "name": "拉普兰德",
+   "aliases": [],
+   "wiki_title": "拉普兰德",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_140_whitew_base.png",
+     "source": "https://media.prts.wiki/b/bf/%E5%A4%B4%E5%83%8F_%E6%8B%89%E6%99%AE%E5%85%B0%E5%BE%B7.png?v=9udtr14uwjuni4kb62zj5hrim0ont1u"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_140_whitew_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_140_whitew_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_325_bison",
+   "name": "拜松",
+   "aliases": [],
+   "wiki_title": "拜松",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_325_bison_base.png",
+     "source": "https://media.prts.wiki/b/b2/%E5%A4%B4%E5%83%8F_%E6%8B%9C%E6%9D%BE.png?v=205jeorm4jt8n1zu1f4zqypf1bkbpiv"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_325_bison_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_325_bison_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_4166_varkis",
+   "name": "摆渡人",
+   "aliases": [],
+   "wiki_title": "摆渡人",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_4166_varkis_base.png",
+     "source": "https://media.prts.wiki/e/e4/%E5%A4%B4%E5%83%8F_%E6%91%86%E6%B8%A1%E4%BA%BA.png?v=lu9yfmttiv50jggojkswd28ix1nzcw2"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_4166_varkis_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_4166_varkis_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_4065_judge",
+   "name": "斥罪",
+   "aliases": [],
+   "wiki_title": "斥罪",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_4065_judge_base.png",
+     "source": "https://media.prts.wiki/1/1c/%E5%A4%B4%E5%83%8F_%E6%96%A5%E7%BD%AA.png?v=gp201j7tvpo136owrbsyqpoznicy42g"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_4065_judge_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_4065_judge_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_263_skadi",
+   "name": "斯卡蒂",
+   "aliases": [],
+   "wiki_title": "斯卡蒂",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_263_skadi_base.png",
+     "source": "https://media.prts.wiki/5/53/%E5%A4%B4%E5%83%8F_%E6%96%AF%E5%8D%A1%E8%92%82.png?v=p5pzx4b9ugsdvnrmdeub5903cainr40"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_263_skadi_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_263_skadi_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_4232_hbound",
+   "name": "旅骨",
+   "aliases": [],
+   "wiki_title": "旅骨",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_4232_hbound_base.png",
+     "source": "https://media.prts.wiki/2/29/%E5%A4%B4%E5%83%8F_%E6%97%85%E9%AA%A8.png?v=1beqeaf3krevolqtq1rc1cbpoovxxjk"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_4232_hbound_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_4232_hbound_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_274_astesi",
+   "name": "星极",
+   "aliases": [],
+   "wiki_title": "星极",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_274_astesi_base.png",
+     "source": "https://media.prts.wiki/e/ee/%E5%A4%B4%E5%83%8F_%E6%98%9F%E6%9E%81.png?v=b3idtcywf543yfun1b64kbc3obb4xfi"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_274_astesi_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_274_astesi_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_135_halo",
+   "name": "星源",
+   "aliases": [],
+   "wiki_title": "星源",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_135_halo_base.png",
+     "source": "https://media.prts.wiki/4/48/%E5%A4%B4%E5%83%8F_%E6%98%9F%E6%BA%90.png?v=fl34hmdg348pwukh27jqkeywjtpb389"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_135_halo_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_135_halo_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_4230_mcnist",
+   "name": "机械师",
+   "aliases": [],
+   "wiki_title": "机械师",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_4230_mcnist_base.png",
+     "source": "https://media.prts.wiki/5/53/%E5%A4%B4%E5%83%8F_%E6%9C%BA%E6%A2%B0%E5%B8%88.png?v=jj81nmj0wjhfjyd8v6iqm44rmfirypz"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_4230_mcnist_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_4230_mcnist_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_347_jaksel",
+   "name": "杰克",
+   "aliases": [],
+   "wiki_title": "杰克",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_347_jaksel_base.png",
+     "source": "https://media.prts.wiki/d/d8/%E5%A4%B4%E5%83%8F_%E6%9D%B0%E5%85%8B.png?v=kkwce95pcgdse9xf321trrsyr2h6we7"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_347_jaksel_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_347_jaksel_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_422_aurora",
+   "name": "极光",
+   "aliases": [],
+   "wiki_title": "极光",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_422_aurora_base.png",
+     "source": "https://media.prts.wiki/4/43/%E5%A4%B4%E5%83%8F_%E6%9E%81%E5%85%89.png?v=swenudp31tf7ax9fqexogstj0ef2452"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_422_aurora_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_422_aurora_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_293_thorns",
+   "name": "棘刺",
+   "aliases": [],
+   "wiki_title": "棘刺",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_293_thorns_base.png",
+     "source": "https://media.prts.wiki/2/2a/%E5%A4%B4%E5%83%8F_%E6%A3%98%E5%88%BA.png?v=0ytvznnrephoy063y2jvyv9fk79qlwp"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_293_thorns_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_293_thorns_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_416_zumama",
+   "name": "森蚺",
+   "aliases": [],
+   "wiki_title": "森蚺",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_416_zumama_base.png",
+     "source": "https://media.prts.wiki/7/74/%E5%A4%B4%E5%83%8F_%E6%A3%AE%E8%9A%BA.png?v=h82j2drtwy0bpk5zq3w3pj2f6lzpg38"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_416_zumama_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_416_zumama_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_474_glady",
+   "name": "歌蕾蒂娅",
+   "aliases": [],
+   "wiki_title": "歌蕾蒂娅",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_474_glady_base.png",
+     "source": "https://media.prts.wiki/0/0d/%E5%A4%B4%E5%83%8F_%E6%AD%8C%E8%95%BE%E8%92%82%E5%A8%85.png?v=hcql1343jm676uj69p3z5418zxjvv81"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_474_glady_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_474_glady_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_437_mizuki",
+   "name": "水月",
+   "aliases": [],
+   "wiki_title": "水月",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_437_mizuki_base.png",
+     "source": "https://media.prts.wiki/0/05/%E5%A4%B4%E5%83%8F_%E6%B0%B4%E6%9C%88.png?v=leyje8lcqshmr2rn9iu4ydndnqb1rbh"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_437_mizuki_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_437_mizuki_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_4177_brigid",
+   "name": "水灯心",
+   "aliases": [],
+   "wiki_title": "水灯心",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_4177_brigid_base.png",
+     "source": "https://media.prts.wiki/3/3b/%E5%A4%B4%E5%83%8F_%E6%B0%B4%E7%81%AF%E5%BF%83.png?v=eobxs26tawbetkvftpdgsc8uvyyn9c0"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_4177_brigid_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_4177_brigid_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_381_bubble",
+   "name": "泡泡",
+   "aliases": [],
+   "wiki_title": "泡泡",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_381_bubble_base.png",
+     "source": "https://media.prts.wiki/2/28/%E5%A4%B4%E5%83%8F_%E6%B3%A1%E6%B3%A1.png?v=0roka4vr38781c0p9hkld4un0rh3b71"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_381_bubble_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_381_bubble_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_258_podego",
+   "name": "波登可",
+   "aliases": [],
+   "wiki_title": "波登可",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_258_podego_base.png",
+     "source": "https://media.prts.wiki/4/43/%E5%A4%B4%E5%83%8F_%E6%B3%A2%E7%99%BB%E5%8F%AF.png?v=gr3zwhkxgqae32v3ft9nxydb9f26yvj"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_258_podego_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_258_podego_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_4042_lumen",
+   "name": "流明",
+   "aliases": [],
+   "wiki_title": "流明",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_4042_lumen_base.png",
+     "source": "https://media.prts.wiki/7/72/%E5%A4%B4%E5%83%8F_%E6%B5%81%E6%98%8E.png?v=g7q9utw0160d0a705vh92yx09zmqpfo"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_4042_lumen_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_4042_lumen_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_1012_skadi2",
+   "name": "浊心斯卡蒂",
+   "aliases": [],
+   "wiki_title": "浊心斯卡蒂",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_1012_skadi2_base.png",
+     "source": "https://media.prts.wiki/8/80/%E5%A4%B4%E5%83%8F_%E6%B5%8A%E5%BF%83%E6%96%AF%E5%8D%A1%E8%92%82.png?v=tmnfcpnal7owf762hb3u3wkardwdiru"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_1012_skadi2_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_1012_skadi2_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_4066_highmo",
+   "name": "海沫",
+   "aliases": [],
+   "wiki_title": "海沫",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_4066_highmo_base.png",
+     "source": "https://media.prts.wiki/6/6c/%E5%A4%B4%E5%83%8F_%E6%B5%B7%E6%B2%AB.png?v=9boxij13utoc6z6g8desbvgzqsp3uvu"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_4066_highmo_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_4066_highmo_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_1034_jesca2",
+   "name": "涤火杰西卡",
+   "aliases": [],
+   "wiki_title": "涤火杰西卡",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_1034_jesca2_base.png",
+     "source": "https://media.prts.wiki/1/14/%E5%A4%B4%E5%83%8F_%E6%B6%A4%E7%81%AB%E6%9D%B0%E8%A5%BF%E5%8D%A1.png?v=995mn9u1crsq0gv1hzyoy8w80fwj80o"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_1034_jesca2_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_1034_jesca2_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_1031_slent2",
+   "name": "淬羽赫默",
+   "aliases": [],
+   "wiki_title": "淬羽赫默",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_1031_slent2_base.png",
+     "source": "https://media.prts.wiki/0/0d/%E5%A4%B4%E5%83%8F_%E6%B7%AC%E7%BE%BD%E8%B5%AB%E9%BB%98.png?v=4gjwdz0qjff01a40pupxcu68gmy3ne7"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_1031_slent2_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_1031_slent2_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_4137_udflow",
+   "name": "深巡",
+   "aliases": [],
+   "wiki_title": "深巡",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_4137_udflow_base.png",
+     "source": "https://media.prts.wiki/b/bd/%E5%A4%B4%E5%83%8F_%E6%B7%B1%E5%B7%A1.png?v=ny3ttxedafpa4566kioro7zyipxmped"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_4137_udflow_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_4137_udflow_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_469_indigo",
+   "name": "深靛",
+   "aliases": [],
+   "wiki_title": "深靛",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_469_indigo_base.png",
+     "source": "https://media.prts.wiki/9/92/%E5%A4%B4%E5%83%8F_%E6%B7%B1%E9%9D%9B.png?v=0zlc6coik0pgzh5dx03ncpz53haktgc"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_469_indigo_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_469_indigo_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_4147_mitm",
+   "name": "渡桥",
+   "aliases": [],
+   "wiki_title": "渡桥",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_4147_mitm_base.png",
+     "source": "https://media.prts.wiki/f/fd/%E5%A4%B4%E5%83%8F_%E6%B8%A1%E6%A1%A5.png?v=79s6d1wktsd95e6n2ab7n5r1juowvb5"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_4147_mitm_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_4147_mitm_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_400_weedy",
+   "name": "温蒂",
+   "aliases": [],
+   "wiki_title": "温蒂",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_400_weedy_base.png",
+     "source": "https://media.prts.wiki/9/93/%E5%A4%B4%E5%83%8F_%E6%B8%A9%E8%92%82.png?v=ja6cibjifdxp8reyiu1w1gvim2ghpjg"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_400_weedy_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_400_weedy_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_1047_halo2",
+   "name": "溯光星源",
+   "aliases": [],
+   "wiki_title": "溯光星源",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_1047_halo2_base.png",
+     "source": "https://media.prts.wiki/d/d0/%E5%A4%B4%E5%83%8F_%E6%BA%AF%E5%85%89%E6%98%9F%E6%BA%90.png?v=tvum6znrfxc8fjixtuk5lfdzds4ws74"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_1047_halo2_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_1047_halo2_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_367_swllow",
+   "name": "灰喉",
+   "aliases": [],
+   "wiki_title": "灰喉",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_367_swllow_base.png",
+     "source": "https://media.prts.wiki/3/3b/%E5%A4%B4%E5%83%8F_%E7%81%B0%E5%96%89.png?v=sg327ft0fmhjrmy9xdtatajeit5hbrj"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_367_swllow_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_367_swllow_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_206_gnosis",
+   "name": "灵知",
+   "aliases": [],
+   "wiki_title": "灵知",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_206_gnosis_base.png",
+     "source": "https://media.prts.wiki/9/9f/%E5%A4%B4%E5%83%8F_%E7%81%B5%E7%9F%A5.png?v=oxm5dq79j3y3qpx850ed1knjapmutja"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_206_gnosis_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_206_gnosis_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_194_leto",
+   "name": "烈夏",
+   "aliases": [],
+   "wiki_title": "烈夏",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_194_leto_base.png",
+     "source": "https://media.prts.wiki/6/65/%E5%A4%B4%E5%83%8F_%E7%83%88%E5%A4%8F.png?v=6kv0jf3o75ybqsb4oc0x97aoxqt98zz"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_194_leto_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_194_leto_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_1040_blaze2",
+   "name": "烛煌",
+   "aliases": [],
+   "wiki_title": "烛煌",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_1040_blaze2_base.png",
+     "source": "https://media.prts.wiki/c/c4/%E5%A4%B4%E5%83%8F_%E7%83%9B%E7%85%8C.png?v=nacgl8c6n3gy1ky0xhij6bizu2vtvex"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_1040_blaze2_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_1040_blaze2_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_420_flamtl",
+   "name": "焰尾",
+   "aliases": [],
+   "wiki_title": "焰尾",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_420_flamtl_base.png",
+     "source": "https://media.prts.wiki/c/c8/%E5%A4%B4%E5%83%8F_%E7%84%B0%E5%B0%BE.png?v=52u5l6ogq1fb4e34258tlvvwbslteft"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_420_flamtl_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_420_flamtl_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_4064_mlynar",
+   "name": "玛恩纳",
+   "aliases": [],
+   "wiki_title": "玛恩纳",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_4064_mlynar_base.png",
+     "source": "https://media.prts.wiki/0/08/%E5%A4%B4%E5%83%8F_%E7%8E%9B%E6%81%A9%E7%BA%B3.png?v=pjr3qx73w7wobb2l3oa8zp3ra90uk5i"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_4064_mlynar_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_4064_mlynar_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_423_blemsh",
+   "name": "瑕光",
+   "aliases": [],
+   "wiki_title": "瑕光",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_423_blemsh_base.png",
+     "source": "https://media.prts.wiki/f/f7/%E5%A4%B4%E5%83%8F_%E7%91%95%E5%85%89.png?v=efvf4k6h74niuevz00n814mg39ma3gk"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_423_blemsh_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_423_blemsh_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_4163_rosesa",
+   "name": "瑰盐",
+   "aliases": [],
+   "wiki_title": "瑰盐",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_4163_rosesa_base.png",
+     "source": "https://media.prts.wiki/8/8a/%E5%A4%B4%E5%83%8F_%E7%91%B0%E7%9B%90.png?v=87zu8940gvuqhds0ai3u2feypn38ocf"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_4163_rosesa_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_4163_rosesa_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_4072_ironmn",
+   "name": "白铁",
+   "aliases": [],
+   "wiki_title": "白铁",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_4072_ironmn_base.png",
+     "source": "https://media.prts.wiki/2/2e/%E5%A4%B4%E5%83%8F_%E7%99%BD%E9%93%81.png?v=1v5vp0zepyy81x4c4u76itjp2uvitmc"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_4072_ironmn_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_4072_ironmn_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_616_pithst",
+   "name": "盟约·辅助干员",
+   "aliases": [],
+   "wiki_title": "盟约·辅助干员",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_616_pithst_base.png",
+     "source": "https://media.prts.wiki/4/45/%E5%A4%B4%E5%83%8F_%E7%9B%9F%E7%BA%A6%C2%B7%E8%BE%85%E5%8A%A9%E5%B9%B2%E5%91%98.png?v=2hpic9lsizfs6tq6na9i8alll9n6mnu"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_616_pithst_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_616_pithst_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_195_glassb",
+   "name": "真理",
+   "aliases": [],
+   "wiki_title": "真理",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_195_glassb_base.png",
+     "source": "https://media.prts.wiki/e/e6/%E5%A4%B4%E5%83%8F_%E7%9C%9F%E7%90%86.png?v=4dvc1032kgmrdktlsg8qyor7gikl7me"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_195_glassb_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_195_glassb_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_4204_mantra",
+   "name": "真言",
+   "aliases": [],
+   "wiki_title": "真言",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_4204_mantra_base.png",
+     "source": "https://media.prts.wiki/6/63/%E5%A4%B4%E5%83%8F_%E7%9C%9F%E8%A8%80.png?v=2781x6jcnfh73soy64o5wmfibulox36"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_4204_mantra_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_4204_mantra_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_237_gravel",
+   "name": "砾",
+   "aliases": [],
+   "wiki_title": "砾",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_237_gravel_base.png",
+     "source": "https://media.prts.wiki/c/ce/%E5%A4%B4%E5%83%8F_%E7%A0%BE.png?v=bzlix516i59ysfxxd6vxdlym5q1rgxg"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_237_gravel_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_237_gravel_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_332_archet",
+   "name": "空弦",
+   "aliases": [],
+   "wiki_title": "空弦",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_332_archet_base.png",
+     "source": "https://media.prts.wiki/b/bb/%E5%A4%B4%E5%83%8F_%E7%A9%BA%E5%BC%A6.png?v=bzfw2tv6qm53pmh222kv7jvgx664iex"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_332_archet_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_332_archet_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_1016_agoat2",
+   "name": "纯烬艾雅法拉",
+   "aliases": [],
+   "wiki_title": "纯烬艾雅法拉",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_1016_agoat2_base.png",
+     "source": "https://media.prts.wiki/f/f0/%E5%A4%B4%E5%83%8F_%E7%BA%AF%E7%83%AC%E8%89%BE%E9%9B%85%E6%B3%95%E6%8B%89.png?v=6afevkucqk7rf2h4dkhzu6pxxu4xi39"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_1016_agoat2_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_1016_agoat2_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_4226_veen",
+   "name": "维伊",
+   "aliases": [],
+   "wiki_title": "维伊",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_4226_veen_base.png",
+     "source": "https://media.prts.wiki/5/56/%E5%A4%B4%E5%83%8F_%E7%BB%B4%E4%BC%8A.png?v=3v6zpb81bzp6nbhcn3vq0l4fgfjm44h"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_4226_veen_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_4226_veen_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_1019_siege2",
+   "name": "维娜·维多利亚",
+   "aliases": [],
+   "wiki_title": "维娜·维多利亚",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_1019_siege2_base.png",
+     "source": "https://media.prts.wiki/6/68/%E5%A4%B4%E5%83%8F_%E7%BB%B4%E5%A8%9C%C2%B7%E7%BB%B4%E5%A4%9A%E5%88%A9%E4%BA%9A.png?v=rjb6xpl27wi2fcdbjld0mh3xitztodx"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_1019_siege2_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_1019_siege2_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_249_mlyss",
+   "name": "缪尔赛思",
+   "aliases": [],
+   "wiki_title": "缪尔赛思",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_249_mlyss_base.png",
+     "source": "https://media.prts.wiki/3/3a/%E5%A4%B4%E5%83%8F_%E7%BC%AA%E5%B0%94%E8%B5%9B%E6%80%9D.png?v=0glhi7ib6ywl4vw7yivef16vbdqbhkp"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_249_mlyss_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_249_mlyss_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_484_robrta",
+   "name": "罗比菈塔",
+   "aliases": [],
+   "wiki_title": "罗比菈塔",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_484_robrta_base.png",
+     "source": "https://media.prts.wiki/5/52/%E5%A4%B4%E5%83%8F_%E7%BD%97%E6%AF%94%E8%8F%88%E5%A1%94.png?v=raiv7tcjlp6sacw8h0vf8th79b1819d"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_484_robrta_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_484_robrta_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_1014_nearl2",
+   "name": "耀骑士临光",
+   "aliases": [],
+   "wiki_title": "耀骑士临光",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_1014_nearl2_base.png",
+     "source": "https://media.prts.wiki/0/03/%E5%A4%B4%E5%83%8F_%E8%80%80%E9%AA%91%E5%A3%AB%E4%B8%B4%E5%85%89.png?v=4t0ppza5ge4uxpeg9l0v6ox8ii69dvg"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_1014_nearl2_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_1014_nearl2_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_322_lmlee",
+   "name": "老鲤",
+   "aliases": [],
+   "wiki_title": "老鲤",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_322_lmlee_base.png",
+     "source": "https://media.prts.wiki/e/e5/%E5%A4%B4%E5%83%8F_%E8%80%81%E9%B2%A4.png?v=gdaxg54s5xp3zh0oooej2yiijiiwm6y"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_322_lmlee_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_322_lmlee_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_4013_kjera",
+   "name": "耶拉",
+   "aliases": [],
+   "wiki_title": "耶拉",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_4013_kjera_base.png",
+     "source": "https://media.prts.wiki/7/71/%E5%A4%B4%E5%83%8F_%E8%80%B6%E6%8B%89.png?v=pzk3rkqpwx4hshsf9u2v9gbcgmy1odo"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_4013_kjera_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_4013_kjera_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_4054_malist",
+   "name": "至简",
+   "aliases": [],
+   "wiki_title": "至简",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_4054_malist_base.png",
+     "source": "https://media.prts.wiki/9/98/%E5%A4%B4%E5%83%8F_%E8%87%B3%E7%AE%80.png?v=inkufdrrn5f8u4d7ew1rcei5f3pd559"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_4054_malist_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_4054_malist_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_127_estell",
+   "name": "艾丝黛尔",
+   "aliases": [],
+   "wiki_title": "艾丝黛尔",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_127_estell_base.png",
+     "source": "https://media.prts.wiki/5/57/%E5%A4%B4%E5%83%8F_%E8%89%BE%E4%B8%9D%E9%BB%9B%E5%B0%94.png?v=2owu4uzy2k3q2saej9jnq9a4sj5p4q1"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_127_estell_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_127_estell_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_4009_irene",
+   "name": "艾丽妮",
+   "aliases": [],
+   "wiki_title": "艾丽妮",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_4009_irene_base.png",
+     "source": "https://media.prts.wiki/5/57/%E5%A4%B4%E5%83%8F_%E8%89%BE%E4%B8%BD%E5%A6%AE.png?v=eewmk7uu7kr3rei2t9vjfhuu5368sji"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_4009_irene_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_4009_irene_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_180_amgoat",
+   "name": "艾雅法拉",
+   "aliases": [],
+   "wiki_title": "艾雅法拉",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_180_amgoat_base.png",
+     "source": "https://media.prts.wiki/c/cc/%E5%A4%B4%E5%83%8F_%E8%89%BE%E9%9B%85%E6%B3%95%E6%8B%89.png?v=cqbfqvqmkmly3wgrm5bm4lq5ucke4p2"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_180_amgoat_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_180_amgoat_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_1038_whitw2",
+   "name": "荒芜拉普兰德",
+   "aliases": [],
+   "wiki_title": "荒芜拉普兰德",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_1038_whitw2_base.png",
+     "source": "https://media.prts.wiki/0/04/%E5%A4%B4%E5%83%8F_%E8%8D%92%E8%8A%9C%E6%8B%89%E6%99%AE%E5%85%B0%E5%BE%B7.png?v=6co3ll60y706ao01a85ocyka88xr5do"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_1038_whitw2_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_1038_whitw2_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_4139_papyrs",
+   "name": "莎草",
+   "aliases": [],
+   "wiki_title": "莎草",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_4139_papyrs_base.png",
+     "source": "https://media.prts.wiki/3/3d/%E5%A4%B4%E5%83%8F_%E8%8E%8E%E8%8D%89.png?v=gqlwpomjrht9xzt19t3hdgmo22ql2oh"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_4139_papyrs_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_4139_papyrs_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_129_bluep",
+   "name": "蓝毒",
+   "aliases": [],
+   "wiki_title": "蓝毒",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_129_bluep_base.png",
+     "source": "https://media.prts.wiki/6/63/%E5%A4%B4%E5%83%8F_%E8%93%9D%E6%AF%92.png?v=b5rfn7takl2qxpkefoy3hwrlgdphaj8"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_129_bluep_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_129_bluep_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_4193_lemuen",
+   "name": "蕾缪安",
+   "aliases": [],
+   "wiki_title": "蕾缪安",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_4193_lemuen_base.png",
+     "source": "https://media.prts.wiki/c/c5/%E5%A4%B4%E5%83%8F_%E8%95%BE%E7%BC%AA%E5%AE%89.png?v=bm2uy3u8c0tssavni9ricncru215gpd"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_4193_lemuen_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_4193_lemuen_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_4098_vvana",
+   "name": "薇薇安娜",
+   "aliases": [],
+   "wiki_title": "薇薇安娜",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_4098_vvana_base.png",
+     "source": "https://media.prts.wiki/4/4a/%E5%A4%B4%E5%83%8F_%E8%96%87%E8%96%87%E5%AE%89%E5%A8%9C.png?v=8t9oz340wb678yomt9p48k3oocft56k"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_4098_vvana_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_4098_vvana_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_150_snakek",
+   "name": "蛇屠箱",
+   "aliases": [],
+   "wiki_title": "蛇屠箱",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_150_snakek_base.png",
+     "source": "https://media.prts.wiki/0/02/%E5%A4%B4%E5%83%8F_%E8%9B%87%E5%B1%A0%E7%AE%B1.png?v=mfpcwpbdklp7x2394m9a8lqv3vs64ll"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_150_snakek_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_150_snakek_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_4041_chnut",
+   "name": "褐果",
+   "aliases": [],
+   "wiki_title": "褐果",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_4041_chnut_base.png",
+     "source": "https://media.prts.wiki/5/58/%E5%A4%B4%E5%83%8F_%E8%A4%90%E6%9E%9C.png?v=sn1nlhbyu846ynqikvtynjf1qpnxy0h"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_4041_chnut_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_4041_chnut_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_199_yak",
+   "name": "角峰",
+   "aliases": [],
+   "wiki_title": "角峰",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_199_yak_base.png",
+     "source": "https://media.prts.wiki/e/e4/%E5%A4%B4%E5%83%8F_%E8%A7%92%E5%B3%B0.png?v=g4ge910dynpmpo1su4esxvrp7n6u5gy"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_199_yak_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_199_yak_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_4037_demetr",
+   "name": "贝洛内",
+   "aliases": [],
+   "wiki_title": "贝洛内",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_4037_demetr_base.png",
+     "source": "https://media.prts.wiki/8/83/%E5%A4%B4%E5%83%8F_%E8%B4%9D%E6%B4%9B%E5%86%85.png?v=jkt9os1gkxju52m27kop3x0heu5fc8m"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_4037_demetr_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_4037_demetr_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_4088_hodrer",
+   "name": "赫德雷",
+   "aliases": [],
+   "wiki_title": "赫德雷",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_4088_hodrer_base.png",
+     "source": "https://media.prts.wiki/f/f8/%E5%A4%B4%E5%83%8F_%E8%B5%AB%E5%BE%B7%E9%9B%B7.png?v=jcukaawx9kkdhwsu0rmn48nwxt28jwz"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_4088_hodrer_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_4088_hodrer_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_188_helage",
+   "name": "赫拉格",
+   "aliases": [],
+   "wiki_title": "赫拉格",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_188_helage_base.png",
+     "source": "https://media.prts.wiki/c/cd/%E5%A4%B4%E5%83%8F_%E8%B5%AB%E6%8B%89%E6%A0%BC.png?v=eos6psef9203hdduccx0t8legweizrg"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_188_helage_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_188_helage_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_4047_pianst",
+   "name": "车尔尼",
+   "aliases": [],
+   "wiki_title": "车尔尼",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_4047_pianst_base.png",
+     "source": "https://media.prts.wiki/1/1c/%E5%A4%B4%E5%83%8F_%E8%BD%A6%E5%B0%94%E5%B0%BC.png?v=nogpd9nbgxgb15e5l6k4ywh6t3hqm0r"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_4047_pianst_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_4047_pianst_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_430_fartth",
+   "name": "远牙",
+   "aliases": [],
+   "wiki_title": "远牙",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_430_fartth_base.png",
+     "source": "https://media.prts.wiki/a/a1/%E5%A4%B4%E5%83%8F_%E8%BF%9C%E7%89%99.png?v=cjgx57gvodjf9p1sz9wedgrl062x1x8"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_430_fartth_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_430_fartth_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_391_rosmon",
+   "name": "迷迭香",
+   "aliases": [],
+   "wiki_title": "迷迭香",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_391_rosmon_base.png",
+     "source": "https://media.prts.wiki/3/3b/%E5%A4%B4%E5%83%8F_%E8%BF%B7%E8%BF%AD%E9%A6%99.png?v=66djrrwric5g0dfuswhriarag1xw3bv"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_391_rosmon_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_391_rosmon_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_4133_logos",
+   "name": "逻各斯",
+   "aliases": [],
+   "wiki_title": "逻各斯",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_4133_logos_base.png",
+     "source": "https://media.prts.wiki/4/44/%E5%A4%B4%E5%83%8F_%E9%80%BB%E5%90%84%E6%96%AF.png?v=7b4vdhmabtlodj8c4ua8a4kg71xl2v1"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_4133_logos_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_4133_logos_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_4202_haruka",
+   "name": "遥",
+   "aliases": [],
+   "wiki_title": "遥",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_4202_haruka_base.png",
+     "source": "https://media.prts.wiki/e/ec/%E5%A4%B4%E5%83%8F_%E9%81%A5.png?v=psaipvvobb4ym0pfr0hgfmjf2idsplo"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_4202_haruka_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_4202_haruka_2.png"
+    }
+   ]
+  },
+  {
+   "id": "prts_9996d2adfaf97833",
+   "name": "郁金香",
+   "aliases": [
+    "郁金香(卫戍协议)"
+   ],
+   "wiki_title": "郁金香(卫戍协议)",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/prts_9996d2adfaf97833_base.png",
+     "source": "https://media.prts.wiki/1/12/%E5%A4%B4%E5%83%8F_%E9%83%81%E9%87%91%E9%A6%99%28%E5%8D%AB%E6%88%8D%E5%8D%8F%E8%AE%AE%29.png?v=a357hoymfhbm1s7mo0r73kcf1itmrft"
+    }
+   ]
+  },
+  {
+   "id": "char_1042_phatm2",
+   "name": "酒神",
+   "aliases": [],
+   "wiki_title": "酒神",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_1042_phatm2_base.png",
+     "source": "https://media.prts.wiki/0/0d/%E5%A4%B4%E5%83%8F_%E9%85%92%E7%A5%9E.png?v=nn0ai8l8lw4hpznfcr3xzksdxe18ajr"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_1042_phatm2_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_1042_phatm2_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_496_wildmn",
+   "name": "野鬃",
+   "aliases": [],
+   "wiki_title": "野鬃",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_496_wildmn_base.png",
+     "source": "https://media.prts.wiki/9/9f/%E5%A4%B4%E5%83%8F_%E9%87%8E%E9%AC%83.png?v=1mbg952y5lrc4oirsk194ucl5vljszx"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_496_wildmn_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_496_wildmn_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_358_lisa",
+   "name": "铃兰",
+   "aliases": [],
+   "wiki_title": "铃兰",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_358_lisa_base.png",
+     "source": "https://media.prts.wiki/5/55/%E5%A4%B4%E5%83%8F_%E9%93%83%E5%85%B0.png?v=jgayfxxivn07ty2mypddgrohdmurmwp"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_358_lisa_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_358_lisa_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_333_sidero",
+   "name": "铸铁",
+   "aliases": [],
+   "wiki_title": "铸铁",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_333_sidero_base.png",
+     "source": "https://media.prts.wiki/8/84/%E5%A4%B4%E5%83%8F_%E9%93%B8%E9%93%81.png?v=2b1b1ueof1ms1grxhhupzicqcdfou2n"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_333_sidero_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_333_sidero_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_4116_blkkgt",
+   "name": "锏",
+   "aliases": [],
+   "wiki_title": "锏",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_4116_blkkgt_base.png",
+     "source": "https://media.prts.wiki/0/0f/%E5%A4%B4%E5%83%8F_%E9%94%8F.png?v=adgujoovt19nkqsjha08obtkygf425m"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_4116_blkkgt_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_4116_blkkgt_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_4151_tinman",
+   "name": "锡人",
+   "aliases": [],
+   "wiki_title": "锡人",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_4151_tinman_base.png",
+     "source": "https://media.prts.wiki/a/a1/%E5%A4%B4%E5%83%8F_%E9%94%A1%E4%BA%BA.png?v=fnmryi3b4q6qb8efqlcp10j6dx3ogz9"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_4151_tinman_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_4151_tinman_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_002_amiya",
+   "name": "阿米娅",
+   "aliases": [],
+   "wiki_title": "阿米娅",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_002_amiya_base.png",
+     "source": "https://media.prts.wiki/3/36/%E5%A4%B4%E5%83%8F_%E9%98%BF%E7%B1%B3%E5%A8%85.png?v=5zn4wcft3r3yhhfeoukjib6xbrxg1dg"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_002_amiya_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_002_amiya_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_219_meteo",
+   "name": "陨星",
+   "aliases": [],
+   "wiki_title": "陨星",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_219_meteo_base.png",
+     "source": "https://media.prts.wiki/e/ea/%E5%A4%B4%E5%83%8F_%E9%99%A8%E6%98%9F.png?v=oa44j8ucjdq883k1g8dmvyztflmt0nk"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_219_meteo_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_219_meteo_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_4010_etlchi",
+   "name": "隐德来希",
+   "aliases": [],
+   "wiki_title": "隐德来希",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_4010_etlchi_base.png",
+     "source": "https://media.prts.wiki/4/4c/%E5%A4%B4%E5%83%8F_%E9%9A%90%E5%BE%B7%E6%9D%A5%E5%B8%8C.png?v=qg7ztkr60x3c0av8qds8sj9dh6vkafs"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_4010_etlchi_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_4010_etlchi_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_4211_snhunt",
+   "name": "雪猎",
+   "aliases": [],
+   "wiki_title": "雪猎",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_4211_snhunt_base.png",
+     "source": "https://media.prts.wiki/c/cc/%E5%A4%B4%E5%83%8F_%E9%9B%AA%E7%8C%8E.png?v=q1p3ashfqxoing3gtf4izf8q28vvpxy"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_4211_snhunt_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_4211_snhunt_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_4027_heyak",
+   "name": "霍尔海雅",
+   "aliases": [],
+   "wiki_title": "霍尔海雅",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_4027_heyak_base.png",
+     "source": "https://media.prts.wiki/9/9e/%E5%A4%B4%E5%83%8F_%E9%9C%8D%E5%B0%94%E6%B5%B7%E9%9B%85.png?v=o7fj1jhgr649sverli5q5paz4xj4hka"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_4027_heyak_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_4027_heyak_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_193_frostl",
+   "name": "霜叶",
+   "aliases": [],
+   "wiki_title": "霜叶",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_193_frostl_base.png",
+     "source": "https://media.prts.wiki/2/29/%E5%A4%B4%E5%83%8F_%E9%9C%9C%E5%8F%B6.png?v=56pchb9cfciu8ao729ao3577oh905hr"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_193_frostl_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_193_frostl_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_488_buildr",
+   "name": "青枳",
+   "aliases": [],
+   "wiki_title": "青枳",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_488_buildr_base.png",
+     "source": "https://media.prts.wiki/0/0e/%E5%A4%B4%E5%83%8F_%E9%9D%92%E6%9E%B3.png?v=3ulogwbhor29egqlf2x4w93omwbsnlb"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_488_buildr_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_488_buildr_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_600_cpione",
+   "name": "预备干员-先锋",
+   "aliases": [
+    "预备干员-先锋(卫戍协议)"
+   ],
+   "wiki_title": "预备干员-先锋(卫戍协议)",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/prts_5f7a3ef85136a027_base.png",
+     "source": "https://media.prts.wiki/2/28/%E5%A4%B4%E5%83%8F_%E9%A2%84%E5%A4%87%E5%B9%B2%E5%91%98-%E5%85%88%E9%94%8B%28%E5%8D%AB%E6%88%8D%E5%8D%8F%E8%AE%AE%29.png?v=qr02xnhg9d84wyttwk43opyd8q5sfgd"
+    }
+   ]
+  },
+  {
+   "id": "prts_dedf17243493b87b",
+   "name": "预备干员-术师",
+   "aliases": [
+    "预备干员-术师(卫戍协议)"
+   ],
+   "wiki_title": "预备干员-术师(卫戍协议)",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/prts_dedf17243493b87b_base.png",
+     "source": "https://media.prts.wiki/f/fb/%E5%A4%B4%E5%83%8F_%E9%A2%84%E5%A4%87%E5%B9%B2%E5%91%98-%E6%9C%AF%E5%B8%88%28%E5%8D%AB%E6%88%8D%E5%8D%8F%E8%AE%AE%29.png?v=cyro18d6co1p1l92wgmwlfqnyyqqfkt"
+    }
+   ]
+  },
+  {
+   "id": "char_601_cguard",
+   "name": "预备干员-近卫",
+   "aliases": [
+    "预备干员-近卫(卫戍协议)"
+   ],
+   "wiki_title": "预备干员-近卫(卫戍协议)",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/prts_29b3aca086cf4d0f_base.png",
+     "source": "https://media.prts.wiki/a/a5/%E5%A4%B4%E5%83%8F_%E9%A2%84%E5%A4%87%E5%B9%B2%E5%91%98-%E8%BF%91%E5%8D%AB%28%E5%8D%AB%E6%88%8D%E5%8D%8F%E8%AE%AE%29.png?v=8gxcbj7fzkz7fol6ud3qxyaxwehpbse"
+    }
+   ]
+  },
+  {
+   "id": "prts_f54816c6a5ffea06",
+   "name": "预备干员-重装",
+   "aliases": [
+    "预备干员-重装(卫戍协议)"
+   ],
+   "wiki_title": "预备干员-重装(卫戍协议)",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/prts_f54816c6a5ffea06_base.png",
+     "source": "https://media.prts.wiki/c/cb/%E5%A4%B4%E5%83%8F_%E9%A2%84%E5%A4%87%E5%B9%B2%E5%91%98-%E9%87%8D%E8%A3%85%28%E5%8D%AB%E6%88%8D%E5%8D%8F%E8%AE%AE%29.png?v=ojq0d9e1zzcwm6n38gqy1lppdy5o5vg"
+    }
+   ]
+  },
+  {
+   "id": "char_617_sharp2",
+   "name": "领主·Sharp",
+   "aliases": [],
+   "wiki_title": "领主·Sharp",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_617_sharp2_base.png",
+     "source": "https://media.prts.wiki/5/53/%E5%A4%B4%E5%83%8F_%E9%A2%86%E4%B8%BB%C2%B7Sharp.png?v=7loiovo2tq5elil47129c33pfa1pa8w"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_617_sharp2_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_617_sharp2_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_4016_kazema",
+   "name": "风丸",
+   "aliases": [],
+   "wiki_title": "风丸",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_4016_kazema_base.png",
+     "source": "https://media.prts.wiki/1/12/%E5%A4%B4%E5%83%8F_%E9%A3%8E%E4%B8%B8.png?v=h2vdo3x6pugbtxhfrcxuvgb9c8uhb6z"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_4016_kazema_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_4016_kazema_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_4222_taraxa",
+   "name": "风絮",
+   "aliases": [],
+   "wiki_title": "风絮",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_4222_taraxa_base.png",
+     "source": "https://media.prts.wiki/1/1c/%E5%A4%B4%E5%83%8F_%E9%A3%8E%E7%B5%AE.png?v=9svclfp8iong0sthe2gxq86dsd0uuze"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_4222_taraxa_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_4222_taraxa_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_4134_cetsyr",
+   "name": "魔王",
+   "aliases": [],
+   "wiki_title": "魔王",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_4134_cetsyr_base.png",
+     "source": "https://media.prts.wiki/d/de/%E5%A4%B4%E5%83%8F_%E9%AD%94%E7%8E%8B.png?v=85sqer56kte6tf8uqd5ck47d1azt2gv"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_4134_cetsyr_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_4134_cetsyr_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_4055_bgsnow",
+   "name": "鸿雪",
+   "aliases": [],
+   "wiki_title": "鸿雪",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_4055_bgsnow_base.png",
+     "source": "https://media.prts.wiki/1/1b/%E5%A4%B4%E5%83%8F_%E9%B8%BF%E9%9B%AA.png?v=9hjwehct9jtr13fwok3oxgcunnjsybv"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_4055_bgsnow_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_4055_bgsnow_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_2025_shu",
+   "name": "黍",
+   "aliases": [],
+   "wiki_title": "黍",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_2025_shu_base.png",
+     "source": "https://media.prts.wiki/f/f2/%E5%A4%B4%E5%83%8F_%E9%BB%8D.png?v=nq9drwentjnwhf2922kdsin8lmt11gu"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_2025_shu_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_2025_shu_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_4046_ebnhlz",
+   "name": "黑键",
+   "aliases": [],
+   "wiki_title": "黑键",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_4046_ebnhlz_base.png",
+     "source": "https://media.prts.wiki/1/1e/%E5%A4%B4%E5%83%8F_%E9%BB%91%E9%94%AE.png?v=kvw1gnjeszq2y0h9mbkfx6hk5rzy2l9"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_4046_ebnhlz_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_4046_ebnhlz_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_1050_chen3",
+   "name": "赤刃明霄陈",
+   "aliases": [
+    "火陈",
+    "Ch'en the Dawnstreak"
+   ],
+   "wiki_title": "赤刃明霄陈",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_1050_chen3_base.png",
+     "source": "https://media.prts.wiki/d/d0/%E5%A4%B4%E5%83%8F_%E8%B5%A4%E5%88%83%E6%98%8E%E9%9C%84%E9%99%88.png"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_1050_chen3_elite_2.png",
+     "source": "https://media.prts.wiki/2/24/%E5%A4%B4%E5%83%8F_%E8%B5%A4%E5%88%83%E6%98%8E%E9%9C%84%E9%99%88_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_4182_oblvns",
+   "name": "丰川祥子",
+   "aliases": [
+    "祥子",
+    "Togawa Sakiko"
+   ],
+   "wiki_title": "丰川祥子",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_4182_oblvns_base.png",
+     "source": "https://media.prts.wiki/c/cb/%E5%A4%B4%E5%83%8F_%E4%B8%B0%E5%B7%9D%E7%A5%A5%E5%AD%90.png"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_4182_oblvns_elite_2.png",
+     "source": "https://media.prts.wiki/b/ba/%E5%A4%B4%E5%83%8F_%E4%B8%B0%E5%B7%9D%E7%A5%A5%E5%AD%90_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_1035_wisdel",
+   "name": "维什戴尔",
+   "aliases": [
+    "EW",
+    "Wisadel"
+   ],
+   "wiki_title": "维什戴尔",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_1035_wisdel_base.png",
+     "source": "https://media.prts.wiki/6/66/%E5%A4%B4%E5%83%8F_%E7%BB%B4%E4%BB%80%E6%88%B4%E5%B0%94.png"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_1035_wisdel_elite_2.png",
+     "source": "https://media.prts.wiki/1/15/%E5%A4%B4%E5%83%8F_%E7%BB%B4%E4%BB%80%E6%88%B4%E5%B0%94_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_1001_amiya2",
+   "name": "阿米娅",
+   "aliases": [
+    "阿米娅(近卫)"
+   ],
+   "wiki_title": "阿米娅(近卫)",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_1001_amiya2_base.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_1001_amiya2.png"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_1001_amiya2_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_1001_amiya2_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_1037_amiya3",
+   "name": "阿米娅",
+   "aliases": [
+    "阿米娅(医疗)"
+   ],
+   "wiki_title": "阿米娅(医疗)",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_1037_amiya3_base.png",
+     "source": "https://media.prts.wiki/a/ac/%E5%A4%B4%E5%83%8F_%E9%98%BF%E7%B1%B3%E5%A8%85%28%E5%8C%BB%E7%96%97%29.png"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_1037_amiya3_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_1037_amiya3_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_4169_caledo",
+   "name": "镜匠",
+   "aliases": [],
+   "wiki_title": "镜匠",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_4169_caledo_base.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_4169_caledo.png"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_4169_caledo_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_4169_caledo_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_4078_bdhkgt",
+   "name": "截云",
+   "aliases": [],
+   "wiki_title": "截云",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_4078_bdhkgt_base.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_4078_bdhkgt.png"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_4078_bdhkgt_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_4078_bdhkgt_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_308_swire",
+   "name": "诗怀雅",
+   "aliases": [],
+   "wiki_title": "诗怀雅",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_308_swire_base.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_308_swire.png"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_308_swire_elite_2.png",
+     "source": "https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/char_308_swire_2.png"
+    }
+   ]
+  },
+  {
+   "id": "char_4152_morphs",
+   "name": "莫菲丝",
+   "aliases": [
+    "莫菲斯"
+   ],
+   "wiki_title": "莫菲丝",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_4152_morphs_base.png",
+     "source": "client:dyn/arts/charavatars/char_4152_morphs.png"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_4152_morphs_elite_2.png",
+     "source": "client:dyn/arts/charavatars/elite/char_4152_morphs_2.png"
+    }
+   ]
+  }
+ ]
+}

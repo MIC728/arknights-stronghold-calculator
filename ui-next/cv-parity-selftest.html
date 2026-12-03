@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <link rel="icon" href="data:," />
+  <title>CV parity self-test · cheap() vs Python</title>
+  <style>body{font:13px/1.5 ui-monospace,Consolas,monospace;background:#111;color:#ddd;padding:20px}pre{white-space:pre-wrap}</style>
+</head>
+<body>
+<pre id="out">running…</pre>
+<script type="module">
+  import { loadOpenCv } from './src/cv/opencv.ts';
+  import { cheap, cheapInt8, DIM } from './src/cv/descriptor.ts';
+
+  const out = document.getElementById('out');
+  const show = (value) => { out.textContent = typeof value === 'string' ? value : JSON.stringify(value, null, 2); };
+
+  // Decode a PNG to RGBA ImageData. Uses an OffscreenCanvas (no Worker needed).
+  async function imageDataOf(url) {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`fetch ${url}: ${res.status}`);
+    const bitmap = await createImageBitmap(await res.blob());
+    try {
+      const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
+      const ctx = canvas.getContext('2d', { willReadFrequently: true });
+      if (!ctx) throw new Error('OffscreenCanvas 2D unavailable');
+      ctx.drawImage(bitmap, 0, 0);
+      return ctx.getImageData(0, 0, bitmap.width, bitmap.height);
+    } finally {
+      bitmap.close();
+    }
+  }
+
+  function compare(ours, refFloat, refInt8) {
+    let maxAbsFloatDiff = 0;
+    let sumAbsFloatDiff = 0;
+    let int8Mismatch = 0;
+    const oursInt8 = cheapInt8(ours);
+    const n = Math.min(ours.length, refFloat.length);
+    for (let i = 0; i < n; i++) {
+      const diff = Math.abs(ours[i] - refFloat[i]);
+      if (diff > maxAbsFloatDiff) maxAbsFloatDiff = diff;
+      sumAbsFloatDiff += diff;
+      if (refInt8 && oursInt8[i] !== refInt8[i]) int8Mismatch += 1;
+    }
+    return {
+      maxAbsFloatDiff,
+      meanAbsFloatDiff: sumAbsFloatDiff / n,
+      int8Mismatch,
+      int8Total: n,
+    };
+  }
+
+  (async () => {
+    try {
+      const cv = await loadOpenCv();
+      const fixture = await (await fetch('/cv/fixtures/cheap_equipment.json')).json();
+      if (fixture.dim !== DIM) throw new Error(`fixture dim ${fixture.dim} != ${DIM}`);
+
+      const items = [];
+      let worst = null;
+      for (const item of fixture.items) {
+        const imageData = await imageDataOf(`/cv/fixtures/${item.file}`);
+        const mine = cheap(cv, imageData);
+        const cmp = compare(mine, item.float, item.int8);
+        const record = { id: item.id, name: item.name, ...cmp };
+        items.push(record);
+        if (!worst || cmp.maxAbsFloatDiff > worst.maxAbsFloatDiff) {
+          worst = { id: item.id, name: item.name, ...cmp };
+        }
+      }
+
+      show({
+        ok: true,
+        crossOriginIsolated: self.crossOriginIsolated,
+        dim: DIM,
+        items,
+        worst,
+      });
+    } catch (error) {
+      show({ ok: false, error: String((error && error.stack) || error) });
+    }
+  })();
+</script>
+</body>
+</html>

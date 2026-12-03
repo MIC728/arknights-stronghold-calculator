@@ -1,0 +1,664 @@
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { App as AntApp, Modal } from 'antd';
+import { AppstoreOutlined, AreaChartOutlined, CopyOutlined, DeleteOutlined, FolderOpenOutlined, ImportOutlined, PictureOutlined,
+  PlusOutlined, SaveOutlined, SettingOutlined, ShareAltOutlined, TeamOutlined, UploadOutlined } from '@ant-design/icons';
+import { phaseBands, phaseLabel, selectedBoss, store, tickOf, toCovenants } from './api/engine.ts';
+import type { ScenarioSettings } from './api/engine.ts';
+import { canImportScreenshot, MISSING_CV_ASSETS, prewarmBrowserCv, readClipboardImage, recognizeImage } from './api/cv.ts';
+import { waitForBootAssets } from './boot.ts';
+import type { BboxMark } from './components/ImageBoxes.tsx';
+import { TooltipProvider } from './components/Tooltip.tsx';
+import { confidenceTier } from './state/confidence.ts';
+import { defaultCultivationNum, emptyDraft, emptyMember, fromCv, makeCovenant, memberLabels, mergePartialCvDraft } from './state/draft.ts';
+import type { Draft, DraftBuff, DraftCovenant, DraftMember } from './state/draft.ts';
+import { EquipmentCatalog, OperatorCatalog } from './Catalog.tsx';
+import { BuffBoard } from './BuffBoard.tsx';
+import { BuffDialog } from './BuffDialog.tsx';
+import { BuffTemplatesDialog } from './BuffTemplatesDialog.tsx';
+import { PotentialDialog } from './PotentialDialog.tsx';
+import { CovenantBoard, CovenantCatalog } from './CovenantBoard.tsx';
+import { EmptyLineup, MemberCard } from './LineupEditor.tsx';
+import { applyOperatorPrefs, chooseOperator, defaultScenarioSettings, demoLineup, detachScreenshot, editMember, loadLocal, loadRecentGear, loadRecentOperators, selectableGear,
+  selectableOperators, setMode, storeBossPreference, storeLocal, withBossPreference, withPotentialPreference } from './lineup.ts';
+import type { Plan, RecentGear, RecentOperator } from './lineup.ts';
+import { loadOperatorPrefs, loadTeamPotentialPref, saveOperatorPrefs, saveTeamPotentialPref, skillIndexOf, withOperatorPref } from './prefs.ts';
+import type { OperatorPref, OperatorPrefs, TeamPotentialPref } from './prefs.ts';
+import { ScenarioControls } from './ScenarioControls.tsx';
+import { buildShareUrl, clearShareToken, decodeShare, encodeShare, readShareToken } from './share.ts';
+import type { ScenarioFieldKey } from './ScenarioControls.tsx';
+import { useLiveResult } from './useLiveResult.ts';
+import { Insignia, ItemArt } from './visuals.tsx';
+import { ScreenshotPreview } from './ScreenshotPreview.tsx';
+
+type Popup = { kind: 'operator'; slotId?: string } | { kind: 'gear'; slotId: string; index: number }
+  | { kind: 'covenant'; index?: number } | { kind: 'plans' | 'save' | 'screenshot' | 'buff' | 'potential' | 'templates' | 'notice' };
+
+interface Screenshot {
+  file: File;
+  status: 'loading' | 'ready' | 'error';
+  error?: string;
+  reviewCovenants?: boolean;
+}
+
+const usageNotice = {
+  version: 1,
+  title: '使用须知',
+  summary: '计算器还在制作中，存在部分已知问题（如最小攻击间隔帧数），一切计算值仅供参考。',
+  feedback: '如果发现哪里和实战对不上，欢迎反馈',
+};
+const usageNoticeKey = 'weishu.next.usage-notice';
+// Changes to the version or the displayed text require a fresh acknowledgement.
+const usageNoticeRevision = JSON.stringify(usageNotice);
+
+const popupTitles = {
+  operator: '选择干员', gear: '选择装备', covenant: '选择盟约', plans: '本地方案', save: '保存编队方案', screenshot: '截图识别预览',
+  buff: '添加自定义 Buff', potential: '潜能与养成', templates: '常用模版', notice: usageNotice.title,
+};
+const popupWidths: Partial<Record<Popup['kind'], number>> = {
+  screenshot: 1000, save: 440, potential: 560, templates: 620, notice: 460,
+};
+declare const __PROJECT_REPOSITORY_URL__: string;
+const ResultView = lazy(() => import('./components/ResultView.tsx').then((module) => ({ default: module.ResultView })));
+const summaryNumber = new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 1 });
+
+/** 触发了这些字段对应覆盖率 / 攻速 / 层数假设的装备。按名字匹配，装备 id 与数据保持一致。 */
+const coverageGear = {
+  elementBurstCoverage: ['瓶装烈性反应'],
+  abnormalCoverage: ['驱逐者警棍', '驱逐者防暴装备'],
+  paralysisCoverage: ['电流维式重锤'],
+} as const;
+
+export default function Dashboard() {
+  const { message, modal } = AntApp.useApp();
+  const [draft, setDraft] = useState<Draft>(() => withPotentialPreference(emptyDraft(), loadTeamPotentialPref()));
+  const [settings, setSettings] = useState<ScenarioSettings>(() => withBossPreference(defaultScenarioSettings()));
+  const [scenarioVersion, setScenarioVersion] = useState(0);
+  const [scenarioOpen, setScenarioOpen] = useState(false);
+  const [scenarioShowAll, setScenarioShowAll] = useState(false);
+  const [popup, setPopup] = useState<Popup | null>(null);
+  const [rememberUsageNotice, setRememberUsageNotice] = useState(false);
+  useEffect(() => {
+    try { if (localStorage.getItem(usageNoticeKey) === usageNoticeRevision) return; } catch { /* Storage may be unavailable. */ }
+    let active = true;
+    void waitForBootAssets().then(() => {
+      if (active) setPopup((current) => current ?? { kind: 'notice' });
+    });
+    return () => { active = false; };
+  }, []);
+  // 木桩/Boss 选择跨会话记忆；方案载入时也会更新偏好。
+  useEffect(() => { storeBossPreference(settings.boss); }, [settings.boss]);
+  // 潜能/养成配置也作为本机偏好保存；载入方案后同样记忆该方案的团队配置。
+  useEffect(() => {
+    const pref: TeamPotentialPref = {
+      mode: draft.potentialMode ?? 'team',
+      potential: draft.teamPotential ?? 0,
+      cultivationTier: draft.teamCultivationTier ?? defaultCultivationNum(),
+    };
+    saveTeamPotentialPref(pref);
+  }, [draft.potentialMode, draft.teamPotential, draft.teamCultivationTier]);
+  const [recentOperators, setRecentOperators] = useState(loadRecentOperators);
+  const [recentGear, setRecentGear] = useState(loadRecentGear);
+  const [prefs, setPrefs] = useState<OperatorPrefs>(loadOperatorPrefs);
+  const [plans, setPlans] = useState(() => loadLocal<Plan[]>('plans', []));
+  const [planName, setPlanName] = useState('');
+  const [screenshot, setScreenshot] = useState<Screenshot | null>(null);
+  const [previewImage, setPreviewImage] = useState<{ file: File; url: string }>();
+  const [dragging, setDragging] = useState(false);
+  const [activeMark, setActiveMark] = useState<string | null>(null);
+  const [hidden, setHidden] = useState(() => new Set<string>());
+  const input = useRef<HTMLInputElement>(null);
+  const importRequest = useRef<AbortController | null>(null);
+  const shareApplied = useRef(false);
+  // 打开分享链接时一次性载入配置；随后清掉 URL 里的 token，避免刷新重复覆盖。
+  useEffect(() => {
+    if (shareApplied.current) return;
+    shareApplied.current = true;
+    const token = readShareToken();
+    if (!token) return;
+    void (async () => {
+      try {
+        const shared = await decodeShare(token);
+        replaceWorkspace(shared.draft, shared.settings);
+        message.success('已载入分享的配置');
+      } catch {
+        message.error('分享链接无效或已损坏');
+      } finally {
+        clearShareToken();
+      }
+    })();
+  }, []);
+  const covenantStates = useMemo(() => toCovenants(draft), [draft]);
+  const memberLabelMap = useMemo(() => memberLabels(draft.members), [draft.members]);
+  const live = useLiveResult(draft, settings);
+  const selectedCount = draft.members.filter((member) => member.operatorId).length;
+  const bossSelection = selectedBoss(settings);
+  const showUrsus = covenantStates.some((c) => c.id === 'ursusShip' && c.active);
+  // 有效人数 = 激活档位的调和人数（activationCount）；缺省时退回 contributors。
+  const effectiveCount = (state: { activationCount?: number; contributors: number }) => state.activationCount ?? state.contributors;
+  const showSteadfast = covenantStates.some((c) => c.id === 'steadShip' && c.active && effectiveCount(c) >= 3);
+  // 哪些假设参数会真正影响结算：来自装备、盟约或莱塔尼亚 6 人阵容。
+  const scenarioRelevance = useMemo(() => {
+    const worn = new Set(draft.members.flatMap((member) => member.equipment.map((item) => store.getEquipment(item.itemId)?.name)));
+    const lethania6 = covenantStates.some((c) => c.id === 'lethaniaShip' && c.active && effectiveCount(c) >= 6);
+    return {
+      ...Object.fromEntries(Object.entries(coverageGear).map(([key, names]) => [key, names.some((name) => worn.has(name))])),
+      lethania6Aspd: lethania6,
+      kazimierzExtraDeployments: covenantStates.some((c) => c.id === 'kazimierzShip' && c.active),
+      ursusKills: showUrsus,
+      ursusStacksPerKill: showUrsus,
+      steadfastUptime: showSteadfast,
+    } as Record<ScenarioFieldKey, boolean>;
+  }, [draft.members, covenantStates, showUrsus, showSteadfast]);
+  const result = live.snapshot?.result;
+  const screenshotFile = screenshot?.file;
+  const screenshotUrl = previewImage && previewImage.file === screenshotFile ? previewImage.url : null;
+  const reportSettings = live.snapshot?.settings ?? settings;
+  const bands = useMemo(() => phaseBands(reportSettings), [reportSettings]);
+
+  useEffect(() => {
+    if (!screenshotFile) { setPreviewImage(undefined); return; }
+    const url = URL.createObjectURL(screenshotFile);
+    setPreviewImage({ file: screenshotFile, url });
+    return () => URL.revokeObjectURL(url);
+  }, [screenshotFile]);
+  useEffect(() => () => importRequest.current?.abort(), []);
+  useEffect(() => {
+    // CV 预热是刻意保留的：回访用户提前准备识别运行时。
+    // 但必须等干员/装备/盟约图集 decode 后再开始，避免和首屏贴图抢带宽。
+    let idle: number | undefined;
+    let timer: number | undefined;
+    let started = false;
+    let cancelled = false;
+    const warm = () => {
+      if (started) return;
+      started = true;
+      prewarmBrowserCv(true);
+    };
+    const schedule = () => {
+      idle = window.requestIdleCallback?.(warm, { timeout: 2500 });
+      if (idle === undefined) timer = window.setTimeout(warm, 1200);
+    };
+    void waitForBootAssets().then(() => {
+      if (!cancelled) schedule();
+    });
+    return () => {
+      cancelled = true;
+      if (idle !== undefined) window.cancelIdleCallback(idle);
+      if (timer !== undefined) window.clearTimeout(timer);
+    };
+  }, []);
+  useEffect(() => {
+    if (screenshot?.reviewCovenants) document.getElementById('covenants')?.scrollIntoView({ block: 'start' });
+  }, [screenshot]);
+  const importImage = useCallback(async (image: File) => {
+    importRequest.current?.abort();
+    const controller = new AbortController();
+    importRequest.current = controller;
+    const preview = { file: image };
+    setScreenshot({ ...preview, status: 'loading' });
+    setActiveMark(null);
+    try {
+      const response = await recognizeImage(image, { scene: 'auto', signal: controller.signal });
+      if (controller.signal.aborted) return;
+      // 截图只提供能读出的配置，其余干员配置可从本地偏好恢复。
+      const next = applyOperatorPrefs(withPotentialPreference(fromCv(response), loadTeamPotentialPref()), prefs);
+      const hasOperators = next.members.some((member) => Boolean(member.operatorId));
+      const hasCovenants = next.covenants.some((covenant) => Boolean(covenant.id));
+      const reviewCovenants = hasOperators !== hasCovenants;
+      setDraft((current) => reviewCovenants ? mergePartialCvDraft(current, next, hasOperators ? 'members' : 'covenants') : next);
+      if (hasOperators || !hasCovenants) setHidden(new Set());
+      setScreenshot({ ...preview, status: 'ready', reviewCovenants });
+      if (!hasOperators) message.warning('未识别到干员，可从干员库手动补充。');
+    } catch (error) {
+      if (!controller.signal.aborted) setScreenshot({ ...preview, status: 'error', error: error instanceof Error ? error.message : String(error) });
+    }
+  }, [message, prefs]);
+
+  useEffect(() => {
+    function paste(event: ClipboardEvent) {
+      if (!canImportScreenshot()) return;
+      const target = event.target;
+      if (target instanceof HTMLElement && (target.matches('input, textarea') || target.isContentEditable)) return;
+      const file = Array.from(event.clipboardData?.items ?? []).find((item) => item.type.startsWith('image/'))?.getAsFile();
+      if (file) { event.preventDefault(); void importImage(file); }
+    }
+    window.addEventListener('paste', paste);
+    return () => window.removeEventListener('paste', paste);
+  }, [importImage]);
+
+  async function pasteImage() {
+    try {
+      const image = await readClipboardImage();
+      if (image) await importImage(image);
+      else message.info('剪贴板中没有图片。');
+    } catch {
+      message.error('读取剪贴板失败。可直接按 Ctrl+V 粘贴截图。');
+    }
+  }
+
+  function replaceWorkspace(next: Draft, config: ScenarioSettings) {
+    importRequest.current?.abort();
+    setScreenshot(null);
+    setActiveMark(null);
+    setHidden(new Set());
+    setDraft(next);
+    setSettings(config);
+    setScenarioVersion((value) => value + 1);
+    // 换编队 / 清空 / 载入方案时，「展开全部」复位。
+    setScenarioShowAll(false);
+    setPopup(null);
+  }
+
+  function rememberGear({ itemId, grade }: RecentGear) {
+    if (!selectableGear.has(itemId)) return;
+    const next = [{ itemId, grade }, ...recentGear.filter((used) => used.itemId !== itemId || used.grade !== grade)].slice(0, 12);
+    setRecentGear(next);
+    try { storeLocal('equipment', next); } catch { /* Recent selections remain available in the session. */ }
+  }
+
+  function rememberOperator(item: RecentOperator) {
+    if (!selectableOperators.some(({ id }) => id === item.operatorId)) return;
+    const next = [item, ...recentOperators.filter((used) => used.operatorId !== item.operatorId || used.grade !== item.grade)].slice(0, 8);
+    setRecentOperators(next);
+    try { storeLocal('operators', next); } catch { /* Recent selections remain available in the session. */ }
+  }
+
+  function selectOperator(id: string, grade: 1 | 2, slotId?: string) {
+    const state = grade === 2 ? 'golden' : 'normal';
+    // 手动选人时套用该干员的本地偏好。
+    const pref = prefs[id];
+    const added = slotId ? undefined : chooseOperator(emptyMember(), id, state, pref);
+    setDraft((current) => ({ ...current, members: added ? [...current.members, added]
+      : current.members.map((member) => member.slotId === slotId ? chooseOperator(member, id, state, pref) : member) }));
+    rememberOperator({ operatorId: id, grade });
+    setPopup(null);
+  }
+
+  function patchMember(slotId: string, patch: Partial<DraftMember>) {
+    const current = draft.members.find((member) => member.slotId === slotId);
+    const operatorId = patch.state ? current?.operatorId : null;
+    if (operatorId) rememberOperator({ operatorId, grade: patch.state === 'golden' ? 2 : 1 });
+    // 只保存用户显式修改的字段。
+    const target = current?.operatorId;
+    if (target) {
+      const prefPatch: OperatorPref = {};
+      if (patch.activeSkill !== undefined && patch.activeSkill !== null) {
+        const index = skillIndexOf(patch.activeSkill);
+        if (index) prefPatch.skill = index;
+      }
+      if (patch.moduleStage !== undefined) prefPatch.moduleStage = patch.moduleStage;
+      // 记住用户选了哪个模组（'' = 显式「无模组」）。modules 只在模组下拉里改变。
+      if (patch.modules !== undefined) prefPatch.moduleId = patch.modules[0] ?? '';
+      if (patch.potential !== undefined) prefPatch.potential = patch.potential;
+      if (patch.cultivationTier !== undefined) prefPatch.cultivationTier = patch.cultivationTier;
+      if (patch.params !== undefined) prefPatch.params = patch.params;
+      if (Object.keys(prefPatch).length) {
+        const next = withOperatorPref(prefs, target, prefPatch);
+        setPrefs(next);
+        saveOperatorPrefs(next);
+      }
+    }
+    setDraft((current) => ({ ...current, members: current.members.map((member) => {
+      if (member.slotId !== slotId) return member;
+      // 带上本地偏好：普通→金 / 改等阶时才能恢复用户选过的模组档与技能。
+      const pref = member.operatorId ? prefs[member.operatorId] : undefined;
+      return editMember(member, patch, pref);
+    }) }));
+  }
+
+  function changeGear(slotId: string, index: number, itemId: string | null, grade: 1 | 2) {
+    const definition = itemId ? store.getEquipment(itemId) : undefined;
+    // 单档装备没有进阶；把 UI 残留的 grade:2 收回 1。
+    const nextGrade = definition && !store.equipmentHasGrade(definition, grade) ? 1 : grade;
+    setDraft((current) => ({ ...current, members: current.members.map((member) => {
+      if (member.slotId !== slotId) return member;
+      const equipment = [...member.equipment];
+      const confidence = equipment.map((_, i) => member.equipmentConfidence[i] ?? 0);
+      if (itemId) {
+        if (equipment[index]?.itemId !== itemId) confidence[index] = 0;
+        equipment[index] = { itemId, grade: nextGrade, source: equipment[index]?.source ?? 'slot' };
+      } else {
+        equipment.splice(index, 1);
+        confidence.splice(index, 1);
+      }
+      return { ...member, equipment, equipmentConfidence: confidence };
+    }) }));
+    if (itemId) rememberGear({ itemId, grade: nextGrade });
+    setPopup(null);
+  }
+
+  function editCovenant(row: DraftCovenant, index: number) {
+    setDraft((current) => ({ ...current, covenants: index < 0 ? [...current.covenants, row]
+      : current.covenants.map((existing, i) => i === index ? row : existing) }));
+  }
+
+  function addBuff(buff: DraftBuff) {
+    setDraft((current) => ({ ...current, buffs: [...(current.buffs ?? []), buff] }));
+    setPopup(null);
+  }
+
+  /** 应用常用模版：追加一批新缓冲（模版已生成新 id），不替换现有 buff。 */
+  function appendBuffs(buffs: DraftBuff[]) {
+    if (!buffs.length) return;
+    setDraft((current) => ({ ...current, buffs: [...(current.buffs ?? []), ...buffs] }));
+  }
+
+  function editBuff(row: DraftBuff, index: number) {
+    setDraft((current) => ({ ...current,
+      buffs: (current.buffs ?? []).map((existing, i) => i === index ? row : existing) }));
+  }
+
+  function removeBuff(index: number) {
+    setDraft((current) => ({ ...current, buffs: (current.buffs ?? []).filter((_, i) => i !== index) }));
+  }
+
+  function clearBuffs() {
+    if (!(draft.buffs ?? []).length) return;
+    modal.confirm({
+      title: '清空全部自定义 Buff？',
+      content: '会移除当前所有自定义 Buff，此操作不可撤销。',
+      okText: '清空',
+      okButtonProps: { danger: true },
+      cancelText: '取消',
+      onOk: () => setDraft((current) => ({ ...current, buffs: [] })),
+    });
+  }
+
+  function selectCovenant(id: string, index?: number) {    setDraft((current) => {
+      const previous = index === undefined ? undefined : current.covenants[index];
+      if (previous?.id === id || current.covenants.some((row) => row.id === id)) return current;
+      const row = { ...makeCovenant(id, previous?.stacks ?? 0, true, 1), bbox: previous?.bbox ?? null };
+      return { ...current, covenants: index === undefined ? [...current.covenants, row]
+        : current.covenants.map((value, i) => i === index ? row : value) };
+    });
+    setPopup(null);
+  }
+
+  function savePlan(name: string) {
+    if (!name.trim()) return;
+    const next = [{ id: crypto.randomUUID(), name: name.trim(), created: Date.now(), draft: detachScreenshot(draft), settings }, ...plans];
+    try {
+      storeLocal('plans', next);
+      setPlans(next);
+      setPopup(null);
+      message.success('编队方案已保存');
+    } catch { message.error('保存失败。请检查浏览器存储设置或可用空间。'); }
+  }
+
+  async function sharePlan() {
+    try {
+      const token = await encodeShare({ draft: detachScreenshot(draft), settings });
+      const url = buildShareUrl(token);
+      try {
+        await navigator.clipboard.writeText(url);
+        message.success('分享链接已复制到剪贴板');
+      } catch {
+        modal.info({ title: '分享链接', width: 560, content: (
+          <input className="ctl" readOnly autoFocus value={url} style={{ width: '100%' }}
+            onFocus={(event) => event.currentTarget.select()} />
+        ) });
+      }
+    } catch {
+      message.error('生成分享链接失败');
+    }
+  }
+
+  function deletePlan(id: string) {
+    const next = plans.filter((plan) => plan.id !== id);
+    try { storeLocal('plans', next); setPlans(next); }
+    catch { message.error('删除失败。请检查浏览器存储设置。'); }
+  }
+
+  function showCatalog() {
+    setPopup({ kind: 'operator' });
+  }
+
+  function toggleHidden(id: string) {
+    setHidden((current) => {
+      const next = new Set(current);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }
+
+  const modalMember = popup && 'slotId' in popup ? draft.members.find((member) => member.slotId === popup.slotId) : undefined;
+  const marks = useMemo<BboxMark[]>(() => [
+    ...draft.members.flatMap((member) => member.bbox ? [{ key: `member-${member.slotId}`, kind: 'card' as const, box: member.bbox,
+      label: member.operatorName ?? '待核对干员', tier: confidenceTier(member.operatorId, member.confidence) }] : []),
+    ...draft.covenants.flatMap((row, i) => row.bbox ? [{ key: `cov-${i}`, kind: 'covenant' as const, box: row.bbox,
+      label: row.name || '待核对盟约', tier: 'ok' as const }] : []),
+  ], [draft]);
+
+  const screenshotEnabled = canImportScreenshot();
+  return <TooltipProvider>
+    <header className="topbar"><div className="topbar-inner">
+      <a className="brand" href="#workspace"><Insignia /><strong>卫戍计算器</strong></a>
+      <nav aria-label="顶部导航"><a href="#workspace" className="nav-main"><TeamOutlined /> 编队配置</a>
+        <a href="#analysis" className="nav-analysis"><AreaChartOutlined /> 伤害分析</a></nav>
+      <button type="button" className="action plans-link" onClick={() => setPopup({ kind: 'plans' })}><FolderOpenOutlined /> <span>本地方案</span></button>
+      <button type="button" className="action share-link" title="复制包含全部干员、装备与场景配置的链接"
+        disabled={!draft.members.length && !draft.covenants.length && !(draft.buffs ?? []).length} onClick={() => void sharePlan()}>
+        <ShareAltOutlined /> <span>分享链接</span></button>
+    </div></header>
+
+    <main className="workspace" id="workspace">
+      <div className="workspace-head">
+        <div><div className="season-label"><span /> 卫戍协议 · 规程 / 序列Ⅰ</div><h1>编队模拟</h1>
+          <p>配置干员、装备与盟约，实时查看伤害表现。</p></div>
+        <section className="import-block" aria-label="导入截图" data-drag={dragging}
+          onPointerEnter={() => prewarmBrowserCv()} onFocusCapture={() => prewarmBrowserCv()}
+          onDragEnter={(event) => { if (event.dataTransfer.types.includes('Files')) prewarmBrowserCv(); }}
+          onDragOver={(event) => {
+          if (event.dataTransfer.types.includes('Files')) { event.preventDefault(); if (screenshotEnabled) setDragging(true); }
+        }} onDragLeave={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDragging(false); }}
+          onDrop={(event) => {
+            event.preventDefault(); setDragging(false);
+            const image = Array.from(event.dataTransfer.files).find((file) => file.type.startsWith('image/'));
+            if (image && screenshotEnabled) void importImage(image);
+          }}>
+          <input hidden type="file" ref={input} accept="image/*" onChange={(event) => {
+            const image = event.currentTarget.files?.[0];
+            event.currentTarget.value = '';
+            if (image) void importImage(image);
+          }} />
+          <button type="button" className="import-thumb" aria-label={screenshot ? '预览识别截图' : '选择截图文件'} disabled={!screenshotEnabled && !screenshot}
+            onClick={() => screenshot ? setPopup({ kind: 'screenshot' }) : input.current?.click()}>
+            {screenshotUrl ? <img src={screenshotUrl} alt="" /> : <PictureOutlined />}
+          </button>
+          <div className="import-label"><strong>导入截图</strong><span role="status" title={screenshotEnabled ? screenshot?.error : MISSING_CV_ASSETS}
+            data-error={screenshot?.status === 'error'}>{!screenshotEnabled ? '请在 ui-next/public/cv/ 添加识别资源' : !screenshot ? '拖入图片或 Ctrl+V' : screenshot.status === 'ready' ? '已识别 · 点击缩略图查看'
+              : screenshot.status === 'loading' ? '正在识别…' : '识别失败 · 点击缩略图查看'}</span></div>
+          <button className="action import-action" type="button" disabled={!screenshotEnabled} onClick={() => input.current?.click()}><UploadOutlined />{screenshot ? '更换' : '上传'}</button>
+          <button className="icon-control" type="button" aria-label="粘贴截图" title="粘贴截图" disabled={!screenshotEnabled} onClick={() => void pasteImage()}><CopyOutlined /></button>
+        </section>
+      </div>
+
+      {selectedCount > 0 && <div className="panel quick-report" aria-busy={live.pending}>
+        <AreaChartOutlined className="quick-report-icon" aria-hidden="true" />
+        <div><span>稳态 DPS 合计</span><strong>{result ? summaryNumber.format(result.totals.steadyDps) : '—'}</strong></div>
+        <div><span>本相位平均 DPS</span><strong>{result ? summaryNumber.format(result.totals.battleDps) : '—'}</strong></div>
+        <a href="#analysis" className="action" aria-label="查看伤害分析">查看伤害分析</a>
+      </div>}
+      <div className="work-grid">
+        <div className="work-main">
+          <section className="panel lineup-panel" aria-labelledby="lineup-title">
+            <header className="panel-heading"><h2 id="lineup-title"><TeamOutlined /> 当前编队 <span className="count">{selectedCount}</span></h2>
+              <div className="panel-controls">
+                <button type="button" className="action" onClick={() => setPopup({ kind: 'potential' })}><SettingOutlined /> 潜能与养成</button>
+                {(draft.members.length > 0 || draft.covenants.length > 0) && <button type="button" className="action subtle" onClick={() => modal.confirm({
+                  title: '清空当前编队？', content: '当前干员、装备和盟约配置会被清空，自定义 Buff 保留。',
+                  okText: '清空编队', cancelText: '取消',
+                  onOk: () => replaceWorkspace(withPotentialPreference(
+                    { ...emptyDraft(), buffs: draft.buffs ?? [] }, loadTeamPotentialPref(),
+                  ), settings),
+                })}>清空</button>}
+                {draft.members.length > 0 && <button type="button" className="action" onClick={showCatalog}><PlusOutlined /> 添加干员</button>}
+                <button type="button" className="action save-action" disabled={!draft.members.length && !draft.covenants.length}
+                  onClick={() => { setPlanName(`编队 ${plans.length + 1}`); setPopup({ kind: 'save' }); }}><SaveOutlined /> 保存方案</button>
+              </div>
+            </header>
+            {draft.members.length ? <div className="member-grid">{draft.members.map((member) => <MemberCard key={member.slotId} member={member} team={draft.members}
+              duplicateIndex={memberLabelMap.get(member.slotId)?.duplicateIndex}
+              patch={(patch) => patchMember(member.slotId, patch)} pickOperator={() => setPopup({ kind: 'operator', slotId: member.slotId })}
+              pickGear={(index) => setPopup({ kind: 'gear', slotId: member.slotId, index })}
+              setGearGrade={(index, grade) => {
+                const item = member.equipment[index];
+                if (item) changeGear(member.slotId, index, item.itemId, grade);
+              }}
+              remove={() => setDraft((current) => ({ ...current, members: current.members.filter((item) => item.slotId !== member.slotId) }))} />)}</div>
+              : <EmptyLineup add={showCatalog} demo={() => {
+                const demo = demoLineup();
+                replaceWorkspace(withPotentialPreference(demo.draft, loadTeamPotentialPref()), demo.settings);
+              }} />}
+            {draft.unassigned.some((item) => selectableGear.has(item.itemId)) && <div className="unassigned"><span>待分配装备</span>{draft.unassigned.map((item, index) => {
+              if (!selectableGear.has(item.itemId)) return null;
+              const name = store.getEquipment(item.itemId)?.name ?? item.itemId;
+              return <label className="unassigned-item" key={index} title={name}>
+                <ItemArt kind="equipment" name={name} /><span>{name}</span>
+                <select className="ctl" aria-label={`分配${name}`} value="" disabled={!selectedCount} onChange={(event) => {
+                  const id = event.currentTarget.value;
+                  if (!id) return;
+                  setDraft((current) => ({ ...current, unassigned: current.unassigned.filter((_, i) => i !== index),
+                    members: current.members.map((m) => m.slotId === id ? { ...m, equipment: [...m.equipment, item] } : m) }));
+                  rememberGear(item);
+                }}><option value="">分配给…</option>{draft.members.filter((m) => m.operatorId).map((m) =>
+                  <option key={m.slotId} value={m.slotId}>{m.operatorName}</option>)}</select>
+              </label>;
+            })}</div>}
+          </section>
+          <CovenantBoard draft={draft} states={covenantStates} onMode={(mode) => setDraft((current) => setMode(current, mode))}
+            onPick={(index) => {
+              if (index === undefined) setDraft((current) => setMode(current, 'manual'));
+              setPopup({ kind: 'covenant', index });
+            }} onEdit={editCovenant}
+            onClear={() => {
+              setDraft((current) => ({ ...current, covenantMode: 'manual', covenants: [] }));
+              setActiveMark(null);
+            }}
+            onRemove={(index) => setDraft((current) => ({ ...current, covenants: current.covenants.filter((_, i) => i !== index) }))} />
+          <BuffBoard draft={draft} onAdd={() => setPopup({ kind: 'buff' })} onOpenTemplates={() => setPopup({ kind: 'templates' })}
+          onEdit={editBuff} onRemove={removeBuff} onClear={clearBuffs} />
+        </div>
+        <aside className="work-side" aria-labelledby="library-title">
+          <div className="panel library-panel">
+            <header className="panel-heading"><h2 id="library-title"><AppstoreOutlined /> 干员库</h2></header>
+            <OperatorCatalog recent={recentOperators} select={selectOperator} />
+          </div>
+        </aside>
+      </div>
+
+      <section className="panel analysis-panel" id="analysis" aria-labelledby="analysis-title">
+        <header className="panel-heading"><h2 id="analysis-title"><AreaChartOutlined /> 伤害分析</h2>
+          <div className="analysis-meta"><span>{phaseLabel(settings.phase)} · {settings.duration}s · {tickOf(settings.phase)} fps</span>
+            {settings.phase === 'boss' && <span className="analysis-enemy">
+              {bossSelection ? (
+                <>
+                  <span className="analysis-enemy-name" title={bossSelection.boss.name}>{bossSelection.boss.name}</span>
+                  <span className="analysis-enemy-tag">{bossSelection.boss.hidden ? '隐秘' : '普通'}</span>
+                </>
+              ) : '自定义木桩'}
+            </span>}
+            {live.pending && <span className="analysis-pending" role="status">正在更新…</span>}
+          </div>
+          <div className="panel-controls"><button type="button" className="action" aria-expanded={scenarioOpen}
+            aria-controls="scenario" onClick={() => setScenarioOpen((open) => !open)}><SettingOutlined /> 场景设置</button></div>
+        </header>
+        <div id="scenario" hidden={!scenarioOpen}>
+          <ScenarioControls key={scenarioVersion} settings={settings} showUrsus={showUrsus} showSteadfast={showSteadfast}
+            relevance={scenarioRelevance} showAll={scenarioShowAll} onShowAll={setScenarioShowAll}
+            update={(patch) => setSettings((current) => ({ ...current, ...patch }))} />
+        </div>
+        {!live.pending && live.snapshot?.error && <p className="error-line" role="alert">{live.snapshot.error}</p>}
+        {result && live.snapshot ? <div className="report" aria-busy={live.pending}>
+          <Suspense fallback={<p className="report-loading" role="status">正在加载伤害详情…</p>}>
+            <ResultView result={result} draft={live.snapshot.draft} settings={reportSettings} bands={bands}
+              hiddenSlots={hidden} onToggleSlot={toggleHidden} onSetHidden={setHidden} />
+          </Suspense>
+        </div> : <div className="analysis-empty">
+          <div className="empty-metrics">{['稳态 DPS 合计', '技能内 DPS', '最强一击', '整场伤害'].map((label) =>
+            <div key={label}><span>{label}</span><strong>—</strong></div>)}</div>
+          <p>{live.pending ? '正在模拟当前编队…' : selectedCount ? '调整编队或场景后自动更新。' : '添加干员后自动生成伤害指标和时间轴。'}</p>
+        </div>}
+      </section>
+      <footer className="workspace-foot">
+        <a className="site-info-link" href="./about/" target="_blank" rel="noopener">关于本站</a>
+      </footer>
+    </main>
+
+    <Modal open={popup !== null} title={popup ? popupTitles[popup.kind] : ''}
+      onCancel={() => setPopup(null)}
+      closable={popup?.kind !== 'notice'} maskClosable={popup?.kind !== 'notice'} keyboard={popup?.kind !== 'notice'}
+      footer={null} destroyOnClose width={(popup && popupWidths[popup.kind]) || 700}
+      className="workspace-modal" centered>
+      {popup?.kind === 'notice' && <div className="site-info">
+        <p>{usageNotice.summary}</p>
+        <p>{usageNotice.feedback}</p>
+        <div className="site-info-actions">
+          <div className="site-info-links">
+            <a className="site-info-link" href="./about/" target="_blank" rel="noopener">关于本站</a>
+            <a className="site-info-link" href={__PROJECT_REPOSITORY_URL__} target="_blank" rel="noreferrer">GitHub</a>
+          </div>
+          <div className="site-info-confirm">
+            <label className="site-info-checkbox">
+              <input type="checkbox" checked={rememberUsageNotice} onChange={(event) => setRememberUsageNotice(event.target.checked)} />
+              不再弹出
+            </label>
+            <button className="action primary" type="button" onClick={() => {
+              if (rememberUsageNotice) {
+                try { localStorage.setItem(usageNoticeKey, usageNoticeRevision); } catch { /* Storage may be unavailable. */ }
+              }
+              setPopup(null);
+            }}>我知道了</button>
+          </div>
+        </div>
+      </div>}
+      {popup?.kind === 'operator' && <OperatorCatalog recent={recentOperators} selected={modalMember?.operatorId}
+        initialGrade={modalMember?.state === 'normal' ? 1 : 2}
+        select={(id, grade) => selectOperator(id, grade, popup.slotId)} replacing={Boolean(popup.slotId)} />}
+      {popup?.kind === 'gear' && modalMember && <EquipmentCatalog recent={recentGear}
+        initialGrade={modalMember.equipment[popup.index]?.grade ?? 1} selected={modalMember.equipment[popup.index]?.itemId}
+        select={(id, grade) => changeGear(popup.slotId, popup.index, id, grade)}
+        remove={modalMember.equipment[popup.index] ? () => changeGear(popup.slotId, popup.index, null, 1) : undefined} />}
+      {popup?.kind === 'covenant' && <CovenantCatalog configured={new Set(draft.covenants.flatMap((c, i) => i === popup.index ? [] : [c.id]))}
+        select={(id) => selectCovenant(id, popup.index)} />}
+      {popup?.kind === 'buff' && <BuffDialog draft={draft} onConfirm={addBuff} onCancel={() => setPopup(null)} />}
+      {popup?.kind === 'templates' && <BuffTemplatesDialog draft={draft} onApply={appendBuffs} onClose={() => setPopup(null)} />}
+      {popup?.kind === 'potential' && <PotentialDialog draft={draft}
+        onTeamPatch={(patch) => setDraft((current) => ({ ...current, ...patch }))}
+        onMemberPatch={patchMember}
+        onClose={() => setPopup(null)} />}
+      {popup?.kind === 'save' && <form className="save-form" onSubmit={(event) => { event.preventDefault(); savePlan(planName); }}>
+        <label>方案名称<input className="ctl" autoFocus value={planName} onFocus={(event) => event.currentTarget.select()}
+          onChange={(event) => setPlanName(event.target.value)} maxLength={60} required /></label>
+        <p>保存到此浏览器，包含干员、装备、盟约和场景设置。</p>
+        <button className="action primary" type="submit" disabled={!planName.trim()}><SaveOutlined /> 保存</button>
+      </form>}
+      {popup?.kind === 'plans' && <div className="plan-list">
+        {!plans.length && <p className="catalog-empty">还没有保存的方案。</p>}
+        {plans.map((plan) => <article className="plan-row" key={plan.id}><FolderOpenOutlined /><div><strong>{plan.name}</strong>
+          <small>{plan.draft.members.length} 名成员 · {phaseLabel(plan.settings.phase)} · {new Date(plan.created).toLocaleDateString('zh-CN')}</small></div>
+              <button type="button" className="action" onClick={() => { replaceWorkspace(detachScreenshot(plan.draft), withBossPreference({ ...defaultScenarioSettings(), ...plan.settings })); message.success('已载入方案'); }}>
+            <ImportOutlined /> 载入</button>
+          <button type="button" className="icon-control remove-control" aria-label={`删除方案 ${plan.name}`} onClick={() => modal.confirm({
+            title: `删除方案「${plan.name}」？`, okText: '删除', cancelText: '取消', onOk: () => deletePlan(plan.id),
+          })}><DeleteOutlined /></button>
+        </article>)}
+      </div>}
+      {popup?.kind === 'screenshot' && screenshot && <div className="screenshot-preview">
+        <div className="preview-label"><span>{screenshot.file.name}</span><span>{screenshot.status === 'ready' ? draft.imageSize?.join(' × ') : ''}</span></div>
+        {screenshot.error && <p className="error-line" role="alert">{screenshot.error}</p>}
+        {screenshot.status === 'loading' && <p role="status">正在识别…</p>}
+        {screenshotUrl && <ScreenshotPreview key={screenshotUrl} url={screenshotUrl} marks={screenshot.status === 'ready' ? marks : []}
+          imageSize={screenshot.status === 'ready' ? draft.imageSize : null} activeKey={activeMark} />}
+        {screenshot.status === 'ready' && <div className="preview-marks">{marks.map((mark) => <button type="button" key={mark.key}
+          className="action" onMouseEnter={() => setActiveMark(mark.key)} onMouseLeave={() => setActiveMark(null)}
+          onFocus={() => setActiveMark(mark.key)} onBlur={() => setActiveMark(null)} onClick={() => {
+            const target = document.getElementById(mark.key);
+            if (!target) { setActiveMark(mark.key); return; }
+            setPopup(null); requestAnimationFrame(() => target.scrollIntoView({ behavior: 'smooth', block: 'center' }));
+          }}>{mark.label}</button>)}</div>}
+      </div>}
+    </Modal>
+  </TooltipProvider>;
+}

@@ -1,0 +1,493 @@
+{
+ "schemaVersion": 1,
+ "covenants": [
+  {
+   "id": "yanShip",
+   "name": "炎",
+   "icon": "icon_yanShip",
+   "category": "core",
+   "hooks": [
+    {
+     "when": "resolve",
+     "mods": [
+      {
+       "k": "atkPct",
+       "c": 23,
+       "per": 0.9,
+       "scope": "self"
+      }
+     ]
+    }
+   ],
+   "needsModel": false,
+   "verified": true,
+   "activateCount": 3
+  },
+  {
+   "id": "sargonShip",
+   "name": "萨尔贡",
+   "icon": "icon_sargonShip",
+   "category": "core",
+   "hooks": [],
+   "needsModel": false,
+   "verified": true,
+   "activateCount": 3
+  },
+  {
+   "id": "victoriaShip",
+   "name": "维多利亚",
+   "icon": "icon_victoriaShip",
+   "category": "core",
+   "hooks": [
+    {
+     "when": "resolve",
+     "mods": [
+      {
+       "k": "damageMult",
+       "c": 1.25,
+       "per": 0.008,
+       "scope": "self"
+      }
+     ]
+    }
+   ],
+   "needsModel": false,
+   "verified": true,
+   "activateCount": 3
+  },
+  {
+   "id": "kjeragShip",
+   "name": "谢拉格",
+   "icon": "icon_kjeragShip",
+   "category": "core",
+   "hooks": [
+    {
+     "when": "resolve",
+     "mods": [
+      {
+       "k": "damageMult",
+       "c": 1.35,
+       "per": 0.01,
+       "scope": "self",
+       "group": "kjerag"
+      }
+     ]
+    }
+   ],
+   "needsModel": false,
+   "verified": true,
+   "activateCount": 3
+  },
+  {
+   "id": "egirShip",
+   "name": "阿戈尔",
+   "icon": "icon_egirShip",
+   "category": "core",
+   "hooks": [
+    {
+     "when": "resolve",
+     "mods": [
+      {
+       "k": "hpPct",
+       "c": 35,
+       "per": 1,
+       "scope": "self"
+      }
+     ]
+    }
+   ],
+   "needsModel": false,
+   "verified": true,
+   "activateCount": 3
+  },
+  {
+   "id": "siracusaShip",
+   "name": "叙拉古",
+   "icon": "icon_siracusaShip",
+   "category": "core",
+   "hooks": [],
+   "needsModel": false,
+   "verified": true,
+   "activateCount": 3
+  },
+  {
+   "id": "kazimierzShip",
+   "name": "卡西米尔",
+   "icon": "icon_kazimierzShip",
+   "category": "core",
+   "hooks": [],
+   "needsModel": false,
+   "verified": true,
+   "activateCount": 3
+  },
+  {
+   "id": "investShip",
+   "name": "投资人",
+   "icon": "icon_investShip",
+   "category": "extra",
+   "hooks": [],
+   "needsModel": false,
+   "verified": true,
+   "activateCount": 3
+  },
+  {
+   "id": "visiShip",
+   "name": "远见",
+   "icon": "icon_visiShip",
+   "category": "extra",
+   "hooks": [],
+   "needsModel": false,
+   "verified": true,
+   "activateCount": 2
+  },
+  {
+   "id": "maniShip",
+   "name": "调和",
+   "icon": "icon_maniShip",
+   "category": "extra",
+   "hooks": [],
+   "needsModel": false,
+   "verified": true,
+   "activateCount": 1
+  },
+  {
+   "id": "preciShip",
+   "name": "精准",
+   "icon": "icon_preciShip",
+   "category": "extra",
+   "hooks": [
+    {
+     "when": "resolve",
+     "mods": [
+      {
+       "k": "atkPct",
+       "c": 10,
+       "per": 1.2,
+       "scope": "self"
+      }
+     ]
+    },
+    {
+     "when": "resolve",
+     "if": {
+      "contributors": 3
+     },
+     "mods": [
+      {
+       "k": "ignoreDefPct",
+       "value": 30,
+       "scope": "self"
+      }
+     ]
+    }
+   ],
+   "needsModel": false,
+   "verified": true,
+   "activateCount": 2
+  },
+  {
+   "id": "steadShip",
+   "name": "坚守",
+   "icon": "icon_steadShip",
+   "category": "extra",
+   "hooks": [
+    {
+     "when": "resolve",
+     "mods": [
+      {
+       "k": "hpPct",
+       "c": 25,
+       "per": 1.2,
+       "scope": "team"
+      }
+     ]
+    },
+    {
+     "when": "targetDebuff",
+     "if": {
+      "contributors": 3
+     },
+     "debuff": {
+      "k": "fragility",
+      "value": 40,
+      "uptime": {
+       "mode": "never"
+      }
+     },
+     "note": "仅在敌人攻击坚守干员后触发（持续5秒）；木桩目标下不成立，需手动设置覆盖率"
+    }
+   ],
+   "needsModel": false,
+   "verified": true,
+   "activateCount": 2
+  },
+  {
+   "id": "raidShip",
+   "name": "突袭",
+   "icon": "icon_raidShip",
+   "category": "extra",
+   "hooks": [
+    {
+     "when": "resolve",
+     "mods": [
+      {
+       "k": "atkPct",
+       "c": 25,
+       "per": 1,
+       "scope": "self"
+      }
+     ]
+    }
+   ],
+   "needsModel": false,
+   "verified": true,
+   "activateCount": 2
+  },
+  {
+   "id": "miraShip",
+   "name": "奇迹",
+   "icon": "icon_miraShip",
+   "category": "extra",
+   "hooks": [],
+   "needsModel": false,
+   "verified": true,
+   "activateCount": 2
+  },
+  {
+   "id": "indomShip",
+   "name": "不屈",
+   "icon": "icon_indomShip",
+   "category": "extra",
+   "hooks": [],
+   "needsModel": false,
+   "verified": true,
+   "activateCount": 2
+  },
+  {
+   "id": "swiftShip",
+   "name": "迅捷",
+   "icon": "icon_swiftShip",
+   "category": "extra",
+   "hooks": [],
+   "needsModel": false,
+   "verified": true,
+   "activateCount": 2
+  },
+  {
+   "id": "deputShip",
+   "name": "助力",
+   "icon": "icon_deputShip",
+   "category": "extra",
+   "hooks": [
+    {
+     "when": "resolve",
+     "mods": [
+      {
+       "k": "defPct",
+       "c": 15,
+       "per": 1.2,
+       "scope": "team"
+      }
+     ]
+    }
+   ],
+   "needsModel": false,
+   "verified": true,
+   "activateCount": 2
+  },
+  {
+   "id": "skillfulShip",
+   "name": "灵巧",
+   "icon": "icon_skillfulShip",
+   "category": "extra",
+   "hooks": [
+    {
+     "when": "resolve",
+     "mods": [
+      {
+       "k": "aspd",
+       "c": 10,
+       "per": 1,
+       "scope": "self"
+      }
+     ]
+    }
+   ],
+   "needsModel": false,
+   "verified": true,
+   "activateCount": 2
+  },
+  {
+   "id": "emptyShip",
+   "name": "协防干员",
+   "icon": "icon_emptyShip",
+   "category": "extra",
+   "hooks": [
+    {
+     "when": "resolve",
+     "mods": [
+      {
+       "k": "damageMult",
+       "c": 1.2,
+       "per": 0,
+       "scope": "self"
+      }
+     ]
+    }
+   ],
+   "needsModel": false,
+   "verified": true,
+   "activateCount": 2
+  },
+  {
+   "id": "soloShip",
+   "name": "独行",
+   "icon": "icon_soloShip",
+   "category": "extra",
+   "hooks": [
+    {
+     "when": "resolve",
+     "mods": [
+      {
+       "k": "atkPct",
+       "c": 60,
+       "per": 0,
+       "scope": "self"
+      }
+     ]
+    }
+   ],
+   "needsModel": false,
+   "verified": true,
+   "activateCount": 1
+  },
+  {
+   "id": "suntShip",
+   "name": "绝技",
+   "icon": "icon_suntShip",
+   "category": "extra",
+   "hooks": [
+    {
+     "when": "resolve",
+     "if": {
+      "goldenCount": 2
+     },
+     "mods": [
+      {
+       "k": "atkPct",
+       "c": 30,
+       "per": 0,
+       "scope": "self"
+      }
+     ]
+    }
+   ],
+   "needsModel": false,
+   "verified": true,
+   "activateCount": 2
+  },
+  {
+   "id": "arcaneShip",
+   "name": "奥术",
+   "icon": "icon_arcaneShip",
+   "category": "extra",
+   "hooks": [
+    {
+     "when": "perDamage",
+     "additional": {
+      "type": "arts",
+      "atkScale": {
+       "c": 0.2,
+       "per": 0.004
+      }
+     }
+    }
+   ],
+   "needsModel": true,
+   "verified": true,
+   "activateCount": 2
+  },
+  {
+   "id": "ursusShip",
+   "name": "乌萨斯",
+   "icon": "icon_ursusShip",
+   "category": "core",
+   "hooks": [
+    {
+     "when": "resolve",
+     "mods": [
+      {
+       "k": "atkPct",
+       "c": 35,
+       "per": 0.75,
+       "scope": "self"
+      },
+      {
+       "k": "hpPct",
+       "c": 10,
+       "per": 0.3,
+       "scope": "self"
+      }
+     ]
+    }
+   ],
+   "needsModel": false,
+   "verified": true,
+   "activateCount": 3
+  },
+  {
+   "id": "iberiaShip",
+   "name": "伊比利亚",
+   "icon": "icon_iberiaShip",
+   "category": "core",
+   "hooks": [],
+   "needsModel": false,
+   "verified": true,
+   "activateCount": 3
+  },
+  {
+   "id": "lethaniaShip",
+   "name": "莱塔尼亚",
+   "icon": "icon_lethaniaShip",
+   "category": "core",
+   "hooks": [
+    {
+     "when": "resolve",
+     "mods": [
+      {
+       "k": "atkPct",
+       "c": 30,
+       "per": 1,
+       "scope": "self"
+      }
+     ]
+    }
+   ],
+   "needsModel": false,
+   "verified": true,
+   "activateCount": 3
+  },
+  {
+   "id": "docShip",
+   "name": "聚合",
+   "icon": "icon_docShip",
+   "category": "extra",
+   "hooks": [
+    {
+     "when": "resolve",
+     "mods": [
+      {
+       "k": "healPct",
+       "c": 16,
+       "per": 0.12,
+       "scope": "team"
+      }
+     ]
+    }
+   ],
+   "needsModel": false,
+   "verified": true,
+   "activateCount": 2
+  }
+ ]
+}

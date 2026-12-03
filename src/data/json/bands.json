@@ -1,0 +1,310 @@
+{
+ "schemaVersion": 1,
+ "bands": [
+  {
+   "id": "band_amiya",
+   "name": "阿米娅",
+   "icon": "icon_amiya"
+  },
+  {
+   "id": "band_sarkazb",
+   "name": "歌利亚",
+   "icon": "icon_sarkazb"
+  },
+  {
+   "id": "band_emperor",
+   "name": "大帝",
+   "icon": "icon_emperor"
+  },
+  {
+   "id": "band_qalaisa",
+   "name": "卡莱莎",
+   "icon": "icon_qalaisa"
+  },
+  {
+   "id": "band_ioleta",
+   "name": "伊奥莱塔·罗素",
+   "icon": "icon_ioleta"
+  },
+  {
+   "id": "band_survive",
+   "name": "百炼嘉维尔",
+   "icon": "icon_gvial2"
+  },
+  {
+   "id": "band_price",
+   "name": "天空盒",
+   "icon": "icon_skybx"
+  },
+  {
+   "id": "band_transfer",
+   "name": "风丸",
+   "icon": "icon_kazema"
+  },
+  {
+   "id": "band_dance",
+   "name": "妮芙",
+   "icon": "icon_nymph"
+  },
+  {
+   "id": "band_copy",
+   "name": "夕",
+   "icon": "icon_dusk"
+  },
+  {
+   "id": "band_jenga",
+   "name": "但书",
+   "icon": "icon_provs"
+  },
+  {
+   "id": "band_evolve",
+   "name": "大嘴莫布",
+   "icon": "icon_mob"
+  },
+  {
+   "id": "band_jesica",
+   "name": "杰西卡",
+   "icon": "icon_jesica"
+  },
+  {
+   "id": "band_takecare",
+   "name": "华法琳",
+   "icon": "icon_bldsk"
+  },
+  {
+   "id": "band_shield",
+   "name": "桑葚",
+   "icon": "icon_mberry"
+  },
+  {
+   "id": "band_smith",
+   "name": "奥达",
+   "icon": "icon_odda"
+  },
+  {
+   "id": "band_weakness",
+   "name": "陈",
+   "icon": "icon_chen"
+  },
+  {
+   "id": "band_lmlee",
+   "name": "老鲤",
+   "icon": "icon_lmlee"
+  },
+  {
+   "id": "band_fang",
+   "name": "芬",
+   "icon": "icon_fang"
+  },
+  {
+   "id": "band_amedic",
+   "name": "Touch",
+   "icon": "icon_amedic"
+  },
+  {
+   "id": "band_mech",
+   "name": "森蚺",
+   "icon": "icon_zumama"
+  },
+  {
+   "id": "band_treasure",
+   "name": "寻宝人",
+   "icon": "icon_trsrhuntr"
+  },
+  {
+   "id": "band_upgrade",
+   "name": "缪尔赛思",
+   "icon": "icon_mlyss"
+  },
+  {
+   "id": "band_breakaway",
+   "name": "Misery",
+   "icon": "icon_acspec"
+  },
+  {
+   "id": "band_damaztic",
+   "name": "“变形者集群”",
+   "icon": "icon_damaztic"
+  },
+  {
+   "id": "band_fund",
+   "name": "小贾斯汀",
+   "icon": "icon_justin"
+  },
+  {
+   "id": "band_gain",
+   "name": "铃兰",
+   "icon": "icon_lisa"
+  },
+  {
+   "id": "band_prepfin",
+   "name": "苏苏洛",
+   "icon": "icon_susuro"
+  },
+  {
+   "id": "band_mess",
+   "name": "昆图斯",
+   "icon": "icon_quintus"
+  },
+  {
+   "id": "band_protect",
+   "name": "信仰搅拌机",
+   "icon": "icon_rmixer"
+  },
+  {
+   "id": "band_random",
+   "name": "“追随者们”",
+   "icon": "icon_ayaji"
+  },
+  {
+   "id": "band_cannot",
+   "name": "坎诺特",
+   "icon": "icon_cannot"
+  },
+  {
+   "id": "band_ducklord",
+   "name": "鸭爵",
+   "icon": "icon_ducklord"
+  },
+  {
+   "id": "band_rich",
+   "name": "琳琅诗怀雅",
+   "icon": "icon_swire2"
+  },
+  {
+   "id": "band_substitute",
+   "name": "巫恋",
+   "icon": "icon_vodfox"
+  },
+  {
+   "id": "band_sell",
+   "name": "三船光平",
+   "icon": "icon_ymgscm"
+  },
+  {
+   "id": "band_support",
+   "name": "雅拉",
+   "icon": "icon_yara"
+  },
+  {
+   "id": "band_high",
+   "name": "渡桥",
+   "icon": "icon_mitm"
+  },
+  {
+   "id": "band_equipment",
+   "name": "Mechanist",
+   "icon": "icon_acfend"
+  },
+  {
+   "id": "band_pudd",
+   "name": "布丁",
+   "icon": "icon_pudd"
+  },
+  {
+   "id": "band_closeout",
+   "name": "拜松",
+   "icon": "icon_bison"
+  },
+  {
+   "id": "band_pith",
+   "name": "Pith",
+   "icon": "icon_pith"
+  },
+  {
+   "id": "band_limit",
+   "name": "坚雷",
+   "icon": "icon_durnar"
+  },
+  {
+   "id": "band_bonus",
+   "name": "复奏",
+   "icon": "icon_liesel"
+  },
+  {
+   "id": "band_yan2",
+   "name": "望",
+   "icon": "icon_wang"
+  },
+  {
+   "id": "band_yan",
+   "name": "杜遥夜",
+   "icon": "icon_duyaoy"
+  },
+  {
+   "id": "band_sargon",
+   "name": "娜仁图亚",
+   "icon": "icon_narant"
+  },
+  {
+   "id": "band_pepe",
+   "name": "佩佩",
+   "icon": "icon_pepe"
+  },
+  {
+   "id": "band_victoria",
+   "name": "洛洛",
+   "icon": "icon_rockr"
+  },
+  {
+   "id": "band_harold",
+   "name": "哈洛德",
+   "icon": "icon_harold"
+  },
+  {
+   "id": "band_egir",
+   "name": "歌蕾蒂娅",
+   "icon": "icon_glady"
+  },
+  {
+   "id": "band_clementia",
+   "name": "克莱门莎",
+   "icon": "icon_clementia"
+  },
+  {
+   "id": "band_kazimier",
+   "name": "焰尾",
+   "icon": "icon_flamtl"
+  },
+  {
+   "id": "band_mlynar",
+   "name": "玛恩纳",
+   "icon": "icon_mlynar"
+  },
+  {
+   "id": "band_kjerag2",
+   "name": "耶拉",
+   "icon": "icon_kjera"
+  },
+  {
+   "id": "band_kjerag",
+   "name": "休露丝",
+   "icon": "icon_sciurus"
+  },
+  {
+   "id": "band_siracusa",
+   "name": "裁度",
+   "icon": "icon_talr"
+  },
+  {
+   "id": "band_bond",
+   "name": "贾维",
+   "icon": "icon_chiave"
+  },
+  {
+   "id": "band_lethania",
+   "name": "车尔尼",
+   "icon": "icon_pianst"
+  },
+  {
+   "id": "band_ursus",
+   "name": "怒潮凛冬",
+   "icon": "icon_headb2"
+  },
+  {
+   "id": "band_iberia",
+   "name": "引星棘刺",
+   "icon": "icon_thorn2"
+  }
+ ]
+}

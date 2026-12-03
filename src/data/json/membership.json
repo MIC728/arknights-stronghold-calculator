@@ -1,0 +1,613 @@
+{
+ "schemaVersion": 1,
+ "membership": {
+  "char_4207_branch": [
+   "ursusShip",
+   "indomShip"
+  ],
+  "char_127_estell": [
+   "sargonShip",
+   "soloShip"
+  ],
+  "char_143_ghost": [
+   "egirShip",
+   "indomShip"
+  ],
+  "char_496_wildmn": [
+   "kazimierzShip",
+   "deputShip"
+  ],
+  "char_185_frncat": [
+   "victoriaShip"
+  ],
+  "char_199_yak": [
+   "kjeragShip",
+   "steadShip"
+  ],
+  "char_367_swllow": [
+   "preciShip"
+  ],
+  "char_469_indigo": [
+   "iberiaShip"
+  ],
+  "char_328_cammou": [
+   "arcaneShip",
+   "skillfulShip"
+  ],
+  "char_4166_varkis": [
+   "steadShip",
+   "indomShip"
+  ],
+  "char_492_quercu": [
+   "deputShip"
+  ],
+  "char_347_jaksel": [
+   "raidShip"
+  ],
+  "char_193_frostl": [
+   "skillfulShip"
+  ],
+  "char_325_bison": [
+   "yanShip",
+   "steadShip"
+  ],
+  "char_4041_chnut": [
+   "docShip"
+  ],
+  "char_194_leto": [
+   "ursusShip"
+  ],
+  "char_219_meteo": [
+   "swiftShip",
+   "skillfulShip"
+  ],
+  "char_140_whitew": [
+   "siracusaShip",
+   "soloShip"
+  ],
+  "char_183_skgoat": [
+   "lethaniaShip",
+   "soloShip"
+  ],
+  "char_499_kaitou": [
+   "lethaniaShip",
+   "preciShip"
+  ],
+  "char_129_bluep": [
+   "iberiaShip"
+  ],
+  "char_381_bubble": [
+   "sargonShip",
+   "steadShip"
+  ],
+  "char_4139_papyrs": [
+   "sargonShip",
+   "docShip"
+  ],
+  "char_4211_snhunt": [
+   "kjeragShip",
+   "preciShip"
+  ],
+  "char_237_gravel": [
+   "kazimierzShip",
+   "indomShip"
+  ],
+  "char_4031_liesel": [
+   "lethaniaShip",
+   "siracusaShip",
+   "miraShip"
+  ],
+  "char_346_aosta": [
+   "siracusaShip"
+  ],
+  "char_4198_christ": [
+   "victoriaShip",
+   "arcaneShip"
+  ],
+  "char_4114_harold": [
+   "victoriaShip",
+   "kjeragShip"
+  ],
+  "char_4165_ctrail": [
+   "skillfulShip",
+   "miraShip"
+  ],
+  "char_150_snakek": [
+   "steadShip"
+  ],
+  "char_258_podego": [
+   "docShip",
+   "swiftShip"
+  ],
+  "char_1027_greyy2": [
+   "preciShip",
+   "skillfulShip"
+  ],
+  "char_4151_tinman": [
+   "investShip"
+  ],
+  "char_337_utage": [
+   "indomShip"
+  ],
+  "char_4147_mitm": [
+   "visiShip"
+  ],
+  "char_274_astesi": [
+   "miraShip"
+  ],
+  "char_4163_rosesa": [
+   "iberiaShip",
+   "docShip"
+  ],
+  "char_195_glassb": [
+   "ursusShip",
+   "arcaneShip"
+  ],
+  "char_333_sidero": [
+   "raidShip"
+  ],
+  "char_135_halo": [
+   "deputShip",
+   "miraShip"
+  ],
+  "char_218_cuttle": [
+   "egirShip",
+   "deputShip"
+  ],
+  "char_4047_pianst": [
+   "lethaniaShip",
+   "steadShip"
+  ],
+  "char_426_billro": [
+   "lethaniaShip",
+   "sargonShip",
+   "swiftShip"
+  ],
+  "char_4224_turdus": [
+   "ursusShip",
+   "docShip"
+  ],
+  "char_4066_highmo": [
+   "iberiaShip",
+   "skillfulShip"
+  ],
+  "char_4232_hbound": [
+   "iberiaShip",
+   "preciShip"
+  ],
+  "char_4222_taraxa": [
+   "yanShip",
+   "docShip"
+  ],
+  "char_422_aurora": [
+   "kjeragShip"
+  ],
+  "char_4013_kjera": [
+   "kjeragShip",
+   "miraShip"
+  ],
+  "char_174_slbell": [
+   "kjeragShip",
+   "emptyShip",
+   "swiftShip"
+  ],
+  "char_4137_udflow": [
+   "egirShip",
+   "steadShip"
+  ],
+  "char_263_skadi": [
+   "egirShip",
+   "raidShip"
+  ],
+  "char_423_blemsh": [
+   "kazimierzShip",
+   "raidShip"
+  ],
+  "char_4026_vulpis": [
+   "siracusaShip",
+   "swiftShip"
+  ],
+  "char_427_vigil": [
+   "siracusaShip",
+   "preciShip"
+  ],
+  "char_4177_brigid": [
+   "victoriaShip",
+   "soloShip",
+   "skillfulShip"
+  ],
+  "char_332_archet": [
+   "preciShip",
+   "visiShip"
+  ],
+  "char_4203_kichi": [
+   "miraShip"
+  ],
+  "char_355_ethan": [
+   "arcaneShip",
+   "raidShip"
+  ],
+  "char_484_robrta": [
+   "steadShip",
+   "deputShip"
+  ],
+  "char_1036_fang2": [
+   "kazimierzShip",
+   "visiShip"
+  ],
+  "char_4162_cathy": [
+   "victoriaShip",
+   "visiShip"
+  ],
+  "char_616_pithst": [
+   "maniShip"
+  ],
+  "char_4016_kazema": [
+   "indomShip"
+  ],
+  "char_4054_malist": [
+   "sargonShip"
+  ],
+  "char_4245_alga": [
+   "ursusShip",
+   "skillfulShip"
+  ],
+  "char_488_buildr": [
+   "steadShip",
+   "swiftShip"
+  ],
+  "char_4046_ebnhlz": [
+   "lethaniaShip"
+  ],
+  "char_180_amgoat": [
+   "lethaniaShip",
+   "arcaneShip"
+  ],
+  "char_188_helage": [
+   "ursusShip",
+   "raidShip"
+  ],
+  "char_4226_veen": [
+   "ursusShip"
+  ],
+  "char_400_weedy": [
+   "iberiaShip",
+   "steadShip"
+  ],
+  "char_4042_lumen": [
+   "iberiaShip",
+   "docShip"
+  ],
+  "char_2026_yu": [
+   "yanShip"
+  ],
+  "char_416_zumama": [
+   "sargonShip",
+   "indomShip"
+  ],
+  "char_206_gnosis": [
+   "kjeragShip"
+  ],
+  "char_1023_ghost2": [
+   "egirShip"
+  ],
+  "char_437_mizuki": [
+   "egirShip",
+   "skillfulShip"
+  ],
+  "char_430_fartth": [
+   "kazimierzShip",
+   "preciShip"
+  ],
+  "char_4064_mlynar": [
+   "kazimierzShip"
+  ],
+  "char_1034_jesca2": [
+   "victoriaShip",
+   "steadShip"
+  ],
+  "char_4072_ironmn": [
+   "victoriaShip",
+   "deputShip"
+  ],
+  "char_4065_judge": [
+   "siracusaShip",
+   "indomShip"
+  ],
+  "char_113_cqbw": [
+   "swiftShip"
+  ],
+  "char_4027_heyak": [
+   "arcaneShip",
+   "preciShip"
+  ],
+  "char_264_f12yin": [
+   "investShip"
+  ],
+  "char_1031_slent2": [
+   "deputShip"
+  ],
+  "char_4088_hodrer": [
+   "raidShip"
+  ],
+  "char_179_cgbird": [
+   "docShip",
+   "emptyShip"
+  ],
+  "char_4082_qiubai": [
+   "yanShip",
+   "skillfulShip"
+  ],
+  "char_472_pasngr": [
+   "sargonShip",
+   "arcaneShip"
+  ],
+  "char_291_aglina": [
+   "siracusaShip",
+   "miraShip"
+  ],
+  "char_171_bldsk": [
+   "skillfulShip",
+   "docShip"
+  ],
+  "char_341_sntlla": [
+   "visiShip"
+  ],
+  "char_1016_agoat2": [
+   "docShip",
+   "lethaniaShip",
+   "visiShip"
+  ],
+  "char_1051_headb2": [
+   "ursusShip",
+   "miraShip"
+  ],
+  "char_4009_irene": [
+   "iberiaShip",
+   "soloShip"
+  ],
+  "char_293_thorns": [
+   "iberiaShip",
+   "arcaneShip"
+  ],
+  "char_2025_shu": [
+   "yanShip",
+   "visiShip"
+  ],
+  "char_4058_pepe": [
+   "sargonShip",
+   "skillfulShip"
+  ],
+  "char_1046_sbell2": [
+   "kjeragShip",
+   "arcaneShip"
+  ],
+  "char_1045_svash2": [
+   "kjeragShip",
+   "skillfulShip",
+   "investShip"
+  ],
+  "char_474_glady": [
+   "egirShip"
+  ],
+  "char_4145_ulpia": [
+   "egirShip"
+  ],
+  "char_4098_vvana": [
+   "lethaniaShip",
+   "kazimierzShip",
+   "arcaneShip"
+  ],
+  "char_358_lisa": [
+   "siracusaShip",
+   "docShip"
+  ],
+  "char_4037_demetr": [
+   "siracusaShip",
+   "raidShip"
+  ],
+  "char_1019_siege2": [
+   "victoriaShip",
+   "miraShip"
+  ],
+  "char_391_rosmon": [
+   "preciShip",
+   "deputShip"
+  ],
+  "char_4010_etlchi": [
+   "skillfulShip",
+   "indomShip"
+  ],
+  "char_202_demkni": [
+   "steadShip",
+   "emptyShip"
+  ],
+  "char_1047_halo2": [
+   "arcaneShip",
+   "swiftShip"
+  ],
+  "char_322_lmlee": [
+   "investShip",
+   "yanShip"
+  ],
+  "char_4179_monstr": [
+   "emptyShip"
+  ],
+  "char_4228_closur": [
+   "investShip"
+  ],
+  "char_618_acrbot": [
+   "emptyShip"
+  ],
+  "char_4055_bgsnow": [
+   "sargonShip",
+   "preciShip"
+  ],
+  "char_420_flamtl": [
+   "kazimierzShip",
+   "swiftShip"
+  ],
+  "char_4244_tocka": [
+   "ursusShip",
+   "swiftShip"
+  ],
+  "char_1037_amiya3": [
+   "miraShip"
+  ],
+  "char_1039_thorn2": [
+   "iberiaShip",
+   "swiftShip"
+  ],
+  "char_1040_blaze2": [
+   "yanShip",
+   "victoriaShip",
+   "swiftShip"
+  ],
+  "char_1012_skadi2": [
+   "egirShip",
+   "docShip"
+  ],
+  "char_4231_clemnt": [
+   "egirShip"
+  ],
+  "char_1014_nearl2": [
+   "kazimierzShip",
+   "raidShip"
+  ],
+  "char_1038_whitw2": [
+   "siracusaShip",
+   "arcaneShip"
+  ],
+  "char_1042_phatm2": [
+   "victoriaShip"
+  ],
+  "char_4133_logos": [
+   "arcaneShip",
+   "visiShip"
+  ],
+  "char_4204_mantra": [
+   "sargonShip"
+  ],
+  "char_4146_nymph": [
+   "swiftShip",
+   "visiShip"
+  ],
+  "char_4202_haruka": [
+   "docShip",
+   "miraShip"
+  ],
+  "char_4134_cetsyr": [
+   "maniShip"
+  ],
+  "char_350_surtr": [
+   "raidShip",
+   "indomShip"
+  ],
+  "char_4116_blkkgt": [
+   "kazimierzShip",
+   "kjeragShip",
+   "lethaniaShip"
+  ],
+  "char_4230_mcnist": [
+   "emptyShip",
+   "steadShip"
+  ],
+  "char_4247_oxi": [
+   "ursusShip",
+   "arcaneShip",
+   "emptyShip"
+  ],
+  "char_2015_dusk": [
+   "yanShip",
+   "arcaneShip"
+  ],
+  "char_4193_lemuen": [
+   "preciShip",
+   "swiftShip"
+  ],
+  "char_249_mlyss": [
+   "emptyShip"
+  ],
+  "char_485_pallas": [
+   "skillfulShip",
+   "deputShip"
+  ],
+  "char_301_cutter": [
+   "swiftShip"
+  ],
+  "char_356_broca": [
+   "siracusaShip"
+  ],
+  "char_4036_forcer": [
+   "lateranoShip"
+  ],
+  "char_306_leizi": [
+   "yanShip",
+   "emptyShip"
+  ],
+  "char_4079_haini": [
+   "egirShip",
+   "deputShip"
+  ],
+  "char_498_inside": [
+   "lateranoShip"
+  ],
+  "char_279_excu": [
+   "lateranoShip"
+  ],
+  "char_4062_totter": [
+   "sargonShip"
+  ],
+  "char_4102_threye": [
+   "visiShip"
+  ],
+  "char_4194_rmixer": [
+   "lateranoShip"
+  ],
+  "char_213_mostma": [
+   "lateranoShip"
+  ],
+  "char_103_angel": [
+   "lateranoShip"
+  ],
+  "char_300_phenxi": [
+   "lateranoShip"
+  ],
+  "char_1032_excu2": [
+   "lateranoShip"
+  ],
+  "char_1050_chen3": [
+   "yanShip"
+  ],
+  "char_4138_narant": [
+   "sargonShip",
+   "preciShip"
+  ],
+  "char_1041_angel2": [
+   "preciShip",
+   "lateranoShip"
+  ],
+  "char_1052_kalts2": [
+   "maniShip"
+  ],
+  "char_1035_wisdel": [
+   "emptyShip"
+  ],
+  "char_4182_oblvns": [
+   "emptyShip"
+  ],
+  "char_4169_caledo": [
+   "emptyShip"
+  ],
+  "char_4078_bdhkgt": [
+   "yanShip",
+   "preciShip"
+  ],
+  "char_308_swire": [
+   "yanShip"
+  ],
+  "char_4152_morphs": [
+   "victoriaShip"
+  ]
+ }
+}

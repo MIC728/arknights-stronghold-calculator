@@ -1,0 +1,83 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {
+  calculate, createKitBuild, DEFAULT_FORMULA, DEFAULT_ROUNDING, getOperatorKit, resolveStats, store,
+} from '../src/index.ts';
+import type { ScenarioProfile } from '../src/index.ts';
+
+const scenario: ScenarioProfile = {
+  phases: [{ kind: 'boss', tickRate: 20, duration: 120 }],
+  formula: DEFAULT_FORMULA,
+  rounding: DEFAULT_ROUNDING,
+  target: { hp: 1e9, def: 300, res: 30 },
+};
+
+const run = (covenants: { id: string; active: boolean; contributors: number; stacks: number }[]) => calculate({
+  team: {
+    members: [{
+      slotId: 's', role: 'subject', covenantIds: ['arcaneShip'],
+      build: createKitBuild('char_4133_logos', 'golden', 3),
+    }],
+  },
+  scenario,
+  covenants,
+  bucketSeconds: 0,
+});
+
+test('Logos 天赋 40% 额外段按期望结算，奥术附伤也乘 0.4', () => {
+  const none = run([]);
+  const arcane = run([{ id: 'arcaneShip', active: true, contributors: 2, stacks: 0 }]);
+
+  const mainHits = none.byModel.find((m) => m.modelId.startsWith('logos.'))?.hits ?? 0;
+  const extraHits = none.byModel.find((m) => m.modelId === 'talent:logos.extra')?.hits ?? 0;
+  // Y 模组 emit_count=2：一次 40% 掷骰选择两个随机目标，期望每击 0.8 段
+  assert.ok(mainHits > 0);
+  assert.ok(Math.abs(extraHits - mainHits * 0.8) < 1e-6, `extraHits=${extraHits}`);
+
+  const models = new Map(arcane.byModel.map((m) => [m.modelId, m]));
+  const arcaneHits = models.get('covenant:arcaneShip')?.hits ?? 0;
+  // 额外段每个目标分到 0.4×2/N 的期望；奥术继承同一权重，所以总额外奥术也是 0.8/击
+  assert.ok(Math.abs(arcaneHits - (mainHits + extraHits)) < 1e-6, `arcaneHits=${arcaneHits}`);
+  assert.ok((models.get('talent:logos.extra')?.damage ?? 0) > 0);
+  assert.ok(arcane.metrics.battleDamage > none.metrics.battleDamage);
+});
+
+test('多目标时每个被攻击目标各判一次 0.4，0.8 是单目标命中的期望', () => {
+  const report = calculate({
+    team: {
+      members: [{
+        slotId: 's', role: 'subject',
+        build: createKitBuild('char_4133_logos', 'golden', 3),
+      }],
+    },
+    scenario: { ...scenario, battle: { targetCount: 3 } },
+    bucketSeconds: 0,
+  });
+  const mainHits = report.byModel.find((m) => m.modelId.startsWith('logos.'))?.hits ?? 0;
+  const extraHits = report.byModel.find((m) => m.modelId === 'talent:logos.extra')?.hits ?? 0;
+  const attacks = mainHits / 3;
+  // 3 个目标各判一次 0.4；Y 模组每次成功打 2 个目标 → 每次攻击行动 3×0.4×2 = 2.4 段
+  assert.ok(Math.abs(extraHits - attacks * 2.4) < 1e-6, `extraHits=${extraHits}`);
+  // 相对每次命中的比例仍是 0.4×2 = 0.8，不是 0.4
+  assert.ok(Math.abs(extraHits - mainHits * 0.8) < 1e-6, `extraHits=${extraHits}`);
+  assert.ok(Math.abs(extraHits - mainHits * 0.4) > 1e-6, '不能只按每个主命中 0.4 算');
+});
+
+test('Logos 模组攻击力只加一次，且先于自持有乘算', () => {
+  const report = run([]);
+  const raw = store.getStatFrameLoosely('char_4133_logos', 2, 60)!;
+  const module = getOperatorKit('char_4133_logos')!;
+  const moduleAtk = module.modules['uniequip_003_logos']!.stages[2]!.atk!;
+  assert.equal(report.panel?.frame.atk, raw.atk + moduleAtk);
+  assert.ok(Math.abs((report.panel?.atStart?.atk ?? 0) - Math.round((raw.atk + moduleAtk) * 1.1)) < 1e-9);
+
+  // 不带技能上下文的 resolveStats 也必须加同一份模组，避免 fallback 路径漏算
+  const stats = resolveStats({
+    operatorId: 'char_4133_logos',
+    build: createKitBuild('char_4133_logos', 'golden', 3),
+    scenario,
+    covenants: [],
+    at: 0,
+  });
+  assert.ok(Math.abs(stats.atk - Math.round((raw.atk + moduleAtk) * 1.1)) < 1e-9);
+});

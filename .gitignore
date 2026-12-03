@@ -1,0 +1,75 @@
+# dependencies
+node_modules/
+
+# opencode local deps (skill 本体要提交，但 node_modules 不提交)
+.opencode/node_modules/
+
+
+# build output
+dist/
+dist-local/
+.vite/
+/ui-next/.env*.local
+
+# local archive of the retired frontend
+/待废弃/
+/待删除/
+
+# local scratch / research artifacts
+_scratch/
+out/
+runs/
+dataset*/
+*.log
+/output/
+/tmp/
+/publish/
+/data/raw/
+/ui-next/weishu-ui-next.zip
+/docs/client-attack-timing.md
+/scripts/attack_timing_apply.py
+/scripts/attack_timing_survey.py
+/scripts/probe_battle_runtime.py
+/scripts/install_airl_proxy.py
+/scripts/inject_blaze2_trace.py
+/scripts/airl_probe.c
+/scripts/blaze2_trace.c
+/scripts/dinput8_proxy.*
+/scripts/sdl2gamepad_proxy.*
+
+# game artwork, recognition resources and generated assets
+*.pt
+*.onnx
+*.npy
+*.jpg
+*.jpeg
+*.png
+*.webp
+*.dll
+# Keep only the text indices required to build and test a fresh checkout.
+/assets/*
+!/assets/equipment/
+/assets/equipment/*
+!/assets/equipment/index.json
+!/assets/operators/
+/assets/operators/*
+!/assets/operators/index.json
+!/assets/operators/pack/
+/assets/operators/pack/*
+!/assets/operators/pack/meta.json
+/ui-next/public/cv/
+/ui-next/public/ui-art/
+/ui-next/public/favicon.svg
+
+# os / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# python
+__pycache__/
+*.pyc
+
+# deepwork local state
+.slim/deepwork/

@@ -1,0 +1,29 @@
+{
+ "schemaVersion": 1,
+ "targets": [
+  {
+   "id": "dummy.bare",
+   "name": "裸木桩",
+   "def": 0,
+   "res": 0,
+   "elementRes": 0,
+   "hp": 100000000,
+   "hpRatioBasis": "local",
+   "size": "normal",
+   "source": "定义：无防御、无法抗、血量视为无限",
+   "note": "用于比较配置上限，不代表任何实际敌人"
+  },
+  {
+   "id": "dummy.custom",
+   "name": "自定义木桩",
+   "def": 0,
+   "res": 0,
+   "elementRes": 0,
+   "hp": 1000000,
+   "hpRatioBasis": "local",
+   "size": "normal",
+   "source": "使用者填写",
+   "note": "多人 Boss 请同时填写 hpPooled；按血量百分比的效果默认按本地血量（估算口径）"
+  }
+ ]
+}

@@ -1,0 +1,92 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { demoLineup } from '../src/lineup.ts';
+import { decodeShare, encodeShare } from '../src/share.ts';
+import { decodeShareBinary, encodeShareBinary } from '../src/share-binary.ts';
+import type { BinMember } from '../src/share-binary.ts';
+import { unpackBinary } from '../src/share-codec.ts';
+
+const V8_SINGLE = 'b42BkZJRjtGFiZGBgYLJjYjBnZGBmAIEPYJKhYcrrOxABCAAA';
+const V8_BOSS = 'b42BkZJRjtGFiZGBgYLJjYjBnZGBmAIEPYJKhYcrrO8yMjJIs_xngAAA';
+
+function singleMemberExample() {
+  const snapshot = demoLineup();
+  snapshot.draft.members = snapshot.draft.members.slice(0, 1);
+  return snapshot;
+}
+
+test('默认木桩和 Boss 模板使用短链接，解码结果与已生成的 v8 链接一致', async () => {
+  const snapshot = singleMemberExample();
+  const token = await encodeShare(snapshot);
+  assert.equal(token.length + '?s='.length, 18);
+  assert.equal(token[0], 'x');
+  assert.deepEqual(decodeShareBinary(await unpackBinary(token)), decodeShareBinary(await unpackBinary(V8_SINGLE)));
+
+  snapshot.settings.boss = { bossId: 'boss_1', modeId: 'mode_multi_abyss', players: 4 };
+  const bossToken = await encodeShare(snapshot);
+  assert.equal(bossToken.length + '?s='.length, 20);
+  assert.equal(bossToken[0], 'x');
+  assert.deepEqual(decodeShareBinary(await unpackBinary(bossToken)), decodeShareBinary(await unpackBinary(V8_BOSS)));
+});
+
+test('场景覆盖值和 Boss 机制开关能完整往返，包括零、负数和小数', async () => {
+  const snapshot = singleMemberExample();
+  snapshot.settings = {
+    phase: 'wave',
+    duration: 777,
+    targetDef: 1200,
+    targetRes: -5.5,
+    targetHp: 8000000,
+    boss: { bossId: 'boss_1', modeId: 'mode_multi_abyss', players: 2, condition: false },
+    ursusKills: 32,
+    ursusStacksPerKill: 1.5,
+    steadfastUptime: 0,
+    elementBurstCoverage: 55,
+    abnormalCoverage: 30,
+    paralysisCoverage: 15,
+    lethania6Aspd: 95,
+    kazimierzExtraDeployments: 0,
+  };
+  const restored = await decodeShare(await encodeShare(snapshot));
+  assert.deepEqual(restored.settings, snapshot.settings);
+
+  snapshot.settings.boss = { bossId: 'boss_1', modeId: 'mode_multi_abyss', condition: true };
+  assert.deepEqual((await decodeShare(await encodeShare(snapshot))).settings, snapshot.settings);
+});
+
+test('卡西米尔额外部署随分享链接还原，旧链接默认零次', async () => {
+  const snapshot = singleMemberExample();
+  snapshot.settings.kazimierzExtraDeployments = 24;
+  const token = await encodeShare(snapshot);
+  assert.equal((await decodeShare(token)).settings.kazimierzExtraDeployments, 24);
+  assert.equal((await decodeShare(V8_SINGLE)).settings.kazimierzExtraDeployments, 0);
+});
+
+test('紧凑编码支持长装备列表、内联 ID、大字典下标和可选区段', async () => {
+  const { payload, tableVersion } = decodeShareBinary(await unpackBinary(V8_SINGLE));
+  const member: BinMember = {
+    ...payload.members[0]!,
+    operatorId: 'custom_operator_干员',
+    equipment: [
+      ...Array.from({ length: 15 }, (_, itemId) => ({ itemId, grade: 2 as const, source: 0 as const })),
+      { itemId: 126, grade: 2, source: 0 },
+      { itemId: 127, grade: 2, source: 0 },
+      { itemId: 'custom_equipment', grade: 1, source: 3 },
+    ],
+    modules: [211, 'custom_module'],
+    skill: 'custom_skill',
+    params: [['count', 12], ['rate', -1.25]],
+  };
+  payload.members = [member, { ...member, operatorId: 254 }, { ...member, operatorId: null }];
+  payload.covenants = [{ id: 'custom_covenant', name: '自定义盟约', stacks: 999, level: 2, active: 1 }];
+  payload.covenantMode = 1;
+  payload.unassigned = [{ itemId: 10, grade: 1, source: 2 }];
+  payload.potentialMode = 1;
+  payload.teamPotential = 5;
+  payload.teamCultivationTier = 1001;
+  payload.settings.boss = { bossId: 32, modeId: 'custom_mode', players: null, condition: null };
+
+  const bytes = encodeShareBinary(payload, tableVersion);
+  assert.deepEqual(decodeShareBinary(bytes), { payload, tableVersion });
+  assert.throws(() => decodeShareBinary(bytes.subarray(0, -1)), /截断/);
+});

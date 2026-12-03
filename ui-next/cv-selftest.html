@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <link rel="icon" href="data:," />
+  <title>CV self-test · detector (main + worker)</title>
+  <style>body{font:13px/1.5 ui-monospace,Consolas,monospace;background:#111;color:#ddd;padding:20px}pre{white-space:pre-wrap}</style>
+</head>
+<body>
+<pre id="out">running…</pre>
+<script type="module">
+  import { detect } from './src/cv/detector.ts';
+
+  const out = document.getElementById('out');
+  const show = (value) => { out.textContent = typeof value === 'string' ? value : JSON.stringify(value, null, 2); };
+
+  const countsOf = (dets) => {
+    const counts = { covenant: 0, card: 0, equip: 0 };
+    for (const d of dets) counts[d.kind] += 1;
+    return counts;
+  };
+
+  async function fetchSample() {
+    const res = await fetch('/cv/samples/sample_report.jpg');
+    if (!res.ok) throw new Error(`sample fetch ${res.status}`);
+    return res.blob();
+  }
+
+  async function runMain(blob) {
+    const bitmap = await createImageBitmap(blob, { imageOrientation: 'from-image' });
+    const t0 = performance.now();
+    const dets = await detect(bitmap, { scene: 'auto' });
+    const ms = Math.round(performance.now() - t0);
+    bitmap.close();
+    return { ms, counts: countsOf(dets), sample: dets.slice(0, 4) };
+  }
+
+  function runWorker(blob) {
+    return new Promise((resolve) => {
+      const worker = new Worker(new URL('./src/cv/cv.worker.ts', import.meta.url), { type: 'module' });
+      const t0 = performance.now();
+      worker.onmessage = (event) => {
+        const msg = event.data;
+        const ms = Math.round(performance.now() - t0);
+        worker.terminate();
+        if (msg.ok) resolve({ ms, counts: countsOf(msg.detections), sample: msg.detections.slice(0, 4) });
+        else resolve({ error: msg.error });
+      };
+      worker.onerror = (event) => {
+        worker.terminate();
+        resolve({ error: String(event.message || 'worker error') });
+      };
+      worker.postMessage({ id: 1, type: 'detect', buffer: blob, mime: blob.type || 'image/jpeg', options: { scene: 'auto' } });
+    });
+  }
+
+  (async () => {
+    try {
+      const blob = await fetchSample();
+      const main = await runMain(blob);
+      const worker = await runWorker(blob);
+      show({
+        ok: !worker.error,
+        crossOriginIsolated: self.crossOriginIsolated,
+        hardwareConcurrency: self.navigator?.hardwareConcurrency ?? null,
+        main,
+        worker,
+      });
+    } catch (error) {
+      show({ ok: false, error: String((error && error.stack) || error) });
+    }
+  })();
+</script>
+</body>
+</html>

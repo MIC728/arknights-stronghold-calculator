@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>卫戍截图 · CV 验收</title>
+  <style>
+    :root { color-scheme: dark; font: 15px/1.5 system-ui, sans-serif; --edge:#343b41; --panel:#1b2126; --teal:#6ee5d0; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:#12171b; color:#f3f5f6; }
+    main { width:min(1360px, calc(100% - 36px)); margin:28px auto; }
+    h1 { font-size:26px; margin:0 0 18px; }
+    h2 { font-size:16px; margin:0 0 12px; color:var(--teal); }
+    form, section { border:1px solid var(--edge); border-radius:10px; background:var(--panel); padding:16px; }
+    form { display:flex; flex-wrap:wrap; align-items:end; gap:12px; margin-bottom:16px; }
+    label { display:grid; gap:4px; }
+    input, select, button { min-height:38px; color:inherit; background:#12171b; border:1px solid #53616a; border-radius:6px; padding:6px 10px; font:inherit; }
+    input[type=number] { width:105px; }
+    button { cursor:pointer; }
+    button[type=submit] { background:var(--teal); color:#092b25; border-color:var(--teal); font-weight:700; }
+    button:disabled { opacity:.5; cursor:default; }
+    #status { margin:0 0 12px; min-height:23px; color:#b9c5cd; }
+    #status.error { color:#ffaeaa; }
+    .columns { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.15fr); gap:16px; align-items:start; }
+    .picture { position:relative; width:100%; line-height:0; background:#12171b; }
+    #preview { width:100%; display:block; }
+    #preview[hidden] { display:none; }
+    svg { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+    svg rect { fill:none; stroke-width:2; vector-effect:non-scaling-stroke; }
+    svg text { font-family:system-ui,sans-serif; font-weight:700; paint-order:stroke; stroke:#12171b; stroke-width:3px; }
+    fieldset { border:0; padding:0; margin:0; display:flex; gap:6px; flex-wrap:wrap; }
+    .stats { font-size:13px; color:#c1ccd2; margin:0 0 16px; }
+    #tables { overflow-x:auto; }
+    table { width:100%; border-collapse:collapse; margin:0 0 18px; font-size:14px; }
+    td, th { padding:7px; border-bottom:1px solid var(--edge); text-align:left; vertical-align:top; }
+    th { color:#bfccd4; font-weight:500; white-space:nowrap; }
+    details { border-top:1px solid var(--edge); padding-top:10px; }
+    summary { cursor:pointer; }
+    pre { overflow:auto; max-height:60vh; background:#12171b; padding:12px; font:13px/1.5 monospace; }
+    @media (max-width:780px) { .columns { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>卫戍截图 CV 验收</h1>
+    <form id="upload">
+      <label>截图<input id="file" type="file" accept="image/png,image/jpeg,image/webp" required></label>
+      <label>场景
+        <select id="scene"><option value="auto">自动判断</option><option value="battle">横屏战斗</option><option value="report">战报</option></select>
+      </label>
+      <label>全图阈值<input id="confidence" type="number" min="0" max="1" step="0.01" placeholder="默认"></label>
+      <label>装备补检阈值<input id="slotConfidence" type="number" min="0" max="1" step="0.01" placeholder="同全图"></label>
+      <button id="submit" type="submit">开始识别</button>
+    </form>
+    <p id="status" role="status">选择截图后开始识别。</p>
+    <div class="columns">
+      <section>
+        <h2>检测框</h2>
+        <div class="picture"><img id="preview" alt="上传截图" hidden><svg id="boxes" aria-hidden="true"></svg></div>
+      </section>
+      <section>
+        <h2>识别结果</h2>
+        <p class="stats" id="stats"></p>
+        <div id="tables"></div>
+        <details>
+          <summary>原始 JSON</summary>
+          <fieldset><button id="copy" disabled>复制 JSON</button><button id="download" disabled>下载 JSON</button></fieldset>
+          <pre id="json"></pre>
+        </details>
+      </section>
+    </div>
+  </main>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const svgNS = "http://www.w3.org/2000/svg";
+    const labels = {battle:"横屏战斗", report:"战报", web_report:"小黑盒战报", game_report:"原生战报"};
+    let previewUrl, selected, resultJson;
+
+    function status(text, error = false) {
+      $("status").textContent = text;
+      $("status").classList.toggle("error", error);
+    }
+
+    function addTable(title, headers, rows) {
+      if (!rows.length) return;
+      const heading = document.createElement("h2");
+      heading.textContent = title;
+      const table = document.createElement("table");
+      const header = table.createTHead().insertRow();
+      for (const name of headers) {
+        const th = document.createElement("th");
+        th.textContent = name;
+        th.scope = "col";
+        header.append(th);
+      }
+      const body = table.createTBody();
+      for (const row of rows) {
+        const tr = body.insertRow();
+        for (const cell of row) tr.insertCell().textContent = cell ?? "—";
+      }
+      $("tables").append(heading, table);
+    }
+
+    function drawBox(item, label, color) {
+      const [x0, y0, x1, y1] = item.bbox;
+      const box = document.createElementNS(svgNS, "rect");
+      for (const [k, v] of Object.entries({x:x0, y:y0, width:x1-x0, height:y1-y0, stroke:color})) box.setAttribute(k, v);
+      const text = document.createElementNS(svgNS, "text");
+      const fontSize = Math.max(13, Math.round($("preview").naturalWidth * 0.016));
+      for (const [k, v] of Object.entries({x:x0, y:Math.max(fontSize, y0-4), fill:color, "font-size":fontSize})) text.setAttribute(k, v);
+      text.textContent = label;
+      $("boxes").append(box, text);
+    }
+
+    function render(data) {
+      const [w, h] = data.image_size;
+      $("boxes").setAttribute("viewBox", `0 0 ${w} ${h}`);
+      $("boxes").replaceChildren();
+      $("tables").replaceChildren();
+      $("stats").textContent = `${labels[data.scene] ?? data.scene} · ${w} × ${h} · ${data.covenants.length} 个盟约框 · ${data.cards.length} 张干员卡`;
+      addTable("盟约", ["名称","激活","等级","层数"], data.covenants.map(item => [
+        item.name ?? "待确认", item.active == null ? null : item.active ? "是" : "否",
+        item.level == null ? null : "I".repeat(item.level),
+        item.stacks_status === "partial" ? `${item.stacks}（部分可见）` : item.stacks,
+      ]));
+      const grade = (item) => ({1:"普通", 2:"金色"})[item.grade] ?? "品级待确认";
+      const slotText = (card, index) => {
+        const slot = card.slots.find(item => item.slot_index === index);
+        if (!slot) return "未定位";
+        if (!slot.occupied) return "空";
+        return (slot.equipment_name ?? "名称待确认") + " · " + grade(slot) +
+          (slot.source === "yolo_960" || slot.source === "yolo_crop" ? "（YOLO 补检）" : "");
+      };
+      addTable("干员与装备", ["干员","等阶（V／VI）","等级","状态","左槽","右槽"], data.cards.map(card => [
+        card.operator_name ?? "待确认", ({5:"V",6:"VI"})[card.tier],
+        card.level, ({golden:"精锐",normal:"普通"})[card.state],
+        slotText(card, 0), slotText(card, 1),
+      ]));
+      addTable("结算掉落", ["装备","品级"], data.inventory.map(item => [item.equipment_name ?? "名称待确认",grade(item)]));
+      addTable("未归属装备", ["装备","品级"], data.unassigned_equipment.filter(item => item.occupied)
+        .map(item => [item.equipment_name ?? "名称待确认",grade(item)]));
+      for (const item of data.covenants) drawBox(item, item.name ?? "盟约待确认", "#6ee5d0");
+      for (const card of data.cards) {
+        drawBox(card, card.operator_name ?? "干员待确认", "#ffd37e");
+        for (const item of card.slots) if (item.occupied) drawBox(item, "", "#9ac9ff");
+      }
+      for (const item of data.inventory) drawBox(item, "", "#9ac9ff");
+      for (const item of data.unassigned_equipment) if (item.occupied) drawBox(item, "", "#ed9be1");
+      resultJson = JSON.stringify(data, null, 2);
+      $("json").textContent = resultJson;
+      $("copy").disabled = $("download").disabled = false;
+    }
+
+    $("file").addEventListener("change", () => {
+      selected = $("file").files[0];
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+      if (selected) {
+        previewUrl = URL.createObjectURL(selected);
+        $("preview").src = previewUrl;
+      }
+      $("preview").hidden = !selected;
+      $("boxes").replaceChildren();
+      $("tables").replaceChildren();
+      $("stats").textContent = $("json").textContent = "";
+      resultJson = null;
+      $("copy").disabled = $("download").disabled = true;
+      status(selected ? selected.name : "选择截图后开始识别。");
+    });
+
+    $("upload").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (!selected) return;
+      const query = new URLSearchParams({scene: $("scene").value});
+      if ($("confidence").value !== "") query.set("conf", $("confidence").value);
+      if ($("slotConfidence").value !== "") query.set("slot_conf", $("slotConfidence").value);
+      $("submit").disabled = $("file").disabled = true;
+      $("boxes").replaceChildren();
+      $("tables").replaceChildren();
+      $("stats").textContent = $("json").textContent = "";
+      resultJson = null;
+      $("copy").disabled = $("download").disabled = true;
+      const started = performance.now();
+      const elapsed = () => ((performance.now() - started) / 1000).toFixed(1);
+      status("正在识别，请稍候…");
+      const timer = setInterval(() => status(`正在识别，已等待 ${elapsed()} 秒…`), 500);
+      try {
+        const response = await fetch(`/api/recognize?${query}`, {method:"POST", body:selected});
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error);
+        render(data);
+        status(`识别完成，用时 ${elapsed()} 秒。`);
+      } catch (error) {
+        status(error.message || "无法识别图片。", true);
+      } finally {
+        clearInterval(timer);
+        $("submit").disabled = $("file").disabled = false;
+      }
+    });
+
+    $("copy").onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(resultJson);
+        status("JSON 已复制。");
+      } catch {
+        status("无法访问剪贴板，可使用下载。", true);
+      }
+    };
+
+    $("download").onclick = () => {
+      const url = URL.createObjectURL(new Blob([resultJson], {type:"application/json"}));
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = selected.name.replace(/\.[^.]+$/, "") + "-cv.json";
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    };
+  </script>
+</body>
+</html>
