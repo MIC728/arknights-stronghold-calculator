@@ -94,7 +94,7 @@ export const BUFF_PRESETS: readonly BuffPreset[] = [
     hint: '攻击方无视目标法术抗性（减免前先扣除），不是对目标的减抗，只对法术命中生效。百分比或固定点数。' },
   { id: 'extra_damage', label: '额外伤害倍率', kind: 'extraDamage', unit: 'percent',
     defaultValue: 30,
-    hint: '按百分比额外加伤：直伤 = 命中伤害 ×(1+值)；独立命中 = 每击额外造成一次攻击力×值 的独立命中。需先选伤害类型。',
+    hint: '每个非附加命中触发一次。直伤给所选类型的原命中加攻击倍率百分点，再一起结算减伤。独立命中以最终攻击力乘配置百分比，按所选类型单独结算。',
     extra: { needsDamageType: true, modes: ['direct', 'hit'] } },
 ];
 

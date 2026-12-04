@@ -4,6 +4,7 @@ import { describeSource } from '../../src/data/source-labels.ts';
 import { MULTI_EXTRA_DAMAGE_NOTE, countEnabledExtraDamage, extraSummary, multiExtraDamageNote, presetOf } from '../src/buff-presets.ts';
 import { evaluateDraft } from '../src/api/engine.ts';
 import { chooseOperator, defaultScenarioSettings, editMember } from '../src/lineup.ts';
+import { decodeShare } from '../src/share.ts';
 import { emptyDraft, emptyMember } from '../src/state/draft.ts';
 
 test('user.extra: 来源解析成「额外命中 · 预设名」', () => {
@@ -47,14 +48,31 @@ test('额外伤害缺少伤害类型时被引擎输入跳过（不报错）', ()
   assert.ok(!modelIds.some((id) => id.startsWith('user.extra:')), `unexpected extra model: ${modelIds.join(',')}`);
 });
 
-test('有效额外伤害（独立命中）经引擎输入产出 user.extra 模型', () => {
+test('额外伤害（独立命中）只给指定上阵位生成附伤', () => {
   const draft = emptyDraft();
-  draft.members = [editMember(chooseOperator(emptyMember(), 'char_1050_chen3', 'golden'), {})];
-  draft.members[0]!.equipment = [];
+  draft.members = [0, 1].map(() => ({
+    ...chooseOperator(emptyMember(), 'char_1050_chen3', 'golden'), equipment: [],
+  }));
   draft.buffs = [
-    { id: 'good', presetId: 'extra_damage', value: 40, extraMode: 'hit', damageType: 'physical', scope: { mode: 'all' }, enabled: true },
+    { id: 'good', presetId: 'extra_damage', value: 40, extraMode: 'hit', damageType: 'physical',
+      scope: { mode: 'members', memberKeys: ['char_1050_chen3#2'] }, enabled: true },
   ];
   const result = evaluateDraft(draft, defaultScenarioSettings());
-  const modelIds = result.members.flatMap((m) => m.report.byModel.map((b) => b.modelId));
-  assert.ok(modelIds.some((id) => id.startsWith('user.extra:')), `expected extra model, got: ${modelIds.join(',')}`);
+  assert.deepEqual(
+    result.members.filter(({ report }) => report.byModel.some(({ modelId }) => modelId.startsWith('user.extra:')))
+      .map(({ slotId }) => slotId),
+    [draft.members[1]!.slotId],
+  );
+});
+
+test('祥子分享编队的物理和法术直伤各把技能倍率从 180% 加到 220%', async () => {
+  const token = 'b42TsmG7TcI6BmT2xJDu-ILmEwZqRgYGRgYGBJ7WipCgxPiUxNzE9lUGDgYGBkRGrKBMDAwA';
+  const { draft, settings } = await decodeShare(token);
+  const report = evaluateDraft(draft, settings).members[0]!.report;
+  const round = report.skillRounds![0]!;
+  assert.equal(round.panel!.atk, 874);
+  assert.ok(Math.abs(round.dph! - 874 * 2.2) < 1e-8, `unexpected DPH: ${round.dph}`);
+  assert.deepEqual(round.byModel.map(({ modelId, hits }) => [modelId, hits]), [
+    ['oblvns.s3.phys', 44], ['oblvns.s3.arts', 44],
+  ]);
 });
