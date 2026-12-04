@@ -99,7 +99,7 @@ test('S1 两只狼开局可用，切换后分别叠层并按 60 秒增加一只�
     const third = t >= 60 ? Math.min(cap, 0.2 + 0.15 * extraWolfHits++) : 0;
     damage += hit * (1 + 2 * Math.min(cap, 0.2 + 0.15 * i) + third);
   }
-  near(calculate(input(m)).metrics.steadyDps, damage / (240 - cast));
+  near(calculate(input(m)).metrics.cycleDps, damage / (240 - cast));
 });
 
 test('S2 增三只狼独立叠倍率，退回常态后回技可再次开技', () => {

@@ -14,6 +14,8 @@ import type {
 } from 'echarts/components';
 import { DAMAGE_WINDOWS } from '../api/engine.ts';
 import type { ChartPoint, ChartView, DamageWindow, PhaseBand } from '../api/engine.ts';
+import { displayDps, timeNumber } from '../time-display.ts';
+import type { TimeDisplay } from '../time-display.ts';
 
 use([BarChart, CustomChart, LineChart, DataZoomComponent, GridComponent, Legend, MarkAreaComponent, TooltipComponent, CanvasRenderer]);
 
@@ -290,6 +292,7 @@ interface CoordApi {
 export function TimelineChart({
   lines,
   bands,
+  timeDisplay,
   view,
   onViewChange,
   damageWindow,
@@ -302,6 +305,7 @@ export function TimelineChart({
 }: {
   lines: readonly ChartSeries[];
   bands: readonly PhaseBand[];
+  timeDisplay: TimeDisplay;
   view: ChartView;
   onViewChange: (v: ChartView) => void;
   damageWindow: DamageWindow;
@@ -352,6 +356,7 @@ export function TimelineChart({
     () => isCumulative ? lines.map((l) => ({ ...l, points: downsample(l.points, CUMULATIVE_POINTS) })) : lines,
     [isCumulative, lines],
   );
+  const lastWindowData = useRef<typeof display>();
   useEffect(() => {
     const chart = chartRef.current;
     if (!chart) return;
@@ -491,7 +496,7 @@ export function TimelineChart({
               },
             }
           : undefined,
-        data: l.points.map((p) => [p.t, p.v]),
+        data: l.points.map(({ t, v }) => [t, displayDps(v, timeDisplay)]),
         markArea: l.total ? markArea : undefined,
       };
     });
@@ -500,7 +505,7 @@ export function TimelineChart({
     // 占比标签贴在各自线的末端（右侧留白带），合计线的血量节点牌贴在合计线上。
     const labelFont = "600 11px 'IBM Plex Mono', 'IBM Plex Sans', sans-serif";
     const shareText = (s: ShareLabel) => `${s.name} ${Math.round(s.share * 100)}%`;
-    const markerText = (d: MarkerDatum) => `${Math.round(d.pct * 100)}% · ${Number(d.time.toFixed(1))}s`;
+    const markerText = (d: MarkerDatum) => `${Math.round(d.pct * 100)}% · ${timeNumber(d.time, timeDisplay, 1)}s`;
 
     // 右栏宽度：容得下最宽的「长名 100%」标签盒，避免标签左溢压到曲线上。
     const widestShare = shareLabels.reduce(
@@ -637,8 +642,8 @@ export function TimelineChart({
           const t = Number(arr[0]?.value?.[0] ?? arr[0]?.axisValue ?? 0);
           const start = windowStart(t);
           const label = isWindowDamage
-            ? `${start}–${Math.min(total, start + damageWindow)}s · 区间伤害`
-            : `${t.toFixed(2)}s · ${unit}`;
+            ? `${timeNumber(start, timeDisplay)}–${timeNumber(Math.min(total, start + damageWindow), timeDisplay)}s · 区间伤害`
+            : `${timeNumber(t, timeDisplay)}s · ${unit}`;
           const values = arr.filter((p) => p.value && (!isWindowDamage || p.value[1] > 0));
 
           if (isCumulative) {
@@ -701,7 +706,7 @@ export function TimelineChart({
         data: barLabels,
         axisLine: { lineStyle: { color: '#d7dadf' } },
         axisTick: { show: false },
-        axisLabel: { color: '#7d848d', fontSize: 11, formatter: (v: string) => `${windowStart(Number(v))}s` },
+        axisLabel: { color: '#7d848d', fontSize: 11, formatter: (v: string) => `${timeNumber(windowStart(Number(v)), timeDisplay)}s` },
       } : {
         type: 'value',
         min: 0,
@@ -709,7 +714,7 @@ export function TimelineChart({
         splitNumber: 6,
         axisLine: { lineStyle: { color: '#d7dadf' } },
         axisTick: { show: false },
-        axisLabel: { color: '#7d848d', fontSize: 11, formatter: (v: number) => `${Number(v.toFixed(2))}s` },
+        axisLabel: { color: '#7d848d', fontSize: 11, formatter: (v: number) => `${timeNumber(v, timeDisplay)}s` },
         splitLine: { show: false },
       },
       yAxis: {
@@ -737,8 +742,11 @@ export function TimelineChart({
       ...(legendOption ? { legend: legendOption } : {}),
     };
 
-    chart.setOption(option, true);
-  }, [display, bands, unit, valueFormat, damageWindow, isCumulative, isWindowDamage, markers, targetHp]);
+    // Reuse the current zoom when only the window labels have changed.
+    const keepZoom = isWindowDamage && lastWindowData.current === display;
+    lastWindowData.current = isWindowDamage ? display : undefined;
+    chart.setOption(option, !keepZoom);
+  }, [display, bands, unit, valueFormat, damageWindow, isCumulative, isWindowDamage, markers, targetHp, timeDisplay]);
 
   return (
     <div className="timeline">
@@ -772,7 +780,7 @@ export function TimelineChart({
             柱宽
             <select className="ctl" value={damageWindow}
               onChange={(event) => onDamageWindowChange(Number(event.target.value) as DamageWindow)}>
-              {DAMAGE_WINDOWS.map((seconds) => <option key={seconds} value={seconds}>{seconds} 秒</option>)}
+              {DAMAGE_WINDOWS.map((seconds) => <option key={seconds} value={seconds}>{timeNumber(seconds, timeDisplay)} 秒</option>)}
             </select>
           </label>
         )}

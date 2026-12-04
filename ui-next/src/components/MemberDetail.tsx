@@ -2,6 +2,8 @@ import { useState } from 'react';
 import type { MemberDetail, PanelSnapshot } from '../api/engine.ts';
 import type { ModelBreakdown, SkillBuffCoverage } from '../../../src/domain/report.ts';
 import { describeModel, describeSource } from '../../../src/data/source-labels.ts';
+import { displayDps, timeNumber } from '../time-display.ts';
+import type { TimeDisplay } from '../time-display.ts';
 
 /** 稳定的颜色分配：按成员在结果里的索引取色，slotId 变动不影响同位置的色相。 */
 export const MEMBER_COLORS = [
@@ -47,9 +49,11 @@ const fmtBig = (n: number): string => {
 export function MemberDetailPanel({
   detail,
   accent,
+  timeDisplay,
 }: {
   detail: MemberDetail;
   accent: string;
+  timeDisplay: TimeDisplay;
 }) {
   const [castIndex, setCastIndex] = useState(0);
   const rounds = detail.skillRounds;
@@ -57,6 +61,7 @@ export function MemberDetailPanel({
   const start = detail.panelAtStart;
   const skill = detail.skill;
   const shown = sample?.panel ?? start;
+  const secondsText = (seconds: number) => `${timeNumber(seconds, timeDisplay)}s`;
   const columnLabel = sample?.panel ? `开技 ${secondsText(sample.panel.at)}` : '开场';
   const mods = (shown?.modifiers ?? []).filter(({ k }) => Object.hasOwn(MOD_KEY_LABEL, k));
   const sampleLabel = sample?.dps === null ? '单次触发总伤' : '区间总伤';
@@ -93,7 +98,7 @@ export function MemberDetailPanel({
             </div>
             <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap', marginBottom: 8 }}>
               {sample.dps === null ? null : (
-                <Stat label={sample.kind === 'complete' ? '本轮 DPS' : '观察区间 DPS'} value={fmtF(sample.dps)} emphasis />
+                <Stat label={sample.kind === 'complete' ? '本轮 DPS' : '观察区间 DPS'} value={fmtF(displayDps(sample.dps, timeDisplay))} emphasis />
               )}
               <Stat label="技能内 DPH" value={fmtF(sample.dph)} sub={sample.dph === null ? '区间内无主攻击命中' : '主攻击单次命中均值'} />
               <Stat label={sampleLabel} value={fmtBig(sample.damage)} emphasis={sample.dps === null}
@@ -108,7 +113,7 @@ export function MemberDetailPanel({
 
       <Block title="输出面板">
         {shown ? (
-          <PanelTable panel={shown} startPanel={start} columnLabel={columnLabel} />
+          <PanelTable panel={shown} startPanel={start} columnLabel={columnLabel} timeDisplay={timeDisplay} />
         ) : (
           <Muted>无面板快照（该干员未成功解析）</Muted>
         )}
@@ -160,6 +165,7 @@ export function MemberDetailPanel({
           <ModifierGroups
             mods={mods}
             atkPctTotal={shown?.final.atkPctTotal ?? null}
+            timeDisplay={timeDisplay}
           />
         ) : null}
 
@@ -186,14 +192,14 @@ export function MemberDetailPanel({
       </details>
       {sample && sample.end > sample.start ? (
         <Block title="本轮 Buff 覆盖" hint="攻击方修饰">
-          <RoundBuffTable buffs={sample.buffs} />
+          <RoundBuffTable buffs={sample.buffs} timeDisplay={timeDisplay} />
         </Block>
       ) : null}
     </div>
   );
 }
 
-function RoundBuffTable({ buffs }: { buffs: readonly SkillBuffCoverage[] }) {
+function RoundBuffTable({ buffs, timeDisplay }: { buffs: readonly SkillBuffCoverage[]; timeDisplay: TimeDisplay }) {
   if (!buffs.length) return <Muted>这段时间没有生效的攻击方修饰。</Muted>;
   return (
     <div style={{ overflowX: 'auto' }} data-mobile-scroll>
@@ -207,7 +213,7 @@ function RoundBuffTable({ buffs }: { buffs: readonly SkillBuffCoverage[] }) {
         </thead>
         <tbody>
           {buffs.map(({ src, k, coverage, spans }) => {
-            const valueText = (value: number) => modValueText(k, MULT_KEYS.has(k), value);
+            const valueText = (value: number) => modValueText(k, MULT_KEYS.has(k), value, timeDisplay);
             const label = MOD_KEY_LABEL[k] ?? k;
             const values = spans.map(({ v }) => v);
             const low = Math.min(...values);
@@ -229,14 +235,9 @@ function RoundBuffTable({ buffs }: { buffs: readonly SkillBuffCoverage[] }) {
   );
 }
 
-/** 攻击间隔显示：秒 / 帧。base 只有秒，final 才有帧数。 */
-function secondsText(sec: number): string {
-  // 0.5 → "0.5s"，1.6 → "1.6s"，2 → "2s"，0.333 → "0.33s"
-  const s = Number.isInteger(sec) ? `${sec}` : parseFloat(sec.toFixed(2)).toString();
-  return `${s}s`;
-}
-function intervalText(sec: number, frames?: number): string {
-  const s = secondsText(sec);
+/** 攻击间隔显示：秒 / 帧。帧数始终表示模拟帧。 */
+function intervalText(sec: number, mode: TimeDisplay, frames?: number): string {
+  const s = `${timeNumber(sec, mode)}s`;
   return frames != null && Number.isFinite(frames) ? `${s} / ${Math.round(frames)}帧` : s;
 }
 
@@ -244,17 +245,19 @@ function PanelTable({
   panel,
   startPanel,
   columnLabel,
+  timeDisplay,
 }: {
   panel: PanelSnapshot;
   startPanel: PanelSnapshot | null;
   columnLabel: string;
+  timeDisplay: TimeDisplay;
 }) {
   const fin = panel.final;
   const startFin = startPanel && panel !== startPanel ? startPanel.final : null;
   const fps = Math.round(fin.tickRate);
 
-  const startInterval = startFin ? intervalText(startFin.interval, startFin.intervalFrames) : null;
-  const targetInterval = intervalText(fin.interval, fin.intervalFrames);
+  const startInterval = startFin ? intervalText(startFin.interval, timeDisplay, startFin.intervalFrames) : null;
+  const targetInterval = intervalText(fin.interval, timeDisplay, fin.intervalFrames);
 
   // 每行：label + 基础字符串（可选）+ 目标（技能中 / 常态）字符串
   type Row = { label: string; base?: string; value: string; strong?: boolean };
@@ -284,7 +287,7 @@ function PanelTable({
             {showBase ? <th style={thRight}>开场</th> : null}
             <th style={thRight}>
               {columnLabel}
-              <span style={{ fontWeight: 400, marginLeft: 6, fontFamily: 'var(--mono)' }}>{fps}fps</span>
+              <span style={{ fontWeight: 400, marginLeft: 6, fontFamily: 'var(--mono)' }}>模拟 {fps}fps</span>
             </th>
           </tr>
         </thead>
@@ -468,9 +471,9 @@ function modSourceLabel(src: string): string {
 }
 
 /** 单个修饰符值的显示单位：乘区 ×N、间隔 -0.60s、其余带符号。 */
-function modValueText(k: string, mult: boolean, v: number): string {
+function modValueText(k: string, mult: boolean, v: number, timeDisplay: TimeDisplay): string {
   if (mult) return `×${v.toFixed(2)}`;
-  if (k === 'intervalAdd') return `${v >= 0 ? '+' : ''}${v.toFixed(2)}s`;
+  if (k === 'intervalAdd') return `${v >= 0 ? '+' : ''}${timeNumber(v, timeDisplay)}s`;
   if (PCT_KEYS.has(k)) return `${fmtSigned(v)}%`;
   if (k === 'aspd') return fmtSigned(v);
   // 攻击力加算。
@@ -479,8 +482,9 @@ function modValueText(k: string, mult: boolean, v: number): string {
 }
 
 /** 分组头部的合计：乘区 ×N、其余带符号加总。 */
-function modTotalText(k: string, mult: boolean, v: number): string {
+function modTotalText(k: string, mult: boolean, v: number, timeDisplay: TimeDisplay): string {
   if (mult) return `×${v.toFixed(3)}`;
+  if (k === 'intervalAdd') return modValueText(k, false, v, timeDisplay);
   return `${fmtSigned(v)}${PCT_KEYS.has(k) ? '%' : ''}`;
 }
 
@@ -488,9 +492,11 @@ function modTotalText(k: string, mult: boolean, v: number): string {
 function ModifierGroups({
   mods,
   atkPctTotal,
+  timeDisplay,
 }: {
   mods: readonly { k: string; v: number; src: string }[];
   atkPctTotal: number | null;
+  timeDisplay: TimeDisplay;
 }) {
   // 分组：保留首次出现顺序。
   // 乘区：多条之间是连乘，绝不能求和。
@@ -536,7 +542,7 @@ function ModifierGroups({
               >
                 {MOD_KEY_LABEL[k] ?? k}
                 <span className="mono" style={{ marginLeft: 6, color: 'var(--c-accent)' }}>
-                  {modTotalText(k, g.mult, g.value)}
+                  {modTotalText(k, g.mult, g.value, timeDisplay)}
                 </span>
                 {checksAtk ? (
                   <span title="与面板攻击力%一致" style={{ color: 'var(--c-ok)', marginLeft: 4, fontSize: 10 }}>
@@ -552,7 +558,7 @@ function ModifierGroups({
                       {i > 0 ? ' · ' : ''}
                       {label ?? it.src}{' '}
                       <span className="mono" style={{ color: 'var(--c-ink-2)' }}>
-                        {modValueText(k, g.mult, it.v)}
+                        {modValueText(k, g.mult, it.v, timeDisplay)}
                       </span>
                     </span>
                   );

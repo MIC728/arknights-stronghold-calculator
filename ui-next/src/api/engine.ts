@@ -289,8 +289,10 @@ export function observedSkillDps(report: DpsReport): number | null {
 export interface EvaluateResult {
   readonly members: readonly MemberResult[];
   readonly errors: readonly { slotId: string; message: string }[];
-  /** 相位时长（秒），曲线与统计都以此为分母 */
+  /** 完整相位时长（秒），用于时间轴和相位平均。 */
   readonly duration: number;
+  /** 击破时停止计时，全队和各成员的稳态 DPS 共用。 */
+  readonly combatDuration: number;
   /** 帧长（秒） */
   readonly frameSeconds: number;
   readonly frameCount: number;
@@ -337,18 +339,22 @@ export function evaluateDraft(draft: Draft, settings: ScenarioSettings): Evaluat
   }));
   const sum = (pick: (r: DpsReport) => number) =>
     members.reduce((a, m) => a + pick(m.report), 0);
+  const duration = Math.min(MAX_DURATION, Math.max(MIN_DURATION, settings.duration));
+  const combatDuration = members[0]?.report.battle.combatDuration ?? duration;
+  const battleDamage = sum((r) => r.metrics.battleDamage);
   return {
     members,
     errors,
-    duration: Math.min(MAX_DURATION, Math.max(MIN_DURATION, settings.duration)),
+    duration,
+    combatDuration,
     frameSeconds: frameOf(settings.phase),
     frameCount: members[0]?.report.series?.length ?? 0,
     totals: {
-      steadyDps: sum((r) => r.metrics.steadyDps),
+      steadyDps: combatDuration > 0 ? battleDamage / combatDuration : 0,
       peaks,
       maxHit: members.reduce((best, member) => Math.max(best, member.report.maxHit), 0),
       battleDps: sum((r) => r.metrics.battleDps),
-      battleDamage: sum((r) => r.metrics.battleDamage),
+      battleDamage,
     },
   };
 }

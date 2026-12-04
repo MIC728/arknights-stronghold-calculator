@@ -5,9 +5,8 @@ import type { TargetDefenseState, TargetDefenseTrigger } from '../domain/target.
 
 type Crossing = Extract<TargetDefenseTrigger, { crossings: readonly number[] }>;
 
-export function trackTargetDefense(profile: TargetProfile) {
+export function trackTargetDefense(profile: TargetProfile, maxHp = hpForRatio(profile)) {
   const rules = profile.defenses ?? [];
-  const maxHp = hpForRatio(profile);
   const windows = new Map<Crossing, number>();
 
   return {

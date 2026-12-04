@@ -157,7 +157,7 @@ test('S3 同一剑五个目标共用旧加成，击倒后下一剑扣 50 个加�
   }
 });
 
-test('部署卫戍特质取整并限时，单靶精锐无模组稳态 DPS 与手算一致', () => {
+test('部署卫戍特质取整并限时，单靶精锐无模组理论周期 DPS 与手算一致', () => {
   const model = member(3);
   const input = inputs([model]);
   const result = calculate(input);
@@ -165,7 +165,7 @@ test('部署卫戍特质取整并限时，单靶精锐无模组稳态 DPS 与手
   near(result.metrics.period, cycle);
   // 240 秒参考战斗有三个完整开技周期，首轮蓄 25 层，随后每次蓄满 40 层。
   const meanAtk = 371 * (3.5 + 2 * 5) / 3;
-  near(result.metrics.steadyDps, 22 * meanAtk * (1.5 * 1.1 + 0.11) / cycle);
+  near(result.metrics.cycleDps, 22 * meanAtk * (1.5 * 1.1 + 0.11) / cycle);
   const deployment = run({ ...inputs([member(3, 'golden', 0, 1)]),
     covenants: [{ id: 'kazimierzShip', active: true, contributors: 1, stacks: 17 }],
   });

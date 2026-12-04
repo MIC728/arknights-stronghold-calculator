@@ -53,7 +53,7 @@ test('塔露拉 S3 的簇火按完整技能和周期的时长摊算', () => {
     .reduce((sum, b) => sum + b.damage, 0);
   const cycleDamage = buckets.filter((b) => b.start >= start && b.end <= end).reduce((sum, b) => sum + b.damage, 0);
   assert.ok(Math.abs(report.metrics.activeDps - skillDamage / skillSeconds) < 1e-8);
-  assert.ok(Math.abs(report.metrics.steadyDps - cycleDamage / (end - start)) < 1e-8);
+  assert.ok(Math.abs(report.metrics.cycleDps - cycleDamage / (end - start)) < 1e-8);
 });
 
 test('塔露拉注册了专属模型，并覆盖 3 技能 × 普通/精锐无模组', () => {

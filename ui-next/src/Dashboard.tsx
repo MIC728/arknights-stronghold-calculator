@@ -27,6 +27,8 @@ import { ScenarioControls } from './ScenarioControls.tsx';
 import { buildShareUrl, clearShareToken, decodeShare, encodeShare, readShareToken } from './share.ts';
 import type { ScenarioFieldKey } from './ScenarioControls.tsx';
 import { useLiveResult } from './useLiveResult.ts';
+import { displayDps, PLAYBACK_SPEED, timeNumber } from './time-display.ts';
+import type { TimeDisplay } from './time-display.ts';
 import { Insignia, ItemArt } from './visuals.tsx';
 import { ScreenshotPreview } from './ScreenshotPreview.tsx';
 
@@ -72,6 +74,7 @@ export default function Dashboard() {
   const { message, modal } = AntApp.useApp();
   const [draft, setDraft] = useState<Draft>(() => withPotentialPreference(emptyDraft(), loadTeamPotentialPref()));
   const [settings, setSettings] = useState<ScenarioSettings>(() => withBossPreference(defaultScenarioSettings()));
+  const [timeDisplay, setTimeDisplay] = useState<TimeDisplay>('frame');
   const [scenarioVersion, setScenarioVersion] = useState(0);
   const [scenarioOpen, setScenarioOpen] = useState(false);
   const [scenarioShowAll, setScenarioShowAll] = useState(false);
@@ -476,8 +479,8 @@ export default function Dashboard() {
 
       {selectedCount > 0 && <div className="panel quick-report" aria-busy={live.pending}>
         <AreaChartOutlined className="quick-report-icon" aria-hidden="true" />
-        <div><span>稳态 DPS 合计</span><strong>{result ? summaryNumber.format(result.totals.steadyDps) : '—'}</strong></div>
-        <div><span>本相位平均 DPS</span><strong>{result ? summaryNumber.format(result.totals.battleDps) : '—'}</strong></div>
+        <div><span>稳态 DPS 合计</span><strong>{result ? summaryNumber.format(displayDps(result.totals.steadyDps, timeDisplay)) : '—'}</strong></div>
+        <div title="全队整场伤害除以完整相位时长"><span>本相位平均 DPS</span><strong>{result ? summaryNumber.format(displayDps(result.totals.battleDps, timeDisplay)) : '—'}</strong></div>
         <a href="#analysis" className="action" aria-label="查看伤害分析">查看伤害分析</a>
       </div>}
       <div className="work-grid">
@@ -550,7 +553,7 @@ export default function Dashboard() {
 
       <section className="panel analysis-panel" id="analysis" aria-labelledby="analysis-title">
         <header className="panel-heading"><h2 id="analysis-title"><AreaChartOutlined /> 伤害分析</h2>
-          <div className="analysis-meta"><span>{phaseLabel(settings.phase)} · {settings.duration}s · {tickOf(settings.phase)} fps</span>
+          <div className="analysis-meta"><span>{phaseLabel(settings.phase)} · {timeNumber(settings.duration, timeDisplay)}s · 模拟 {tickOf(settings.phase)} fps</span>
             {settings.phase === 'boss' && <span className="analysis-enemy">
               {bossSelection ? (
                 <>
@@ -561,8 +564,15 @@ export default function Dashboard() {
             </span>}
             {live.pending && <span className="analysis-pending" role="status">正在更新…</span>}
           </div>
-          <div className="panel-controls"><button type="button" className="action" aria-expanded={scenarioOpen}
-            aria-controls="scenario" onClick={() => setScenarioOpen((open) => !open)}><SettingOutlined /> 场景设置</button></div>
+          <div className="panel-controls">
+            <div className="switch" role="group" aria-label="时间显示"
+              title={`实际时间按 ${PLAYBACK_SPEED} 倍速换算，DPS 按当前模式的每秒伤害显示。`}>
+              <button type="button" aria-pressed={timeDisplay === 'frame'} onClick={() => setTimeDisplay('frame')}>帧时间</button>
+              <button type="button" aria-pressed={timeDisplay === 'real'} onClick={() => setTimeDisplay('real')}>实际时间</button>
+            </div>
+            <button type="button" className="action" aria-expanded={scenarioOpen}
+              aria-controls="scenario" onClick={() => setScenarioOpen((open) => !open)}><SettingOutlined /> 场景设置</button>
+          </div>
         </header>
         <div id="scenario" hidden={!scenarioOpen}>
           <ScenarioControls key={scenarioVersion} settings={settings} showUrsus={showUrsus} showSteadfast={showSteadfast}
@@ -572,11 +582,11 @@ export default function Dashboard() {
         {!live.pending && live.snapshot?.error && <p className="error-line" role="alert">{live.snapshot.error}</p>}
         {result && live.snapshot ? <div className="report" aria-busy={live.pending}>
           <Suspense fallback={<p className="report-loading" role="status">正在加载伤害详情…</p>}>
-            <ResultView result={result} draft={live.snapshot.draft} settings={reportSettings} bands={bands}
+            <ResultView result={result} draft={live.snapshot.draft} settings={reportSettings} bands={bands} timeDisplay={timeDisplay}
               hiddenSlots={hidden} onToggleSlot={toggleHidden} onSetHidden={setHidden} />
           </Suspense>
         </div> : <div className="analysis-empty">
-          <div className="empty-metrics">{['稳态 DPS 合计', '技能内 DPS', '最强一击', '整场伤害'].map((label) =>
+          <div className="empty-metrics">{['稳态 DPS 合计', '全队峰值 DPS', '最强一击', '整场伤害'].map((label) =>
             <div key={label}><span>{label}</span><strong>—</strong></div>)}</div>
           <p>{live.pending ? '正在模拟当前编队…' : selectedCount ? '调整编队或场景后自动更新。' : '添加干员后自动生成伤害指标和时间轴。'}</p>
         </div>}

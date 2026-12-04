@@ -8,13 +8,14 @@ export interface TeamPeak {
   readonly end: number;
   readonly damage: number;
   readonly dps: number;
+  /** 同一峰值窗口内各上阵位的伤害。 */
+  readonly damageBySlot: Readonly<Record<string, number>>;
 }
 
 export interface PhaseMetrics {
   /**
    * 总伤害 / 时长。
-   * @deprecated 这是「整场平均」，会随观测窗口变化。用 `report.metrics.steadyDps`
-   * 做干员间比较，用 `metrics.battleDps` 才是这个值的正确语义。
+   * @deprecated 整场平均由 `metrics.battleDps` 提供。
    */
   readonly sustained: number;
   /** 最大滑动窗口 DPS */
@@ -71,18 +72,15 @@ export interface DpsBucket {
 }
 
 /**
- * 周期 / 稳态指标。
- *
- * 这三个数的区别是本引擎最容易误读的地方，务必按定义使用：
- *   activeDps  技能内速率   —— 与观测窗口无关（理论值）
- *   steadyDps  一个完整周期  —— 与观测窗口无关（可比较的主指标）
- *   battleDps  整场平均      —— **依赖战斗时长**，旧 `overall.sustained` 的语义
+ * 周期参考与实战指标。
  */
 export interface CycleMetrics {
   /** 理论技能内 DPS。战斗模型按参考技能窗口的总伤害 ÷ 总时长。 */
   readonly activeDps: number;
-  /** 稳态 DPS。战斗模型按参考完整周期平均，包含充能期伤害。 */
+  /** 实战稳态 DPS，整场伤害除以全队实际交战时长。 */
   readonly steadyDps: number;
+  /** 理论完整周期 DPS，包含充能期伤害。 */
+  readonly cycleDps: number;
   /** 稳态周期（秒）；`Infinity` 表示无限持续技能，没有周期 */
   readonly period: number;
   /** 技能覆盖比例 0..1；无限技能 = 1 */
@@ -113,7 +111,7 @@ export interface DpsReport {
   readonly skillRounds?: readonly SkillRoundSample[];
   readonly phases: Record<PhaseKey, PhaseMetrics>;
   readonly overall: PhaseMetrics;
-  /** 周期 / 稳态指标。**与观测窗口无关**，用于干员间比较。 */
+  /** 周期参考及实战指标。 */
   readonly metrics: CycleMetrics;
   /** 结算所用的目标快照，便于核对减益是否生效 */
   readonly target?: {
@@ -130,6 +128,8 @@ export interface DpsReport {
   /** 战斗引擎在对应时刻采集的面板。 */
   readonly panel: PanelDetail;
   readonly battle: {
+    /** 全队共用的实际交战时长，击破后停止计时。多个独立相位分别计时后相加。 */
+    readonly combatDuration: number;
     readonly skillWindows: readonly { readonly start: number; readonly end: number }[];
     readonly skillCasts: readonly number[];
     readonly covenantStacks: Readonly<Record<string, number>>;

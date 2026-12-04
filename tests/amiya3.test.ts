@@ -38,7 +38,7 @@ test('医疗形态使用咒愈师面板、两个技能和默认 X1 模组', () =
   near(report.panel.frame.atk, E2_ATK + 25);
 });
 
-test('S1 普通档的攻速、结算伤害、治疗和稳态 DPS 与手算一致', () => {
+test('S1 普通档的攻速、结算伤害、治疗和理论周期 DPS 与手算一致', () => {
   const actor = amiya('normal', 1);
   const report = simulateBattle(input(actor), actor);
   assert.equal(report.panel.atStart.atk, 425);
@@ -51,7 +51,7 @@ test('S1 普通档的攻速、结算伤害、治疗和稳态 DPS 与手算一致
   near(skillHits[0]!.byType.arts, 425 * 0.75);
   near(skillHits[1]!.t - skillHits[0]!.t, 1.1);
   near(report.main.healing, report.events.length * 425 * 0.75 * 0.5 + 45 * 425 * 0.15 + 50 * 1217 * 1.08 * 0.025);
-  near(calculate(input(actor)).metrics.steadyDps, 89 * 425 * 0.75 / 120);
+  near(calculate(input(actor)).metrics.cycleDps, 89 * 425 * 0.75 / 120);
 });
 
 test('S2 先叠五层攻击力再打六体法伤，随后双目标真伤，每轮只开一次', () => {

@@ -29,13 +29,13 @@ test('开战面板按第一帧采集，不随观测时长漂移', () => {
   assert.equal(short.panel.atStart.interval, long.panel.atStart.interval);
 });
 
-test('steadyDps 用参考战斗计算，不随观测窗口漂移', () => {
+test('cycleDps 用参考战斗计算，不随观测窗口漂移', () => {
   const build = createKitBuild('char_180_amgoat', 'golden', 3);
   const members: TeamMember[] = [{ slotId: 'subject', role: 'subject', build }];
   const short = calculate({ team: { members }, scenario: scenario(1) });
   const long = calculate({ team: { members }, scenario: scenario(60) });
-  assert.ok(Math.abs(short.metrics.steadyDps - long.metrics.steadyDps) < 1e-6,
-    `${short.metrics.steadyDps} != ${long.metrics.steadyDps}`);
+  assert.ok(Math.abs(short.metrics.cycleDps - long.metrics.cycleDps) < 1e-6,
+    `${short.metrics.cycleDps} != ${long.metrics.cycleDps}`);
 });
 
 test('浊心斯卡蒂 S2 常驻鼓舞已迁移到干员模型', () => {

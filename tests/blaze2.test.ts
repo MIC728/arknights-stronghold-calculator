@@ -130,7 +130,7 @@ test('X1 至 X3 同档验证元素爆发增伤、天赋倍率和攻击力乘区'
   }
 });
 
-test('S3 无灼燃时只结算主击，18／21 发与单领袖稳态 DPS 能手算', () => {
+test('S3 无灼燃时只结算主击，18／21 发与单领袖理论周期 DPS 能手算', () => {
   for (const [state, atk, scale, count] of [['normal', 612, 1.7, 18], ['golden', 689, 1.85, 21]] as const) {
     const m = blaze(3, state);
     const r = run(m);
@@ -146,7 +146,7 @@ test('S3 无灼燃时只结算主击，18／21 发与单领袖稳态 DPS 能手�
   const mainHit = 689 * 1.85 * 0.75;
   near(report.skillDamage!.dph!, mainHit);
   near(report.metrics.period, 34 + 0.4 + 21 * 0.3);
-  near(report.metrics.steadyDps, (21 * mainHit + 22 * 689 * 0.75) / 40.7);
+  near(report.metrics.cycleDps, (21 * mainHit + 22 * 689 * 0.75) / 40.7);
 });
 
 test('S3 灼燃补两发，主击引爆的当发没有元素段，后续命中先元素再法术', () => {

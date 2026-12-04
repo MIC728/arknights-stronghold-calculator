@@ -66,17 +66,19 @@ export function damageBuckets(events: readonly TimedDamage[], duration: number, 
  *
  * 命中时刻已排序；窗口起点取在某个命中上即为最优（金额非负）。
  */
-export function peakDamageWindow(
-  events: readonly TimedDamage[],
+export function peakDamageWindow<T extends TimedDamage>(
+  events: readonly T[],
   window: number,
   start = 0,
   end = Number.POSITIVE_INFINITY,
+  onPeakHit?: (event: T) => void,
 ): { start: number; end: number; damage: number; dps: number } {
   const width = Math.min(window, end - start);
   if (!(width > 0)) return { start, end: start, damage: 0, dps: 0 };
   const xs = events.filter((e) => e.t >= start && e.t < end);
   let best = 0;
   let bestStart = start;
+  let bestLo = 0, bestHi = -1;
   let sum = 0;
   let lo = 0;
   for (let hi = 0; hi < xs.length; hi++) {
@@ -94,7 +96,12 @@ export function peakDamageWindow(
     if (sum > best) {
       best = sum;
       bestStart = Math.max(start, Math.min(xs[lo]!.t, end - width));
+      bestLo = lo;
+      bestHi = hi;
     }
+  }
+  if (onPeakHit) {
+    for (let i = bestLo; i <= bestHi; i++) onPeakHit(xs[i]!);
   }
   return { start: bestStart, end: Math.min(end, bestStart + width), damage: best, dps: best / width };
 }

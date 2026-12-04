@@ -1,7 +1,7 @@
 import { getOperator } from '../data/store.ts';
 import { DAMAGE_TYPES, zeroByType } from '../domain/damage.ts';
 import type { DpsReport, PhaseMetrics, SkillBuffCoverage, SkillRoundSample, TeamPeak } from '../domain/report.ts';
-import { hasHpAmbiguity, totalDuration } from '../domain/scenario.ts';
+import { hasHpAmbiguity, hpForRatio, totalDuration } from '../domain/scenario.ts';
 import type { TeamMember } from '../domain/team.ts';
 import { phaseSpans, phaseWindows } from '../time/clock.ts';
 import { damageBuckets, maxHitDamage, metricsOf, peakDamageWindow, summarizeSkillDamage } from './aggregate.ts';
@@ -23,10 +23,13 @@ export function battleReports(input: CalculateInput, subjects: readonly TeamMemb
   });
   const { scenario } = input;
   const battle = simulateTeamBattle(input, skillSubject);
-  // 用固定参考战斗估计稳态，避免结果受用户观测长度和分桶长度影响。
+  // 用固定参考战斗估计理论周期，避免结果受用户观测长度和分桶长度影响。
   const refPhase = scenario.phases[0]!;
   const duration = totalDuration(scenario);
-  const canReuseReference = scenario.phases.length === 1 && duration <= referenceDuration;
+  const targetHp = hpForRatio(scenario.target);
+  const previewDefenseHp = targetHp > 0 && Number.isFinite(targetHp) && scenario.target.defenses?.some((rule) => rule.trigger)
+    ? targetHp : undefined;
+  const canReuseReference = previewDefenseHp === undefined && scenario.phases.length === 1 && duration <= referenceDuration;
   const referenceTarget = { ...scenario.target, hp: Infinity, hpPooled: Infinity };
   const reference = simulateTeamBattle({
     ...input, scenario: { ...scenario, phases: [{ ...refPhase, duration: referenceDuration }],
@@ -34,7 +37,7 @@ export function battleReports(input: CalculateInput, subjects: readonly TeamMemb
   }, skillSubject, input.includeSkillRounds && canReuseReference ? duration : 0);
   const preview = !canReuseReference && (input.includeSkillRounds || peakWindows.length > 0)
     ? simulateTeamBattle({ ...input, scenario: { ...scenario, target: referenceTarget } },
-        skillSubject, input.includeSkillRounds ? duration : 0)
+        skillSubject, input.includeSkillRounds ? duration : 0, previewDefenseHp)
     : reference;
   const reports = new Map(operators.map(({ slotId, operator }) => [
     slotId, battleReport(input, operator, battle, battle.members.get(slotId)!, reference.members.get(slotId)!,
@@ -42,14 +45,19 @@ export function battleReports(input: CalculateInput, subjects: readonly TeamMemb
   ]));
   const peaks: TeamPeak[] = [];
   if (peakWindows.length > 0) {
-    const events = [...preview.members.values()].flatMap((member) => member.events).sort((a, b) => a.t - b.t);
+    const events = [...preview.members].flatMap(([slotId, member]) =>
+      member.events.map(({ t, amount, modelId }) => ({ t, amount, modelId, slotId })))
+      .sort((a, b) => a.t - b.t);
     const spans = scenario.battle?.resetEachPhase ? phaseSpans(scenario) : [{ start: 0, end: duration }];
     for (const seconds of peakWindows) {
       let best: TeamPeak | undefined;
       for (const { start, end } of spans) {
         if (end - start < seconds) continue;
-        const sample = peakDamageWindow(events, seconds, start, end);
-        if (!best || sample.dps > best.dps) best = { seconds, ...sample };
+        const damageBySlot = new Map([...preview.members.keys()].map((slotId) => [slotId, 0]));
+        const sample = peakDamageWindow(events, seconds, start, end, ({ slotId, amount }) => {
+          damageBySlot.set(slotId, damageBySlot.get(slotId)! + amount);
+        });
+        if (!best || sample.dps > best.dps) best = { seconds, ...sample, damageBySlot: Object.fromEntries(damageBySlot) };
       }
       if (best) peaks.push(best);
     }
@@ -182,8 +190,9 @@ function battleReport(input: CalculateInput, operator: DpsReport['operator'], ba
   const activeDps = activeSeconds > 0 ? activeDamage / activeSeconds : 0;
   const period = cycleSeconds > 0 ? cycleSeconds / (sample.casts.length - 1) : Infinity;
   const coverage = cycleSeconds > 0 ? Math.min(1, activeSeconds / cycleSeconds) : Number(sustainedSkill && activeSeconds > 0);
-  const steadyDps = cycleSeconds > 0 ? cycleDamage / cycleSeconds
+  const cycleDps = cycleSeconds > 0 ? cycleDamage / cycleSeconds
     : sustainedSkill && activeSeconds > 0 ? activeDps : referenceDamage / referenceDuration;
+  const steadyDps = battle.combatDuration > 0 ? overall.totalDamage / battle.combatDuration : 0;
   const series = damageBuckets(events, duration, input.bucketSeconds ?? 5);
   const maxHit = maxHitDamage(events);
   const skillWindow = main.windows.find((w) => w.complete) ?? main.windows[0];
@@ -199,7 +208,7 @@ function battleReport(input: CalculateInput, operator: DpsReport['operator'], ba
     ...member.warnings,
     ...(hasHpAmbiguity(scenario.target) ? [`斩杀按 ${scenario.target.hpRatioBasis ?? 'local'} 血量口径估算`] : []),
     ...(scenario.target.defenses?.some((rule) => rule.trigger)
-      ? ['稳态 DPS 按领袖满血计算，血线机制计入本场结果。'] : []),
+      ? ['实战稳态 DPS 和完整技能预演按设置的血量推进血线，预演击破后继续结算已触发的防御状态。'] : []),
     ...(scenario.target.modelNotes ?? []),
   ];
   return {
@@ -207,9 +216,9 @@ function battleReport(input: CalculateInput, operator: DpsReport['operator'], ba
       share: overall.totalDamage > 0 ? m.damage / overall.totalDamage : 0 })),
     maxHit,
     skillDamage, skillRounds, overall: { ...overall, peakBurst: Math.max(phases.wave.peakBurst, phases.boss.peakBurst) }, phases,
-    metrics: { activeDps, steadyDps, period, coverage, battleDamage: overall.totalDamage, battleDps: overall.sustained },
+    metrics: { activeDps, steadyDps, cycleDps, period, coverage, battleDamage: overall.totalDamage, battleDps: overall.sustained },
     target: { def: target0.def, res: target0.res, fragility: target0.fragility, flags: [...target0.flags] },
-    battle: { skillCasts: main.casts, skillWindows: main.windows.map(({ start, end }) => ({ start, end })),
+    battle: { combatDuration: battle.combatDuration, skillCasts: main.casts, skillWindows: main.windows.map(({ start, end }) => ({ start, end })),
       covenantStacks: battle.covenantStacks,
       ursusTemporaryStacks: battle.ursusTemporaryStacks,
       healing: main.healing, selfLifeLoss: main.selfLifeLoss,

@@ -127,6 +127,8 @@ interface Enemy {
   hp: number;
   readonly defense?: ReturnType<typeof trackTargetDefense>;
   readonly modifiers: Map<string, TargetModifierDraft>;
+  /** 耐久预演时，血线按实际领袖生命推进。 */
+  defenseHp?: number;
   readonly flags: Map<string, TargetFlagDraft>;
   readonly element: Record<Element, ElementState>;
   readonly iberiaDots: Map<Actor, IberiaDot>;
@@ -142,16 +144,19 @@ export function simulateBattle(input: CalculateInput, subject: TeamMember) {
   return { ...battle, ...member };
 }
 
-export function simulateTeamBattle(input: CalculateInput, skillSubject?: TeamMember, skillTraceUntil = 0) {
+export function simulateTeamBattle(input: CalculateInput, skillSubject?: TeamMember, skillTraceUntil = 0,
+  previewDefenseHp?: number) {
   const { scenario } = input;
-  if (!scenario.battle?.resetEachPhase || scenario.phases.length <= 1) return simulateRound(input, skillSubject, skillTraceUntil);
+  if (!scenario.battle?.resetEachPhase || scenario.phases.length <= 1) {
+    return simulateRound(input, skillSubject, skillTraceUntil, previewDefenseHp);
+  }
   const rounds: (ReturnType<typeof simulateRound> & { start: number })[] = [];
   for (const [i, phase] of phaseSpans(scenario).entries()) {
     const events = scenario.battle.events?.filter((e) => e.at >= phase.start && e.at < phase.end)
       .map((e) => ({ ...e, at: e.at - phase.start })) ?? [];
     const result = simulateRound({ ...input, scenario: { ...scenario,
       phases: [scenario.phases[i]!], battle: { ...scenario.battle, events },
-    } }, skillSubject, Math.max(0, skillTraceUntil - phase.start));
+    } }, skillSubject, Math.max(0, skillTraceUntil - phase.start), previewDefenseHp);
     rounds.push({ ...result, start: phase.start });
   }
   const first = rounds[0]!, last = rounds.at(-1)!;
@@ -195,11 +200,12 @@ export function simulateTeamBattle(input: CalculateInput, skillSubject?: TeamMem
       main: { ...firstMember.main, casts, windows, healing, selfLifeLoss } }] as const;
   }));
   return { target0: first.target0, covenantStacks: last.covenantStacks,
-    ursusTemporaryStacks: last.ursusTemporaryStacks, members };
+    ursusTemporaryStacks: last.ursusTemporaryStacks,
+    combatDuration: rounds.reduce((seconds, round) => seconds + round.combatDuration, 0), members };
 }
 
 /** 在同一场战斗里按时间顺序运行队伍，先应用状态，再结算该次命中。 */
-function simulateRound(input: CalculateInput, skillSubject?: TeamMember, skillTraceUntil = 0) {
+function simulateRound(input: CalculateInput, skillSubject?: TeamMember, skillTraceUntil = 0, previewDefenseHp?: number) {
   const { scenario } = input;
   const duration = totalDuration(scenario);
   const clock = createClock(scenario, scenario.rounding);
@@ -262,7 +268,8 @@ function simulateRound(input: CalculateInput, skillSubject?: TeamMember, skillTr
   const targetMaxHp = hpForRatio(scenario.target);
   const enemies: Enemy[] = Array.from({ length: count }, () => ({
     hp: targetMaxHp, modifiers: new Map(), flags: new Map(), iberiaDots: new Map(),
-    defense: scenario.target.defenses?.length ? trackTargetDefense(scenario.target) : undefined,
+    defenseHp: previewDefenseHp,
+    defense: scenario.target.defenses?.length ? trackTargetDefense(scenario.target, previewDefenseHp) : undefined,
     element: { erosion: { value: 0, end: 0, next: Infinity }, necrosis: { value: 0, end: 0, next: Infinity } },
     burning: burningMeter(),
     arcaneShred: 0, erosionShred: 0,
@@ -270,6 +277,7 @@ function simulateRound(input: CalculateInput, skillSubject?: TeamMember, skillTr
   const allTargets = enemies.map((_, i) => i);
   let now = 0;
   let frameStep = 1 / (scenario.phases[0]?.tickRate ?? 30);
+  let targetsClearedAt: number | undefined;
   const eliteTarget = () => scenario.target.size === 'elite' || scenario.target.size === 'boss' ||
     (scenario.target.size === undefined && phaseAt(scenario, now).kind === 'boss');
   const active = (actor: Actor) => now >= actor.since && (endingAttackActor === actor || !ready(now, actor.end));
@@ -438,7 +446,7 @@ function simulateRound(input: CalculateInput, skillSubject?: TeamMember, skillTr
     const flags = [...enemy.flags.values()];
     if (!elementReady(enemy)) flags.push({ flag: 'elementBurst', src: '元素爆发', start: now });
     return buildTargetTimeline(scenario.target, states, flags, {
-      defense: enemy.defense?.at(enemy.hp, now),
+      defense: enemy.defense?.at(enemy.defenseHp ?? enemy.hp, now),
     }).at(now);
   };
 
@@ -595,15 +603,24 @@ function simulateRound(input: CalculateInput, skillSubject?: TeamMember, skillTr
     const enemy = enemies[id]!;
     const before = enemy.hp;
     enemy.hp = Math.max(0, before - amount);
-    enemy.defense?.onDamage(before, enemy.hp, now);
+    const defenseHp = enemy.defenseHp;
+    if (defenseHp === undefined) enemy.defense?.onDamage(before, enemy.hp, now);
+    else {
+      enemy.defenseHp = Math.max(0, defenseHp - amount);
+      enemy.defense?.onDamage(defenseHp, enemy.defenseHp, now);
+    }
     if (before > 0 && enemy.hp === 0) {
       const grants = killBonuses.get(a);
+  const recordTargetsCleared = () => {
+    if (enemies.every((target) => target.hp <= 0)) targetsClearedAt ??= now;
+  };
       if (grants) for (const [id, rule] of grants) {
         const gain = Math.min(rule.gain, rule.remaining);
         if (gain <= 0) continue;
         rule.remaining -= gain;
         addRoundCovenantStacks(a, id, gain);
       }
+      recordTargetsCleared();
       for (const listener of defeatListeners) {
         if (listener.alive) listener.kit.onEnemyDefeated!(actions(listener), id, a.member.slotId, hit);
       }
@@ -836,7 +853,10 @@ function simulateRound(input: CalculateInput, skillSubject?: TeamMember, skillTr
       if (!enemy || enemy.hp <= 0) return;
       takeDamage(a, i, { t: now, type: 'true', atkScale: 0, flat: enemy.hp,
         isAdditional: true, tags: ['skill'], modelId: a.loadout.id }, false);
-      enemy.hp = 0;
+      if (enemy.hp > 0) {
+        enemy.hp = 0;
+        recordTargetsCleared();
+      }
     },
     cold, stop, recover: (amount) => up(a, amount),
     stun: (id, seconds) => {
@@ -1456,5 +1476,6 @@ function simulateRound(input: CalculateInput, skillSubject?: TeamMember, skillTr
     ])];
     return [main.member.slotId, { events: trace.events, skillTraces: trace.skillTraces, warnings: memberWarnings, main, panel, support }] as const;
   }));
-  return { target0, covenantStacks, ursusTemporaryStacks, members: results };
+  const combatDuration = targetsClearedAt === 0 ? Math.min(duration, 1 / clock.tickRateAt(0)) : targetsClearedAt ?? duration;
+  return { target0, covenantStacks, ursusTemporaryStacks, combatDuration, members: results };
 }

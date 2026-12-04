@@ -8,12 +8,15 @@ import type { ChartMarker, ChartSeries } from './TimelineChart.tsx';
 import { MemberDetailPanel, colorForIndex, sourceLabel } from './MemberDetail.tsx';
 import { Tip } from './Tooltip.tsx';
 import { SectionLabel } from './SectionLabel.tsx';
+import { displayDps, displaySeconds, timeNumber } from '../time-display.ts';
+import type { TimeDisplay } from '../time-display.ts';
 
 export function ResultView({
   result,
   draft,
   settings,
   bands,
+  timeDisplay,
   hiddenSlots,
   onToggleSlot,
   onSetHidden,
@@ -23,6 +26,7 @@ export function ResultView({
   /** 计算时的场景设置，用于展示伤害口径。 */
   settings: ScenarioSettings;
   bands: readonly PhaseBand[];
+  timeDisplay: TimeDisplay;
   hiddenSlots: ReadonlySet<string>;
   onToggleSlot: (slotId: string) => void;
   onSetHidden: (slots: Set<string>) => void;
@@ -34,7 +38,9 @@ export function ResultView({
   const [peakWindow, setPeakWindow] = useState<PeakWindow>(3);
 
   const { totals } = result;
+  const fmtDps = (dps: number) => fmt(displayDps(dps, timeDisplay));
   const peak = totals.peaks.find(({ seconds }) => seconds === peakWindow);
+  const peakWindowLabel = peak ? `${timeNumber(peak.start, timeDisplay)}–${timeNumber(peak.end, timeDisplay)}s` : null;
   const warnCount = result.members.reduce((acc, m) => acc + m.report.warnings.length, 0);
   const frameCount = result.frameCount;
   const fps = Math.round(1 / result.frameSeconds);
@@ -121,14 +127,15 @@ export function ResultView({
         <Metric
           primary
           label="稳态 DPS 合计"
-          value={fmt(totals.steadyDps)}
-          hint="各成员稳态 DPS 之和。与观测窗口无关，是干员间比较的主指标。仅统计全员，不随曲线显隐变化。"
+          value={fmtDps(totals.steadyDps)}
+          hint="本场交战平均。全队整场伤害除以下方显示的交战时长。击破时取击破时刻，未击破时取完整相位时长。"
+          detail={`交战 ${timeNumber(result.combatDuration, timeDisplay)}s`}
         />
         <Metric
           label="全队峰值 DPS"
-          value={peak ? fmt(peak.dps) : '—'}
-          hint="在当前相位的耐久木桩时间轴上，找出全队同一窗口内的最大伤害并除以窗口时长。沿用目标防御和法抗，使用无限生命避免提前击杀截断爆发。"
-          detail={peak && peak.damage > 0 ? `木桩 · ${peak.start.toFixed(2)}–${peak.end.toFixed(2)}s` : '耐久木桩'}
+          value={peak ? fmtDps(peak.dps) : '—'}
+          hint="在当前相位的耐久木桩预演中，找出全队伤害最高的一段窗口并除以窗口时长。预演沿用目标防御和法抗，击破后仍可继续统计爆发。"
+          detail={peakWindowLabel && peak && peak.damage > 0 ? `木桩 · ${peakWindowLabel}` : '耐久木桩'}
           control={(
             <select
               aria-label="全队峰值 DPS 窗口"
@@ -137,7 +144,7 @@ export function ResultView({
               value={peakWindow}
               onChange={(event) => setPeakWindow(Number(event.currentTarget.value) as PeakWindow)}
             >
-              {PEAK_WINDOWS.map((seconds) => <option key={seconds} value={seconds}>{seconds} 秒</option>)}
+              {PEAK_WINDOWS.map((seconds) => <option key={seconds} value={seconds}>{timeNumber(seconds, timeDisplay)} 秒</option>)}
             </select>
           )}
         />
@@ -171,10 +178,10 @@ export function ResultView({
           {phaseLabel(phase)}
         </span>
         <span className="mono">
-          {result.duration}s / {fps}fps / {frameCount.toLocaleString()} 帧
+          {timeNumber(result.duration, timeDisplay)}s / 模拟 {fps}fps / {frameCount.toLocaleString()} 帧
         </span>
         <span className="jp-sep" style={{ color: 'var(--c-line)' }}>·</span>
-        <span className="jp-frame mono">一帧 {fmtMs(result.frameSeconds)}ms</span>
+        <span className="jp-frame mono">一帧 {fmtMs(displaySeconds(result.frameSeconds, timeDisplay))}ms</span>
         <span style={{ flex: 1 }} />
         <Tip content="每个回合都是独立的一场战斗，本结果只算单段相位，从 t = 0 开始。">
           <span style={{ borderBottom: '1px dotted var(--c-line)', cursor: 'help' }}>单段相位口径</span>
@@ -307,6 +314,7 @@ export function ResultView({
         ) : null}
 
         <TimelineChart
+          timeDisplay={timeDisplay}
           lines={lines}
           bands={bands}
           view={view}
@@ -344,7 +352,7 @@ export function ResultView({
                     ['干员', 'left'],
                     ['首轮技能 DPS', 'right'],
                     ['稳态 DPS', 'right'],
-                    ['本相位平均', 'right'],
+                    [`峰值 DPS（${timeNumber(peakWindow, timeDisplay)}s）`, 'right'],
                     ['本相位技能覆盖', 'right'],
                     ['周期', 'right'],
                     ['整场伤害', 'right'],
@@ -497,18 +505,23 @@ export function ResultView({
                           <PrimarySource byModel={m.report.byModel} />
                         </td>
                         <td style={num} title={firstRound?.kind === 'complete'
-                          ? `耐久木桩 · ${firstRound.start.toFixed(2)}–${firstRound.end.toFixed(2)}s`
+                          ? `耐久木桩 · ${timeNumber(firstRound.start, timeDisplay)}–${timeNumber(firstRound.end, timeDisplay)}s`
                           : firstRound ? '本相位木桩中未观察到完整的首轮技能' : '本相位木桩中未开技'}>
                           {firstRound?.kind === 'complete'
-                            ? firstRound.dps === null ? `总伤 ${fmtBig(firstRound.damage)}` : fmt(firstRound.dps)
+                            ? firstRound.dps === null ? `总伤 ${fmtBig(firstRound.damage)}` : fmtDps(firstRound.dps)
                             : '—'}
                         </td>
-                        <td style={{ ...num, fontWeight: 600, color: 'var(--c-ink)' }}>{fmt(mt.steadyDps)}</td>
-                        <td style={num}>{fmt(mt.battleDps)}</td>
+                        <td style={{ ...num, fontWeight: 600, color: 'var(--c-ink)' }}
+                          title={`本干员整场伤害 ÷ 全队交战 ${timeNumber(result.combatDuration, timeDisplay)}s`}>
+                          {fmtDps(mt.steadyDps)}
+                        </td>
+                        <td style={num} title={peakWindowLabel ? `本干员在全队峰值窗口 ${peakWindowLabel} 的平均 DPS` : '当前相位不足一个峰值窗口'}>
+                          {peak ? fmtDps((peak.damageBySlot[m.slotId] ?? 0) / peak.seconds) : '—'}
+                        </td>
                         <td style={num}>
                           <Uptime value={m.report.overall.skillUptime} />
                         </td>
-                        <td style={num}>{Number.isFinite(mt.period) ? `${mt.period.toFixed(0)}s` : '∞'}</td>
+                        <td style={num}>{Number.isFinite(mt.period) ? `${timeNumber(mt.period, timeDisplay)}s` : '∞'}</td>
                         <td style={num} title={mt.battleDamage.toFixed(6)}>{fmtBig(mt.battleDamage)}</td>
                         <td style={{ padding: '6px 12px' }}>
                           {has ? (
@@ -562,7 +575,7 @@ export function ResultView({
                         <tr>
                           <td colSpan={9} style={{ padding: 0 }}>
                             {detail ? (
-                              <MemberDetailPanel detail={detail} accent={color} />
+                              <MemberDetailPanel detail={detail} accent={color} timeDisplay={timeDisplay} />
                             ) : (
                               <div style={{ padding: 12, color: 'var(--c-ink-3)', fontSize: 12 }}>
                                 无法生成明细

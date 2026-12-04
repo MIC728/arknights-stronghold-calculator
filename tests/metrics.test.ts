@@ -14,8 +14,8 @@ import { createKitBuild } from '../src/data/kits.ts';
  *   「DPS 随观测窗口变化」
  *
  * 结论必须满足：
- *   activeDps / steadyDps  —— 与窗口长度、分桶长度都无关
- *   battleDps              —— 允许变化（它本来就等于总伤 ÷ 时长）
+ *   activeDps / cycleDps  —— 与窗口长度、分桶长度都无关
+ *   steadyDps / battleDps —— 随实际交战或观测长度变化
  */
 
 const SBELL2 = 'char_1046_sbell2';
@@ -61,9 +61,11 @@ test('峰值窗口沿时间轴滑动，并排除右边界同帧命中', () => {
     { t: 1.8, amount: 120, modelId: 'b' },
     { t: 2.2, amount: 50, modelId: 'b' },
   ];
-  assert.deepEqual(peakDamageWindow(events, 1, 0, 5), {
+  const included: typeof events = [];
+  assert.deepEqual(peakDamageWindow(events, 1, 0, 5, (event) => included.push(event)), {
     start: 1.2, end: 2.2, damage: 220, dps: 220,
   });
+  assert.deepEqual(included, events.slice(0, 2));
   assert.deepEqual(peakDamageWindow(events, 1, 1.3, 2.5), {
     start: 1.5, end: 2.5, damage: 170, dps: 170,
   });
@@ -77,15 +79,23 @@ test('全队峰值使用同一个窗口，错开的技能峰值不相加', () =>
   }));
   const { reports, peaks } = calculateTeamWithPeaks({
     team: { members }, scenario: scenario(105), peakWindow: 5,
-  }, [5]);
-  assert.equal(peaks[0]!.end - peaks[0]!.start, 5);
-  assert.ok(peaks[0]!.dps > 0);
+  }, [1, 5]);
+  const fiveSeconds = peaks.find(({ seconds }) => seconds === 5)!;
+  assert.equal(fiveSeconds.end - fiveSeconds.start, 5);
+  assert.ok(fiveSeconds.dps > 0);
   const individual = [...reports.values()].map((report) => report.overall.peakBurst);
-  assert.ok(Math.abs(peaks[0]!.dps - Math.max(...individual)) < 1e-8);
-  assert.ok(peaks[0]!.dps < individual.reduce((sum, dps) => sum + dps, 0));
+  assert.ok(Math.abs(fiveSeconds.dps - Math.max(...individual)) < 1e-8);
+  assert.ok(fiveSeconds.dps < individual.reduce((sum, dps) => sum + dps, 0));
+  assert.deepEqual(peaks.map(({ seconds }) => seconds), [1, 5]);
+  for (const peak of peaks) {
+    const damage = Object.values(peak.damageBySlot);
+    assert.equal(damage.length, 2);
+    assert.ok(damage.includes(0));
+    assert.ok(Math.abs(damage.reduce((sum, amount) => sum + amount, 0) / peak.seconds - peak.dps) < 1e-8);
+  }
 });
 
-test('steadyDps / activeDps 与观测窗口无关', () => {
+test('cycleDps / activeDps 与观测窗口无关', () => {
   const a = run(200);
   const b = run(400);
   const c = run(800);
@@ -95,29 +105,52 @@ test('steadyDps / activeDps 与观测窗口无关', () => {
   assert.ok(Math.abs(b.metrics.activeDps - c.metrics.activeDps) < 1e-6);
 
   // 稳态：周期由模型自身给出，同样必须相等
-  assert.ok(Math.abs(a.metrics.steadyDps - b.metrics.steadyDps) < 1e-6);
-  assert.ok(Math.abs(b.metrics.steadyDps - c.metrics.steadyDps) < 1e-6);
+  assert.ok(Math.abs(a.metrics.cycleDps - b.metrics.cycleDps) < 1e-6);
+  assert.ok(Math.abs(b.metrics.cycleDps - c.metrics.cycleDps) < 1e-6);
 
   // 周期本身与窗口无关
   assert.ok(Math.abs(a.metrics.period - 91) < 1e-9);
   assert.ok(Math.abs(a.metrics.coverage - 35 / 91) < 1e-9);
 });
 
-test('battleDps 是唯一允许随窗口变化的口径', () => {
+test('未击破目标的实战稳态 DPS 等于整场平均', () => {
   const a = run(200);
-  // 覆盖率 < 100% ⇒ 整场平均必然低于稳态
   assert.ok(a.metrics.coverage < 1);
-  assert.ok(a.metrics.battleDps < a.metrics.steadyDps);
-  // 旧字段 sustained 的语义就是 battleDps
-  assert.ok(Math.abs(a.overall.sustained - a.metrics.battleDps) < 1e-9);
+  assert.equal(a.battle.combatDuration, 200);
+  assert.equal(a.metrics.steadyDps, a.metrics.battleDamage / 200);
+  assert.equal(a.metrics.steadyDps, a.metrics.battleDps);
+  assert.equal(a.overall.sustained, a.metrics.battleDps);
 });
 
-test('steadyDps = activeDps × coverage', () => {
+test('击破取最后一个目标的倒下时刻，全队共用分母', () => {
+  const members = ['char_618_acrbot', 'char_4133_logos'].map((id) => ({ slotId: id, role: 'support' as const,
+    build: createKitBuild(id, 'normal', 1, null) }));
+  const observe = (hp: number, targetCount: number, phases: readonly Phase[], resetEachPhase = false) => [
+    ...calculateTeamWithPeaks({ team: { members }, scenario: { ...scenario(13), phases,
+      target: { hp, def: 0, res: 0 }, battle: { targetCount, resetEachPhase } } }, []).reports.values(),
+  ];
+  const phase: Phase = { kind: 'boss', tickRate: 20, duration: 13 };
+  for (const [hp, count, phases, reset, seconds] of [
+    [1, 1, [phase], false, 0.05],
+    [5000, 1, [phase], false, 3.2],
+    [5000, 2, [phase], false, 6.4],
+    [5000, 1, [phase, phase], true, 6.4],
+    [5000, 1, [phase, phase], false, 3.2],
+  ] as const) {
+    const reports = observe(hp, count, phases, reset);
+    for (const report of reports) {
+      assert.ok(Math.abs(report.battle.combatDuration - seconds) < 1e-9);
+      assert.ok(Math.abs(report.metrics.steadyDps - report.metrics.battleDamage / seconds) < 1e-9);
+    }
+  }
+});
+
+test('cycleDps = activeDps × coverage', () => {
   const r = run(400);
-  assert.ok(Math.abs(r.metrics.steadyDps - r.metrics.activeDps * r.metrics.coverage) < 1e-9);
+  assert.ok(Math.abs(r.metrics.cycleDps - r.metrics.activeDps * r.metrics.coverage) < 1e-9);
 });
 
-test('无限持续技能：无周期，稳态 = 技能内', () => {
+test('无限持续技能：无周期，理论周期速率等于技能内', () => {
   const r = calculate({
     team: solo(),
     scenario: scenario(400),
@@ -126,7 +159,7 @@ test('无限持续技能：无周期，稳态 = 技能内', () => {
   });
   assert.equal(r.metrics.period, Infinity);
   assert.equal(r.metrics.coverage, 1);
-  assert.ok(Math.abs(r.metrics.steadyDps - r.metrics.activeDps) < 1e-9);
+  assert.ok(Math.abs(r.metrics.cycleDps - r.metrics.activeDps) < 1e-9);
   // 技能内 = 冰锥本体 + 积雪 20%/s
   assert.ok(r.metrics.activeDps > 1200 && r.metrics.activeDps < 1600, `activeDps=${r.metrics.activeDps}`);
 });
@@ -136,7 +169,7 @@ test('分桶长度不影响任何汇总量', () => {
   const b = calculate({ team: solo(), scenario: scenario(300), activeSkill: 'sbell2.s3.r4', bucketSeconds: 25 });
 
   assert.ok(Math.abs(a.overall.totalDamage - b.overall.totalDamage) < 1e-9);
-  assert.ok(Math.abs(a.metrics.steadyDps - b.metrics.steadyDps) < 1e-9);
+  assert.ok(Math.abs(a.metrics.cycleDps - b.metrics.cycleDps) < 1e-9);
   assert.ok(Math.abs(a.metrics.activeDps - b.metrics.activeDps) < 1e-9);
   // 只有曲线不同
   assert.ok((a.series?.length ?? 0) !== (b.series?.length ?? 0));

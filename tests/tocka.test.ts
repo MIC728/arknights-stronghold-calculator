@@ -54,7 +54,7 @@ test('冻河 6 种配装均使用专项模型，面板与 S3 的攻速、倍率�
   assert.equal(report.panel!.atStart.atk, 831);
   assert.equal(report.panel!.inSkill!.intervalFrames, 37);
   near(report.metrics.period, 45.8);
-  near(report.metrics.steadyDps, (17 * 831 * 1.9 + 12 * 831) / 45.8);
+  near(report.metrics.cycleDps, (17 * 831 * 1.9 + 12 * 831) / 45.8);
 });
 
 test('S1 的标记在施加时装填雪的印痕，非元素受击才消费标记并使下一次施法提前 2 秒', () => {

@@ -138,7 +138,7 @@ export function ScenarioControls({ settings, update, showUrsus, showSteadfast, r
         {(['boss', 'wave'] as const).map((phase) => <button type="button" key={phase} aria-pressed={settings.phase === phase}
           onClick={() => changePhase(phase)}>{phaseLabel(phase)}</button>)}
       </div></div>
-      <NumberField key={settings.phase} label="时长" unit="秒" hint="本场战斗的结算时长，从 t = 0 开始。每个回合都是独立的一场战斗，只算这一段。"
+      <NumberField key={settings.phase} label="模拟时长" unit="秒" hint="用帧时间填写这场战斗的结算时长，从 t = 0 开始。"
         value={settings.duration} min={MIN_DURATION} max={MAX_DURATION} change={(duration) => update({ duration: duration ?? MIN_DURATION })} />
       {settings.phase === 'boss' && <div className="scenario-duel">
         <div className="scenario-duel-head"><span>对手设置</span>
