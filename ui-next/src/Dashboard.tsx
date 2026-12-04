@@ -3,7 +3,7 @@ import { App as AntApp, Modal } from 'antd';
 import { AppstoreOutlined, AreaChartOutlined, CopyOutlined, DeleteOutlined, FolderOpenOutlined, ImportOutlined, PictureOutlined,
   PlusOutlined, SaveOutlined, SettingOutlined, ShareAltOutlined, TeamOutlined, UploadOutlined } from '@ant-design/icons';
 import { phaseBands, phaseLabel, selectedBoss, store, tickOf, toCovenants } from './api/engine.ts';
-import type { ScenarioSettings } from './api/engine.ts';
+import type { PeakWindow, ScenarioSettings } from './api/engine.ts';
 import { canImportScreenshot, MISSING_CV_ASSETS, prewarmBrowserCv, readClipboardImage, recognizeImage } from './api/cv.ts';
 import { waitForBootAssets } from './boot.ts';
 import type { BboxMark } from './components/ImageBoxes.tsx';
@@ -75,6 +75,7 @@ export default function Dashboard() {
   const [draft, setDraft] = useState<Draft>(() => withPotentialPreference(emptyDraft(), loadTeamPotentialPref()));
   const [settings, setSettings] = useState<ScenarioSettings>(() => withBossPreference(defaultScenarioSettings()));
   const [timeDisplay, setTimeDisplay] = useState<TimeDisplay>('frame');
+  const [peakWindow, setPeakWindow] = useState<PeakWindow>(3);
   const [scenarioVersion, setScenarioVersion] = useState(0);
   const [scenarioOpen, setScenarioOpen] = useState(false);
   const [scenarioShowAll, setScenarioShowAll] = useState(false);
@@ -153,6 +154,7 @@ export default function Dashboard() {
     } as Record<ScenarioFieldKey, boolean>;
   }, [draft.members, covenantStates, showUrsus, showSteadfast]);
   const result = live.snapshot?.result;
+  const peak = result?.totals.peaks.find(({ seconds }) => seconds === peakWindow);
   const screenshotFile = screenshot?.file;
   const screenshotUrl = previewImage && previewImage.file === screenshotFile ? previewImage.url : null;
   const reportSettings = live.snapshot?.settings ?? settings;
@@ -480,6 +482,10 @@ export default function Dashboard() {
       {selectedCount > 0 && <div className="panel quick-report" aria-busy={live.pending}>
         <AreaChartOutlined className="quick-report-icon" aria-hidden="true" />
         <div><span>稳态 DPS 合计</span><strong>{result ? summaryNumber.format(displayDps(result.totals.steadyDps, timeDisplay)) : '—'}</strong></div>
+        <div className="quick-report-peak">
+          <span>全队峰值 DPS（{timeNumber(peakWindow, timeDisplay)}s）</span>
+          <strong>{peak ? summaryNumber.format(displayDps(peak.dps, timeDisplay)) : '—'}</strong>
+        </div>
         <a href="#analysis" className="action" aria-label="查看伤害分析">查看伤害分析</a>
       </div>}
       <div className="work-grid">
@@ -582,6 +588,7 @@ export default function Dashboard() {
         {result && live.snapshot ? <div className="report" aria-busy={live.pending}>
           <Suspense fallback={<p className="report-loading" role="status">正在加载伤害详情…</p>}>
             <ResultView result={result} draft={live.snapshot.draft} settings={reportSettings} bands={bands} timeDisplay={timeDisplay}
+              peak={peak} peakWindow={peakWindow} onPeakWindowChange={setPeakWindow}
               hiddenSlots={hidden} onToggleSlot={toggleHidden} onSetHidden={setHidden} />
           </Suspense>
         </div> : <div className="analysis-empty">

@@ -299,6 +299,7 @@ body:not(:has(#analysis:target)) .nav-main::after, body:has(#analysis:target) .n
 .quick-report > a { margin-left: auto; }
 .quick-report span { color: var(--c-ink-3); font-size: 12px; }
 .quick-report strong { color: var(--c-accent); font: 650 20px/1.2 var(--mono); overflow-wrap: anywhere; }
+.quick-report-peak strong { color: var(--c-ink); }
 .catalog { min-width: 0; }
 .catalog-search { display: flex; align-items: center; gap: 9px; margin: 12px 13px 7px; padding: 0 10px; min-height: 39px; background: var(--surface-inset); border: 1px solid var(--c-line); border-radius: 5px; color: var(--c-ink-3); }
 .catalog-search:focus-within { border-color: var(--c-accent); }

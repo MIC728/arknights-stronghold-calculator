@@ -1,5 +1,6 @@
 import { Fragment, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
+import type { TeamPeak } from '../../../src/domain/report.ts';
 import type { ChartView, DamageWindow, EvaluateResult, PeakWindow, PhaseBand, ScenarioSettings } from '../api/engine.ts';
 import { buildCurves, memberDetail, PEAK_WINDOWS, phaseLabel, selectedBoss } from '../api/engine.ts';
 import { memberLabels, type Draft } from '../state/draft.ts';
@@ -17,6 +18,9 @@ export function ResultView({
   settings,
   bands,
   timeDisplay,
+  peak,
+  peakWindow,
+  onPeakWindowChange,
   hiddenSlots,
   onToggleSlot,
   onSetHidden,
@@ -27,6 +31,9 @@ export function ResultView({
   settings: ScenarioSettings;
   bands: readonly PhaseBand[];
   timeDisplay: TimeDisplay;
+  peak: TeamPeak | undefined;
+  peakWindow: PeakWindow;
+  onPeakWindowChange: (seconds: PeakWindow) => void;
   hiddenSlots: ReadonlySet<string>;
   onToggleSlot: (slotId: string) => void;
   onSetHidden: (slots: Set<string>) => void;
@@ -35,12 +42,10 @@ export function ResultView({
   const [expanded, setExpanded] = useState<Set<string>>(() => new Set());
   const [view, setView] = useState<ChartView>('trend');
   const [damageWindow, setDamageWindow] = useState<DamageWindow>(1);
-  const [peakWindow, setPeakWindow] = useState<PeakWindow>(3);
 
   const { totals } = result;
   const fmtDps = (dps: number) => fmt(displayDps(dps, timeDisplay));
   const combatTimeLabel = timeNumber(result.combatDuration, timeDisplay, 6);
-  const peak = totals.peaks.find(({ seconds }) => seconds === peakWindow);
   const peakWindowLabel = peak ? `${timeNumber(peak.start, timeDisplay)}–${timeNumber(peak.end, timeDisplay)}s` : null;
   const warnCount = result.members.reduce((acc, m) => acc + m.report.warnings.length, 0);
   const frameCount = result.frameCount;
@@ -143,7 +148,7 @@ export function ResultView({
               className="ctl"
               style={{ width: 'auto', height: 21, flexShrink: 0, fontSize: 11, padding: '0 3px' }}
               value={peakWindow}
-              onChange={(event) => setPeakWindow(Number(event.currentTarget.value) as PeakWindow)}
+              onChange={(event) => onPeakWindowChange(Number(event.currentTarget.value) as PeakWindow)}
             >
               {PEAK_WINDOWS.map((seconds) => <option key={seconds} value={seconds}>{timeNumber(seconds, timeDisplay)} 秒</option>)}
             </select>
