@@ -39,6 +39,7 @@ export function ResultView({
 
   const { totals } = result;
   const fmtDps = (dps: number) => fmt(displayDps(dps, timeDisplay));
+  const combatTimeLabel = timeNumber(result.combatDuration, timeDisplay, 6);
   const peak = totals.peaks.find(({ seconds }) => seconds === peakWindow);
   const peakWindowLabel = peak ? `${timeNumber(peak.start, timeDisplay)}–${timeNumber(peak.end, timeDisplay)}s` : null;
   const warnCount = result.members.reduce((acc, m) => acc + m.report.warnings.length, 0);
@@ -129,7 +130,7 @@ export function ResultView({
           label="稳态 DPS 合计"
           value={fmtDps(totals.steadyDps)}
           hint="本场交战平均。全队整场伤害除以下方显示的交战时长。击破时取击破时刻，未击破时取完整相位时长。"
-          detail={`交战 ${timeNumber(result.combatDuration, timeDisplay)}s`}
+          detail={`交战 ${combatTimeLabel}s`}
         />
         <Metric
           label="全队峰值 DPS"
@@ -512,7 +513,7 @@ export function ResultView({
                             : '—'}
                         </td>
                         <td style={{ ...num, fontWeight: 600, color: 'var(--c-ink)' }}
-                          title={`本干员整场伤害 ÷ 全队交战 ${timeNumber(result.combatDuration, timeDisplay)}s`}>
+                          title={`本干员整场伤害 ÷ 全队交战 ${combatTimeLabel}s`}>
                           {fmtDps(mt.steadyDps)}
                         </td>
                         <td style={num} title={peakWindowLabel ? `本干员在全队峰值窗口 ${peakWindowLabel} 的平均 DPS` : '当前相位不足一个峰值窗口'}>

@@ -23,3 +23,11 @@ test('切换时间模式后，显示 DPS 乘交战时长仍等于整场伤害', 
     assert.equal(displayDps(frameDps, mode) * displaySeconds(frameSeconds, mode), damage);
   }
 });
+
+test('首帧击破按交战时长的六位小数显示仍能反算伤害', () => {
+  const frameSeconds = 1 / 30;
+  const damage = 500;
+  const seconds = Number(timeNumber(frameSeconds, 'real', 6));
+  const dps = displayDps(damage / frameSeconds, 'real');
+  assert.ok(Math.abs(dps * seconds - damage) < 0.01);
+});

@@ -301,7 +301,6 @@ export interface EvaluateResult {
     readonly steadyDps: number;
     readonly peaks: readonly TeamPeak[];
     readonly maxHit: number;
-    readonly battleDps: number;
     readonly battleDamage: number;
   };
 }
@@ -353,7 +352,6 @@ export function evaluateDraft(draft: Draft, settings: ScenarioSettings): Evaluat
       steadyDps: combatDuration > 0 ? battleDamage / combatDuration : 0,
       peaks,
       maxHit: members.reduce((best, member) => Math.max(best, member.report.maxHit), 0),
-      battleDps: sum((r) => r.metrics.battleDps),
       battleDamage,
     },
   };
@@ -569,7 +567,6 @@ export interface MemberDetail {
   readonly metrics: {
     readonly activeDps: number;
     readonly steadyDps: number;
-    readonly battleDps: number;
     readonly battleDamage: number;
     readonly coverage: number;
     readonly period: number;
@@ -655,7 +652,6 @@ export function memberDetail(
     metrics: {
       activeDps: member.report.metrics.activeDps,
       steadyDps: member.report.metrics.steadyDps,
-      battleDps: member.report.metrics.battleDps,
       battleDamage: member.report.metrics.battleDamage,
       coverage: member.report.metrics.coverage,
       period: member.report.metrics.period,

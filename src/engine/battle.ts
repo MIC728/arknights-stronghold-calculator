@@ -125,10 +125,10 @@ interface IberiaDot {
 }
 interface Enemy {
   hp: number;
-  readonly defense?: ReturnType<typeof trackTargetDefense>;
-  readonly modifiers: Map<string, TargetModifierDraft>;
   /** 耐久预演时，血线按实际领袖生命推进。 */
   defenseHp?: number;
+  readonly defense?: ReturnType<typeof trackTargetDefense>;
+  readonly modifiers: Map<string, TargetModifierDraft>;
   readonly flags: Map<string, TargetFlagDraft>;
   readonly element: Record<Element, ElementState>;
   readonly iberiaDots: Map<Actor, IberiaDot>;
@@ -275,9 +275,9 @@ function simulateRound(input: CalculateInput, skillSubject?: TeamMember, skillTr
     arcaneShred: 0, erosionShred: 0,
   }));
   const allTargets = enemies.map((_, i) => i);
+  let targetsClearedAt: number | undefined;
   let now = 0;
   let frameStep = 1 / (scenario.phases[0]?.tickRate ?? 30);
-  let targetsClearedAt: number | undefined;
   const eliteTarget = () => scenario.target.size === 'elite' || scenario.target.size === 'boss' ||
     (scenario.target.size === undefined && phaseAt(scenario, now).kind === 'boss');
   const active = (actor: Actor) => now >= actor.since && (endingAttackActor === actor || !ready(now, actor.end));
@@ -599,6 +599,9 @@ function simulateRound(input: CalculateInput, skillSubject?: TeamMember, skillTr
       pos?.row === grant.row && pos.col === grant.col ? total + grant.bonus : total, 0);
     covenants.set(id, { ...state, stacks: state.stacks + amount + bonus });
   };
+  const recordTargetsCleared = () => {
+    if (enemies.every((target) => target.hp <= 0)) targetsClearedAt ??= now;
+  };
   const subtractHp = (id: number, amount: number, a: Actor, hit: Hit) => {
     const enemy = enemies[id]!;
     const before = enemy.hp;
@@ -610,17 +613,14 @@ function simulateRound(input: CalculateInput, skillSubject?: TeamMember, skillTr
       enemy.defense?.onDamage(defenseHp, enemy.defenseHp, now);
     }
     if (before > 0 && enemy.hp === 0) {
+      recordTargetsCleared();
       const grants = killBonuses.get(a);
-  const recordTargetsCleared = () => {
-    if (enemies.every((target) => target.hp <= 0)) targetsClearedAt ??= now;
-  };
       if (grants) for (const [id, rule] of grants) {
         const gain = Math.min(rule.gain, rule.remaining);
         if (gain <= 0) continue;
         rule.remaining -= gain;
         addRoundCovenantStacks(a, id, gain);
       }
-      recordTargetsCleared();
       for (const listener of defeatListeners) {
         if (listener.alive) listener.kit.onEnemyDefeated!(actions(listener), id, a.member.slotId, hit);
       }

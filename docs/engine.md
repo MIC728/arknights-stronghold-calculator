@@ -224,23 +224,15 @@ ctx.clock.snapTime(t)            // 把时刻对齐到帧
 
 这个样本始终未击破目标，因此各时长的实战稳态 DPS 等于对应的 `battleDps`。
 
-### 6.2 旧口径的错误示范
+### 6.2 界面时间显示
 
-```
-S2 R4 取 248 秒窗口：steadyDps = 1382.2
-                    overall.sustained = 1037.2   ← 差 −24.95%
-```
+切到「实际时间」时，界面按 1.5 倍速将模拟秒数除以 1.5、将每秒伤害乘以 1.5。稳态 DPS 与同屏交战时长相乘仍等于整场伤害，显示取整会带来少量误差。
 
-`overall.sustained` 已标记 `@deprecated`，它等于 `metrics.battleDps`。
-**不要再用它做干员对比**，它测的是「你看了多久」，不是「这个干员多强」。
+本相位平均 `battleDps` 保留在引擎接口中，`overall.sustained` 是同值的旧字段。
 
 ### 6.3 回归测试
 
-`tests/metrics.test.ts` 锁死三件事：
-
-1. `bucketSeconds` 变化 → `activeDps`、`steadyDps` **逐位相等**
-2. 窗口 ×2 / ×4 → `steadyDps` 相对变化 `< 1e-6`
-3. 充能期无伤害的周期技能满足 `steadyDps === activeDps × coverage`（含浮点容差）
+`tests/metrics.test.ts` 验证分桶长度对汇总指标的影响、理论周期对观测窗口的不变性，以及全队共用击破时长。充能期无伤害的周期技能满足 `cycleDps = activeDps × coverage`。
 
 **新增任何 metric 都必须回答：它依赖窗口吗？** 依赖的话，不许放进比较用的字段。
 

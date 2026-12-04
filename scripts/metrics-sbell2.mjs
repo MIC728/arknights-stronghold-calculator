@@ -1,9 +1,7 @@
 /**
  * 圣聆初雪 —— 度量口径对照。
  *
- * 目的：证明「DPS 随观测窗口变化」是一个口径混用问题，不是精度问题。
- *   activeDps / steadyDps  → 与窗口无关
- *   battleDps              → 随窗口变化（这正是旧 overall.sustained 的语义）
+ * 对照观测窗口变化时的理论周期和实战平均。
  *
  * 运行：node scripts/metrics-sbell2.mjs
  */
@@ -48,37 +46,35 @@ const CASES = [
 ];
 
 console.log('\n=== 1. 同一配置，不同观测窗口（30fps 单相位）===');
-console.log('技能                窗口   activeDps   steadyDps    battleDps   period  cov');
+console.log('技能                窗口   activeDps    cycleDps    steadyDps   period  cov');
 for (const [label, skill, state] of CASES) {
   for (const d of [200, 400, 800]) {
     const m = run(skill, state, d).metrics;
     const period = Number.isFinite(m.period) ? m.period.toFixed(0) : 'inf';
     console.log(
       label.padEnd(18) + String(d).padStart(5) +
-      pad(m.activeDps) + pad(m.steadyDps) + pad(m.battleDps) +
+      pad(m.activeDps) + pad(m.cycleDps) + pad(m.steadyDps) +
       period.padStart(8) + pad(m.coverage * 100, 6, 1) + '%',
     );
   }
   console.log('');
 }
 
-console.log('=== 2. 稳态值的窗口不变性（相对差）===');
+console.log('=== 2. 理论 DPS 的窗口不变性（相对差）===');
 for (const [label, skill, state] of CASES) {
   const vals = [200, 400, 800].map((d) => run(skill, state, d).metrics);
-  const steady = vals.map((v) => v.steadyDps);
+  const cycle = vals.map((v) => v.cycleDps);
   const active = vals.map((v) => v.activeDps);
   const spread = (xs) => (Math.max(...xs) - Math.min(...xs)) / Math.max(...xs);
   console.log(
     label.padEnd(18) +
-    'steady 漂移 ' + (spread(steady) * 100).toFixed(6) + '%   ' +
+    'cycle 漂移 ' + (spread(cycle) * 100).toFixed(6) + '%   ' +
     'active 漂移 ' + (spread(active) * 100).toFixed(6) + '%',
   );
 }
 
-console.log('\n=== 3. 旧口径的错误示范 ===');
+console.log('\n=== 3. 248 秒实战伤害对账 ===');
 const s2 = run('sbell2.s2.r4', 'normal', 248);
 console.log(
-  'S2 R4 取 248 秒窗口：steadyDps=' + s2.metrics.steadyDps.toFixed(1) +
-  '  而 overall.sustained=' + s2.overall.sustained.toFixed(1) +
-  '（差 ' + (((s2.overall.sustained - s2.metrics.steadyDps) / s2.metrics.steadyDps) * 100).toFixed(2) + '%）',
+  `稳态 ${s2.metrics.steadyDps.toFixed(6)} DPS × ${s2.battle.combatDuration}s ≈ ${s2.metrics.battleDamage.toFixed(2)} 伤害`,
 );

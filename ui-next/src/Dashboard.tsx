@@ -480,7 +480,6 @@ export default function Dashboard() {
       {selectedCount > 0 && <div className="panel quick-report" aria-busy={live.pending}>
         <AreaChartOutlined className="quick-report-icon" aria-hidden="true" />
         <div><span>稳态 DPS 合计</span><strong>{result ? summaryNumber.format(displayDps(result.totals.steadyDps, timeDisplay)) : '—'}</strong></div>
-        <div title="全队整场伤害除以完整相位时长"><span>本相位平均 DPS</span><strong>{result ? summaryNumber.format(displayDps(result.totals.battleDps, timeDisplay)) : '—'}</strong></div>
         <a href="#analysis" className="action" aria-label="查看伤害分析">查看伤害分析</a>
       </div>}
       <div className="work-grid">

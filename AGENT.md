@@ -365,13 +365,14 @@ PRTS《卫戍协议·规程 · 模拟配置》原文表：
 
 ### 4.12 度量口径的不变性（硬约束）
 
-`report.metrics` 四个字段，定义不同，**不许混用**：
+`report.metrics` 区分理论周期与实战统计。
 
 | 字段 | 依赖观测窗口 | 用途 |
 |---|---|---|
 | `activeDps` | 否 | 技能内强度 |
-| `steadyDps` = `activeDps × coverage` | 否 | **干员间比较** |
-| `battleDps` | **是** | 整场贡献 |
+| `cycleDps` | 否 | 理论周期平均，计入充能期伤害 |
+| `steadyDps` | 是 | 实战总伤害除以交战时长 |
+| `battleDps` | 是 | 实战总伤害除以完整相位时长，供引擎接口使用 |
 | `overall.peakBurst` | 是（`peakWindow`） | 爆发 |
 
 - `overall.sustained` 已 `@deprecated`，语义等于 `battleDps`。
@@ -379,7 +380,7 @@ PRTS《卫戍协议·规程 · 模拟配置》原文表：
 - 攻击方属性按**命中时刻**求值。伤害按结算后的类型归类，同一命中的期望分支仍计作一次命中。
 - 新增 metric 前必须回答「它依赖窗口吗」。依赖就不要放进比较字段。
 - `report.byModel` 是伤害来源拆分：按 `Hit.modelId` 汇总 `hits / damage / share`（`share = damage / totalDamage`）。UI 的「伤害来源」表直接用它，按总伤降序展示普通攻击、技能、盟约附伤、装备触发等来源。
-- 回归测试：`tests/metrics.test.ts`。改 `evaluate.ts` 的汇总逻辑必须让它保持绿。
+- 修改汇总逻辑时运行 `tests/metrics.test.ts`。
 
 来自 PRTS《卫戍协议/帮助v2 · 作战时长》，**不要再手写 `wave 100s + boss 150s`**：
 

@@ -116,5 +116,5 @@ console.log('\n--- 单次调用内部的量 ---');
 const r = calculate({ team: eight(picked[0]), scenario: scn(530), activeSkill: 'sbell2.s3.r4', bucketSeconds: 5 });
 console.log('命中数        ' + r.overall.hits);
 console.log('series 桶数   ' + (r.series?.length ?? 0));
-console.log('winning       ' + r.metrics.activeDps.toFixed(1) + ' / steady ' + r.metrics.steadyDps.toFixed(1));
+console.log('winning       ' + r.metrics.activeDps.toFixed(1) + ' / cycle ' + r.metrics.cycleDps.toFixed(1));
 console.log('warnings      ' + r.warnings.length);
