@@ -149,6 +149,25 @@ test('S3 无灼燃时只结算主击，18／21 发与单领袖理论周期 DPS �
   near(report.metrics.cycleDps, (21 * mainHit + 22 * 689 * 0.75) / 40.7);
 });
 
+test('S3 首领战按技能帧表发射，并在末发落地时结束', () => {
+  const profile: ScenarioProfile = { ...scenario, phases: [{ kind: 'boss', duration: 40, tickRate: 20 }] };
+  for (const [state, aspd, frames, count] of [
+    ['normal', 100, 6, 18], ['golden', 240, 4, 21], ['golden', 258, 3, 21], ['golden', 600, 3, 21],
+  ] as const) {
+    const member = blaze(3, state);
+    const r = simulateBattle({ ...input(member, profile), customBuffs: [
+      { id: 'aspd', kind: 'aspd', value: aspd - 100, scope: { mode: 'all' } },
+    ] }, member);
+    assert.equal(r.panel.inSkill?.intervalSource, 'table');
+    assert.equal(r.panel.inSkill?.intervalFrames, frames);
+    const hits = r.events.filter(({ castIndex, modelId }) => castIndex === 0 && modelId === 'blaze2.s3.attack');
+    assert.equal(hits.length, count);
+    assert.deepEqual(hits.map(({ t }) => Math.round((t - hits[0]!.t) * 20)),
+      Array.from({ length: count }, (_, i) => i * frames));
+    near(r.main.windows[0]!.end, hits.at(-1)!.t);
+  }
+});
+
 test('S3 灼燃补两发，主击引爆的当发没有元素段，后续命中先元素再法术', () => {
   const m = blaze(3, 'golden', 'X');
   const equipped: TeamMember = { ...m, build: { ...m.build,

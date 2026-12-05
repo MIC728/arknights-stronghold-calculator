@@ -5,6 +5,7 @@ import { decodeShare, encodeShare } from '../src/share.ts';
 import { decodeShareBinary, encodeShareBinary } from '../src/share-binary.ts';
 import type { BinMember } from '../src/share-binary.ts';
 import { unpackBinary } from '../src/share-codec.ts';
+import { SPECIAL_HEAVY_HAMMERS } from '../../src/domain/equipment.ts';
 
 const V8_SINGLE = 'b42BkZJRjtGFiZGBgYLJjYjBnZGBmAIEPYJKhYcrrOxABCAAA';
 const V8_BOSS = 'b42BkZJRjtGFiZGBgYLJjYjBnZGBmAIEPYJKhYcrrO8yMjJIs_xngAAA';
@@ -46,6 +47,8 @@ test('场景覆盖值和 Boss 机制开关能完整往返，包括零、负数�
     paralysisCoverage: 15,
     lethania6Aspd: 95,
     kazimierzExtraDeployments: 0,
+    terminalHammerMode: 'auto',
+    terminalHammers: [...SPECIAL_HEAVY_HAMMERS],
   };
   const restored = await decodeShare(await encodeShare(snapshot));
   assert.deepEqual(restored.settings, snapshot.settings);
@@ -60,6 +63,15 @@ test('卡西米尔额外部署随分享链接还原，旧链接默认零次', as
   const token = await encodeShare(snapshot);
   assert.equal((await decodeShare(token)).settings.kazimierzExtraDeployments, 24);
   assert.equal((await decodeShare(V8_SINGLE)).settings.kazimierzExtraDeployments, 0);
+});
+
+test('终极维式重锤的默认组合随分享链接往返', async () => {
+  const snapshot = singleMemberExample();
+  snapshot.settings.terminalHammerMode = 'manual';
+  snapshot.settings.terminalHammers = ['gear_坚固维式重锤', 'gear_灼燃维式重锤', 'gear_电流维式重锤'];
+  const decoded = await decodeShare(await encodeShare(snapshot));
+  assert.equal(decoded.settings.terminalHammerMode, 'manual');
+  assert.deepEqual(decoded.settings.terminalHammers, snapshot.settings.terminalHammers);
 });
 
 test('紧凑编码支持长装备列表、内联 ID、大字典下标和可选区段', async () => {

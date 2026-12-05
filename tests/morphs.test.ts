@@ -20,6 +20,75 @@ const run = (options: CalculateInput) => simulateTeamBattle(options).members.get
 const near = (actual: number, expected: number) =>
   assert.ok(Math.abs(actual - expected) < 1e-7, `${actual} != ${expected}`);
 
+const boss = (aspd = 100, initialSp = 0, battle?: BattleSetup): CalculateInput => {
+  const config = input(createKitBuild(ID, 'golden', 3, null), battle, 41);
+  return { ...config, scenario: { ...config.scenario, phases: [{ kind: 'boss', duration: 41, tickRate: 20 }] },
+    customBuffs: [
+      { id: 'speed', kind: 'aspd', value: aspd - 100, scope: { mode: 'all' } },
+      { id: 'initial', kind: 'initialSp', value: initialSp, scope: { mode: 'all' } },
+    ],
+  };
+};
+const hitFrames = (result: ReturnType<typeof run>, modelId: string) =>
+  result.events.filter((event) => event.modelId === modelId).map(({ t }) => Math.round(t * 20));
+
+test('莫菲丝 S3 在首领战复现原版离线帧表的 506、581、582 攻速断点', () => {
+  for (const [speed, first, period] of [[506, 3, 6], [581, 2, 6], [582, 2, 7]] as const) {
+    const result = run(boss(speed));
+    const start = Math.round(result.main.casts[0]! * 20);
+    assert.equal(result.panel.inSkill?.intervalFrames, period);
+    assert.deepEqual(hitFrames(result, 'morphs.s3.attack').slice(0, 5),
+      Array.from({ length: 5 }, (_, index) => start + first + index * period));
+  }
+});
+
+test('莫菲丝开关技按组件切断出弹，关技保留已经发射的弹道', () => {
+  const start = run(boss(100, 0.4));
+  assert.deepEqual(start.main.casts.map((t) => Math.round(t * 20)), [132]);
+  // 普攻 F128 起手，原定 F139 出弹。F132 切换后，技能首发是 F143。
+  assert.deepEqual(hitFrames(start, 'morphs.attack'), [11, 43, 75, 107, 812]);
+  assert.deepEqual(hitFrames(start, 'morphs.s3.attack').slice(0, 2), [143, 175]);
+
+  // 107 攻速时：若继续技能，F772 恰好会出一发。该帧先关技，共 21 发。
+  const cutConfig = boss(107, 0.4);
+  const cut = run(cutConfig);
+  assert.equal(Math.round(cut.main.windows[0]!.end * 20), 772);
+  const cutFrames = hitFrames(cut, 'morphs.s3.attack');
+  assert.equal(cutFrames.length, 21);
+  assert.equal(cutFrames.at(-1), 742);
+  assert.equal(hitFrames(cut, 'morphs.attack').at(-1), 801);
+  assert.equal(calculate(cutConfig).skillDamage?.byModel.find(({ modelId }) => modelId === 'morphs.s3.attack')?.hits, 21);
+
+  // 102 攻速时：最后一发 F770 出弹，跨过 F772，在 F774 抵达两格外的目标。
+  const distant = boss(102, 0.4, { targetPositions: [{ row: -2, col: 0 }] });
+  const flying = run({ ...distant, team: { members: [{ ...distant.team.members[0]!, pos: { row: 0, col: 0 } }] } });
+  const late = flying.events.filter(({ modelId }) => modelId === 'morphs.s3.attack').at(-1)!;
+  assert.equal(Math.round(late.t * 20), 774);
+  assert.equal(late.castIndex, 0);
+});
+
+test('莫菲丝 S3 的萨尔贡增速与两次退层逐帧对齐原版计时器回放', () => {
+  const config = boss();
+  const subject = { ...config.team.members[0]!, covenantIds: ['sargonShip'] };
+  const team = simulateTeamBattle({
+    ...config,
+    team: { members: [subject, {
+      slotId: 'support', role: 'support', covenantIds: ['sargonShip'],
+      build: { ...createKitBuild('char_180_amgoat', 'golden', 3, null),
+        skillScheme: { mode: 'auto', rules: [{ skillIndex: 3, trigger: 'time', value: 7.45 }] } },
+    }] },
+    covenants: [{ id: 'sargonShip', stacks: 0, contributors: 3, active: true }],
+    customBuffs: [{ id: 'ready', kind: 'initialSp', value: 90, scope: { mode: 'slots', slotIds: ['support'] } }],
+  });
+  assert.deepEqual(team.members.get('support')!.main.casts.map((t) => Math.round(t * 20)), [149]);
+  const result = team.members.get('morphs')!;
+  assert.deepEqual(result.main.casts.map((t) => Math.round(t * 20)), [140]);
+  // 相对 F140，F9 加速 112→124，F100 退到 112，F109 退到 100。
+  // 下列是用原版 PeriodicTimer 与烘焙动画事件独立回放所得的出弹帧。
+  assert.deepEqual(hitFrames(result, 'morphs.s3.attack'),
+    [150, 178, 204, 230, 260, 292, 324, 356, 388, 420, 452, 484, 516, 548, 580, 612, 644, 676, 708, 740, 772]);
+});
+
 test('莫菲丝普通 Rank 4、精锐 Rank 7 和 X1/2/3 都能用实际配装计算', () => {
   const variants = kitVariants(ID);
   assert.equal(variants.length, 9);
@@ -191,6 +260,29 @@ test('奥术继承莫菲丝对目标的固定法穿与 X 模倍率，卡尔顿�
   const additional = events.filter(({ modelId }) => modelId === 'covenant:arcaneShip');
   const roots = events.filter(({ modelId }) => modelId !== 'covenant:arcaneShip' && modelId !== 'morphs.token.attack');
   assert.equal(additional.length, roots.length);
+});
+
+test('关闭卡尔顿阻挡后移除普攻和模组倍率，同时保留碰撞', () => {
+  const build = { ...createKitBuild(ID, 'golden', 3, MODULE), moduleStage: 3 as const };
+  const config = input(build);
+  const member = { ...config.team.members[0]!, covenantIds: ['arcaneShip'] };
+  const options: CalculateInput = { ...config,
+    covenants: [{ id: 'arcaneShip', active: true, contributors: 2, stacks: 500 }],
+  };
+  const blocked = run({ ...options, team: { members: [member] } });
+  const open = run({ ...options, team: { members: [{ ...member,
+    build: { ...member.build, params: { ...member.build.params, morphsTokenBlocking: 0 } },
+  }] } });
+
+  assert.ok(blocked.events.some(({ modelId }) => modelId === 'morphs.token.attack'));
+  assert.ok(open.events.every(({ modelId }) => modelId !== 'morphs.token.attack'));
+  const collisionTimes = (battle: typeof open) => battle.events
+    .filter(({ modelId }) => modelId === 'morphs.token.collision').map(({ t }) => t);
+  assert.ok(collisionTimes(open).length > 0);
+  assert.deepEqual(collisionTimes(open), collisionTimes(blocked));
+  const arcane = open.events.filter(({ modelId, castIndex }) => modelId === 'covenant:arcaneShip' && castIndex === 0);
+  assert.ok(arcane.length > 0);
+  for (const hit of arcane) near(hit.amount, open.panel.inSkill!.atk * 2.2);
 });
 
 test('双木桩无坐标时，三技能直击敌人的弹道也能击倒卡尔顿并触发碰撞', () => {

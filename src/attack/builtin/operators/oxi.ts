@@ -183,6 +183,7 @@ export function oxi({ index, effects: e, talents }: OperatorConfig): OperatorMec
     }
   };
 
+  const attacksInMode = (active: boolean) => !(index === 3 && active);
   return {
     ...(index === 3 ? { params: OXI_PARAMS } : {}),
     activeModifiers: () => (index === 3 ? [mod('atkPct', (e.atk ?? 0) * 100)] : []),
@@ -209,7 +210,8 @@ export function oxi({ index, effects: e, talents }: OperatorConfig): OperatorMec
       }
       return mods;
     },
-    canAttack: (active) => !(index === 3 && active),
+    attacksInMode,
+    canAttack: attacksInMode,
     start(ctx) {
       // S3：每次开技重新计时，第一波在开技瞬间。
       if (index === 3) {

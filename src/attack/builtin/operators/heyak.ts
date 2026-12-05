@@ -1,6 +1,10 @@
+import attackFrameData from '../../../data/json/heyak-s2-attack-frames.json' with { type: 'json' };
+import type { AttackFrameProfile } from '../../../timing/attack-frame-schedule.ts';
 import type { OperatorConfig, OperatorMechanics } from './types.ts';
 import { mod, strike } from './helpers.ts';
 import { ALWAYS } from '../../../domain/target.ts';
+
+const S2_ATTACK_FRAME_PROFILE = attackFrameData as unknown as AttackFrameProfile;
 
 /**
  * 霍尔海雅（char_4027_heyak，术师／中坚术师）。
@@ -33,7 +37,9 @@ export function heyak({ index, effects: e, moduleType, stage }: OperatorConfig):
   // X / A 模组 trait：无视目标 10 点法术抗性（flat arts pen）。
   const pen = moduleType === 'X' || moduleType === 'A' ? 10 : 0;
   const shotInterval = 0.05;
-  const volleys: { target: number; remaining: number; next: number; castIndex: number | null }[] = [];
+  const volleys: {
+    target: number; remaining: number; next: number; castIndex: number | null; schedule?: readonly number[];
+  }[] = [];
   // S3 攻击间隔延长：客户端 blackboard `base_attack_time`，按 intervalAdd 处理。
   const intervalAdd = e.base_attack_time ?? 1.4;
   // S3 旋风伤害取行进三格后的最大值。
@@ -61,6 +67,7 @@ export function heyak({ index, effects: e, moduleType, stage }: OperatorConfig):
     } : {}),
     canAttack: () => true,
     ...(index === 2 ? {
+      frameAttack: { profile: S2_ATTACK_FRAME_PROFILE, form: (active) => active ? 's2' : 'normal' },
       update(ctx) {
         for (let i = 0; i < volleys.length;) {
           const volley = volleys[i]!;
@@ -75,13 +82,13 @@ export function heyak({ index, effects: e, moduleType, stage }: OperatorConfig):
               continue;
             }
             // 等待到下一可用逻辑帧，再从本发起算下一次等待。
-            volley.next = ctx.time + shotInterval;
+            volley.next = volley.schedule?.[volley.schedule.length - volley.remaining] ?? ctx.time + shotInterval;
           }
           i++;
         }
       },
     } : {}),
-    fire(ctx, active) {
+    fire(ctx, active, emissions) {
       const target = ctx.targets[0];
       if (target === undefined) return;
       // Y 模组「普通攻击命中精英或领袖敌人时获得 1 点技力」。
@@ -94,6 +101,12 @@ export function heyak({ index, effects: e, moduleType, stage }: OperatorConfig):
         return;
       }
       if (index === 2 && active) {
+        if (emissions?.length) {
+          const schedule = emissions.map((offset) => ctx.time + offset * ctx.frameStep);
+          volleys.push({ target, remaining: schedule.length, next: schedule[0]!,
+            castIndex: ctx.castIndex ?? null, schedule });
+          return;
+        }
         ctx.attack(target, shot);
         if (ctx.hp(target) > 0) {
           volleys.push({ target, remaining: 8, next: ctx.time + shotInterval, castIndex: ctx.castIndex ?? null });

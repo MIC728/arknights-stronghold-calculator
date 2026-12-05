@@ -1,4 +1,5 @@
 import type { DamageType } from './damage.ts';
+import type { TerminalHammerSetup } from './scenario.ts';
 
 /** 装备按触发时点声明效果。相同机制可由多件装备复用。 */
 export type EquipmentEffect =
@@ -21,13 +22,64 @@ export interface AttackPowerProc {
   readonly multiplier: number;
 }
 
-/** 维式重锤家族。终极维式重锤会继承场上这些装备的特殊效果。 */
+/** 普通维式重锤：只提供攻击力，不是特殊效果。 */
+export const NORMAL_HEAVY_HAMMER = 'gear_维式重锤';
+
+/** 带有特殊效果的维式重锤。终极锤按「种」继承这些锤，每种种 +20% 攻击。 */
+export const SPECIAL_HEAVY_HAMMERS = [
+  'gear_加速维式重锤',
+  'gear_坚固维式重锤',
+  'gear_战栗维式重锤',
+  'gear_灼燃维式重锤',
+  'gear_电流维式重锤',
+] as const;
+
+export type SpecialHeavyHammer = (typeof SPECIAL_HEAVY_HAMMERS)[number];
+
+/** 维式重锤家族（含普通锤）。保留给旧调用方；特殊效果判断请用 SPECIAL_HEAVY_HAMMERS。 */
 export const HEAVY_HAMMERS = [
-  'gear_维式重锤', 'gear_灼燃维式重锤', 'gear_坚固维式重锤',
-  'gear_加速维式重锤', 'gear_战栗维式重锤', 'gear_电流维式重锤',
+  NORMAL_HEAVY_HAMMER,
+  ...SPECIAL_HEAVY_HAMMERS,
 ] as const;
 
 export const TERMINAL_HAMMER = 'gear_终极维式重锤';
+
+const SPECIAL_HEAVY_HAMMER_SET: ReadonlySet<string> = new Set(SPECIAL_HEAVY_HAMMERS);
+
+export const isSpecialHeavyHammer = (itemId: string): boolean =>
+  SPECIAL_HEAVY_HAMMER_SET.has(itemId);
+
+export interface HammerInstance {
+  readonly itemId: string;
+  readonly grade: 1 | 2;
+}
+
+/**
+ * 终极锤实际吃到的特殊锤。
+ *
+ * - auto：按场上所有实际装备去重，每种特殊锤只算一次；
+ * - manual：只吃 setup.hammers 中选中的特殊锤，避免队伍里没有其他锤时无法配平。
+ *
+ * 普通维式重锤没有特殊效果，不计入；终极锤自身不递归。
+ */
+export function terminalHammerSources(
+  equipped: readonly HammerInstance[],
+  field: readonly HammerInstance[],
+  setup?: TerminalHammerSetup,
+): readonly HammerInstance[] {
+  if (!equipped.some((item) => item.itemId === TERMINAL_HAMMER)) return [];
+  if (setup?.mode === 'manual') {
+    const selected = new Set(setup.hammers);
+    return SPECIAL_HEAVY_HAMMERS
+      .filter((itemId) => selected.has(itemId))
+      .map((itemId) => ({ itemId, grade: 1 as const }));
+  }
+  const seen = new Map<string, HammerInstance>();
+  for (const item of field) {
+    if (isSpecialHeavyHammer(item.itemId)) seen.set(item.itemId, item);
+  }
+  return [...seen.values()];
+}
 
 /**
  * 引擎侧装备状态，用于按攻击次数 / 施法次数叠层的装备。

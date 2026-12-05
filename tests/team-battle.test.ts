@@ -32,8 +32,8 @@ test('整队记录保留暴躁铁皮首个技能窗口的逐帧命中', () => {
 
 test('开技重启攻击状态机的技能按各自间隔重排首击', () => {
   const cases = [
-    ['char_180_amgoat', 3, 2, 2],
-    ['char_1034_jesca2', 2, 1, 1],
+    ['char_180_amgoat', 3, 3, 3],
+    ['char_1034_jesca2', 2, 3, 3],
     ['char_426_billro', 2, 5, 5],
     ['char_437_mizuki', 2, 10, 5],
   ] as const;
@@ -50,6 +50,50 @@ test('开技重启攻击状态机的技能按各自间隔重排首击', () => {
     assert.deepEqual(hits.slice(0, 3).map((hit) => Math.round((hit.t - window.start) * 20)),
       [firstHit, firstHit + interval, firstHit + 2 * interval], id);
   }
+});
+
+test('烛煌和艾雅法拉 S3 满攻速时面板与实际出手均为 3 帧', () => {
+  for (const id of ['char_1040_blaze2', 'char_180_amgoat']) {
+    const actor: TeamMember = { ...acrbot, build: createKitBuild(id, 'golden', 3, null) };
+    for (const [kind, tickRate] of [['boss', 20], ['wave', 30]] as const) {
+      const trace = simulateTeamBattle({
+        ...input,
+        team: { members: [actor] },
+        scenario: { ...input.scenario, phases: [{ kind, tickRate, duration: 70 }] },
+        customBuffs: [{ id: 'aspd', kind: 'aspd', value: 500, scope: { mode: 'all' } }],
+      }).members.get(actor.slotId)!;
+      const label = `${id} @ ${tickRate}fps`;
+      assert.equal(trace.panel.inSkill?.aspd, 600, label);
+      assert.equal(trace.panel.inSkill?.interval, 3 / tickRate, label);
+      assert.equal(trace.panel.inSkill?.intervalFrames, 3, label);
+      const hits = trace.events.filter((hit) => hit.castIndex === 0 && hit.primaryAttack);
+      assert.ok(hits.length > 10, label);
+      const frames = hits.map((hit) => Math.round(hit.t * tickRate));
+      assert.ok(frames.slice(1).every((frame, i) => frame - frames[i]! === 3), label);
+    }
+  }
+});
+
+test('连续战斗切换帧率时，两次出手仍至少相隔三帧', () => {
+  const actor: TeamMember = { ...eyja, build: { ...eyja.build,
+    skillScheme: { mode: 'auto', rules: [{ skillIndex: 3, trigger: 'time', value: 29 + 2 / 30 }] },
+  } };
+  const trace = simulateTeamBattle({
+    ...input,
+    team: { members: [actor] },
+    scenario: { ...input.scenario, phases: [
+      { kind: 'wave', tickRate: 30, duration: 30 },
+      { kind: 'boss', tickRate: 20, duration: 30 },
+    ] },
+    customBuffs: [{ id: 'aspd', kind: 'aspd', value: 500, scope: { mode: 'all' } }],
+  }).members.get(actor.slotId)!;
+  const hits = trace.events.filter((hit) => hit.castIndex === 0 && hit.primaryAttack);
+  const before = hits.filter((hit) => hit.t < 30).at(-1)!;
+  const after = hits.find((hit) => hit.t >= 30)!;
+  const beforeFrame = Math.round(before.t * 30);
+  const afterFrame = 30 * 30 + Math.round((after.t - 30) * 20);
+  assert.equal(beforeFrame, 899);
+  assert.equal(afterFrame - beforeFrame, 3);
 });
 
 test('整队报告保留分回合的技能归属、命中和分桶', () => {

@@ -122,6 +122,17 @@ export function makeCovenant(id = '', stacks = 0, active = true, level: DraftCov
 let slotCounter = 0;
 export const newSlotId = (): string => `slot_${++slotCounter}`;
 
+/**
+ * 载入外部编队（本地方案 / 分享链接 / 比较快照）后，把自增计数器推到已有编号之后。
+ * 否则新加的成员会重新从 slot_1 开始，和载入的成员撞 id。
+ */
+export function reserveSlotIds(members: readonly DraftMember[]): void {
+  for (const member of members) {
+    const match = /^slot_(\d+)$/.exec(member.slotId);
+    if (match) slotCounter = Math.max(slotCounter, Number(match[1]));
+  }
+}
+
 /** 默认自持有养成档 cultivateNum（客户端最高档，与旧 +10% 等价）。 */
 export const defaultCultivationNum = (): number => store.defaultCultivationTier().cultivateNum;
 

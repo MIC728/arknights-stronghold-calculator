@@ -657,7 +657,97 @@
      "res": 0,
      "aspd": 0
     }
-   ]
+   ],
+   "talents": {
+    "normal": [
+     {
+      "values": {
+       "atk_scale": 0.4,
+       "prob": 0.2,
+       "duration": 1.5
+      }
+     },
+     {
+      "values": {
+       "atk_scale": 0.4,
+       "prob": 0.2,
+       "duration": 1.5
+      }
+     },
+     {
+      "values": {
+       "atk_scale": 0.4,
+       "prob": 0.23,
+       "duration": 1.5
+      }
+     },
+     {
+      "values": {
+       "atk_scale": 0.4,
+       "prob": 0.23,
+       "duration": 1.5
+      }
+     },
+     {
+      "values": {
+       "atk_scale": 0.43,
+       "prob": 0.23,
+       "duration": 1.5
+      }
+     },
+     {
+      "values": {
+       "atk_scale": 0.43,
+       "prob": 0.23,
+       "duration": 1.5
+      }
+     }
+    ],
+    "golden": [
+     {
+      "values": {
+       "atk_scale": 0.4,
+       "prob": 0.2,
+       "duration": 1.5
+      }
+     },
+     {
+      "values": {
+       "atk_scale": 0.4,
+       "prob": 0.2,
+       "duration": 1.5
+      }
+     },
+     {
+      "values": {
+       "atk_scale": 0.4,
+       "prob": 0.23,
+       "duration": 1.5
+      }
+     },
+     {
+      "values": {
+       "atk_scale": 0.4,
+       "prob": 0.23,
+       "duration": 1.5
+      }
+     },
+     {
+      "values": {
+       "atk_scale": 0.43,
+       "prob": 0.23,
+       "duration": 1.5
+      }
+     },
+     {
+      "values": {
+       "atk_scale": 0.43,
+       "prob": 0.23,
+       "duration": 1.5
+      }
+     }
+    ]
+   }
   },
   "char_355_ethan": {
    "max": 5,
@@ -8798,7 +8888,121 @@
      "res": 0,
      "aspd": 0
     }
-   ]
+   ],
+   "talents": {
+    "normal": [
+     {
+      "values": {
+       "damage_resistance_pm": 0.08,
+       "damage_scale_m": 0.08,
+       "super_scale": 2.0,
+       "ep_damage_ratio_m": 0.0,
+       "prob": 0.18
+      }
+     },
+     {
+      "values": {
+       "damage_resistance_pm": 0.08,
+       "damage_scale_m": 0.08,
+       "super_scale": 2.0,
+       "ep_damage_ratio_m": 0.0,
+       "prob": 0.18
+      }
+     },
+     {
+      "values": {
+       "damage_resistance_pm": 0.08,
+       "damage_scale_m": 0.08,
+       "super_scale": 2.0,
+       "ep_damage_ratio_m": 0.0,
+       "prob": 0.2
+      }
+     },
+     {
+      "values": {
+       "damage_resistance_pm": 0.08,
+       "damage_scale_m": 0.08,
+       "super_scale": 2.0,
+       "ep_damage_ratio_m": 0.0,
+       "prob": 0.2
+      }
+     },
+     {
+      "values": {
+       "damage_resistance_pm": 0.09,
+       "damage_scale_m": 0.09,
+       "super_scale": 2.0,
+       "ep_damage_ratio_m": 0.0,
+       "prob": 0.2
+      }
+     },
+     {
+      "values": {
+       "damage_resistance_pm": 0.09,
+       "damage_scale_m": 0.09,
+       "super_scale": 2.0,
+       "ep_damage_ratio_m": 0.0,
+       "prob": 0.2
+      }
+     }
+    ],
+    "golden": [
+     {
+      "values": {
+       "damage_resistance_pm": 0.08,
+       "damage_scale_m": 0.08,
+       "super_scale": 2.0,
+       "ep_damage_ratio_m": 0.0,
+       "prob": 0.18
+      }
+     },
+     {
+      "values": {
+       "damage_resistance_pm": 0.08,
+       "damage_scale_m": 0.08,
+       "super_scale": 2.0,
+       "ep_damage_ratio_m": 0.0,
+       "prob": 0.18
+      }
+     },
+     {
+      "values": {
+       "damage_resistance_pm": 0.08,
+       "damage_scale_m": 0.08,
+       "super_scale": 2.0,
+       "ep_damage_ratio_m": 0.0,
+       "prob": 0.2
+      }
+     },
+     {
+      "values": {
+       "damage_resistance_pm": 0.08,
+       "damage_scale_m": 0.08,
+       "super_scale": 2.0,
+       "ep_damage_ratio_m": 0.0,
+       "prob": 0.2
+      }
+     },
+     {
+      "values": {
+       "damage_resistance_pm": 0.09,
+       "damage_scale_m": 0.09,
+       "super_scale": 2.0,
+       "ep_damage_ratio_m": 0.0,
+       "prob": 0.2
+      }
+     },
+     {
+      "values": {
+       "damage_resistance_pm": 0.09,
+       "damage_scale_m": 0.09,
+       "super_scale": 2.0,
+       "ep_damage_ratio_m": 0.0,
+       "prob": 0.2
+      }
+     }
+    ]
+   }
   },
   "char_150_snakek": {
    "max": 5,
@@ -10018,7 +10222,109 @@
      "res": 0,
      "aspd": 0
     }
-   ]
+   ],
+   "talents": {
+    "normal": [
+     {
+      "values": {
+       "prob": 0.1,
+       "atk_scale": 1.6,
+       "not_combat": 5.0,
+       "def_penetrate": 0.25
+      }
+     },
+     {
+      "values": {
+       "prob": 0.1,
+       "atk_scale": 1.6,
+       "not_combat": 5.0,
+       "def_penetrate": 0.25
+      }
+     },
+     {
+      "values": {
+       "prob": 0.1,
+       "atk_scale": 1.65,
+       "not_combat": 5.0,
+       "def_penetrate": 0.25
+      }
+     },
+     {
+      "values": {
+       "prob": 0.1,
+       "atk_scale": 1.65,
+       "not_combat": 5.0,
+       "def_penetrate": 0.25
+      }
+     },
+     {
+      "values": {
+       "prob": 0.1,
+       "atk_scale": 1.65,
+       "not_combat": 5.0,
+       "def_penetrate": 0.3
+      }
+     },
+     {
+      "values": {
+       "prob": 0.1,
+       "atk_scale": 1.65,
+       "not_combat": 5.0,
+       "def_penetrate": 0.3
+      }
+     }
+    ],
+    "golden": [
+     {
+      "values": {
+       "prob": 0.1,
+       "atk_scale": 1.6,
+       "not_combat": 5.0,
+       "def_penetrate": 0.25
+      }
+     },
+     {
+      "values": {
+       "prob": 0.1,
+       "atk_scale": 1.6,
+       "not_combat": 5.0,
+       "def_penetrate": 0.25
+      }
+     },
+     {
+      "values": {
+       "prob": 0.1,
+       "atk_scale": 1.65,
+       "not_combat": 5.0,
+       "def_penetrate": 0.25
+      }
+     },
+     {
+      "values": {
+       "prob": 0.1,
+       "atk_scale": 1.65,
+       "not_combat": 5.0,
+       "def_penetrate": 0.25
+      }
+     },
+     {
+      "values": {
+       "prob": 0.1,
+       "atk_scale": 1.65,
+       "not_combat": 5.0,
+       "def_penetrate": 0.3
+      }
+     },
+     {
+      "values": {
+       "prob": 0.1,
+       "atk_scale": 1.65,
+       "not_combat": 5.0,
+       "def_penetrate": 0.3
+      }
+     }
+    ]
+   }
   },
   "char_4151_tinman": {
    "max": 5,

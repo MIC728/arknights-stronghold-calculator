@@ -8,6 +8,20 @@ export const WHITW2_PARAMS: readonly ParamSpec[] = [{
 }];
 
 const EPS = 1e-8;
+const BASE_ATTACK_INTERVAL = 1.3;
+const WOLF_PERIOD_FRAMES = Array.from({ length: 501 }, (_, index) =>
+  Math.max(1, Math.ceil(Math.fround(BASE_ATTACK_INTERVAL) * 100 / (index + 100) / 0.05 - 1)));
+
+const quantizedInterval = (interval: number, step: number) => Math.ceil(interval / step - EPS) * step;
+
+function lockedWolfPeriod(interval: number, step: number) {
+  // MultiFunnelHitBehaviour subtracts one logic step before resetting its timer.
+  const aspd = BASE_ATTACK_INTERVAL * 100 / interval;
+  const speed = Math.round(aspd);
+  const frames = step === 0.05 && Math.abs(aspd - speed) <= EPS ? WOLF_PERIOD_FRAMES[speed - 100] : undefined;
+  return (frames ?? Math.max(1, Math.ceil(interval / step - 1 - EPS))) * step;
+}
+
 type Point = { readonly row: number; readonly col: number };
 type Chain = { target?: number; repeats: number };
 interface Hunt {
@@ -89,7 +103,7 @@ export function whitw2({ index, stage, moduleType, golden, effects: e, talents =
           at = { row: at.row + (destination.row - at.row) * fraction, col: at.col + (destination.col - at.col) * fraction };
           if (fraction === 1 && ctx.time + EPS >= wolf.next) {
             bite(ctx, wolf.target, i, 3);
-            wolf.next = ctx.time + ctx.attackPeriod;
+            wolf.next = ctx.time + lockedWolfPeriod(ctx.interval, ctx.frameStep);
           }
         }
       }
@@ -114,8 +128,8 @@ export function whitw2({ index, stage, moduleType, golden, effects: e, talents =
     resetAttackOnCast: true,
     canAttack: (active) => !active || bodyReady,
     afterCast(ctx) {
-      // S2 狼群开技时开始计时，经过一个攻击间隔结算首击。
-      nextRemote = index === 2 ? ctx.time + ctx.attackPeriod : ctx.time;
+      // 先保留 S2 释放到锁敌的首击模型，锁敌后的周期由狼的计时器决定。
+      nextRemote = index === 2 ? ctx.time + quantizedInterval(ctx.interval, ctx.frameStep) : ctx.time;
       spawnAt = ctx.time + 0.1;
       const attackEvent = [5, 12, 3][index - 1]!;
       firstBodyHit = ctx.time + ctx.interval * attackEvent / 39;
@@ -131,7 +145,8 @@ export function whitw2({ index, stage, moduleType, golden, effects: e, talents =
       if (!active) return;
       if (index === 3) tickHunt(ctx);
       else if (ctx.time + EPS >= nextRemote && ctx.targets.length) {
-        nextRemote = ctx.time + ctx.attackPeriod;
+        nextRemote = ctx.time + (index === 2 ? lockedWolfPeriod(ctx.interval, ctx.frameStep)
+          : quantizedInterval(ctx.interval, ctx.frameStep));
         const count = wolfCount(ctx, true);
         for (let wolf = 0; wolf < count; wolf++) {
           const held = chains[index]![wolf]?.target;

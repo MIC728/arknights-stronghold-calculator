@@ -76,11 +76,37 @@ test('耐久目标首轮免受击杀截断，瞬发只统计首次触发总伤',
     scenario: { ...base, target: { ...base.target, hp: Infinity } }, includeSkillRounds: true,
   });
   assert.deepEqual(killed.skillRounds, durable.skillRounds);
+  assert.deepEqual(killed.observedSkillRounds, []);
   assert.ok(killed.skillRounds![0]!.dps! > 0);
   const instant = run('char_1046_sbell2', 1, 100, { includeSkillRounds: true }).skillRounds![0]!;
   assert.equal(instant.dps, null);
   assert.equal(instant.start, instant.end);
   assert.ok(instant.damage > 0);
+});
+
+test('实战逐轮统计保留击破帧，独立相位各自截断并保留木桩灼燃预演', () => {
+  const build: ReturnType<typeof createKitBuild> = { ...createKitBuild('char_4133_logos', 'golden', 3),
+    equipment: [{ source: 'slot', itemId: 'gear_灼燃维式重锤', grade: 2 }] };
+  const phase = { kind: 'boss', tickRate: 20, duration: 40 } as const;
+  const report = run(build.operatorId, 3, 80, {
+    team: { members: [{ slotId: 'subject', role: 'subject', build }] },
+    scenario: {
+      target: { hp: 100_000, def: 0, res: 0 }, phases: [phase, phase], battle: { resetEachPhase: true },
+      formula: DEFAULT_FORMULA, rounding: DEFAULT_ROUNDING,
+    },
+    customBuffs: [
+      { id: 'sp', kind: 'initialSp', value: 100, scope: { mode: 'all' } },
+      { id: 'atk', kind: 'atkPct', value: 3_000, scope: { mode: 'all' } },
+    ],
+    includeSkillRounds: true,
+  });
+  const rounds = report.observedSkillRounds!;
+  assert.deepEqual(rounds.map((round) => [round.start, round.end, round.kind, round.endedByClear]),
+    [[0, 3.2, 'partial', true], [40, 43.2, 'partial', true]]);
+  assert.equal(rounds.reduce((sum, round) => sum + round.tailDamage, 0), 0);
+  assert.ok(Math.abs(rounds.reduce((sum, round) => sum + round.damage, 0) - report.metrics.battleDamage) < 1e-8);
+  for (const round of rounds) assert.equal(round.byModel.find((row) => row.modelId === 'equipment:burning')?.hits, 1);
+  assert.equal(report.skillRounds![0]!.byModel.find((row) => row.modelId === 'equipment:burning')?.hits, 3);
 });
 
 test('逐轮 DPS 仅含时间窗内伤害，该轮晚落地的弹独立归入尾伤', () => {

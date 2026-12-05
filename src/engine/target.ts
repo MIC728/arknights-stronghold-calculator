@@ -164,7 +164,7 @@ export const baseTargetState = (base: TargetProfile): TargetState =>
  *
  * PRTS：脆弱「时点为受到伤害时，其后于防御力计算、法术抗性计算处理」——即减伤之后再乘。
  */
-type DamageInput = Pick<Hit, 'type' | 'atkScale' | 'flat' | 'penFlat' | 'penPct' | 'weakness' | 'atkBase'>;
+type DamageInput = Pick<Hit, 'type' | 'atkScale' | 'damageScale' | 'flat' | 'penFlat' | 'penPct' | 'weakness' | 'atkBase'>;
 type DamageStats = { atk: number; damageMult: number;
   damageMultByType?: Partial<Record<DamageType, number>>;
   ignoreDefPct: number; pen: { phys: number; arts: number };
@@ -181,6 +181,11 @@ const physPen = (stats: DamageStats, hit: DamageInput): number =>
 const artsPen = (stats: DamageStats, hit: DamageInput): number =>
   stats.pen.arts + (stats.ignoreResFlat ?? 0) + (hit.penFlat?.arts ?? 0);
 type DamageFormula = { minDamageFloor: number };
+type DirectAttackBonus = {
+  readonly scales: Readonly<Partial<Record<DamageType, number>>>;
+  /** 原命中走预计算路径时，使用实际来源的攻击力。 */
+  readonly atk?: number;
+};
 
 function damageTypeOf(hit: DamageInput, stats: DamageStats, target: TargetState, formula: DamageFormula): DamageType {
   return hit.weakness ? weaknessType(hit, stats, target, formula) : hit.type;
@@ -191,11 +196,17 @@ export function mitigate(hit: DamageInput, stats: DamageStats, target: TargetSta
   return damageForType(hit, stats, target, formula, type) * (target.defense?.hitChance[type] ?? 1);
 }
 
+function damageBase(hit: DamageInput, stats: DamageStats, target: TargetState, type: DamageType,
+  direct?: DirectAttackBonus): number {
+  const attackScale = direct?.scales[type] ?? 0;
+  const extra = attackScale * (direct?.atk ?? stats.atk);
+  return (hit.atkBase ?? stats.atk) * hit.atkScale + (hit.flat ?? 0) + extra
+    + (type === 'arts' ? target.artsFlatDamage ?? 0 : 0);
+}
+
 function damageForType(hit: DamageInput, stats: DamageStats, target: TargetState, formula: DamageFormula,
-  type: DamageType): number {
-  // atkBase：客户端 `_baseOnHostAtk: false` 的 BUFF 型伤害源用卡面白值代替实时面板攻击力。
-  const atk = hit.atkBase ?? stats.atk;
-  const base = atk * hit.atkScale + (hit.flat ?? 0) + (type === 'arts' ? target.artsFlatDamage ?? 0 : 0);
+  type: DamageType, direct?: DirectAttackBonus): number {
+  const base = damageBase(hit, stats, target, type, direct);
   if (!(base > 0)) return 0;
   const floor = formula.minDamageFloor * base;
 
@@ -221,7 +232,7 @@ function damageForType(hit: DamageInput, stats: DamageStats, target: TargetState
       dealt = base;
   }
 
-  return dealt * stats.damageMult * (stats.damageMultByType?.[type] ?? 1) *
+  return dealt * (hit.damageScale ?? 1) * stats.damageMult * (stats.damageMultByType?.[type] ?? 1) *
     (1 + (target.fragility[type] ?? 0) / 100) *
     (target.damageScale[type] ?? 1) *
     (target.defense?.damageScale[type] ?? 1);
@@ -267,24 +278,6 @@ export interface SettledDamage {
   readonly hitChance?: number;
 }
 
-/**
- * 自定义「直接额外伤害」乘区。
- *
- * 每条 buff 是独立乘区，返回 (1 + Σ value/100)。只作用于宿主命中的最终
- * 匹配类型伤害；非匹配类型返回 1。没有匹配项时也返回 1（乘法恒等）。
- */
-export function combinedDirectExtraFactor(
-  buffs: readonly { value: number; type: DamageType }[],
-  resolvedType: DamageType,
-): number {
-  let factor = 1;
-  for (const buff of buffs) {
-    if (buff.type !== resolvedType) continue;
-    factor *= 1 + buff.value / 100;
-  }
-  return factor;
-}
-
 /** 保留每个概率分支的实际伤害类型，同一次攻击仍只产生一条命中记录。 */
 export function settleDamage(
   hit: Hit,
@@ -293,12 +286,13 @@ export function settleDamage(
   formula: DamageFormula,
   procs: readonly AttackPowerProc[],
   weight: number,
+  direct?: DirectAttackBonus,
 ): SettledDamage {
   const byType = zeroByType();
   if (procs.length === 0) {
     const type = damageTypeOf(hit, stats, target, formula);
     const hitChance = target.defense?.hitChance[type] ?? 1;
-    const amount = damageForType(hit, stats, target, formula, type) * weight * hitChance;
+    const amount = damageForType(hit, stats, target, formula, type, direct) * weight * hitChance;
     byType[type] = amount;
     return { amount, byType, ...(hitChance === 1 ? {} : { hitChance }) };
   }
@@ -317,7 +311,7 @@ export function settleDamage(
     const branchStats = { ...stats, atk: stats.atk * multiplier };
     const type = damageTypeOf(hit, branchStats, target, formula);
     const landed = probability * (target.defense?.hitChance[type] ?? 1);
-    const amount = landed * damageForType(hit, branchStats, target, formula, type);
+    const amount = landed * damageForType(hit, branchStats, target, formula, type, direct);
     hitChance += landed;
     total += amount;
     byType[type] += amount;
@@ -336,15 +330,14 @@ const applyPierce = (value: number, ignorePct: number, pen: number): number => {
  * 仅用于「覆盖率线性折算」时的 warning，不改变结算。
  */
 export function isFloored(
-  hit: { type: DamageType; atkScale: number; flat?: number; penFlat?: { phys?: number; arts?: number };
-    penPct?: { phys?: number; arts?: number }; weakness?: boolean; atkBase?: number },
+  hit: DamageInput,
   stats: DamageStats,
   target: TargetState,
-  formula: { minDamageFloor: number },
+  formula: DamageFormula,
+  direct?: DirectAttackBonus,
 ): boolean {
-  const type = hit.weakness ? weaknessType(hit, stats, target, formula) : hit.type;
-  const atk = hit.atkBase ?? stats.atk;
-  const base = atk * hit.atkScale + (hit.flat ?? 0) + (type === 'arts' ? target.artsFlatDamage ?? 0 : 0);
+  const type = damageTypeOf(hit, stats, target, formula);
+  const base = damageBase(hit, stats, target, type, direct);
   if (!(base > 0)) return false;
   const floor = formula.minDamageFloor * base;
   switch (type) {

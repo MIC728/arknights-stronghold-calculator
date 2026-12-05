@@ -15,6 +15,8 @@ export interface Hit {
   readonly type: DamageType;
   /** 攻击力倍率，1.0 = 100% ATK */
   readonly atkScale: number;
+  /** 本段独立的最终伤害倍率。 */
+  readonly damageScale?: number;
   /** 固定值附加（不受倍率影响） */
   readonly flat?: number;
   /** 伤害已预计算时，按次改变攻击力倍率的装备无法生效。 */
@@ -59,11 +61,6 @@ export interface Hit {
    * 即卡面白值。设置该字段后，结算基数改用这个值 × atkScale，不再叠加技能/战中攻击力加成。
    */
   readonly atkBase?: number;
-  /**
-   * 该 Hit 是否由自定义 extraDamage(hit) 生成。
-   * 生成命中永不再触发任何自定义额外伤害，避免相互递归。根/普通命中恒为 undefined。
-   */
-  readonly customExtra?: boolean;
 }
 
 export const DAMAGE_TYPES: readonly DamageType[] = ['physical', 'arts', 'true', 'element'];

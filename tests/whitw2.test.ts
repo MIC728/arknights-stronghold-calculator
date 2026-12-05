@@ -36,6 +36,8 @@ test('荒芜拉普兰德普通和精锐各模组档的面板、初始技力和�
     assert.equal(r.panel.atStart.aspd, 100);
     const aspd = [100, 100, 106, 110][i]!;
     assert.equal(r.panel.inSkill!.aspd, aspd);
+    assert.equal(r.panel.atStart.intervalSource, 'table');
+    assert.equal(r.panel.inSkill!.intervalSource, 'table');
     near(r.panel.inSkill!.interval, 1.3 * 100 / aspd);
     near(r.main.casts[0]!, 63 - 38 - 5);
     assert.ok(!r.warnings.some((warning) => warning.includes('粗模')));
@@ -113,7 +115,7 @@ test('S2 增三只狼独立叠倍率，退回常态后回技可再次开技', ()
   const hit = 392 * 1.8 * 0.75;
   assert.equal(wolves.filter((e) => e.t === wolves[0]!.t).length, 4);
   for (const sample of wolves.slice(0, 4)) near(sample.amount, hit * 0.35);
-  near(wolves[4]!.t - wolves[0]!.t, 1.2);
+  near(wolves[4]!.t - wolves[0]!.t, 1.15);
   near(r.events.find((e) => e.modelId === 'whitw2.attack' && e.castIndex === 0)!.t - windows[0]!.start, 0.4);
   const at60 = wolves.find((e) => e.t > 60)!.t;
   assert.equal(wolves.filter((e) => e.t === at60).length, 5);
@@ -131,17 +133,18 @@ test('S2 狼群首击等一个攻击间隔，同帧落地的在途普攻在逐�
   const openingHits = trace.events.filter((e) => e.t === 3);
   assert.deepEqual(openingHits.map((e) => [e.modelId, e.castIndex]), [['whitw2.wolf', undefined]]);
   const wolves = trace.events.filter((e) => e.modelId === 'whitw2.s2.wolf' && e.castIndex === 0);
+  assert.equal(trace.panel.inSkill!.intervalFrames, 5);
   assert.deepEqual(wolves.map((e) => Math.round((e.t - 3) * 20)),
-    Array.from({ length: 284 }, (_, i) => 5 + Math.floor(i / 4) * 5));
+    Array.from({ length: 356 }, (_, i) => 5 + Math.floor(i / 4) * 4));
   const report = calculate({ ...setup, includeSkillRounds: true });
   const sample = report.skillDamage!;
   assert.deepEqual([sample.start, sample.end], [3, 21]);
   assert.deepEqual(Object.fromEntries(sample.byModel.map((row) => [row.modelId, row.hits])), {
-    'whitw2.s2.wolf': 284, 'whitw2.attack': 72,
+    'whitw2.s2.wolf': 356, 'whitw2.attack': 72,
   });
   const round = report.skillRounds![0]!;
   assert.deepEqual(Object.fromEntries(round.byModel.map((row) => [row.modelId, row.hits])), {
-    'whitw2.s2.wolf': 284, 'whitw2.attack': 72, 'whitw2.wolf': 1,
+    'whitw2.s2.wolf': 356, 'whitw2.attack': 72, 'whitw2.wolf': 1,
   });
   const normalWolfHits = trace.events.filter((e) => e.modelId === 'whitw2.wolf');
   assert.equal(report.byModel.find((row) => row.modelId === 'whitw2.wolf')?.hits, normalWolfHits.length);
@@ -220,5 +223,5 @@ test('精锐卫戍特质随叙拉古盟约成员击倒敌人逐次增长并封�
     covenants: [{ id: 'siracusaShip', stacks: 0, active: true, contributors: 3 }],
   }, self).events.filter((e) => e.primaryAttack);
   near(ownKills[1]!.t - ownKills[0]!.t, 1.05);
-  near(ownKills[13]!.t - ownKills[12]!.t, 0.9);
+  near(ownKills[13]!.t - ownKills[12]!.t, 1);
 });

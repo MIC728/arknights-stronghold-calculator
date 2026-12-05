@@ -144,7 +144,7 @@ export function additionalCovenantMods(states: ReadonlyMap<string, CovenantState
 }
 
 export const arcaneShredCap = (state?: CovenantState): number =>
-  state?.active && effectiveContributors(state) >= 3 ? Math.floor(30 + state.stacks * 0.05) : 0;
+  state?.active && effectiveContributors(state) >= 3 ? Math.min(100, 30 + state.stacks * 0.05) : 0;
 
 export const siracusaDeploymentDuration = (stacks: number): number => 32 + 0.4 * stacks;
 

@@ -1,8 +1,8 @@
 import type { OperatorBuild, CovenantState, EquipmentInstance } from '../domain/build.ts';
 import type { EquipmentState } from '../domain/equipment.ts';
-import { HEAVY_HAMMERS, TERMINAL_HAMMER } from '../domain/equipment.ts';
+import { TERMINAL_HAMMER, terminalHammerSources } from '../domain/equipment.ts';
 import type { Modifier, ModifierCondition } from '../domain/modifier.ts';
-import type { ScenarioProfile } from '../domain/scenario.ts';
+import type { ScenarioProfile, TerminalHammerSetup } from '../domain/scenario.ts';
 import type { ResolvedStats } from '../domain/stats.ts';
 import type { TargetFlag, TargetState } from '../domain/target.ts';
 import { targetImmune } from '../domain/target.ts';
@@ -90,6 +90,7 @@ interface EquipmentContext {
   readonly activeCovenants: number;
   readonly state: EquipmentState;
   readonly field: readonly EquipmentInstance[];
+  readonly terminalHammer?: TerminalHammerSetup;
 }
 
 const rampValue = (ramp: NonNullable<ModDef['ramp']>, ctx: EquipmentContext): number => {
@@ -128,32 +129,35 @@ function equipmentModifiers(equipment: readonly EquipmentInstance[], ctx: Equipm
       });
     }
   }
-  // 终极维式重锤：获得场上所有维式重锤的特殊效果，每有一种额外 +20% 攻击。
+  // 终极维式重锤：继承每种特殊锤的「特殊效果」，每种种额外 +20% 攻击。
+  // 普通锤只有 atkPct，不算特殊效果；坚固/战栗这类效果即使未进入 DPS，也仍然算一种。
   if (equipment.some((inst) => inst.itemId === TERMINAL_HAMMER)) {
-    const grades = new Map<string, 1 | 2>();
-    for (const inst of ctx.field) {
-      if ((HEAVY_HAMMERS as readonly string[]).includes(inst.itemId)) grades.set(inst.itemId, inst.grade);
-    }
-    let specials = 0;
-    for (const [id, grade] of grades) {
-      const def = getEquipment(id);
-      const tier = def ? getEquipmentTier(def, grade) : undefined;
-      const extra = (tier?.mods ?? []).filter((m) => m.k !== 'atkPct');
-      const hasSpecial = extra.length > 0 || (tier?.effects?.length ?? 0) > 0 ||
-        (def?.unmodeledEffects?.length ?? 0) > 0;
-      if (!hasSpecial) continue;
-      specials += 1;
-      for (const m of extra) {
+    const sources = terminalHammerSources(equipment, ctx.field, ctx.terminalHammer);
+    for (const source of sources) {
+      const def = getEquipment(source.itemId);
+      const tier = def ? getEquipmentTier(def, source.grade) : undefined;
+      for (const m of tier?.mods ?? []) {
+        // 特殊锤自身的攻击力不是「继承的特殊效果」；终极锤只按每种种 +20%。
+        if (m.k === 'atkPct') continue;
+        let v = m.ramp ? rampValue(m.ramp, ctx) : defValue(m, 1);
+        if (m.decay && ctx.at >= m.decay.start) {
+          const ticks = Math.floor((ctx.at - m.decay.start) / m.decay.step);
+          v = Math.max(m.decay.floor, v + m.decay.perStep * ticks);
+        }
+        if (m.skillDouble && ctx.state.inSkill) v *= 2;
         out.push({
           k: m.k,
-          v: defValue(m, 1),
+          v,
           src: `equip:${TERMINAL_HAMMER}`,
           ...(m.damageType ? { damageType: m.damageType } : {}),
+          ...(m.window ? { window: { start: m.window.start, end: m.window.end } } : {}),
+          ...(m.group ? { group: m.group } : {}),
           ...(m.condition ? { condition: m.condition } : {}),
+          ...(m.coverage ? { coverage: m.coverage } : {}),
         });
       }
     }
-    out.push({ k: 'atkPct', v: 20 * specials, src: `equip:${TERMINAL_HAMMER}` });
+    out.push({ k: 'atkPct', v: 20 * sources.length, src: `equip:${TERMINAL_HAMMER}` });
   }
   return out;
 }
@@ -203,6 +207,7 @@ export function collectModifiers(req: ResolveRequest): Modifier[] {
       activeCovenants,
       state: req.equipmentState ?? { attacks: 0, skillCasts: 0 },
       field: req.fieldEquipment ?? req.build.equipment,
+      terminalHammer: req.scenario.battle?.terminalHammer,
     }),
     ...covenantModifiers(req.covenants, req.at, req.goldenCount ?? 0),
     ...deploymentCovenantMods(req.covenants, req.at, req.deployedCount ?? 1, req.scenario.battle?.kazimierzExtraDeployments),

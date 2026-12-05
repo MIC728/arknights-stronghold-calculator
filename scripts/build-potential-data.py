@@ -65,6 +65,7 @@ NORMAL_TALENT_PHASE = {
     'char_4244_tocka': 2,
     'char_4064_mlynar': 2,
     'char_4152_morphs': 2,
+    'char_4116_blkkgt': 2, 'char_4082_qiubai': 2, 'char_4098_vvana': 2,
 }
 
 MAX_POTENTIAL = 5

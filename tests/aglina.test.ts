@@ -74,12 +74,11 @@ test('aglina：X 模组 SP+0.2/s，Y 默认无', () => {
 const windowSkill = (atkPct?: number, extra: object = {}) =>
   ({ mode: 'window' as const, ...(atkPct !== undefined ? { atkPct } : {}), attacksWhenInactive: false, attacksWhenActive: true, ...extra });
 
-test('aglina S2：intervalAdd 0.15，间隔 = (1.9+0.15)*100/111', () => {
+test('aglina S2：攻击间隔乘以 0.15', () => {
   const kit = aglina(cfg({ index: 2, moduleType: 'X', stage: 1, basicSkill: windowSkill(undefined, { atkScale: 0.4, damageType: 'arts' }) }));
   const mods = kit.activeModifiers!(1);
-  assert.ok(close(sum(mods, 'intervalAdd'), 0.15));
-  const interval = (1.9 + 0.15) * 100 / 111;
-  assert.ok(close(interval, (1.9 + sum(mods, 'intervalAdd')) * 100 / (100 + traitAspd(kit))));
+  assert.equal(sum(mods, 'intervalAdd'), 0);
+  assert.ok(close(sum(mods, 'intervalMult'), 0.15));
 });
 
 test('aglina S2：攻击倍率 atkScale 0.4 法术，技能期才攻击', () => {

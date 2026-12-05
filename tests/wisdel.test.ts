@@ -81,15 +81,17 @@ test('X 模组常态：主击 ×1.25、默认 2 段余震 ×0.625，分别按 15
   assert.notEqual(bombs[0]!.additional, true, '爆炸可以触发奥术');
 });
 
-test('已装 X 模组的余震选项为 2 到 6，旧目标数参数不再复制主击和余震', () => {
-  for (const [requested, expected] of [[0, 2], [6, 6], [99, 6]] as const) {
-    const k = kit({ index: 1, effects: { wisdel_aftershocks: requested, wisdel_targets: 3 }, talents: GOLD_TALENTS });
+test('S2 攻击目标数 1–3 决定主击与余震的目标数', () => {
+  for (const [targetCount, expectedAftershocks] of [[1, 2], [3, 6]] as const) {
+    const k = kit({ index: 2, effects: { wisdel_targets: targetCount }, talents: GOLD_TALENTS });
     const { ctx, shots } = probe({ targets: [0, 1, 2] });
-    k.fire!(ctx, false);
-    assert.equal(shots.filter((s) => s.modelId === 'wisdel.attack').length, 1);
-    assert.equal(shots.filter((s) => s.modelId === 'wisdel.aftershock').length, expected);
-    assert.equal(shots.filter((s) => s.modelId === 'wisdel.bomb').length, expected);
-    assert.ok(shots.every((s) => s.target === 0));
+    k.start!(ctx);
+    ctx.time = 1;
+    k.fire!(ctx, true);
+    assert.equal(shots.filter((s) => s.modelId === 'wisdel.attack').length, 1, '主击始终对单');
+    assert.equal(shots.filter((s) => s.modelId === 'wisdel.aftershock').length, expectedAftershocks);
+    assert.equal(shots.filter((s) => s.modelId === 'wisdel.bomb').length, expectedAftershocks);
+    assert.ok(shots.every((s) => s.target === 0), '目标数只放大同类余震/溅射，不复制主击');
   }
 });
 
@@ -119,7 +121,7 @@ test('S1：强化出手的余震倍率变 0.9，且额外 2 段', () => {
 });
 
 test('S2：过载四发各自结算主击、模组余震和残影爆炸', () => {
-  const effects = { atk: 0.25, base_attack_time: -0.7, 'attack@atk_scale_ol': 0.7 };
+  const effects = { atk: 0.25, base_attack_time: -0.7, 'attack@atk_scale_ol': 0.7, wisdel_targets: 1 };
   const k = kit({ index: 2, effects, talents: GOLD_TALENTS });
   const mods = k.activeModifiers!(1);
   assert.equal(mods.find((m) => m.k === 'atkPct')?.v, 25);
@@ -139,16 +141,26 @@ test('S2：过载四发各自结算主击、模组余震和残影爆炸', () => 
   assert.equal(bombs.length, 8);
   assert.ok(bombs.every((s) => s.scale === 1.75 && s.weight === 0.15));
 
-  for (const [stage, configured, expected] of [[0, 3, 4], [1, 6, 8]] as const) {
-    const variant = kit({ index: 2, stage, talents: GOLD_TALENTS, effects: { ...effects, wisdel_aftershocks: configured } });
+  for (const [stage, normalExpected, overloadExpected] of [[0, 1, 4], [1, 2, 8]] as const) {
+    const variant = kit({ index: 2, stage, talents: GOLD_TALENTS, effects: { ...effects, wisdel_targets: 1 } });
     const sample = probe();
     variant.start!(sample.ctx);
     sample.ctx.time = 12.49;
     variant.fire(sample.ctx, true);
-    assert.equal(sample.shots.filter((s) => s.modelId === 'wisdel.aftershock').length, configured);
+    assert.equal(sample.shots.filter((s) => s.modelId === 'wisdel.aftershock').length, normalExpected);
     sample.shots.length = 0;
     sample.ctx.time = 12.5;
     variant.fire(sample.ctx, true);
+    assert.equal(sample.shots.filter((s) => s.modelId === 'wisdel.s2.overload.aftershock').length, overloadExpected);
+  }
+
+  for (const [stage, expected] of [[0, 12], [1, 24]] as const) {
+    const variant = kit({ index: 2, stage, talents: GOLD_TALENTS, effects: { ...effects, wisdel_targets: 3 } });
+    const sample = probe({ targets: [0, 1, 2] });
+    variant.start!(sample.ctx);
+    sample.ctx.time = 12.5;
+    variant.fire(sample.ctx, true);
+    assert.equal(sample.shots.filter((s) => s.modelId === 'wisdel.s2.overload').length, 4, '四发主击；主击不乘目标数');
     assert.equal(sample.shots.filter((s) => s.modelId === 'wisdel.s2.overload.aftershock').length, expected);
   }
 });
@@ -175,29 +187,31 @@ test('S3：技能攻击力、攻速、主目标倍率、每轮六发与回技均
   assert.equal(firstCast.filter((s) => s.modelId === 'wisdel.s3.bomb').length, 12);
 });
 
-test('余震选项随模组档变化，无模组为 1 到 3，X 模组为 2 到 6', () => {
+test('S2 攻击目标数参数固定为 1–3，且只作用于 S2', () => {
   assert.deepEqual(getOperatorKit(id)?.diyTiers, [5, 6]);
-  for (const stage of [1, 2, 3]) {
+  for (const stage of [0, 1, 2, 3]) {
     const [spec] = kitParamsFor('wisdel', stage);
-    assert.deepEqual([spec!.min, spec!.max, spec!.default], [2, 6, 2]);
+    assert.equal(spec!.key, 'wisdel_targets');
+    assert.equal(spec!.label, '攻击目标数');
+    assert.equal(spec!.skillIndex, 2);
+    assert.deepEqual([spec!.min, spec!.max, spec!.default], [1, 3, 3]);
   }
-  const [noModule] = kitParamsFor('wisdel', 0);
-  assert.deepEqual([noModule!.min, noModule!.max, noModule!.default], [1, 3, 1]);
 });
 
-test('余震 2 调到 6 只改变单个木桩承受的余震和残影爆炸次数', () => {
-  const base = createKitBuild(id, 'golden', 1);
-  const tuned = { ...base, params: { wisdel_aftershocks: 6 } };
+test('S2 攻击目标数 1 到 3 会改变过载总伤害和目标数', () => {
+  const base = createKitBuild(id, 'golden', 2);
+  const one = { ...base, params: { wisdel_targets: 1 } };
+  const three = { ...base, params: { wisdel_targets: 3 } };
   const mk = (build: typeof base) => calculate({
     team: { members: [{ slotId: 's', role: 'subject' as TeamMember['role'], build }] },
     scenario: scenario(), bucketSeconds: 0,
   });
-  const a = mk(base);
-  const b = mk(tuned);
+  const a = mk(one);
+  const b = mk(three);
   assert.ok(b.metrics.battleDamage > a.metrics.battleDamage);
-  assert.equal(model(a, 'wisdel.attack')!.hits, model(b, 'wisdel.attack')!.hits);
-  assert.equal(model(b, 'wisdel.aftershock')!.hits, model(a, 'wisdel.aftershock')!.hits * 3);
-  assert.ok(Math.abs(model(b, 'wisdel.bomb')!.hits - model(a, 'wisdel.bomb')!.hits * 3) < 1e-8);
+  assert.equal(model(b, 'wisdel.s2.overload')!.hits, model(a, 'wisdel.s2.overload')!.hits,
+    '主击不随目标数增加');
+  assert.equal(model(b, 'wisdel.s2.overload.aftershock')!.hits, model(a, 'wisdel.s2.overload.aftershock')!.hits * 3);
 });
 
 test('模拟层：伤害来源可分辨，share 合计 1', () => {
@@ -208,7 +222,7 @@ test('模拟层：伤害来源可分辨，share 合计 1', () => {
   const overload = model(s2, 'wisdel.s2.overload')!;
   const overloadAftershock = model(s2, 'wisdel.s2.overload.aftershock')!;
   assert.ok(overload.hits > 0);
-  assert.equal(overloadAftershock.hits, overload.hits * 2);
+  assert.equal(overloadAftershock.hits, overload.hits * 2 * 3);
   const s3 = run(3);
   assert.ok(model(s3, 'wisdel.s3'), 'S3 主击');
   assert.ok(model(s3, 'wisdel.s3.aftershock'), 'S3 余震');

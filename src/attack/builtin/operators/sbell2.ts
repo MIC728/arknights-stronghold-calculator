@@ -3,6 +3,7 @@ import { mod, strike, traitMod } from './helpers.ts';
 
 /** 圣聆初雪：S1 瞬时伤害并施加寒冷；S2/S3 攻击范围内所有目标。 */
 export function enya({ index, stage, effects: e }: OperatorConfig): OperatorMechanics {
+  const attacksInMode = (active: boolean) => active && index !== 1;
   return {
     ...(index === 1 ? { instant: true, chargeCount: 2 } : {}),
     activeModifiers: () => index === 3 ? [mod('atkPct', e.atk! * 100), mod('aspd', e.attack_speed!)] : [],
@@ -10,7 +11,8 @@ export function enya({ index, stage, effects: e }: OperatorConfig): OperatorMech
     traitModifiers: () => stage
       ? [traitMod('damageMultIndependent', 1.03, 'module:sbell2')]
       : [],
-    canAttack: (active) => active && index !== 1,
+    attacksInMode,
+    canAttack: attacksInMode,
     start(ctx) {
       if (index !== 1) return;
       for (const target of ctx.targets) {

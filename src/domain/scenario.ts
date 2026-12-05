@@ -117,6 +117,15 @@ export interface CoverageSettings {
   readonly paralysis?: number;
 }
 
+/** 终极维式重锤的场上锤组合：auto = 读取实际装备，manual = 只吃勾选的特殊锤。 */
+export type TerminalHammerMode = 'auto' | 'manual';
+
+export interface TerminalHammerSetup {
+  readonly mode: TerminalHammerMode;
+  /** manual 模式勾选的特殊维式重锤 itemId；auto 模式忽略。 */
+  readonly hammers: readonly string[];
+}
+
 export interface BattleSetup {
   readonly targetCount?: number;
   readonly events?: readonly BattleEvent[];
@@ -131,6 +140,8 @@ export interface BattleSetup {
   readonly lethania6Aspd?: number;
   /** 假设在开场已完成的额外部署次数，推进卡西米尔的部署加攻。 */
   readonly kazimierzExtraDeployments?: number;
+  /** 终极维式重锤：自动读取场上其他锤，或使用固定的特殊锤组合。 */
+  readonly terminalHammer?: TerminalHammerSetup;
   /** @deprecated 首批干员已改用期望结算，随机种子不影响结果。 */
   readonly seed?: number;
   /** 回合边界重新部署、重置技能和目标，复用同一份盟约层数快照。 */

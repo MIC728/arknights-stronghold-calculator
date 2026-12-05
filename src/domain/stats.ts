@@ -7,7 +7,7 @@ export interface ResolvedStats {
   /** 最终防御力（含鼓舞的 F_p），DPS 不直接用，保留给 UI/后续模型 */
   readonly def: number;
   readonly maxHp: number;
-  /** 实际攻击间隔（秒，已由攻速折算并帧量化） */
+  /** 攻速折算的间隔（秒）。战斗中按当前相位与攻击形态应用下限，再量化为帧。 */
   readonly interval: number;
   /** 「伤害提升至」乘区，最终伤害再乘一次 */
   readonly damageMult: number;

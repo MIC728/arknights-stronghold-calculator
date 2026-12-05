@@ -15,6 +15,7 @@ COMBAT_POINTERS = {
     "_attack", "_attackTrigger", "_combat", "_traitAbility", "_commonAbilities",
     "_mainAbility", "_abilities", "_abilityConfigs", "_generalAbilities",
     "_extraAbilities", "_selector", "_actionController", "m_Component",
+    "_animatorHooker", "_funnelActions",
 }
 COMBAT_FIELDS = re.compile(
     r"(?i)attack|damage|atk|cooldown|duration|interval|target|trigger|buff|blackboard|"
@@ -50,10 +51,19 @@ def projectile_keys(value):
 
 def bundle_path(client, name):
     data = client / "Arknights_Data"
+    relative = Path(name)
     for folder in ("PersistentData/Bundles", "StreamingAssets/AB/Windows"):
-        candidate = data / folder / name
+        candidate = data / folder / relative
         if candidate.is_file():
             return candidate
+        if candidate.parent.is_dir():
+            versioned = [path for path in candidate.parent.iterdir()
+                         if path.suffix == relative.suffix
+                         and re.fullmatch(re.escape(relative.stem) + r"\.[0-9a-f]{6,64}", path.stem, re.I)]
+            if len(versioned) == 1:
+                return versioned[0]
+            if versioned:
+                raise ValueError(f"资源 {name} 存在多个版本：{', '.join(sorted(p.name for p in versioned))}")
     raise FileNotFoundError(f"找不到客户端资源 {name}")
 
 
@@ -252,13 +262,19 @@ def trace_projectiles(load, paths, client, catalog, seeds, records, warnings):
         projectiles.update(traced)
 
 
+def indexed_table(path, key):
+    table = json.loads(path.read_text(encoding="utf-8-sig"))
+    rows = table.get(key)
+    return {item["key"]: item["value"] for item in rows} if isinstance(rows, list) else table
+
+
 def operator_config(character_path, skill_path, operator, skill_index, rank):
-    chars = json.loads(character_path.read_text(encoding="utf-8-sig"))
+    chars = indexed_table(character_path, "characters")
     chars = chars.get("patchChars", chars)
     if operator not in chars:
         raise ValueError(f"干员表没有 {operator}，请使用完整干员 ID")
     character = chars[operator]
-    skills = json.loads(skill_path.read_text(encoding="utf-8-sig"))
+    skills = indexed_table(skill_path, "skills")
     rows = character.get("skills", [])
     if skill_index is not None and skill_index > len(rows):
         raise ValueError(f"{operator} 没有 S{skill_index}")

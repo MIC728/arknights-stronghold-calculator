@@ -86,6 +86,10 @@ export interface BattleActions {
   readonly eliteTarget: boolean;
   readonly targetImmune?: (effect: TargetImmunity) => boolean;
   readonly targetMaxHp?: number;
+  readonly blockedTargets?: () => readonly number[];
+  readonly teamBlocksTarget?: (target: number) => boolean;
+  readonly targetStopped?: (target: number) => boolean;
+  readonly ownCovenantIds?: () => readonly string[];
   readonly attack: (target: number, strike: Strike) => number;
   readonly debuff: (target: number, k: TargetModifierKey, amount: number, seconds: number, name: string) => void;
   readonly element: (target: number, kind: Element, amount: number) => void;
@@ -95,7 +99,7 @@ export interface BattleActions {
    * `selfDealt` = 本次法术伤害量 × 灼燃比例；`footstepPerSecond` = 场上足迹每秒法术伤害 × 灼燃比例。
    * 爆发伤害记在 `modelId` 名下，默认累积在 0 号目标；返回本次是否触发爆发。
    */
-  readonly accumulateBurning: (selfDealt: number, footstepPerSecond: number, modelId: string, target?: number, castIndex?: number) => { fired: boolean };
+  readonly accumulateBurning: (selfDealt: number, footstepPerSecond: number, modelId: string, target?: number, castIndex?: number | null) => { fired: boolean };
   /** 战斗内临时层数，只对已激活的盟约生效。 */
   readonly addRoundCovenantStacks: (id: string, amount: number) => void;
   /**
@@ -234,6 +238,14 @@ export interface AuraContext {
 }
 
 export interface OperatorMechanics {
+  /** Optional offline timing. A numbered segment is an emission, before projectile travel. */
+  readonly frameAttack?: {
+    readonly profile: import('../../../timing/attack-frame-schedule.ts').AttackFrameProfile;
+    readonly form: (inSkill: boolean) => string;
+    /** Omit when fire consumes the form's steady rows and owns its queued emissions. */
+    readonly emit?: (ctx: BattleActions, form: string, segment: number,
+      start: import('../../../timing/attack-frame-schedule.ts').AttackFrameStart) => void;
+  };
   /** 该干员的可调建模参数，供 UI 渲染。 */
   readonly params?: readonly ParamSpec[];
   readonly canCast?: boolean;
@@ -287,7 +299,8 @@ export interface OperatorMechanics {
   /** 来源参与伤害计算时，按本段命中的目标修正伤害。 */
   readonly modifyDamageHit?: (target: number, hit: Hit) => Hit;
   /** 对范围内敌人的持续减益，按当前技能状态与目标血量判断。 */
-  readonly targetModifiers?: (ctx: { readonly active: boolean; readonly hpRatio: number }) => readonly TargetModifierDraft[];
+  readonly targetModifiers?: (ctx: { readonly active: boolean; readonly hpRatio: number;
+    readonly blocked?: boolean }) => readonly TargetModifierDraft[];
   /** 对队友/自身的光环（炎息、自我修复、战术协同等）。范围与职业由引擎判断后传入。 */
   readonly auraModifiers?: (ctx: AuraContext) => readonly Modifier[];
   /** 技能中按友方各自生命上限每秒恢复。同组取最高，恢复不触发治疗次数效果。 */
@@ -326,9 +339,11 @@ export interface OperatorMechanics {
    * 引擎在 `cast()` 里把 `end` 加上本值。
    */
   readonly skillExtend?: (ctx: BattleActions) => number;
+  /** Whether this form has a recurring attack cycle, independent of temporary attack locks. */
+  readonly attacksInMode?: (active: boolean) => boolean;
   readonly canAttack: (active: boolean) => boolean;
   readonly canAttackWithoutEnemies?: () => boolean;
-  readonly fire: (ctx: BattleActions, active: boolean) => void;
+  readonly fire: (ctx: BattleActions, active: boolean, emissions?: readonly number[]) => void;
   readonly start?: (ctx: BattleActions) => void;
   /** 需要至少一个有效技能目标时，在消耗技力之前检查。 */
   readonly canStart?: (ctx: BattleActions) => boolean;
@@ -345,6 +360,7 @@ export interface OperatorMechanics {
   readonly beforeBurningBurst?: (ctx: BattleActions, active: boolean) => void;
   /** 一个存活目标开始元素爆发（客户端事件 69）。 */
   readonly onElementBurst?: (ctx: BattleActions, target: number, kind: ElementBurst, active: boolean) => void;
+  readonly onDamageDealt?: (ctx: BattleActions, target: number, hit: Hit, artsDamage: number, weight: number, castIndex: number | null) => void;
   /** 整场战斗开始前调用一次（常驻鼓舞等，不依赖施法）。 */
   readonly battleStart?: (ctx: BattleActions) => void;
   /** 技能释放完成后（此时 a.end 已确定），用于窗口型鼓舞等 */

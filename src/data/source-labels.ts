@@ -16,6 +16,9 @@ const TRAIT_LABELS: Record<string, string> = {
 
 /** 模组 short id → 中文。 */
 const MODULE_LABELS: Record<string, string> = {
+  blkkgt: '锏',
+  qiubai: '仇白',
+  vvana: '薇薇安娜',
   mlynar: '玛恩纳',
   blaze2: '烛煌',
   sbell2: '圣聆初雪',
@@ -26,6 +29,28 @@ const MODULE_LABELS: Record<string, string> = {
 };
 
 const DAMAGE_MODEL_LABELS = new Map([
+  ['equipment:burning', '灼燃爆发'],
+  ['blkkgt.attack', '普攻'],
+  ['blkkgt.s1', '技能 · 纯粹的武力'],
+  ['blkkgt.s2', '技能 · 无声的嘲笑'],
+  ['blkkgt.s3.slash', '技能 · 归于宁静（连斩）'],
+  ['blkkgt.s3.finish', '技能 · 归于宁静（终结斩）'],
+  ['qiubai.attack', '普攻'],
+  ['qiubai.s1.attack', '技能 · 留羽（强化攻击）'],
+  ['qiubai.s1.burst', '技能 · 留羽（束缚爆炸）'],
+  ['qiubai.s2.start', '技能 · 承影（起手法斩）'],
+  ['qiubai.s2.attack', '技能 · 承影（窗口内攻击）'],
+  ['qiubai.s2.finish', '技能 · 承影（收尾物理斩击）'],
+  ['qiubai.s3.attack', '技能 · 问雪'],
+  ['qiubai.talent', '天赋 · 入隙'],
+  ['qiubai.module.x', '模组 · 雪浸过的斗笠'],
+  ['vvana.attack', '普攻'],
+  ['vvana.s1', '技能 · 光影迅捷剑'],
+  ['vvana.s2.attack', '技能 · 烛燃影息（单段）'],
+  ['vvana.s2.double', '技能 · 烛燃影息（双段）'],
+  ['vvana.s3', '技能 · 明灭'],
+  ['vvana.module.delta', '模组 · 目不能及之处（元素附伤）'],
+  ['vvana.burning', '元素 · 灼燃爆发'],
   ['mlynar.s1.attack', '技能 · 未声张的怒火'],
   ['mlynar.s2.attack', '技能 · 未宽解的悲哀'],
   ['mlynar.s3.attack', '技能 · 未照耀的荣光（物伤）'],

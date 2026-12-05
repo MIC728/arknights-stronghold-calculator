@@ -145,8 +145,8 @@ export function ResultView({
           control={(
             <select
               aria-label="全队峰值 DPS 窗口"
-              className="ctl"
-              style={{ width: 'auto', height: 21, flexShrink: 0, fontSize: 11, padding: '0 3px' }}
+              className="ctl peak-window-select"
+              style={{ width: 'auto', height: 22, flexShrink: 0, fontSize: 11, padding: '0 16px 0 6px', backgroundPosition: 'right 4px center' }}
               value={peakWindow}
               onChange={(event) => onPeakWindowChange(Number(event.currentTarget.value) as PeakWindow)}
             >
@@ -201,7 +201,7 @@ export function ResultView({
             padding: '10px 12px',
             borderRadius: 6,
             background: 'var(--c-danger-soft)',
-            border: '1px solid #f3cccc',
+            border: '1px solid #6a3a3f',
             fontSize: 12.5,
             color: '#8f2727',
           }}
@@ -356,7 +356,7 @@ export function ResultView({
                   {[
                     ['', 'left'],
                     ['干员', 'left'],
-                    ['首轮技能 DPS', 'right'],
+                    ['木桩首轮 DPS', 'right'],
                     ['稳态 DPS', 'right'],
                     [`峰值 DPS（${timeNumber(peakWindow, timeDisplay)}s）`, 'right'],
                     ['本相位技能覆盖', 'right'],
@@ -404,7 +404,7 @@ export function ResultView({
                     <Fragment key={m.slotId}>
                       <tr
                         style={{
-                          borderBottom: isOpen ? 'none' : '1px solid var(--c-line-soft)',
+                          borderBottom: isOpen ? 'none' : '1px solid var(--c-line)',
                           background: isOpen ? '#f7f9fc' : undefined,
                         }}
                       >
@@ -489,7 +489,7 @@ export function ResultView({
                                 fontWeight: 500,
                                 color: isOpen ? 'var(--c-accent)' : 'var(--c-ink-3)',
                                 border: '1px solid',
-                                borderColor: isOpen ? '#c9dafb' : 'var(--c-line)',
+                                borderColor: isOpen ? '#5c4532' : 'var(--c-line)',
                                 background: isOpen ? 'var(--c-accent-soft)' : '#fbfcfd',
                                 borderRadius: 10,
                                 padding: '1px 7px',
@@ -538,7 +538,7 @@ export function ResultView({
                               style={{
                                 gap: 6,
                                 color: open ? 'var(--c-accent)' : 'var(--c-warn)',
-                                borderColor: open ? '#c9dafb' : '#f1dcc0',
+                                borderColor: open ? '#5c4532' : '#6b5038',
                                 background: open ? 'var(--c-accent-soft)' : 'var(--c-warn-soft)',
                               }}
                             >
@@ -555,7 +555,7 @@ export function ResultView({
                             <div
                               style={{
                                 padding: '6px 12px 8px 34px',
-                                borderBottom: '1px solid var(--c-line-soft)',
+                                borderBottom: '1px solid var(--c-line)',
                               }}
                             >
                               {m.report.warnings.map((w, i) => (
@@ -643,7 +643,7 @@ function Metric({
   detail?: string;
 }) {
   return (
-    <div className="metric" style={{ padding: '14px 16px', borderRight: '1px solid var(--c-line-soft)', minWidth: 0 }}>
+    <div className="metric" style={{ padding: '14px 16px', borderRight: '1px solid var(--c-line)', minWidth: 0 }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '2px 6px' }}>
         <Tip content={hint}>
           <span
@@ -741,7 +741,9 @@ function Uptime({ value }: { value: number }) {  const pct = Math.max(0, Math.mi
   );
 }
 
-const fmt = (n: number) => (Number.isFinite(n) ? n.toFixed(1) : '0.0');
+/** 全站 DPS 统一格式：千分位 + 固定 1 位小数（minimumFractionDigits 必须保留，避免 5762.0 掉成 5762）。 */
+const dpsNumber = new Intl.NumberFormat('zh-CN', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+export const fmt = (n: number) => (Number.isFinite(n) ? dpsNumber.format(n) : '0.0');
 
 function fmtMs(sec: number): string {
   const ms = sec * 1000;

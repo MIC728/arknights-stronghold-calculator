@@ -56,7 +56,7 @@ export function MemberDetailPanel({
   timeDisplay: TimeDisplay;
 }) {
   const [castIndex, setCastIndex] = useState(0);
-  const rounds = detail.skillRounds;
+  const rounds = detail.observedSkillRounds;
   const sample = rounds.find((round) => round.castIndex === castIndex) ?? rounds[0];
   const start = detail.panelAtStart;
   const skill = detail.skill;
@@ -76,7 +76,7 @@ export function MemberDetailPanel({
         gap: 14,
       }}
     >
-      <Block title="逐轮技能" hint="耐久木桩">
+      <Block title="逐轮技能">
         {sample ? (
           <>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 10 }}>
@@ -93,7 +93,7 @@ export function MemberDetailPanel({
               <span className="mono" style={{ fontSize: 11.5, color: 'var(--c-ink-3)' }}>
                 {sample.start === sample.end ? secondsText(sample.start)
                   : `${secondsText(sample.start)}–${secondsText(sample.end)}`}
-                {sample.kind === 'partial' ? ' · 未完成' : sample.kind === 'sustained' ? ' · 持续观察' : ''}
+                {sample.endedByClear ? ' · 击破' : sample.kind === 'partial' ? ' · 未完成' : sample.kind === 'sustained' ? ' · 持续观察' : ''}
               </span>
             </div>
             <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap', marginBottom: 8 }}>
@@ -108,8 +108,15 @@ export function MemberDetailPanel({
             {sample.byModel.length > 0 && <DamageSourceTable models={sample.byModel} damage={sample.damage}
               skillName={skill?.name ?? null} />}
           </>
-        ) : <Muted>本相位木桩中未开技。</Muted>}
+        ) : <Muted>本场实战未开技。</Muted>}
       </Block>
+
+      {detail.battleByModel.length > 0 ? (
+        <details>
+          <summary style={{ cursor: 'pointer', fontSize: 12, color: 'var(--c-ink-2)', marginBottom: 6 }}>实战整场伤害来源</summary>
+          <DamageSourceTable models={detail.battleByModel} damage={detail.metrics.battleDamage} skillName={skill?.name ?? null} />
+        </details>
+      ) : null}
 
       <Block title="输出面板">
         {shown ? (
@@ -174,7 +181,7 @@ export function MemberDetailPanel({
             style={{
               padding: '8px 10px',
               background: 'var(--c-warn-soft)',
-              border: '1px solid #f1dcc0',
+              border: '1px solid #6b5038',
               borderRadius: 6,
               display: 'grid',
               gap: 3,
@@ -219,7 +226,7 @@ function RoundBuffTable({ buffs, timeDisplay }: { buffs: readonly SkillBuffCover
             const low = Math.min(...values);
             const high = Math.max(...values);
             return (
-              <tr key={JSON.stringify([src, k])} style={{ borderTop: '1px solid var(--c-line-soft)' }}>
+              <tr key={JSON.stringify([src, k])} style={{ borderTop: '1px solid var(--c-line)' }}>
                 <td style={{ padding: '5px 12px 5px 0', overflowWrap: 'anywhere' }}>{modSourceLabel(src)}</td>
                 <td style={{ padding: '5px 12px 5px 0', overflowWrap: 'anywhere' }}>
                   {label}{' '}
@@ -235,10 +242,11 @@ function RoundBuffTable({ buffs, timeDisplay }: { buffs: readonly SkillBuffCover
   );
 }
 
-/** 攻击间隔显示：秒 / 帧。帧数始终表示模拟帧。 */
-function intervalText(sec: number, mode: TimeDisplay, frames?: number): string {
-  const s = `${timeNumber(sec, mode)}s`;
-  return frames != null && Number.isFinite(frames) ? `${s} / ${Math.round(frames)}帧` : s;
+/** 用实际模拟帧换算秒数。 */
+function intervalText(panel: PanelSnapshot['final'], mode: TimeDisplay): string {
+  const { intervalFrames, tickRate } = panel;
+  if (intervalFrames === null) return '—';
+  return `${timeNumber(intervalFrames / tickRate, mode)}s / ${intervalFrames}帧`;
 }
 
 function PanelTable({
@@ -256,8 +264,8 @@ function PanelTable({
   const startFin = startPanel && panel !== startPanel ? startPanel.final : null;
   const fps = Math.round(fin.tickRate);
 
-  const startInterval = startFin ? intervalText(startFin.interval, timeDisplay, startFin.intervalFrames) : null;
-  const targetInterval = intervalText(fin.interval, timeDisplay, fin.intervalFrames);
+  const startInterval = startFin ? intervalText(startFin, timeDisplay) : null;
+  const targetInterval = intervalText(fin, timeDisplay);
 
   // 每行：label + 基础字符串（可选）+ 目标（技能中 / 常态）字符串
   type Row = { label: string; base?: string; value: string; strong?: boolean };
@@ -295,7 +303,7 @@ function PanelTable({
           {rows.map((r) => {
             const changed = r.base != null && r.base !== r.value;
             return (
-              <tr key={r.label} style={{ borderTop: '1px solid var(--c-line-soft)' }}>
+              <tr key={r.label} style={{ borderTop: '1px solid var(--c-line)' }}>
                 <td
                   style={{
                     padding: '3px 12px 3px 0',
@@ -372,7 +380,7 @@ function DamageSourceTable({
         </thead>
         <tbody>
           {rows.map((m) => (
-            <tr key={m.modelId} style={{ borderTop: '1px solid var(--c-line-soft)' }}>
+            <tr key={m.modelId} style={{ borderTop: '1px solid var(--c-line)' }}>
               <td title={m.modelId} style={{ padding: '5px 10px', fontFamily: 'var(--font)', fontWeight: 500 }}>
                 {sourceLabel(m.modelId, skillName)}
               </td>

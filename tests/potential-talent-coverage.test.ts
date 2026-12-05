@@ -24,6 +24,7 @@ const IGNORED = new Set([
   'cetsyr:damage_resistance',
   'chen3:heal_atk_scale_min',
   'chen3:heal_atk_scale_max',
+  'vvana:damage_resistance_pm', // 烛火的承伤减免，当前模型仅使用输出加成。
 ]);
 
 const read = (path: string): string => readFileSync(path, 'utf8').replace(/^\uFEFF/, '');

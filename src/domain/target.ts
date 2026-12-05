@@ -73,7 +73,7 @@ export type TargetFlag =
 
 export type TargetImmunity =
   | 'stunned' | 'silenced' | 'asleep' | 'frozen' | 'levitated' | 'disarmed'
-  | 'feared' | 'paralyzed' | 'attracted' | 'teleported' | 'groundBound';
+  | 'feared' | 'paralyzed' | 'attracted' | 'teleported' | 'groundBound' | 'rooted';
 
 export const targetImmune = (target: TargetProfile, effect: TargetImmunity | TargetFlag): boolean =>
   (effect === 'frozen' && target.freezeImmune === true) ||

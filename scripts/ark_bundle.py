@@ -53,6 +53,35 @@ def _decompress(data, size, flags):
     return result
 
 
+def bundle_members(path):
+    """Read UnityFS directory names without decompressing the asset payload."""
+    with path.open("rb") as stream:
+        header = stream.read(128)
+        if not header.startswith(b"UnityFS\0"):
+            return ()
+        try:
+            end = header.index(b"\0", header.index(b"\0", 12) + 1) + 1
+            _, compressed_size, raw_size, flags = struct.unpack_from(">QIII", header, end)
+            if flags & 128:
+                stream.seek(-compressed_size, 2)
+            else:
+                stream.seek((end + 35) & ~15)
+            index = _decompress(stream.read(compressed_size), raw_size, flags)
+            blocks, = struct.unpack_from(">I", index, 16)
+            cursor = 20 + 10 * blocks
+            count, = struct.unpack_from(">I", index, cursor)
+            cursor += 4
+            names = []
+            for _ in range(count):
+                cursor += 20
+                end = index.index(b"\0", cursor)
+                names.append(index[cursor:end].decode("utf-8"))
+                cursor = end + 1
+            return tuple(names)
+        except (IndexError, struct.error, lz4.block.LZ4BlockError) as exc:
+            raise ValueError(f"cannot read UnityFS directory at {path}: {exc}") from exc
+
+
 def read_bundle(path):
     """Decode the single serialized-file layout used by the battle bundles."""
     data = path.read_bytes()

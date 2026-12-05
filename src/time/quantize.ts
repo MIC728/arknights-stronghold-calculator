@@ -3,6 +3,12 @@ import type { RoundingMode } from '../domain/scenario.ts';
 /** 浮点安全：34.0000001 帧不应该被 ceil 成 35 */
 const EPS = 1e-9;
 
+export const MIN_ATTACK_FRAMES = 3;
+
+/** Clamp the attack cycle before snapping it to the current phase's frame grid. */
+export const clampAttackInterval = (seconds: number, tickRate: number): number =>
+  Math.max(seconds, MIN_ATTACK_FRAMES / tickRate);
+
 /** 就近取整：四舍六入五成双（.NET MidpointRounding.ToEven）。属性加成后使用。 */
 export const roundHalfToEven = (x: number): number => {
   const f = Math.floor(x);

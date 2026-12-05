@@ -1,6 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { App as AntApp, Modal } from 'antd';
-import { AppstoreOutlined, AreaChartOutlined, CopyOutlined, DeleteOutlined, FolderOpenOutlined, ImportOutlined, PictureOutlined,
+import { AppstoreOutlined, AreaChartOutlined, BarChartOutlined, CopyOutlined, DeleteOutlined, FolderOpenOutlined, ImportOutlined, PictureOutlined,
   PlusOutlined, SaveOutlined, SettingOutlined, ShareAltOutlined, TeamOutlined, UploadOutlined } from '@ant-design/icons';
 import { phaseBands, phaseLabel, selectedBoss, store, tickOf, toCovenants } from './api/engine.ts';
 import type { PeakWindow, ScenarioSettings } from './api/engine.ts';
@@ -8,8 +8,13 @@ import { canImportScreenshot, MISSING_CV_ASSETS, prewarmBrowserCv, readClipboard
 import { waitForBootAssets } from './boot.ts';
 import type { BboxMark } from './components/ImageBoxes.tsx';
 import { TooltipProvider } from './components/Tooltip.tsx';
+import { AddToCompareDialog } from './components/compare/AddToCompareDialog.tsx';
+import { evaluateOnce } from './compare/evaluate.ts';
+import { rebuildSnapshot } from './compare/snapshot.ts';
+import { COMPARE_MAX_SNAPSHOTS, loadSnapshots, removeSnapshot, renameSnapshot, replaceSnapshot } from './compare/store.ts';
+import type { CompareSnapshot } from './compare/types.ts';
 import { confidenceTier } from './state/confidence.ts';
-import { defaultCultivationNum, emptyDraft, emptyMember, fromCv, makeCovenant, memberLabels, mergePartialCvDraft } from './state/draft.ts';
+import { defaultCultivationNum, emptyDraft, emptyMember, fromCv, makeCovenant, memberLabels, mergePartialCvDraft, reserveSlotIds } from './state/draft.ts';
 import type { Draft, DraftBuff, DraftCovenant, DraftMember } from './state/draft.ts';
 import { EquipmentCatalog, OperatorCatalog } from './Catalog.tsx';
 import { BuffBoard } from './BuffBoard.tsx';
@@ -25,7 +30,7 @@ import { loadOperatorPrefs, loadTeamPotentialPref, saveOperatorPrefs, saveTeamPo
 import type { OperatorPref, OperatorPrefs, TeamPotentialPref } from './prefs.ts';
 import { ScenarioControls } from './ScenarioControls.tsx';
 import { buildShareUrl, clearShareToken, decodeShare, encodeShare, readShareToken } from './share.ts';
-import type { ScenarioFieldKey } from './ScenarioControls.tsx';
+import type { ScenarioFieldKey, ScenarioRelevance } from './ScenarioControls.tsx';
 import { useLiveResult } from './useLiveResult.ts';
 import { displayDps, PLAYBACK_SPEED, timeNumber } from './time-display.ts';
 import type { TimeDisplay } from './time-display.ts';
@@ -33,7 +38,31 @@ import { Insignia, ItemArt } from './visuals.tsx';
 import { ScreenshotPreview } from './ScreenshotPreview.tsx';
 
 type Popup = { kind: 'operator'; slotId?: string } | { kind: 'gear'; slotId: string; index: number }
-  | { kind: 'covenant'; index?: number } | { kind: 'plans' | 'save' | 'screenshot' | 'buff' | 'potential' | 'templates' | 'notice' };
+  | { kind: 'covenant'; index?: number } | { kind: 'plans' | 'save' | 'screenshot' | 'buff' | 'potential' | 'templates' | 'notice' | 'compare' };
+
+/** 顶部导航的真实页面：编队配置（含页内伤害分析）与伤害比较页互相切换。 */
+type View = 'lineup' | 'compare';
+const viewFromHash = (): View => (window.location.hash === '#compare' ? 'compare' : 'lineup');
+
+/**
+ * 编队配置的等价签名：忽略截图痕迹（bbox / 置信度 / 告警 / 来源）这类不影响结算的字段。
+ * 用来判断「返回编辑」之后有没有真的改过，没改就不必回写快照。
+ */
+function configSignature(draft: Draft, settings: ScenarioSettings): string {
+  return JSON.stringify([
+    {
+      members: draft.members.map(({ bbox: _bbox, confidence: _confidence, warnings: _warnings, origin: _origin, ...rest }) => rest),
+      covenants: draft.covenants.map(({ bbox: _bbox, ...rest }) => rest),
+      buffs: draft.buffs ?? [],
+      covenantMode: draft.covenantMode,
+      unassigned: draft.unassigned,
+      potentialMode: draft.potentialMode,
+      teamPotential: draft.teamPotential,
+      teamCultivationTier: draft.teamCultivationTier,
+    },
+    settings,
+  ]);
+}
 
 interface Screenshot {
   file: File;
@@ -54,14 +83,17 @@ const usageNoticeRevision = JSON.stringify(usageNotice);
 
 const popupTitles = {
   operator: '选择干员', gear: '选择装备', covenant: '选择盟约', plans: '本地方案', save: '保存编队方案', screenshot: '截图识别预览',
-  buff: '添加自定义 Buff', potential: '潜能与养成', templates: '常用模版', notice: usageNotice.title,
+  buff: '添加自定义 Buff', potential: '潜能与养成', templates: '常用模版', notice: usageNotice.title, compare: '加入伤害比较',
 };
 const popupWidths: Partial<Record<Popup['kind'], number>> = {
-  screenshot: 1000, save: 440, potential: 560, templates: 620, notice: 460,
+  screenshot: 1000, save: 440, potential: 560, templates: 620, notice: 460, compare: 580,
 };
 declare const __PROJECT_REPOSITORY_URL__: string;
 const ResultView = lazy(() => import('./components/ResultView.tsx').then((module) => ({ default: module.ResultView })));
-const summaryNumber = new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 1 });
+const CompareView = lazy(() => import('./components/compare/CompareView.tsx'));
+// DPS 统一格式：与 ResultView.tsx 导出的 fmt 保持同一份配置（千分位 + 固定 1 位小数）。
+// 不从 ResultView 静态 import，避免把 lazy 拆分的报告 chunk 拉回主包。
+const summaryNumber = new Intl.NumberFormat('zh-CN', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
 /** 触发了这些字段对应覆盖率 / 攻速 / 层数假设的装备。按名字匹配，装备 id 与数据保持一致。 */
 const coverageGear = {
@@ -74,6 +106,14 @@ export default function Dashboard() {
   const { message, modal } = AntApp.useApp();
   const [draft, setDraft] = useState<Draft>(() => withPotentialPreference(emptyDraft(), loadTeamPotentialPref()));
   const [settings, setSettings] = useState<ScenarioSettings>(() => withBossPreference(defaultScenarioSettings()));
+  const [view, setView] = useState<View>(viewFromHash);
+  const [snapshots, setSnapshots] = useState<CompareSnapshot[]>(loadSnapshots);
+  // 工作区当前对应哪张快照（比较页「返回编辑」设置）。回到比较页时按它决定回写哪一条。
+  const [editingSnapshotId, setEditingSnapshotId] = useState<string | null>(null);
+  const [syncingSnapshotId, setSyncingSnapshotId] = useState<string | null>(null);
+  const syncGuard = useRef(false);
+  // 「加入伤害比较」结算期间锁住弹窗关闭：中途关掉会把成功 / 失败提示一起丢掉。
+  const [compareBusy, setCompareBusy] = useState(false);
   const [timeDisplay, setTimeDisplay] = useState<TimeDisplay>('frame');
   const [peakWindow, setPeakWindow] = useState<PeakWindow>(3);
   const [scenarioVersion, setScenarioVersion] = useState(0);
@@ -131,6 +171,37 @@ export default function Dashboard() {
       }
     })();
   }, []);
+  // 浏览器前进 / 后退：URL 里的 hash 变了就跟着切页。页内「查看伤害分析」也会改 hash，
+  // 但那只会得到 lineup，不会触发切页。
+  useEffect(() => {
+    const sync = () => setView((current) => {
+      const next = viewFromHash();
+      return current === next ? current : next;
+    });
+    window.addEventListener('hashchange', sync);
+    window.addEventListener('popstate', sync);
+    return () => {
+      window.removeEventListener('hashchange', sync);
+      window.removeEventListener('popstate', sync);
+    };
+  }, []);
+  // 切页后回到顶部；回到编队配置且 hash 指着 #analysis 时滚到页内伤害分析。
+  const viewMounted = useRef(false);
+  useEffect(() => {
+    if (!viewMounted.current) { viewMounted.current = true; return; }
+    if (view === 'lineup' && window.location.hash === '#analysis') {
+      document.getElementById('analysis')?.scrollIntoView({ block: 'start' });
+      return;
+    }
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }, [view]);
+  /** 真正的页面切换：换 hash（pushState 不触发 hashchange）并切 state。?s= 分享参数原样保留。 */
+  function goView(next: View) {
+    if (next === view) return;
+    const hash = next === 'compare' ? '#compare' : '#workspace';
+    if (window.location.hash !== hash) window.history.pushState(null, '', hash);
+    setView(next);
+  }
   const covenantStates = useMemo(() => toCovenants(draft), [draft]);
   const memberLabelMap = useMemo(() => memberLabels(draft.members), [draft.members]);
   const live = useLiveResult(draft, settings);
@@ -148,10 +219,11 @@ export default function Dashboard() {
       ...Object.fromEntries(Object.entries(coverageGear).map(([key, names]) => [key, names.some((name) => worn.has(name))])),
       lethania6Aspd: lethania6,
       kazimierzExtraDeployments: covenantStates.some((c) => c.id === 'kazimierzShip' && c.active),
+      terminalHammer: draft.members.some((member) => member.equipment.some((item) => item.itemId === 'gear_终极维式重锤')),
       ursusKills: showUrsus,
       ursusStacksPerKill: showUrsus,
       steadfastUptime: showSteadfast,
-    } as Record<ScenarioFieldKey, boolean>;
+    } as ScenarioRelevance;
   }, [draft.members, covenantStates, showUrsus, showSteadfast]);
   const result = live.snapshot?.result;
   const peak = result?.totals.peaks.find(({ seconds }) => seconds === peakWindow);
@@ -159,6 +231,37 @@ export default function Dashboard() {
   const screenshotUrl = previewImage && previewImage.file === screenshotFile ? previewImage.url : null;
   const reportSettings = live.snapshot?.settings ?? settings;
   const bands = useMemo(() => phaseBands(reportSettings), [reportSettings]);
+
+  // 从比较页「返回编辑」（或经编队配置绕一圈）改完再回到比较页：
+  // 用当前工作区重算那张快照并原位写回。配置没变就不动。
+  useEffect(() => {
+    if (view !== 'compare' || !editingSnapshotId || syncGuard.current) return;
+    const existing = snapshots.find((item) => item.id === editingSnapshotId);
+    if (!existing) return;
+    if (configSignature(draft, settings) === configSignature(existing.draft, existing.settings)) return;
+    syncGuard.current = true;
+    setSyncingSnapshotId(existing.id);
+    void (async () => {
+      try {
+        // 工作区的改动通常已经在后台算好了，直接复用；否则做一次一次性求值。
+        const fresh = live.snapshot && live.snapshot.draft === draft && live.snapshot.settings === settings
+          ? live.snapshot.result
+          : undefined;
+        const result = fresh ?? await evaluateOnce(draft, settings);
+        const rebuilt = rebuildSnapshot(existing, { draft, settings, result });
+        if (!rebuilt) {
+          message.warning(`「${existing.label}」的主C已不在当前编队，快照未更新`);
+          return;
+        }
+        setSnapshots(replaceSnapshot(rebuilt));
+      } catch (error) {
+        message.error(`更新「${existing.label}」失败：${error instanceof Error ? error.message : String(error)}`);
+      } finally {
+        setSyncingSnapshotId(null);
+        syncGuard.current = false;
+      }
+    })();
+  }, [view, editingSnapshotId, draft, settings, snapshots, live.snapshot, message]);
 
   useEffect(() => {
     if (!screenshotFile) { setPreviewImage(undefined); return; }
@@ -241,8 +344,15 @@ export default function Dashboard() {
     }
   }
 
-  function replaceWorkspace(next: Draft, config: ScenarioSettings) {
+  /**
+   * 载入一份完整配置到工作区。`linkId` 非空表示这份配置来自某张比较快照，
+   * 之后回到比较页会用当前工作区把那张快照重算回写；其它入口（方案 / 分享 / 演示 / 清空）
+   * 传 null，断开这条联系。
+   */
+  function replaceWorkspace(next: Draft, config: ScenarioSettings, linkId: string | null = null) {
     importRequest.current?.abort();
+    // 载入的成员自带 slot_N 编号，把自增计数推到它们之后，避免新加成员撞 id。
+    reserveSlotIds(next.members);
     setScreenshot(null);
     setActiveMark(null);
     setHidden(new Set());
@@ -251,7 +361,20 @@ export default function Dashboard() {
     setScenarioVersion((value) => value + 1);
     // 换编队 / 清空 / 载入方案时，「展开全部」复位。
     setScenarioShowAll(false);
+    setEditingSnapshotId(linkId);
     setPopup(null);
+  }
+
+  /**
+   * 比较页「返回编辑」：把快照里的完整配置原样载回工作区
+   * （潜能、干员、装备、Buff、Boss、假设参数全部保留），再切回编队配置。
+   * 深拷贝一份，避免之后在页面上改配置时改到快照。
+   * slotId 保持不变——回到比较页时要靠它把工作区和快照对上。
+   */
+  function editSnapshot(snapshot: CompareSnapshot) {
+    replaceWorkspace(structuredClone(snapshot.draft), structuredClone(snapshot.settings), snapshot.id);
+    goView('lineup');
+    message.success(`已载入「${snapshot.label}」的编队配置`);
   }
 
   function rememberGear({ itemId, grade }: RecentGear) {
@@ -436,18 +559,42 @@ export default function Dashboard() {
   ], [draft]);
 
   const screenshotEnabled = canImportScreenshot();
+  const compareLocked = compareBusy && popup?.kind === 'compare';
   return <TooltipProvider>
     <header className="topbar"><div className="topbar-inner">
-      <a className="brand" href="#workspace"><Insignia /><strong>卫戍计算器</strong></a>
-      <nav aria-label="顶部导航"><a href="#workspace" className="nav-main"><TeamOutlined /> 编队配置</a>
-        <a href="#analysis" className="nav-analysis"><AreaChartOutlined /> 伤害分析</a></nav>
+      <a className="brand" href="#workspace" onClick={(event) => {
+        event.preventDefault();
+        if (view === 'lineup') window.scrollTo({ top: 0, behavior: 'smooth' });
+        else goView('lineup');
+      }}><Insignia /><strong>卫戍计算器</strong></a>
+      <nav aria-label="顶部导航">
+        <a href="#workspace" className="nav-main" aria-current={view === 'lineup' ? 'page' : undefined}
+          onClick={(event) => {
+            event.preventDefault();
+            if (view === 'lineup') window.scrollTo({ top: 0, behavior: 'smooth' });
+            else goView('lineup');
+          }}><TeamOutlined /> 编队配置</a>
+        <a href="#compare" className="nav-compare" aria-current={view === 'compare' ? 'page' : undefined}
+          onClick={(event) => { event.preventDefault(); goView('compare'); }}><AreaChartOutlined /> 伤害比较
+          {snapshots.length > 0 && <span className="count nav-count">{snapshots.length}</span>}</a>
+      </nav>
       <button type="button" className="action plans-link" onClick={() => setPopup({ kind: 'plans' })}><FolderOpenOutlined /> <span>本地方案</span></button>
       <button type="button" className="action share-link" title="复制包含全部干员、装备与场景配置的链接"
         disabled={!draft.members.length && !draft.covenants.length && !(draft.buffs ?? []).length} onClick={() => void sharePlan()}>
         <ShareAltOutlined /> <span>分享链接</span></button>
     </div></header>
 
-    <main className="workspace" id="workspace">
+    {view === 'compare'
+      ? <Suspense fallback={<main className="compare-page"><p className="cmp-loading" role="status">正在加载伤害比较…</p></main>}>
+        <CompareView snapshots={snapshots} syncingId={syncingSnapshotId}
+          onBack={() => goView('lineup')} onEdit={editSnapshot}
+          onRename={(id, label) => setSnapshots(renameSnapshot(id, label))}
+          onRemove={(id) => {
+            setSnapshots(removeSnapshot(id));
+            setEditingSnapshotId((current) => (current === id ? null : current));
+          }} />
+      </Suspense>
+      : <main className="workspace" id="workspace">
       <div className="workspace-head">
         <div><div className="season-label"><span /> 卫戍协议 · 规程 / 序列Ⅰ</div><h1>编队模拟</h1>
           <p>配置干员、装备与盟约，实时查看伤害表现。</p></div>
@@ -493,6 +640,8 @@ export default function Dashboard() {
           <section className="panel lineup-panel" aria-labelledby="lineup-title">
             <header className="panel-heading"><h2 id="lineup-title"><TeamOutlined /> 当前编队 <span className="count">{selectedCount}</span></h2>
               <div className="panel-controls">
+                <button type="button" className="action" disabled={!selectedCount} title={selectedCount ? '把当前编队的主C加入伤害比较' : '先添加干员'}
+                  onClick={() => setPopup({ kind: 'compare' })}><BarChartOutlined /> 加入伤害比较</button>
                 <button type="button" className="action" onClick={() => setPopup({ kind: 'potential' })}><SettingOutlined /> 潜能与养成</button>
                 {(draft.members.length > 0 || draft.covenants.length > 0) && <button type="button" className="action subtle" onClick={() => modal.confirm({
                   title: '清空当前编队？', content: '当前干员、装备和盟约配置会被清空，自定义 Buff 保留。',
@@ -600,11 +749,12 @@ export default function Dashboard() {
       <footer className="workspace-foot">
         <a className="site-info-link" href="./about/" target="_blank" rel="noopener">关于本站</a>
       </footer>
-    </main>
+    </main>}
 
     <Modal open={popup !== null} title={popup ? popupTitles[popup.kind] : ''}
       onCancel={() => setPopup(null)}
-      closable={popup?.kind !== 'notice'} maskClosable={popup?.kind !== 'notice'} keyboard={popup?.kind !== 'notice'}
+      closable={popup?.kind !== 'notice' && !compareLocked} maskClosable={popup?.kind !== 'notice' && !compareLocked}
+      keyboard={popup?.kind !== 'notice' && !compareLocked}
       footer={null} destroyOnClose width={(popup && popupWidths[popup.kind]) || 700}
       className="workspace-modal" centered>
       {popup?.kind === 'notice' && <div className="site-info">
@@ -644,6 +794,10 @@ export default function Dashboard() {
         onTeamPatch={(patch) => setDraft((current) => ({ ...current, ...patch }))}
         onMemberPatch={patchMember}
         onClose={() => setPopup(null)} />}
+      {popup?.kind === 'compare' && <AddToCompareDialog draft={draft} settings={settings} result={result} stale={live.pending}
+        existingCount={snapshots.length} maxCount={COMPARE_MAX_SNAPSHOTS}
+        onBusyChange={setCompareBusy}
+        onClose={() => setPopup(null)} onAdded={() => setSnapshots(loadSnapshots())} />}
       {popup?.kind === 'save' && <form className="save-form" onSubmit={(event) => { event.preventDefault(); savePlan(planName); }}>
         <label>方案名称<input className="ctl" autoFocus value={planName} onFocus={(event) => event.currentTarget.select()}
           onChange={(event) => setPlanName(event.target.value)} maxLength={60} required /></label>

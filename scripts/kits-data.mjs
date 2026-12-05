@@ -20,6 +20,7 @@ const DETAILED_IDS = new Set([
   'char_1038_whitw2',
   'char_4244_tocka',
   'char_4064_mlynar',
+  'char_4116_blkkgt', 'char_4082_qiubai', 'char_4098_vvana',
 ]);
 
 // 「普通」默认取精英 0 档天赋；但雪猎(精英1解锁、普通档就是精英1)与
@@ -41,6 +42,7 @@ const NORMAL_TALENT_PHASE = {
   char_4244_tocka: 2,
   char_4064_mlynar: 2,
   char_4152_morphs: 2,
+  char_4116_blkkgt: 2, char_4082_qiubai: 2, char_4098_vvana: 2,
 };
 
 const values = (entries) => Object.fromEntries((entries ?? []).map(({ key, value }) => [key, value]));
@@ -155,10 +157,12 @@ export function kitsData(mode, chars, skills, equipment, moduleNames, roster) {
         const level = skills[skillId].levels[rank - 1];
         const effects = values(level.blackboard);
         return {
-          skillId, name: level.name, rank, duration: skillId === 'skchr_blaze2_1' ? effects.max_duration : level.duration,
+          skillId, name: level.name, rank,
+          duration: skillId === 'skchr_blaze2_1' ? effects.max_duration : skillId === 'skchr_blkkgt_3' ? 5 : level.duration,
           spCost: level.spData.spCost, initSp: level.spData.initSp,
           spType: level.spData.spType, effects: attack ? {} : effects,
           ...(attack && { basic: basicSkill(level, effects, attack) }),
+          ...(skillId === 'skchr_vvana_1' && { basic: { mode: 'nextAttack', atkScale: effects.atk_scale } }),
         };
       })),
     }];
@@ -179,9 +183,10 @@ export function publicKitSkills(kit) {
     skills.flatMap((ranks, index) => ranks.map((skill) => {
       const e = skill.effects;
       const short = operatorId.split('_').at(-1);
+      const swordScale = short === 'blkkgt' ? e.atk_scale_s1 ?? e.dot_scale ?? e.d_atk_scale : undefined;
       const atkScale = skill.basic?.atkScale ?? e['attack@atk_scale_s2'] ?? e['attack@atk_scale_s3'] ??
         e['attack@atk_scale_ol'] ?? e['attack@atk_scale_3'] ??
-        e['attack@atk_scale'] ?? e.atk_scale ?? 1;
+        e['attack@atk_scale'] ?? e.atk_scale ?? swordScale ?? 1;
       return {
         id: `${short}.s${index + 1}.r${skill.rank}`, operatorId,
         skillId: skill.skillId, name: `S${index + 1} ${skill.name}`,
@@ -189,7 +194,8 @@ export function publicKitSkills(kit) {
         spRate: skill.spType === 'INCREASE_WITH_TIME' ? 1 : 0,
         atkScale: short === 'blaze2' && index !== 0 ? 1 : atkScale,
         damageType: skill.basic?.damageType ?? basicAttack?.activeDamageType ?? basicAttack?.damageType ??
-          (['clemnt', 'acrbot', 'wisdel', 'svash2', 'demkni', 'tocka', 'mlynar'].includes(short) ? 'physical' : short === 'monstr' ? 'true' : 'arts'),
+          (['clemnt', 'acrbot', 'wisdel', 'svash2', 'demkni', 'tocka', 'mlynar', 'blkkgt'].includes(short) || short === 'qiubai' && index !== 2
+            ? 'physical' : short === 'monstr' ? 'true' : 'arts'),
         atkPct: skill.basic?.atkPct ?? (e.atk ?? 0) * 100,
         aspd: short === 'slbell' || short === 'tocka' && index === 1 ? 0 : skill.basic?.aspd ?? e.attack_speed ?? 0,
         resPenFlat: e.magic_resist_penetrate_fixed ?? 0,

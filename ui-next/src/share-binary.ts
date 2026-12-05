@@ -79,6 +79,10 @@ export interface BinSettings {
   paralysisCoverage: number | null;
   lethania6Aspd: number | null;
   kazimierzExtraDeployments?: number;
+  /** v11：0=自动识别，1=手动默认组合；缺省自动。 */
+  terminalHammerMode?: 0 | 1;
+  /** v11：SPECIAL_HEAVY_HAMMERS 的位掩码；缺省按全选处理。 */
+  terminalHammerMask?: number;
 }
 
 export interface ShareBinary {
@@ -103,10 +107,12 @@ export interface ShareBinary {
  * v8：v7 的潜能/暂离/养成档改为每成员 1 字节位打包；全队配置也收成 1 字节。
  * v9：干员和装备位打包，场景仅存相对固定默认值的改动，空区段省略。
  * v10：场景变更掩码新增卡西米尔额外部署次数；默认零次时仍编码为 v9。
- * v2–v9 仍可解码。
+ * v11：终极维式重锤的自动/默认组合与特殊锤位掩码；自动模式仍编码为 v9/v10。
+ * v2–v10 仍可解码。
  */
 const COMPACT_FORMAT_VERSION = 9;
-const FORMAT_VERSION = 10;
+const KAZIMIERZ_FORMAT_VERSION = 10;
+const FORMAT_VERSION = 11;
 const MIN_FORMAT_VERSION = 2;
 const MAX_COUNT = 255;
 export const REF8_MAX_INDEX = 253; // 下标 0..253 → u8 1..254
@@ -143,6 +149,8 @@ const V9_SCENARIO_DEFAULTS: Readonly<Omit<BinSettings, 'boss'>> = {
   paralysisCoverage: null,
   lethania6Aspd: null,
   kazimierzExtraDeployments: 0,
+  terminalHammerMode: 0,
+  terminalHammerMask: 0,
 };
 
 // 下标对应 v9 场景变更掩码的位，顺序属于链接格式。
@@ -569,15 +577,20 @@ function writeScenarioOverrides(w: Writer, settings: BinSettings, mask: number):
   }
 }
 
-function readCompactSettings(r: Reader, flags: number): BinSettings {
+function readCompactSettings(r: Reader, flags: number, format: number): BinSettings {
   const boss = flags & HAS_BOSS ? readCompactBoss(r) : null;
   const settings: BinSettings = { ...V9_SCENARIO_DEFAULTS, boss };
-  if (!(flags & HAS_SCENARIO_OVERRIDES)) return settings;
-  const mask = r.varint();
-  if (mask & WAVE_PHASE) settings.phase = 1;
-  if (mask & CUSTOM_DURATION) settings.duration = r.u16le();
-  for (const [index, key] of SCENARIO_NUMBER_FIELDS.entries()) {
-    if (mask & (1 << (FIRST_SCENARIO_NUMBER_BIT + index))) settings[key] = r.number();
+  if (flags & HAS_SCENARIO_OVERRIDES) {
+    const mask = r.varint();
+    if (mask & WAVE_PHASE) settings.phase = 1;
+    if (mask & CUSTOM_DURATION) settings.duration = r.u16le();
+    for (const [index, key] of SCENARIO_NUMBER_FIELDS.entries()) {
+      if (mask & (1 << (FIRST_SCENARIO_NUMBER_BIT + index))) settings[key] = r.number();
+    }
+  }
+  if (format >= 11) {
+    settings.terminalHammerMode = r.u8() === 1 ? 1 : 0;
+    settings.terminalHammerMask = r.varint();
   }
   return settings;
 }
@@ -598,12 +611,17 @@ function readLegacySettings(r: Reader): BinSettings {
     paralysisCoverage: r.nullableNumber(),
     lethania6Aspd: r.nullableNumber(),
     kazimierzExtraDeployments: 0,
+    terminalHammerMode: 0,
+    terminalHammerMask: 0,
   };
 }
 
 export function encodeShareBinary(payload: ShareBinary, tableVersion: number): Uint8Array {
+  const terminalManual = payload.settings.terminalHammerMode === 1;
+  const format = terminalManual ? FORMAT_VERSION
+    : payload.settings.kazimierzExtraDeployments ? KAZIMIERZ_FORMAT_VERSION : COMPACT_FORMAT_VERSION;
   const w = new Writer();
-  w.u8(payload.settings.kazimierzExtraDeployments ? FORMAT_VERSION : COMPACT_FORMAT_VERSION);
+  w.u8(format);
   w.u8(tableVersion);
 
   const scenarioMask = scenarioOverrideMask(payload.settings);
@@ -639,6 +657,10 @@ export function encodeShareBinary(payload: ShareBinary, tableVersion: number): U
 
   if (payload.settings.boss) writeCompactBoss(w, payload.settings.boss);
   if (scenarioMask) writeScenarioOverrides(w, payload.settings, scenarioMask);
+  if (format === FORMAT_VERSION) {
+    w.u8(1);
+    w.varint(payload.settings.terminalHammerMask ?? 0);
+  }
 
   assertCount(payload.buffs.length, '自定义 Buff');
   if (flags & HAS_BUFFS) w.u8(payload.buffs.length);
@@ -749,7 +771,7 @@ export function decodeShareBinary(bytes: Uint8Array): { payload: ShareBinary; ta
   for (let i = 0; i < unassignedCount; i += 1) {
     unassigned.push(compact ? readCompactEquip(r) : readEquip(r));
   }
-  const settings = compact ? readCompactSettings(r, flags) : readLegacySettings(r);
+  const settings = compact ? readCompactSettings(r, flags, format) : readLegacySettings(r);
 
   // buffs（v4 起；旧格式没有这段）
   const buffs: BinBuff[] = [];

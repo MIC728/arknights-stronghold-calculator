@@ -149,6 +149,7 @@ select.ctl {
   display: inline-flex;
   padding: 2px;
   background: var(--c-line-soft);
+  border: 1px solid var(--c-line);
   border-radius: 7px;
 }
 .seg > button {

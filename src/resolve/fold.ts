@@ -67,18 +67,18 @@ export function fold(
     damageMult = 1;
     for (const m of mods) if (m.k === 'damageMult' && !m.damageType) damageMult += m.v - 1;
   }
-  damageMult *= product('damageMultIndependent');
+  for (const m of mods) if (m.k === 'damageMultIndependent' && !m.damageType) damageMult *= m.v;
 
   // 按伤害类型区分的伤害乘区（塔露拉「怒火」只加法术/元素）。
   const typedDamageMult = (t: import('../domain/damage.ts').DamageType): number => {
     let acc = 1;
-    let seen = false;
+    let independent = 1;
     for (const m of mods) {
-      if (m.k !== 'damageMult' || m.damageType !== t) continue;
-      seen = true;
-      acc = formula.damageBucket === 'multiplicative' ? acc * m.v : acc + (m.v - 1);
+      if (m.damageType !== t) continue;
+      if (m.k === 'damageMult') acc = formula.damageBucket === 'multiplicative' ? acc * m.v : acc + (m.v - 1);
+      if (m.k === 'damageMultIndependent') independent *= m.v;
     }
-    return seen ? acc : 1;
+    return acc * independent;
   };
   const damageMultByType = {
     physical: typedDamageMult('physical'),

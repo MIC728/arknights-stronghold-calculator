@@ -5,6 +5,8 @@
  * base_attack_time modifiers. ASPD is the *total* attack-speed stat
  * (100 = the unmodified stat).
  */
+import { clampAttackInterval, MIN_ATTACK_FRAMES } from '../time/quantize.ts';
+
 export interface AttackTimingProfile {
   readonly base: number;
   /** Shortest attack-state period for this attack form, in seconds. */
@@ -17,14 +19,14 @@ export const attackInterval = (base: number, aspdTotal: number, minInterval = 0)
 
 export const attackFrames = (profile: AttackTimingProfile, aspdTotal: number): number => {
   const seconds = attackInterval(profile.base, aspdTotal, profile.minInterval ?? 0);
-  return Math.ceil(seconds * profile.fps - 1e-9);
+  return Math.ceil(clampAttackInterval(seconds, profile.fps) * profile.fps - 1e-9);
 };
 
-/** Total ASPD needed to reach `frames`; null when minInterval makes it impossible. */
+/** Total ASPD needed to reach `frames`; null below either minimum. */
 export const aspdBreakpoint = (
   base: number, minInterval: number, frames: number, fps: 20 | 30,
 ): number | null => {
   const seconds = frames / fps;
-  if (seconds < minInterval - 1e-12) return null;
+  if (frames < MIN_ATTACK_FRAMES || seconds < minInterval - 1e-12) return null;
   return base * 100 / seconds;
 };

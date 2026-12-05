@@ -13,6 +13,8 @@ import { resolveBoss } from '../../../src/data/bosses.ts';
 import type { BossSelection } from '../../../src/data/bosses.ts';
 import { kitLoadout, getOperatorKit } from '../../../src/data/kits.ts';
 import { DEFAULT_FORMULA, DEFAULT_ROUNDING } from '../../../src/domain/scenario.ts';
+import type { TerminalHammerMode } from '../../../src/domain/scenario.ts';
+import { SPECIAL_HEAVY_HAMMERS } from '../../../src/domain/equipment.ts';
 import { emptySkillScheme } from '../../../src/domain/build.ts';
 import type { CovenantState, EquipmentInstance, OperatorBuild } from '../../../src/domain/build.ts';
 import type { DpsBucket, DpsReport, PanelSnapshot as EnginePanelSnapshot, SkillRoundSample, TeamPeak } from '../../../src/domain/report.ts';
@@ -63,6 +65,10 @@ export interface ScenarioSettings {
   lethania6Aspd: number | null;
   /** 开战时已完成的额外部署次数。 */
   kazimierzExtraDeployments?: number;
+  /** 终极维式重锤：自动识别场上其他锤，或使用默认特殊锤组合。 */
+  terminalHammerMode: TerminalHammerMode;
+  /** manual 模式下勾选吃的特殊锤 itemId。 */
+  terminalHammers: string[];
 }
 
 export const defaultSettings = (): ScenarioSettings => ({
@@ -80,6 +86,8 @@ export const defaultSettings = (): ScenarioSettings => ({
   paralysisCoverage: null,
   lethania6Aspd: null,
   kazimierzExtraDeployments: 0,
+  terminalHammerMode: 'auto',
+  terminalHammers: [...SPECIAL_HEAVY_HAMMERS],
 });
 
 export const phaseLabel = (phase: PhaseKind): string =>
@@ -252,7 +260,11 @@ function buildInput(
           paralysis: settings.paralysisCoverage == null ? undefined : settings.paralysisCoverage / 100,
         },
         lethania6Aspd: settings.lethania6Aspd == null ? undefined : settings.lethania6Aspd,
-        kazimierzExtraDeployments: settings.kazimierzExtraDeployments },
+        kazimierzExtraDeployments: settings.kazimierzExtraDeployments,
+        terminalHammer: {
+          mode: settings.terminalHammerMode ?? 'auto',
+          hammers: settings.terminalHammers ?? [],
+        } },
       rounding: DEFAULT_ROUNDING,
       formula: DEFAULT_FORMULA,
     },
@@ -394,8 +406,8 @@ export interface PanelSnapshot {
     readonly def: number;
     readonly maxHp: number;
     readonly interval: number;
-    /** 该相位帧率下，一次攻击隔多少帧 */
-    readonly intervalFrames: number;
+    /** 该相位帧率下，一次攻击隔多少帧。无常规攻击循环时为 null。 */
+    readonly intervalFrames: EnginePanelSnapshot['intervalFrames'];
     readonly tickRate: number;
     readonly aspd: number;
     readonly atkPctTotal: number;
@@ -529,6 +541,8 @@ export function buildCurves(
 // 单个干员的完整明细
 // ─────────────────────────────────────────────────────────────
 
+type DetailSkillRound = Omit<SkillRoundSample, 'panel'> & { readonly panel: PanelSnapshot | null };
+
 export interface MemberDetail {
   readonly slotId: string;
   readonly name: string;
@@ -544,7 +558,8 @@ export interface MemberDetail {
   };
   /** 面板快照：开战时刻 + 首次技能中段（若该干员有技能窗口） */
   readonly panelAtStart: PanelSnapshot | null;
-  readonly skillRounds: readonly (Omit<SkillRoundSample, 'panel'> & { readonly panel: PanelSnapshot | null })[];
+  readonly observedSkillRounds: readonly DetailSkillRound[];
+  readonly battleByModel: DpsReport['byModel'];
   /**
    * 技能档案（来自 kit-skill-profiles.json）。
    * 这是**攻击侧**的倍率来源，不含目标减伤。
@@ -647,7 +662,8 @@ export function memberDetail(
       activeSkill: skillId,
     },
     panelAtStart: convert(enginePanel.atStart),
-    skillRounds: (member.report.skillRounds ?? []).map((round) => ({ ...round, panel: convert(round.panel) })),
+    observedSkillRounds: (member.report.observedSkillRounds ?? []).map((round) => ({ ...round, panel: convert(round.panel) })),
+    battleByModel: member.report.byModel,
     skill,
     metrics: {
       activeDps: member.report.metrics.activeDps,

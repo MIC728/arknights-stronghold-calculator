@@ -128,13 +128,6 @@ export function customSpPerSecondFor(
 const EXTRA_MODEL_PREFIX = 'user.extra:';
 export const customExtraModelId = (buff: CustomBuffInput): string => `${EXTRA_MODEL_PREFIX}${buff.id}`;
 
-/** 直接加伤：命中最终匹配类型伤害 ×(1 + value/100)，独立乘区。 */
-export interface CustomDirectExtra {
-  readonly id: string;
-  readonly value: number;
-  readonly type: DamageType;
-}
-
 /** 额外一击：每次宿主命中额外发射一次独立附加命中。 */
 export interface CustomExtraHit {
   readonly id: string;
@@ -152,31 +145,23 @@ export function customExtrasFor(
   buffs: readonly CustomBuffInput[],
   operatorId: string,
   slotId?: string,
-): { readonly direct: readonly CustomDirectExtra[]; readonly hits: readonly CustomExtraHit[] } {
-  const direct: CustomDirectExtra[] = [];
+): { readonly direct?: Readonly<Partial<Record<DamageType, number>>>; readonly hits: readonly CustomExtraHit[] } {
+  let direct: Partial<Record<DamageType, number>> | undefined;
   const hits: CustomExtraHit[] = [];
   for (const buff of buffs) {
     if (buff.kind !== 'extraDamage' || !customBuffAppliesTo(buff, operatorId, slotId)) continue;
     const type = buff.damageType;
-    if (!type) continue;
+    if (!type || !Number.isFinite(buff.value) || buff.value === 0) continue;
     if (buff.extraMode === 'hit') {
+      if (buff.value < 0) continue;
       hits.push({ id: buff.id, value: buff.value, type, modelId: customExtraModelId(buff) });
     } else {
-      // 缺省 extraMode 视为 direct。
-      direct.push({ id: buff.id, value: buff.value, type });
+      direct ??= {};
+      direct[type] = (direct[type] ?? 0) + buff.value / 100;
     }
   }
   return { direct, hits };
 }
-
-/**
- * 触发规则：自定义 extraDamage 只在根/普通命中结算时触发。
- *
- * 由 extraDamage 生成的命中带 `customExtra` 标记，永不再触发任何自定义额外伤害，
- * 因此两条 buff 可以同时从同一条根命中各触发一次，但彼此不会交叉触发。
- */
-export const customExtraCanTrigger = (host: { readonly customExtra?: boolean }): boolean =>
-  host.customExtra !== true;
 
 /** 是否给该干员附带「弱点伤害」。 */
 export function customWeaknessFor(

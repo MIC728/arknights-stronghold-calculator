@@ -190,6 +190,27 @@ test('S3：单木桩每次出手 3 段，未填写剑气基值时按攻击力保
   assert.ok(report.warnings.every((w) => !w.includes('剑气')));
 });
 
+test('S3 逐段出手，关技取消剩余段，541 攻速跨入 5 帧循环', () => {
+  const member: TeamMember = { slotId: 's', role: 'subject', build: createKitBuild(id, 'golden', 3, null) };
+  for (const [speed, cycle, offsets] of [[145, 17, [8, 9, 10]], [540, 6, [3, 4, 5]], [541, 5, [2, 3, 4]]] as const) {
+    const result = simulateBattle({
+      team: { members: [member] },
+      covenantMode: 'manual',
+      scenario: { ...scenario(), phases: [{ kind: 'boss', tickRate: 20, duration: 40 }] },
+      customBuffs: [{ id: 'aspd', kind: 'aspd', value: speed - 113, scope: { mode: 'all' } }],
+    }, member);
+    const { start, end } = result.main.windows[0]!;
+    const strikes = result.events.filter(({ modelId, castIndex }) => modelId === 'chen3.s3.strike' && castIndex === 0);
+    assert.equal(result.panel.inSkill?.aspd, speed);
+    assert.equal(result.panel.inSkill?.intervalSource, 'profile');
+    assert.equal(result.panel.inSkill?.intervalFrames, cycle);
+    assert.deepEqual(strikes.slice(0, 6).map(({ t }) => Math.round((t - start) * 20)),
+      [...offsets, ...offsets.map((offset) => offset + cycle)]);
+    assert.ok(strikes.every(({ t }) => t < end));
+    if (speed === 145) assert.equal(Math.round((strikes.at(-1)!.t - start) * 20), 399);
+  }
+});
+
 test('S3 剑气：手填基值在普通和精锐档都每次开技能结算一次，独立于目标血量', () => {
   for (const state of ['normal', 'golden'] as const) {
     const report = run(3, state, { target: { hp: 1e9, def: 0, res: 25, weakness: 'arts' }, projectile: 120_000 });

@@ -7719,7 +7719,10 @@
    "aspd": 0,
    "resPenFlat": 0,
    "attacksWhenInactive": true,
-   "effects": {}
+   "effects": {
+    "aoe_scale": 2.1,
+    "duration": 2
+   }
   },
   {
    "id": "qiubai.s1.r7",
@@ -7737,7 +7740,10 @@
    "aspd": 0,
    "resPenFlat": 0,
    "attacksWhenInactive": true,
-   "effects": {}
+   "effects": {
+    "aoe_scale": 2.4,
+    "duration": 2.5
+   }
   },
   {
    "id": "qiubai.s2.r4",
@@ -7755,7 +7761,12 @@
    "aspd": 0,
    "resPenFlat": 0,
    "attacksWhenInactive": true,
-   "effects": {}
+   "effects": {
+    "sword_begin_atk_scale": 1.95,
+    "sword_end_atk_scale": 1.95,
+    "atk": 0.75,
+    "sword_end_duration": 4.88
+   }
   },
   {
    "id": "qiubai.s2.r7",
@@ -7773,7 +7784,12 @@
    "aspd": 0,
    "resPenFlat": 0,
    "attacksWhenInactive": true,
-   "effects": {}
+   "effects": {
+    "sword_begin_atk_scale": 2.4,
+    "sword_end_atk_scale": 2.4,
+    "atk": 0.9,
+    "sword_end_duration": 4.88
+   }
   },
   {
    "id": "qiubai.s3.r4",
@@ -7786,12 +7802,16 @@
    "initSp": 34,
    "spRate": 1,
    "atkScale": 1,
-   "damageType": "physical",
+   "damageType": "arts",
    "atkPct": 30,
-   "aspd": 0,
+   "aspd": 10,
    "resPenFlat": 0,
    "attacksWhenInactive": true,
-   "effects": {}
+   "effects": {
+    "atk": 0.3,
+    "attack_speed": 10,
+    "max_stack_cnt": 5
+   }
   },
   {
    "id": "qiubai.s3.r7",
@@ -7804,12 +7824,16 @@
    "initSp": 38,
    "spRate": 1,
    "atkScale": 1,
-   "damageType": "physical",
+   "damageType": "arts",
    "atkPct": 40,
-   "aspd": 0,
+   "aspd": 13,
    "resPenFlat": 0,
    "attacksWhenInactive": true,
-   "effects": {}
+   "effects": {
+    "atk": 0.4,
+    "attack_speed": 13,
+    "max_stack_cnt": 6
+   }
   },
   {
    "id": "pasngr.s1.r4",
@@ -9353,7 +9377,9 @@
    "aspd": 0,
    "resPenFlat": 0,
    "attacksWhenInactive": true,
-   "effects": {}
+   "effects": {
+    "atk_scale": 1.55
+   }
   },
   {
    "id": "vvana.s1.r7",
@@ -9371,7 +9397,9 @@
    "aspd": 0,
    "resPenFlat": 0,
    "attacksWhenInactive": true,
-   "effects": {}
+   "effects": {
+    "atk_scale": 1.7
+   }
   },
   {
    "id": "vvana.s2.r4",
@@ -9389,7 +9417,16 @@
    "aspd": 0,
    "resPenFlat": 0,
    "attacksWhenInactive": true,
-   "effects": {}
+   "effects": {
+    "atk": 0.2,
+    "def": 0.8,
+    "block_cnt": 1,
+    "attack@atk_scale_twice": 1.3,
+    "attack@prob_once": 0.8,
+    "attack@prob_twice": 0.2,
+    "attack@steal_atk_speed": 25,
+    "attack@steal_atk_speed_max": 25
+   }
   },
   {
    "id": "vvana.s2.r7",
@@ -9407,7 +9444,16 @@
    "aspd": 0,
    "resPenFlat": 0,
    "attacksWhenInactive": true,
-   "effects": {}
+   "effects": {
+    "atk": 0.3,
+    "def": 1.1,
+    "block_cnt": 1,
+    "attack@atk_scale_twice": 1.4,
+    "attack@prob_once": 0.8,
+    "attack@prob_twice": 0.2,
+    "attack@steal_atk_speed": 30,
+    "attack@steal_atk_speed_max": 30
+   }
   },
   {
    "id": "vvana.s3.r4",
@@ -9425,7 +9471,15 @@
    "aspd": 0,
    "resPenFlat": 0,
    "attacksWhenInactive": true,
-   "effects": {}
+   "effects": {
+    "base_attack_time": 0.5,
+    "atk": 0.55,
+    "def": 0.4,
+    "magic_resistance": 15,
+    "enhance_duration": 25,
+    "talent_scale": 1.8,
+    "duration_plus": 15
+   }
   },
   {
    "id": "vvana.s3.r7",
@@ -9443,7 +9497,15 @@
    "aspd": 0,
    "resPenFlat": 0,
    "attacksWhenInactive": true,
-   "effects": {}
+   "effects": {
+    "base_attack_time": 0.5,
+    "atk": 0.75,
+    "def": 0.6,
+    "magic_resistance": 20,
+    "enhance_duration": 25,
+    "talent_scale": 2,
+    "duration_plus": 15
+   }
   },
   {
    "id": "lisa.s1.r4",
@@ -12591,13 +12653,16 @@
    "spCost": 6,
    "initSp": 0,
    "spRate": 0,
-   "atkScale": 1,
+   "atkScale": 1.75,
    "damageType": "physical",
    "atkPct": 0,
    "aspd": 0,
    "resPenFlat": 0,
    "attacksWhenInactive": true,
-   "effects": {}
+   "effects": {
+    "atk_scale_s1": 1.75,
+    "max_target": 5
+   }
   },
   {
    "id": "blkkgt.s1.r7",
@@ -12609,13 +12674,16 @@
    "spCost": 5,
    "initSp": 0,
    "spRate": 0,
-   "atkScale": 1,
+   "atkScale": 1.9,
    "damageType": "physical",
    "atkPct": 0,
    "aspd": 0,
    "resPenFlat": 0,
    "attacksWhenInactive": true,
-   "effects": {}
+   "effects": {
+    "atk_scale_s1": 1.9,
+    "max_target": 6
+   }
   },
   {
    "id": "blkkgt.s2.r4",
@@ -12627,13 +12695,19 @@
    "spCost": 15,
    "initSp": 2,
    "spRate": 0,
-   "atkScale": 1,
+   "atkScale": 2.5,
    "damageType": "physical",
    "atkPct": 0,
    "aspd": 0,
    "resPenFlat": 0,
    "attacksWhenInactive": true,
-   "effects": {}
+   "effects": {
+    "dot_scale": 2.5,
+    "max_target": 5,
+    "blkkgt_s_2[not_blocked].trig_cnt": 2,
+    "blkkgt_s_2[blocked].trig_cnt": 3,
+    "prob": 1
+   }
   },
   {
    "id": "blkkgt.s2.r7",
@@ -12645,13 +12719,19 @@
    "spCost": 12,
    "initSp": 5,
    "spRate": 0,
-   "atkScale": 1,
+   "atkScale": 2.8,
    "damageType": "physical",
    "atkPct": 0,
    "aspd": 0,
    "resPenFlat": 0,
    "attacksWhenInactive": true,
-   "effects": {}
+   "effects": {
+    "dot_scale": 2.8,
+    "max_target": 5,
+    "blkkgt_s_2[not_blocked].trig_cnt": 2,
+    "blkkgt_s_2[blocked].trig_cnt": 3,
+    "prob": 1
+   }
   },
   {
    "id": "blkkgt.s3.r4",
@@ -12659,17 +12739,26 @@
    "skillId": "skchr_blkkgt_3",
    "name": "S3 归于宁静",
    "rank": 4,
-   "duration": 0,
+   "duration": 5,
    "spCost": 35,
    "initSp": 10,
    "spRate": 1,
-   "atkScale": 1,
+   "atkScale": 1.8,
    "damageType": "physical",
    "atkPct": 0,
    "aspd": 0,
    "resPenFlat": 0,
    "attacksWhenInactive": true,
-   "effects": {}
+   "effects": {
+    "prob": 1,
+    "max_target": 5,
+    "d_atk_scale": 1.8,
+    "d_hit_interval": 0.3,
+    "p_force": 1,
+    "p_hit_interval": 1,
+    "e_atk_scale_end": 3,
+    "e_force": 2
+   }
   },
   {
    "id": "blkkgt.s3.r7",
@@ -12677,17 +12766,26 @@
    "skillId": "skchr_blkkgt_3",
    "name": "S3 归于宁静",
    "rank": 7,
-   "duration": 0,
+   "duration": 5,
    "spCost": 33,
    "initSp": 15,
    "spRate": 1,
-   "atkScale": 1,
+   "atkScale": 2,
    "damageType": "physical",
    "atkPct": 0,
    "aspd": 0,
    "resPenFlat": 0,
    "attacksWhenInactive": true,
-   "effects": {}
+   "effects": {
+    "prob": 1,
+    "max_target": 6,
+    "d_atk_scale": 2,
+    "d_hit_interval": 0.3,
+    "p_force": 1,
+    "p_hit_interval": 1,
+    "e_atk_scale_end": 3,
+    "e_force": 2
+   }
   },
   {
    "id": "mcnist.s1.r4",

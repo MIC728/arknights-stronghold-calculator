@@ -1,13 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  customExtraCanTrigger, customExtrasFor, customExtraModelId, customInitialSpFor, customModifiersFor, customSpPerSecondFor,
+  customExtrasFor, customExtraModelId, customInitialSpFor, customModifiersFor, customSpPerSecondFor,
   customTargetDrafts, customWeaknessFor,
 } from '../src/engine/custom-buff.ts';
 import { buildTargetTimeline, fold } from '../src/index.ts';
 import { calculate, createKitBuild, DEFAULT_FORMULA, DEFAULT_ROUNDING } from '../src/index.ts';
 import { kitMechanicsFor } from '../src/attack/builtin/operators/registry.ts';
-import { combinedDirectExtraFactor, mitigate, settleDamage } from '../src/engine/target.ts';
+import { simulateBattle } from '../src/engine/battle.ts';
+import { mitigate, settleDamage } from '../src/engine/target.ts';
 import { baseTargetState } from '../src/engine/target.ts';
 import { mergeModifiers } from '../src/domain/modifier.ts';
 import type { DamageType, Hit } from '../src/index.ts';
@@ -282,30 +283,33 @@ test('ignoreDef 受 scope 筛选（与其余攻击方 buff 一致）', () => {
 
 // ───────────────────────────── extraDamage ─────────────────────────────
 
-test('extraDamage direct：只乘最终匹配类型，独立乘区，多段相乘', () => {
-  const direct = [
-    { value: 20, type: 'arts' as DamageType },
-    { value: 30, type: 'arts' as DamageType },
-    { value: 50, type: 'physical' as DamageType },
-  ];
-  near(combinedDirectExtraFactor(direct, 'arts'), 1.2 * 1.3);
-  near(combinedDirectExtraFactor(direct, 'physical'), 1.5);
-  // 非匹配类型不变。
-  assert.equal(combinedDirectExtraFactor(direct, 'true'), 1);
+test('extraDamage direct：同类型倍率百分点相加', () => {
+  const { direct } = customExtrasFor([
+    buff({ id: 'a', kind: 'extraDamage', value: 20, damageType: 'arts' }),
+    buff({ id: 'b', kind: 'extraDamage', value: 30, damageType: 'arts' }),
+    buff({ id: 'c', kind: 'extraDamage', value: 40, damageType: 'physical' }),
+  ], 'op1');
+  assert.deepEqual(direct, { arts: 0.5, physical: 0.4 });
 });
 
-test('extraDamage direct：宿主最终匹配类型伤害 ×(1+v/100)（减伤之后、脆弱之前）', () => {
-  // 直接检验 settleDamage 的幅度后应用乘区的语义通过 mitigate 无法覆盖脆弱，
-  // 这里用 settleDamage 的产物 × factor 模拟 battle 的落点，验证幅度口径。
+test('extraDamage direct：用最终攻击力补足倍率，再对同一命中结算减伤', () => {
   const t = baseTargetState({ def: 50, res: 0, hp: 1e9 });
-  const hit: Hit = { t: 0, type: 'physical', atkScale: 1, isAdditional: false, tags: ['attack'], modelId: 'x' };
+  const hit: Hit = { t: 0, type: 'physical', atkScale: 1.8, isAdditional: false, tags: ['attack'], modelId: 'x' };
   const atkStats = fold(frame, [], F);
-  const settled = settleDamage(hit, atkStats, t, F, [], 1);
-  // 宿主物理 100 - 50 = 50；直接加伤 +40% → 70
-  near(settled.amount, 50);
-  near(settled.amount * combinedDirectExtraFactor([{ value: 40, type: 'physical' }], 'physical'), 70);
-  // 非匹配（配置为法术）不放大
-  near(settled.amount * combinedDirectExtraFactor([{ value: 40, type: 'arts' }], 'physical'), 50);
+  const physical = { scales: { physical: 0.4 } };
+  near(settleDamage(hit, atkStats, t, F, [], 1, physical).amount, 100 * 2.2 - 50);
+  near(settleDamage(hit, atkStats, t, F, [], 1, { scales: { arts: 0.4 } }).amount, 100 * 1.8 - 50);
+  near(settleDamage({ ...hit, atkBase: 80 }, atkStats, t, F, [], 1, physical).amount, 80 * 1.8 + 100 * 0.4 - 50);
+});
+
+test('extraDamage direct：按各概率分支原有的最终类型加倍率', () => {
+  const t = baseTargetState({ def: 30, res: 20, hp: 1e9 });
+  const hit: Hit = { t: 0, type: 'physical', atkScale: 1, weakness: true,
+    isAdditional: false, tags: ['attack'], modelId: 'x' };
+  const result = settleDamage(hit, fold(frame, [], F), t, F, [{ probability: 0.5, multiplier: 2 }], 1,
+    { scales: { arts: 0.4, physical: 0.5 } });
+  near(result.byType.arts, 100 * 1.4 * 0.8 * 0.5);
+  near(result.byType.physical, (200 * 1.5 - 30) * 0.5);
 });
 
 test('extraDamage direct：缺 damageType 安全跳过（customExtrasFor 不产出）', () => {
@@ -314,7 +318,7 @@ test('extraDamage direct：缺 damageType 安全跳过（customExtrasFor 不产�
     buff({ id: 'typed', kind: 'extraDamage', value: 20, damageType: 'arts' }),
   ];
   const { direct, hits } = customExtrasFor(buffs, 'op1');
-  assert.deepEqual(direct.map((d) => d.id), ['typed']);
+  assert.deepEqual(direct, { arts: 0.2 });
   assert.deepEqual(hits, []);
 });
 
@@ -323,19 +327,108 @@ test('customExtrasFor：direct / hit 分类 + modelId 保留 preset label', () =
     buff({ id: '真银斩:abc-123', kind: 'extraDamage', value: 30, damageType: 'true', extraMode: 'direct' }),
     buff({ id: '流星:def-456', kind: 'extraDamage', value: 50, damageType: 'physical', extraMode: 'hit' }),
     buff({ id: '忽略', kind: 'extraDamage', value: 10, damageType: 'arts', scope: { mode: 'operators', operatorIds: ['other'] } }),
+    buff({ id: 'zero', kind: 'extraDamage', value: 0, damageType: 'arts', extraMode: 'hit' }),
   ];
   const { direct, hits } = customExtrasFor(buffs, 'op1');
-  assert.deepEqual(direct, [{ id: '真银斩:abc-123', value: 30, type: 'true' }]);
+  assert.deepEqual(direct, { true: 0.3 });
   assert.deepEqual(hits, [{
     id: '流星:def-456', value: 50, type: 'physical', modelId: 'user.extra:流星:def-456',
   }]);
   assert.equal(customExtraModelId(buffs[1]!), 'user.extra:流星:def-456');
 });
 
-test('customExtraCanTrigger：根/普通命中可触发，带 customExtra 标记的生成命中永不触发', () => {
-  assert.equal(customExtraCanTrigger({}), true);
-  assert.equal(customExtraCanTrigger({ customExtra: false }), true);
-  assert.equal(customExtraCanTrigger({ customExtra: true }), false);
+test('独立命中用实时最终攻击力结算，计伊比利亚周期命中，排除奥术附伤', () => {
+  const subject: TeamMember = {
+    slotId: 'subject', role: 'subject', covenantIds: ['arcaneShip', 'iberiaShip'],
+    build: { ...createKitBuild('char_618_acrbot', 'golden', 1),
+      equipment: [{ source: 'slot', itemId: 'gear_动能单手弩', grade: 1 }],
+      skillScheme: { mode: 'auto', rules: [{ skillIndex: 1, trigger: 'time', value: 5 }] } },
+  };
+  const input: CalculateInput = {
+    team: { members: [subject] },
+    scenario: {
+      phases: [{ kind: 'boss', duration: 36, tickRate: 20 }],
+      target: { hp: 1e9, def: 100, res: 0 }, formula: F, rounding: DEFAULT_ROUNDING,
+    },
+    covenantMode: 'manual',
+    covenants: [
+      { id: 'arcaneShip', stacks: 0, contributors: 2, active: true },
+      { id: 'iberiaShip', stacks: 0, contributors: 3, active: true },
+    ],
+    customBuffs: [buff({ id: 'atk', kind: 'atkPct', value: 30 })],
+  };
+  const base = simulateBattle(input, subject);
+  const extraId = 'user.extra:scaled';
+  const result = simulateBattle({ ...input, customBuffs: [
+    ...input.customBuffs!,
+    buff({ id: 'scaled', kind: 'extraDamage', value: 40, damageType: 'physical', extraMode: 'hit' }),
+  ] }, subject);
+  assert.deepEqual(result.events.filter(({ modelId }) => modelId !== extraId), base.events);
+  assert.ok(base.events.some(({ modelId }) => modelId === 'covenant:iberiaShip'));
+  assert.ok(base.events.some(({ modelId }) => modelId === 'covenant:arcaneShip'));
+  const origins = base.events.filter(({ modelId }) => modelId !== 'covenant:arcaneShip');
+  const extras = result.events.filter(({ modelId }) => modelId === extraId);
+  assert.deepEqual(extras.map(({ t }) => t), origins.map(({ t }) => t));
+  const activeAtk = base.panel.inSkill!.atk;
+  const startAtk = base.panel.atStart.atk;
+  assert.ok(activeAtk > startAtk);
+  const window = base.main.windows[0]!;
+  for (const [index, { t, amount, byType, hitWeight }] of extras.entries()) {
+    const origin = origins[index]!;
+    const duringSkill = origin.primaryAttack ? origin.castIndex === window.castIndex
+      : t > window.start && t < window.end;
+    const atk = duringSkill ? activeAtk : startAtk;
+    near(amount, atk * 0.4 - 100);
+    near(byType.physical, amount);
+    near(hitWeight!, 1);
+  }
+});
+
+test('击破目标的原命中仍结算同一次触发的独立附伤', () => {
+  const subject: TeamMember = {
+    slotId: 'subject', role: 'subject', build: createKitBuild('char_618_acrbot', 'golden', 1),
+  };
+  const result = simulateBattle({
+    team: { members: [subject] },
+    scenario: {
+      phases: [{ kind: 'boss', duration: 5, tickRate: 20 }],
+      target: { hp: 1, def: 0, res: 0 }, formula: F, rounding: DEFAULT_ROUNDING,
+    },
+    customBuffs: [
+      buff({ id: 'a', kind: 'extraDamage', value: 40, damageType: 'physical', extraMode: 'hit' }),
+      buff({ id: 'b', kind: 'extraDamage', value: 20, damageType: 'arts', extraMode: 'hit' }),
+    ],
+  }, subject);
+  assert.equal(result.events.length, 3);
+  const [host, a, b] = result.events;
+  assert.deepEqual([a!.modelId, b!.modelId], ['user.extra:a', 'user.extra:b']);
+  assert.equal(a!.t, host!.t);
+  assert.equal(b!.t, host!.t);
+  near(a!.byType.physical, result.panel.atStart.atk * 0.4);
+  near(b!.byType.arts, result.panel.atStart.atk * 0.2);
+});
+
+test('独立命中按所选类型判定闪避和法抗', () => {
+  const subject: TeamMember = {
+    slotId: 'subject', role: 'subject', build: createKitBuild('char_618_acrbot', 'golden', 1),
+  };
+  const result = simulateBattle({
+    team: { members: [subject] },
+    scenario: {
+      phases: [{ kind: 'boss', duration: 0.05, tickRate: 20 }],
+      target: { hp: 1e9, def: 0, res: 25, defenses: [
+        { types: ['physical'], dodge: 1 },
+        { types: ['arts'], dodge: 0.5 },
+      ] },
+      formula: F, rounding: DEFAULT_ROUNDING,
+    },
+    customBuffs: [buff({ id: 'arts', kind: 'extraDamage', value: 40, damageType: 'arts', extraMode: 'hit' })],
+  }, subject);
+  assert.equal(result.events.length, 1);
+  const [extra] = result.events;
+  assert.equal(extra!.modelId, 'user.extra:arts');
+  near(extra!.byType.arts, result.panel.atStart.atk * 0.4 * 0.75 * 0.5);
+  near(extra!.hitWeight!, 0.5);
 });
 
 test('extraDamage hit：每次宿主命中产生一次独立附加命中，byModel 拆分且计入命中数', () => {

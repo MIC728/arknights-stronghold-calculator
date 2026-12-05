@@ -13,7 +13,7 @@ import type { DamageType } from './damage.ts';
  *   - fragility：目标侧脆弱百分点（20 = 该类型受到伤害 +20%）；damageType 选通用/物理/法术/元素
  *   - damageMult / damageMultIndependent：百分点（20 = ×1.2）
  *   - ignoreDef / ignoreRes：百分点（20 = 无视 20% 防御/法抗）或固定点数（targetMode: 'flat'）
- *   - extraDamage：百分点（20 = 额外 ×1.2 直接加伤，或额外一击 20% 攻击力）
+ *   - extraDamage：攻击倍率百分点（20 = 原命中加 0.2 倍攻击力，或额外一击 20% 攻击力）
  *   - weakness：开关，value 忽略
  */
 export type CustomBuffKind =
@@ -49,8 +49,8 @@ export interface CustomBuffInput {
   readonly targetMode?: 'percent' | 'flat';
   /**
    * extraDamage 的额外伤害形态：
-   * - direct：把宿主同一次命中的最终匹配类型伤害 ×(1 + value/100)，不产生新命中；
-   * - hit：每次宿主命中额外发射一次独立附加命中（攻击力 × value/100），自带 modelId。
+   * - direct：给最终类型匹配的非附加 Hit 增加 value/100 倍实时攻击力，与原伤害合并结算减伤；
+   * - hit：每个非附加 Hit 生成一次附伤，以该时刻的最终攻击力 × value/100 为基数，按所选类型独立结算。
    */
   readonly extraMode?: 'direct' | 'hit';
   /**

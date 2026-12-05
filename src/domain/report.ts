@@ -54,9 +54,10 @@ export interface SkillBuffCoverage {
   readonly spans: readonly { readonly start: number; readonly end: number; readonly v: number }[];
 }
 
-/** 耐久目标上一次施放的伤害、首帧面板和攻击方修饰覆盖。 */
+/** 一次施放的伤害、首帧面板和攻击方修饰覆盖。 */
 export interface SkillRoundSample extends SkillDamageSample {
   readonly castIndex: number;
+  readonly endedByClear?: boolean;
   readonly dps: number | null;
   readonly tailDamage: number;
   readonly buffs: readonly SkillBuffCoverage[];
@@ -108,7 +109,10 @@ export interface DpsReport {
   readonly maxHit: number;
   /** 首次完整施放的伤害，或仅观察到的技能片段。 */
   readonly skillDamage?: SkillDamageSample;
+  /** 耐久目标预演的逐轮技能。 */
   readonly skillRounds?: readonly SkillRoundSample[];
+  /** 实战逐轮技能，击破时截断当轮，保留击破帧的伤害。 */
+  readonly observedSkillRounds?: readonly SkillRoundSample[];
   readonly phases: Record<PhaseKey, PhaseMetrics>;
   readonly overall: PhaseMetrics;
   /** 周期参考及实战指标。 */
@@ -148,8 +152,9 @@ export interface PanelSnapshot {
   readonly def: number;
   readonly maxHp: number;
   readonly interval: number;
-  /** 该相位帧率下，一次攻击实际隔多少帧 */
-  readonly intervalFrames: number;
+  /** 该相位帧率下，一次攻击实际隔多少帧。无常规攻击循环时为 null。 */
+  readonly intervalFrames: number | null;
+  readonly intervalSource: 'profile' | 'table' | 'formula' | null;
   readonly tickRate: number;
   readonly aspd: number;
   readonly atkPctTotal: number;

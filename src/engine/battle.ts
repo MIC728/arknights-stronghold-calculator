@@ -2,11 +2,11 @@ import { genericKitMechanics } from '../attack/builtin/operators/generic.ts';
 import { kitMechanicsFor, hasKitMechanics } from '../attack/builtin/operators/registry.ts';
 import type { BattleActions, Element, ElementBurst, HitExpectation, OperatorMechanics, TeamActions } from '../attack/builtin/operators/types.ts';
 import { covenantAdditionalDamage, covenantTargetDrafts, unimplementedCovenants } from '../covenants/interpreter.ts';
+import { lookupAttackCadence } from '../data/attack-cadence.ts';
 import { kitLoadout, getOperatorKit, kitRestartsShorterAttack, kitSkillType } from '../data/kits.ts';
 import { getOperator, getPotentialStats, getStatFrameLoosely } from '../data/store.ts';
 import type { CovenantState } from '../domain/build.ts';
 import type { Hit } from '../domain/damage.ts';
-import { DAMAGE_TYPES } from '../domain/damage.ts';
 import type { Modifier, TimeWindow } from '../domain/modifier.ts';
 import type { PanelSnapshot } from '../domain/report.ts';
 import type { EquipmentHooks } from '../middleware/equipment.ts';
@@ -23,14 +23,17 @@ import {
 import { resolveEquipment } from '../resolve/equipment.ts';
 import { collectModifiers, fold } from '../resolve/pipeline.ts';
 import { createClock, phaseSpans } from '../time/clock.ts';
+import { clampAttackInterval, MIN_ATTACK_FRAMES } from '../time/quantize.ts';
+import { attackFrameRow, AttackFrameSchedule } from '../timing/attack-frame-schedule.ts';
+import type { EmitAttackFrame } from '../timing/attack-frame-schedule.ts';
 import type { TimedDamage } from './aggregate.ts';
 import type { CalculateInput } from './evaluate.ts';
 import type { SettledDamage } from './target.ts';
-import { buildTargetTimeline, combinedDirectExtraFactor, isFloored, settleDamage, unattributedDamageStats } from './target.ts';
+import { buildTargetTimeline, isFloored, settleDamage, unattributedDamageStats } from './target.ts';
 import { trackTargetDefense } from './target-defense.ts';
 import { accumulateBurningSource, burningBurstShred, burningMeter } from './burning.ts';
 import {
-  customExtraCanTrigger, customExtrasFor, customInitialSpFor, customModifiersFor, customSpPerSecondFor, customTargetDrafts,
+  customExtrasFor, customInitialSpFor, customModifiersFor, customSpPerSecondFor, customTargetDrafts,
   customWeaknessFor,
 } from './custom-buff.ts';
 
@@ -97,6 +100,8 @@ interface Actor {
   spBlockedUntil: number;
   pendingCast: number;
   nextAttack: number;
+  earliestAttackFrame: number;
+  attackFrames?: AttackFrameSchedule;
   since: number;
   end: number;
   ammo: number;
@@ -201,6 +206,11 @@ export function simulateTeamBattle(input: CalculateInput, skillSubject?: TeamMem
   }));
   return { target0: first.target0, covenantStacks: last.covenantStacks,
     ursusTemporaryStacks: last.ursusTemporaryStacks,
+    combatRanges: rounds.flatMap((round) => round.combatRanges.map(({ end, clearedAt }) => ({
+      start: round.start,
+      end: round.start + end,
+      clearedAt: clearedAt === undefined ? undefined : round.start + clearedAt,
+    }))),
     combatDuration: rounds.reduce((seconds, round) => seconds + round.combatDuration, 0), members };
 }
 
@@ -340,7 +350,7 @@ function simulateRound(input: CalculateInput, skillSubject?: TeamMember, skillTr
       hp: stats.hp + (module?.max_hp ?? 0) + (potential?.hp ?? 0),
       def: stats.def + (module?.def ?? 0) + (potential?.def ?? 0),
       res: stats.res + (module?.magic_resistance ?? 0) + (potential?.res ?? 0) };
-    const equipment = resolveEquipment(member, activeMembers);
+    const equipment = resolveEquipment(member, activeMembers, scenario.battle?.terminalHammer);
     equipment.warnings.forEach((warning) => ownWarnings.add(warning));
     const baseCost = skillCost(loadout.skill, member);
     // 可靠怀表：技能开启所需技力 -20%。与绝技的 -30% 同类，按乘法后再向上取整。
@@ -368,7 +378,8 @@ function simulateRound(input: CalculateInput, skillSubject?: TeamMember, skillTr
       // 初始技力 Buff 只在这里加一次；不管是基础还是自定义，都不能超过技力槽。
       sp: Math.min(maxSp, Math.max(0, initial)),
       spBlockedUntil: -Infinity, pendingCast: Infinity,
-      nextAttack: 0, since: Infinity, end: Infinity, ammo: 0, alive: true, deadAt: Infinity, blocks: [], vortex: undefined,
+      nextAttack: 0, earliestAttackFrame: 0,
+      since: Infinity, end: Infinity, ammo: 0, alive: true, deadAt: Infinity, blocks: [], vortex: undefined,
       talentUsed: false,
       nextSnowTick: Infinity, snow: new Set(), dust: 3, dustReturns: [],
       healing: 0, selfLifeLoss: 0, nextLifeLoss: Infinity, ownWarnings,
@@ -437,7 +448,7 @@ function simulateRound(input: CalculateInput, skillSubject?: TeamMember, skillTr
     ];
     const hpRatio = targetMaxHp > 0 ? enemy.hp / targetMaxHp : 0;
     for (const source of targetModifierActors) {
-      if (source.alive) states.push(...source.kit.targetModifiers!({ active: active(source), hpRatio }));
+      if (source.alive) states.push(...source.kit.targetModifiers!({ active: active(source), hpRatio, blocked: source.blocks.includes(id) }));
     }
     if (steady.fallback) states.push(steady.fallback);
     states.push(...(steady.byTarget.get(id) ?? []));
@@ -450,7 +461,8 @@ function simulateRound(input: CalculateInput, skillSubject?: TeamMember, skillTr
     }).at(now);
   };
 
-  const stats = (a: Actor, target: ReturnType<typeof targetAt>, inspire = true) => {
+  type BattleStats = ReturnType<typeof fold> & { readonly rawAttackInterval?: number };
+  const stats = (a: Actor, target: ReturnType<typeof targetAt>, inspire = true): BattleStats => {
     const m = a.member;
     const extra: Modifier[] = [
       ...a.buffs,
@@ -483,8 +495,9 @@ function simulateRound(input: CalculateInput, skillSubject?: TeamMember, skillTr
     }
     // 魔王不接受其他鼓舞，他发出的鼓舞只在对应技能窗口内存在。
     const ownBuffs = receiveInspiration ? extra : extra.filter((buff) => !buff.group?.startsWith('inspire:'));
-    if (active(a)) ownBuffs.push(...a.kit.activeModifiers?.(a.casts.length) ?? []);
-    if (active(a) && a.equipment.skillAspd !== 0) {
+    const inSkill = active(a);
+    if (inSkill) ownBuffs.push(...a.kit.activeModifiers?.(a.casts.length) ?? []);
+    if (inSkill && a.equipment.skillAspd !== 0) {
       ownBuffs.push(modifier('aspd', a.equipment.skillAspd, 'equip:passive'));
     }
     const bonds = owned(a);
@@ -494,13 +507,33 @@ function simulateRound(input: CalculateInput, skillSubject?: TeamMember, skillTr
     // emptyShip 精锐 ×1.4、soloShip 生命 +60%、victoriaShip 装备门控
     // 都已下沉到 collectModifiers，两条路径共用。
     const solo = bonds.find((c) => c.id === 'soloShip');
-    return fold(a.frame, collectModifiers({
+    const resolved = fold(a.frame, collectModifiers({
       build: m.build, operatorId: m.build.operatorId, scenario, at: now, goldenCount,
       deployedCount: actors.length,
       covenants: bonds, extraModifiers: ownBuffs, target,
-      equipmentState: { attacks: a.attacks, skillCasts: a.casts.length, inSkill: active(a), heals: a.heals },
+      equipmentState: { attacks: a.attacks, skillCasts: a.casts.length, inSkill, heals: a.heals },
       fieldEquipment,
     }), scenario.formula);
+    const attackInterval = inSkill ? a.kit.fixedInterval ?? resolved.interval : resolved.interval;
+    const interval = clampAttackInterval(attackInterval, clock.tickRateAt(now));
+    return interval === resolved.interval && interval === attackInterval
+      ? resolved : { ...resolved, interval, rawAttackInterval: attackInterval };
+  };
+
+  const attackCadence = (a: Actor, s: BattleStats, at: number, inSkill: boolean, useProfile = true) => {
+    const tickRate = clock.tickRateAt(at);
+    const nativeInterval = s.rawAttackInterval ?? s.interval;
+    const timing = a.kit.frameAttack;
+    const row = timing?.profile.tickRate === tickRate && (useProfile || !timing.emit)
+      ? attackFrameRow(timing.profile, timing.form(inSkill), s.aspd, nativeInterval)
+      : undefined;
+    if (row) return { frames: row[0], tickRate, source: 'profile', emissions: row[4] } as const;
+    const tableFrames = !inSkill || a.kit.fixedInterval === undefined
+      ? lookupAttackCadence(a.member.build.operatorId, inSkill ? a.loadout.index : 0, tickRate, s.aspd, nativeInterval)
+      : undefined;
+    if (tableFrames !== undefined) return { frames: tableFrames, tickRate, source: 'table', emissions: undefined } as const;
+    const frames = Math.ceil(clock.snapInterval(s.interval, at) * tickRate - 1e-9);
+    return { frames, tickRate, source: 'formula', emissions: undefined } as const;
   };
 
   const baseDef = scenario.target.def;
@@ -660,62 +693,56 @@ function simulateRound(input: CalculateInput, skillSubject?: TeamMember, skillTr
     const weight = expectation?.weight ?? 1;
     if (!enemy || enemy.hp <= 0 || weight <= 0) return 0;
     const target = targetAt(id);
-    const attributes = applyModifiers ? stats(a, target) : unattributedDamageStats;
+    const extraHits = hit.isAdditional ? undefined : a.customExtras.hits;
+    const directScales = hit.isAdditional ? undefined : a.customExtras.direct;
+    const liveAttributes = applyModifiers || directScales || extraHits?.length ? stats(a, target) : unattributedDamageStats;
+    const attributes = applyModifiers ? liveAttributes : unattributedDamageStats;
     const source = hit.skipSourceEvents
       ? { ...unattributedDamageStats, pen: attributes.pen, ignoreDefPct: attributes.ignoreDefPct } : attributes;
     const sourceEvents = applyModifiers && !hit.skipSourceEvents;
+    const direct = directScales && { scales: directScales, atk: sourceEvents ? undefined : liveAttributes.atk };
     const damageHit = sourceEvents && !hit.skipModifierEvents ? a.kit.modifyDamageHit?.(id, hit) ?? hit : hit;
     if (!flooredHit && applyModifiers && (scenario.battle?.coverage?.paralysis ?? 1) < 1 &&
         !targetImmune(scenario.target, 'paralyzed') &&
-        isFloored(damageHit, source, target, scenario.formula)) flooredHit = true;
+        isFloored(damageHit, source, target, scenario.formula, direct)) flooredHit = true;
     const equipmentProcs = sourceEvents ? a.equipment.beforeDamage(hit) : [];
     const procs = expectation?.critical ? [...equipmentProcs, expectation.critical] : equipmentProcs;
-    let damage = settleDamage(damageHit, source, target, scenario.formula, procs, weight);
-    // 自定义「直接额外伤害」：在减伤之后、脆弱之前（damageForType 的幅度）过乘。
-    // 只作用于宿主命中的最终匹配类型；独立乘区，无新命中，不二次扣血。
-    const customExtras = sourceEvents ? a.customExtras : undefined;
-    if (customExtras?.direct.length) {
-      const byType = { ...damage.byType };
-      let total = damage.amount;
-      for (const type of DAMAGE_TYPES) {
-        const part = byType[type];
-        if (!part) continue;
-        const factor = combinedDirectExtraFactor(customExtras.direct, type);
-        if (factor === 1) continue;
-        const boosted = part * factor;
-        byType[type] = boosted;
-        total += boosted - part;
-      }
-      if (total !== damage.amount) damage = { ...damage, amount: total, byType };
-    }
+    const damage = settleDamage(damageHit, source, target, scenario.formula, procs, weight, direct);
     const { amount } = damage;
-    if (amount <= 0) return 0;
     const landedWeight = weight * (damage.hitChance ?? 1);
     const reportedDamage = returnHpLoss ? Math.min(amount, enemy.hp) : amount;
-    if (attackListeners.length && !hit.skipModifierEvents && !hit.isAdditional &&
-        (hit.normalAttack ?? (hit.tags.includes('attack') || hit.tags.includes('skill')))) {
-      for (const listener of attackListeners) {
-        if (listener.alive && active(listener) && enemy.hp > 0) {
-          listener.kit.onTeamAttack!(actions(listener), id, a.member.build.operatorId, landedWeight, a.member.slotId);
+    if (amount > 0) {
+      if (attackListeners.length && !hit.skipModifierEvents && !hit.isAdditional &&
+          (hit.normalAttack ?? (hit.tags.includes('attack') || hit.tags.includes('skill')))) {
+        for (const listener of attackListeners) {
+          if (listener.alive && active(listener) && enemy.hp > 0) {
+            listener.kit.onTeamAttack!(actions(listener), id, a.member.build.operatorId, landedWeight, a.member.slotId);
+          }
         }
       }
+      subtractHp(id, amount, a, hit);
+      recordDamage(a, hit, damage, weight, castIndex, primaryAttack);
     }
-    subtractHp(id, amount, a, hit);
-    recordDamage(a, hit, damage, weight, castIndex, primaryAttack);
-    // 自定义「额外一击」：在宿主伤害记录之后发射独立附加命中。
-    // 只有根/普通命中触发；生成的命中带 customExtra 标记，永不再触发，杜绝相互递归。
-    // 两条 buff 可同时从同一条根命中各触发一次，但不会交叉触发。
-    if (sourceEvents && customExtras?.hits.length && enemy.hp > 0 && customExtraCanTrigger(hit)) {
-      for (const extra of customExtras.hits) {
-        takeDamage(a, id, { t: now, type: extra.type, atkScale: extra.value / 100,
-          isAdditional: true, tags: ['proc'], modelId: extra.modelId, customExtra: true }, true, { weight }, castIndex);
+    // 原命中已选中有效目标，本次附伤全部结算。每段沿用原命中时的攻击方属性，
+    // 读取结算该段时的目标状态，并作为独立伤害直接记账。
+    if (extraHits?.length) {
+      for (const extra of extraHits) {
+        const extraHit: Hit = { t: now, type: extra.type, atkScale: extra.value / 100,
+          isAdditional: true, tags: ['proc'], modelId: extra.modelId };
+        const extraDamage = settleDamage(extraHit, liveAttributes, targetAt(id), scenario.formula, [], weight);
+        if (extraDamage.amount <= 0) continue;
+        subtractHp(id, extraDamage.amount, a, extraHit);
+        recordDamage(a, extraHit, extraDamage, weight, castIndex);
       }
     }
+    if (amount <= 0) return 0;
     if (hit.skipModifierEvents) return reportedDamage;
     if (arcaneCap > 0 && hit.type !== 'element') {
       enemy.arcaneShred = Math.min(enemy.arcaneShred + landedWeight, arcaneCap);
     }
     if (sourceEvents && enemy.hp > 0) {
+      a.kit.onDamageDealt?.(actions(a), id, hit, damage.byType.arts, landedWeight,
+        castIndex ?? (castIndex === null || (castingActor !== a && !active(a)) ? null : a.casts.length - 1));
       applyBurning(a, id, a.equipment.burningBuildup(hit, damage.byType.arts), undefined, castIndex);
       // 装备追加命中（骨刺刀/天马之耀）：各自带 modelId，便于 byModel 拆分。
       // 干员声明 `weaknessAll`（形意洞照）时，这些引擎自产的段同样是弱点伤害。
@@ -822,6 +849,10 @@ function simulateRound(input: CalculateInput, skillSubject?: TeamMember, skillTr
   };
   const actionMethods = (a: Actor): Omit<BattleActions, keyof ActionFrame> => ({
     allTargets: targets,
+    blockedTargets: () => a.blocks,
+    teamBlocksTarget: (id) => actors.some((unit) => unit.alive && unit.blocks.includes(id)),
+    targetStopped: (id) => !ready(now, enemies[id]?.flags.get('stopped')?.end ?? -Infinity),
+    ownCovenantIds: () => membership(a.member),
     targetImmune: (effect) => targetImmune(scenario.target, effect),
     targetMaxHp,
     attack: (id, s) => hit(a, id, s), debuff, element: (id, kind, amount) => burst(a, id, kind, amount),
@@ -934,7 +965,10 @@ function simulateRound(input: CalculateInput, skillSubject?: TeamMember, skillTr
     },
     loseLife: (ratio) => { a.selfLifeLoss += ratio; },
     get interval() { return stats(a, targetAt(0)).interval; },
-    get attackPeriod() { return clock.snapInterval(stats(a, targetAt(0)).interval, now); },
+    get attackPeriod() {
+      const timing = attackCadence(a, stats(a, targetAt(0)), now, active(a));
+      return timing.frames / timing.tickRate;
+    },
     targetOffset: (id) => relativePosition(a.member, scenario.battle?.targetPositions?.[id]),
     healEvents: healEventSlots.has(a.member.slotId),
     cast: () => castInstant(a),
@@ -1135,11 +1169,13 @@ function simulateRound(input: CalculateInput, skillSubject?: TeamMember, skillTr
     }
   }
 
-  const snapshotStats = (s: ReturnType<typeof stats>, t: number): PanelSnapshot => {
-    const tickRate = clock.tickRateAt(t);
+  const snapshotStats = (a: Actor, s: ReturnType<typeof stats>, t: number): PanelSnapshot => {
+    const inSkill = active(a);
+    const timing = a.kit.attacksInMode?.(inSkill) === false ? undefined : attackCadence(a, s, t, inSkill);
     return {
       at: t, atk: s.atk, def: s.def, maxHp: s.maxHp, interval: s.interval,
-      intervalFrames: Math.ceil(clock.snapInterval(s.interval, t) * tickRate - 1e-9), tickRate,
+      intervalFrames: timing?.frames ?? null, intervalSource: timing?.source ?? null,
+      tickRate: timing?.tickRate ?? clock.tickRateAt(t),
       aspd: s.aspd, atkPctTotal: s.atkPctTotal, damageMult: s.damageMult,
       penPhys: s.pen.phys, penArts: s.pen.arts, ignoreDefPct: s.ignoreDefPct,
       critRate: s.critRate, critDmg: s.critDmg,
@@ -1158,17 +1194,18 @@ function simulateRound(input: CalculateInput, skillSubject?: TeamMember, skillTr
     }
     now = t;
     const s = stats(main, targetAt(0));
+    const panel = snapshotStats(main, s, t);
     now = savedNow;
     main.since = savedSince;
     main.end = savedEnd;
-    return snapshotStats(s, t);
+    return panel;
   };
   const recordSkillBuffs = (actor: Actor, trace: ActorTrace, target: ReturnType<typeof targetAt>, end: number) => {
     const index = actor.casts.length - 1;
     const resolved = stats(actor, target);
     let skill = trace.skillTraces.get(index);
     if (!skill) {
-      skill = { panel: snapshotStats(resolved, now), buffs: new Map() };
+      skill = { panel: snapshotStats(actor, resolved, now), buffs: new Map() };
       trace.skillTraces.set(index, skill);
       trace.lastFrameBuffs.length = 0;
     }
@@ -1247,9 +1284,12 @@ function simulateRound(input: CalculateInput, skillSubject?: TeamMember, skillTr
   const endAfterAttack = new Set<Actor>();
   const frameCasts: { actor: Actor; completing: boolean }[] = [];
   let lastFrameTime = 0;
+  let battleFrame = 0;
+  // A skill reset or a phase change can bring the scheduled timestamp forward.
+  const attackReady = (actor: Actor) => battleFrame >= actor.earliestAttackFrame && ready(now, actor.nextAttack);
   for (const phase of phaseSpans(scenario)) {
     frameStep = 1 / phase.tickRate;
-    for (let frame = 0; phase.start + frame * frameStep < phase.end - EPS; frame++) {
+    for (let frame = 0; phase.start + frame * frameStep < phase.end - EPS; frame++, battleFrame++) {
       now = phase.start + frame * frameStep;
       const elapsed = now - lastFrameTime;
       lastFrameTime = now;
@@ -1284,7 +1324,7 @@ function simulateRound(input: CalculateInput, skillSubject?: TeamMember, skillTr
         if (!a.alive) continue;
         const skillEnded = a.since !== Infinity && ready(now, a.end);
         const lastSkillAttack = skillEnded && a.kit.attackOnSkillEndFrame &&
-          Math.abs(now - a.end) <= EPS && ready(now, a.nextAttack);
+          Math.abs(now - a.end) <= EPS && attackReady(a);
         if (lastSkillAttack) endAfterAttack.add(a);
         else if (skillEnded) finish(a);
         for (let i = a.swiftSkillEnds.length - 1; i >= 0; i--) {
@@ -1356,21 +1396,61 @@ function simulateRound(input: CalculateInput, skillSubject?: TeamMember, skillTr
         }
         a.kit.update?.(actions(a, current), on, frameStep);
         on = active(a);
-        if (a.pendingCast === Infinity && (allowedTargets.length || a.kit.canAttackWithoutEnemies?.()) &&
-            a.kit.canAttack(on) && ready(now, a.nextAttack) &&
+        const frameAttack = a.kit.frameAttack;
+        const emitFrame = frameAttack?.emit;
+        const matchingClock = emitFrame && frameAttack?.profile.tickRate === phase.tickRate;
+        const frameStats = matchingClock ? stats(a, targetAt(allowedTargets[0] ?? 0)) : undefined;
+        const form = frameAttack?.form(on);
+        const row = frameAttack && frameStats && form !== undefined
+          ? attackFrameRow(frameAttack.profile, form, frameStats.aspd, frameStats.rawAttackInterval ?? frameStats.interval)
+          : undefined;
+        if (!matchingClock) a.attackFrames = undefined;
+        if (frameAttack && row && !a.attackFrames && attackReady(a)) {
+          a.attackFrames = new AttackFrameSchedule(frameAttack.profile);
+        }
+        const schedule = a.attackFrames;
+        let emitted = false;
+        const emit: EmitAttackFrame | undefined = emitFrame && schedule ? (attackForm, segment, start) => {
+          emitted = true;
+          attackingActor = a;
+          emitFrame(actions(a, targetsInRange(a)), attackForm, segment, start);
+          attackingActor = undefined;
+        } : undefined;
+        if (schedule && emit && form !== undefined) {
+          if (row) schedule.sync(battleFrame, form, row);
+          schedule.advance(battleFrame, form, emit);
+          a.nextAttack = now + Math.max(0, schedule.nextStart - battleFrame) * frameStep;
+        }
+        const canAttack = schedule ? battleFrame >= schedule.nextStart : attackReady(a);
+        const remainingTargets = emitted && canAttack ? targetsInRange(a) : undefined;
+        const attackTargets = remainingTargets
+          ? a.kit.attackTargets?.(remainingTargets, a.blocks) ?? remainingTargets
+          : allowedTargets;
+        if (a.pendingCast === Infinity && (attackTargets.length || a.kit.canAttackWithoutEnemies?.()) &&
+            a.kit.canAttack(on) && canAttack &&
             (!on || !a.kit.deferAmmoFinish || a.ammo > 0)) {
           const ticket = a.kit.attackSkill === true && ready(a.sp, a.cost) &&
             (skill.basic?.mode !== 'nextAttack' || skillTriggerReady(a, current));
           if (ticket) recordCast(a);
-          const attackStats = stats(a, targetAt(allowedTargets[0] ?? 0));
-          if (ticket) castingActor = a;
-          attackingActor = a;
-          a.kit.fire(actions(a, allowedTargets), on || ticket);
-          castingActor = undefined;
-          attackingActor = undefined;
+          const attackStats = frameStats ?? stats(a, targetAt(attackTargets[0] ?? 0));
+          if (schedule && emit && row && form !== undefined) {
+            schedule.start(battleFrame, form, row,
+              { targets: attackTargets, castIndex: on || ticket ? a.casts.length - 1 : null });
+            if (row[4][0] === 0) schedule.advance(battleFrame, form, emit);
+            a.nextAttack = now + row[0] * frameStep;
+          } else {
+            // Finish any queued segments before falling back to a non-profile interval.
+            a.attackFrames = undefined;
+            const timing = attackCadence(a, attackStats, now, on || ticket, false);
+            if (ticket) castingActor = a;
+            attackingActor = a;
+            a.kit.fire(actions(a, attackTargets), on || ticket, timing.emissions);
+            castingActor = undefined;
+            attackingActor = undefined;
+            a.nextAttack = clock.snapTime(now + timing.frames / timing.tickRate);
+          }
           a.attacks += 1;
-          const interval = on ? a.kit.fixedInterval ?? attackStats.interval : attackStats.interval;
-          a.nextAttack = clock.snapTime(now + clock.snapInterval(interval, now));
+          a.earliestAttackFrame = battleFrame + MIN_ATTACK_FRAMES;
           // 强力击/下次攻击类技能触发后会进入技能状态机，持有「阻回」（SP_RECOVER_STOPPED）：
           // 客户端对这类无标注持续时间的技能使用动态持续时间 ≈ 实际攻击间隔。
           // 这里把窗口放在强化攻击之后，长度 = 到下一次攻击的实际间隔，周期与客户端等价。
@@ -1434,7 +1514,7 @@ function simulateRound(input: CalculateInput, skillSubject?: TeamMember, skillTr
         if (trace.panelSkill === undefined && trace.panelMid !== undefined && now + EPS >= trace.panelMid) {
           trace.panelSkill = panelSnapshot(actor, trace.panelMid);
         }
-        if (now < skillTraceUntil && actor.alive && active(actor) && !actor.kit.attackSkill) {
+        if (now < skillTraceUntil && targetsClearedAt === undefined && actor.alive && active(actor) && !actor.kit.attackSkill) {
           const end = Math.min(now + frameStep, phase.end, actor.end, skillTraceUntil);
           if (end > now + EPS) recordSkillBuffs(actor, trace, skillTarget ??= targetAt(0), end);
         }
@@ -1477,5 +1557,6 @@ function simulateRound(input: CalculateInput, skillSubject?: TeamMember, skillTr
     return [main.member.slotId, { events: trace.events, skillTraces: trace.skillTraces, warnings: memberWarnings, main, panel, support }] as const;
   }));
   const combatDuration = targetsClearedAt === 0 ? Math.min(duration, 1 / clock.tickRateAt(0)) : targetsClearedAt ?? duration;
-  return { target0, covenantStacks, ursusTemporaryStacks, combatDuration, members: results };
+  return { target0, covenantStacks, ursusTemporaryStacks, combatDuration, members: results,
+    combatRanges: [{ start: 0, end: duration, clearedAt: targetsClearedAt }] };
 }

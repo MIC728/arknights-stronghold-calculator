@@ -48,7 +48,8 @@ result = clamp(value, 属性下限, 属性上限)
 | 逻各斯天赋「语汇演化」 | `logos_t_1` → `EmitProjectileUseAbilitySelector` → `AdvancedApplyDamage` | 额外法术段的 `_attackType` 为 `NORMAL`，命中时可以在天赋实际打中的目标上触发奥术。 |
 | 逻各斯 Δ 模组「语汇演化」 | `logos_e_002_t_1` → `AdvancedApplyDamage` | 凋亡爆发期间的元素伤害段也标为 `NORMAL`，直接扣除生命值，可以额外触发一次奥术。当前计算器给该段设了 `additional: true`，因此漏算这次触发。 |
 | 逻各斯天赋「剜魂具辞」 | `logos_t_2[core]` → `ON_BEING_CALCULATE_DAMAGE` → `AtkAdditionUpBeforeCalcDamage` | 法术伤害加值并入当前法术段，在法抗结算前生效，无独立的奥术触发。 |
-| 奥术附伤 | `act3autochess_bond_eff_arcane` → `ON_AFTER_OUTPUT_DAMAGE`（21）→ `AdvancedApplyDamage` | 跳过取消的伤害与 `ADDITION`。伤害类型筛选关闭。生成的奥术附伤标为 `ADDITION`，无法连续触发。 |
+| 奥术附伤 | `V3_1_1.effectBuffInfoDataDict.bondeffect_arcane` → `act3autochess_bond_eff_arcane` → `ON_AFTER_OUTPUT_DAMAGE`（21）→ `AdvancedApplyDamage` | 单段倍率 `0.2 + 0.004 × 层数`，无取整。节点在来源存活且未使用缓存攻击力时进入 `CalculateDamageBySource`，取实时攻击力。跳过取消的伤害与 `ADDITION`。生成的附伤也是 `ADDITION`，无法连续触发。 |
+| 三人奥术减法抗 | `act3autochess_bond_eff_arcane_power[enemy]` → `CalculateBlackboardValueViaParams` → `AttributeModifierWithBB` | 上限为 `min(100, 30 + 0.05 × 层数)` 点。客户端保留小数，668 层可减至上限 63.4 点。 |
 | 圣聆初雪 Y 模组 | `battle_equip_table.uniequip_002_sbell2` → `sbell2_e_002_trait[interval]` | `ON_OUTPUT_DAMAGE`（11）的 `DamageScale` 按范围内敌人数乘算最终伤害，每名 3%，上限 5 名。模型固定按单 Boss 乘 1.03。 |
 | 圣聆初雪积雪 | `sbell2_t1[s2_dot]`／`sbell2_t1[enemy_enter]` → `AdvancedApplyDamage` | 两条路径均走 `CalculateDamageBySource`，取 `Entity::get_atk`。S2 周期段为 `BUFF`，入雪段为 `NORMAL`。模型保留 S2 周期段。 |
 | 初雪「虚弱化」 | `charpack/char_174_slbell.ab` 的 `slbell_t_1` → `weak[aura]` → `weak[inf]` | `FilterByTargetHpRatio` 用严格小于。精二 0 潜的 `hp_ratio` 为 0.4，`damage_scale` 为 1.30。模型在命中前检查。坚守的 `weak[limit]` 也使用 `overrideKey: weak[bonus]`，按 `damage_scale` 取较高值。 |
@@ -216,7 +217,9 @@ python -X utf8 scripts/trace_operator.py char_1037_amiya3 --client-root $gameRoo
 node scripts/build-boss-data.mjs <activity_table.json> <enemy_database.json> <act3autochess 关卡目录>
 ```
 
-伤害沿用领袖轮 20 fps 的命中时点。每段先读当前血线和防御状态，命中期望伤害扣血后才触发后续血线机制。闪避用期望值折算该段的伤害和命中次数。稳态 DPS 使用满血参考场景，实战曲线和技能明细使用该档实际生命。
+伤害沿用领袖轮 20 fps 的命中时点。每段先读当前血线和防御状态，命中期望伤害扣血后才触发后续血线机制。闪避用期望值折算该段的伤害和命中次数。实战曲线、完整技能和峰值预演都按该档配置生命推进血线，后两者在击破后继续结算已触发的防御。实战稳态 DPS 按击破时刻或完整相位时长计算。
+
+血线回归覆盖单人和多人版的胄（20% 以下物法减伤）、管（50% 以下物法闪避）、阿利斯泰尔（50% 以下加防御和法抗）、萨米的意志（50% 以下物法减伤）、普通械（50% 以下且符合侧翼条件）以及茧（75%、50%、25% 的限时物法闪避）。隐秘核心械从登场起即可触发侧翼减伤。[12 月 2 日领袖资料](https://prts.wiki/w/%E5%8D%AB%E6%88%8D%E5%8D%8F%E8%AE%AE%C2%B7%E8%A7%84%E7%A8%8B/PRTS%E7%9B%9F%E7%BA%A6%E8%AE%B0%E5%BD%95/%E6%95%8C%E6%96%B9%E8%B5%84%E6%96%99)
 
 鳍盾读取敌人技能表 `ShieldGen.blackboard.damage_resistance`。普通版为 0.4，隐秘核心为 0.7，两种关卡均无覆盖。客户端 Buff 模板 `aceel[shield]` 对物理和法术伤害使用 `DamageScale`，并设定 `_isOneMinus: true`。 [PRTS 假想敌：鳍](https://prts.wiki/w/%E5%81%87%E6%83%B3%E6%95%8C%EF%BC%9A%E9%B3%8D)
 
@@ -236,6 +239,16 @@ node scripts/build-boss-data.mjs <activity_table.json> <enemy_database.json> <ac
 | 至简 Y 模组 | Stg.1/2/3 `overrideTraitDataBundle`：`max_atk_scale 1.2` / `max_stack_cnt 7`；Stg.2/3 `addOrOverrideTalentDataBundle`：0.30×1.55 / 0.30×1.60 | 叠层上限与天赋随模组档改写；固定 `atk 20/25/30` 由 `frame` 加一次。 |
 | 青枳 S2 | `skill_table.skchr_buildr_2`：`atk` 0.1/0.2、`def` 0.4/0.5、`cost`、`buildr_s_2[b].interval` 4.5/4 | 生成器 `basic-skill.mjs` 未识别「技能持续时间内攻击力+」措辞 → 模型按 Rank 硬编码 `atkPct`；防御/费用不计。 |
 | 青枳 X 模组 | `battle_equip_table.uniequip_002_buildr` `overrideTraitDataBundle`：`atk 0.08` / `def 0.08` | 「阻挡敌人时攻击力+8%」按 `TraitContext.blocking` 走 `atkPct`；默认木桩不触发。 |
+
+## 锏、仇白与薇薇安娜
+
+12 月 2 日正式服资源及当前 `GameAssembly.dll`。配装倍率同时用 `skill_table`、`character_table` 和 `battle_equip_table` 对账。
+
+| 干员 | 客户端证据 |
+|---|---|
+| 锏 | A 级。事件 14 的 `blkkgt_t_2[check]` 优先级 −1000，先读取目标原有的战栗以判百分比穿防。`blkkgt_t_1[check_disarmed]` 优先级 0，再判当次攻击倍率和施加战栗。X 模组事件 11 用 `DamageScale` 独立乘技能伤害。S3 的三个动画共 150 帧，动作节点按 `d_hit_interval=0.3` 等待后续斩击。 |
+| 仇白 | A 级。`qiubai_s_3[atk_speed]` 在事件 23 每次出手后加攻速。`qiubai_s_2[end_damage]` 的 `AdvancedApplyDamage` 在来源仍存活时由 `0x1152634` 进入 `CalculateDamageBySource`，尾斩沿用实时攻击力。入隙和 X 模分别由 `DamageViaAttr` 产生来源法术附伤，绕过来源伤害计算事件，防止相互触发。 |
+| 薇薇安娜 | A 级。`vvana_s_1[mode]` 在满蓄力的事件 33 清技力。Δ 模 `vvana_e_002_trait` 在事件 11 查目标是否处在灼燃爆发，并通过 `CalculateDamageBySource` 产生实时攻击倍率的元素附伤。`vvana_t_1[self]/[super]` 在事件 21 按结算法伤比例累积损伤。模型由统一时钟量化，伤害倍率不取整。 |
 
 ## 如何从配置追到客户端代码
 

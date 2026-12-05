@@ -6,6 +6,7 @@ import {
 import { kitMechanicsFor, hasKitMechanics } from '../src/attack/builtin/operators/registry.ts';
 import type { CalculateInput, OperatorBuild, ScenarioProfile, TeamMember } from '../src/index.ts';
 import { simulateBattle } from '../src/engine/battle.ts';
+import { lookupAttackCadence } from '../src/data/attack-cadence.ts';
 
 const id = 'char_618_acrbot';
 const scenario: ScenarioProfile = {
@@ -129,7 +130,7 @@ test('S1 大丑的愤怒：攻击间隔 -0.6s、攻击力 +160% 在技能内生�
 });
 
 test('铁皮 S1 按技能间隔重排首击，关技同帧的攻击仍计入技能', () => {
-  for (const [aspd, castAt, frames, expectedHits] of [[460, 2.5, 4, 100], [300, 3.9, 7, 57]] as const) {
+  for (const [aspd, castAt, frames, expectedHits] of [[482, 2.5, 4, 100], [460, 2.5, 6, 66], [300, 3.9, 7, 57]] as const) {
     const member = subject(createKitBuild(id, 'golden', 1));
     const input: CalculateInput = {
       team: { members: [member] },
@@ -142,6 +143,7 @@ test('铁皮 S1 按技能间隔重排首击，关技同帧的攻击仍计入技�
     const last = skillHits.at(-1)!;
     close(window.start, castAt);
     close(window.end - window.start, 20);
+    assert.equal(trace.panel.inSkill!.intervalSource, 'table');
     assert.equal(trace.panel.inSkill!.intervalFrames, frames);
     assert.equal(skillHits.length, expectedHits);
     close(skillHits[0]!.t - window.start, frames / 20);
@@ -151,5 +153,11 @@ test('铁皮 S1 按技能间隔重排首击，关技同帧的攻击仍计入技�
     assert.equal(next.castIndex, undefined);
     assert.ok(next.amount < last.amount);
     assert.equal(calculate(input).skillDamage?.byModel[0]?.hits, expectedHits);
+  }
+});
+
+test('铁皮 S1 保留收招取整和冷却门槛造成的跳档', () => {
+  for (const [aspd, frames] of [[444, 5], [445, 6], [461, 6], [462, 4], [571, 4], [572, 5], [600, 5]] as const) {
+    assert.equal(lookupAttackCadence(id, 1, 20, aspd, 100 / aspd), frames, `${aspd} ASPD`);
   }
 });

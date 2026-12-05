@@ -1,9 +1,12 @@
+import attackFrameData from '../../../data/json/chen3-attack-frames.json' with { type: 'json' };
 import type { DamageType } from '../../../domain/damage.ts';
 import type { Modifier } from '../../../domain/modifier.ts';
-import type { BattleActions, OperatorConfig, OperatorMechanics, ParamSpec } from './types.ts';
+import type { AttackFrameProfile } from '../../../timing/attack-frame-schedule.ts';
+import type { BattleActions, OperatorConfig, OperatorMechanics, ParamSpec, Strike } from './types.ts';
 import { mod, traitMod } from './helpers.ts';
 
 const EPS = 1e-8;
+const ATTACK_FRAME_PROFILE = attackFrameData as unknown as AttackFrameProfile;
 
 const projectileParam = {
   key: 'chen3_projectile_damage',
@@ -54,9 +57,8 @@ export function chen3({ index, stage, moduleType, effects: e, talents, golden }:
 
   /** 弱点伤害：形意洞照让火陈的全部伤害都走弱点选型。 */
   const weak = (ctx: BattleActions, target: number, type: DamageType, scale: number, tag: 'attack' | 'skill' | 'dot',
-    modelId: string, flat?: number) =>
-    ctx.attack(target, { type, scale, tag, additional: false, modelId, weakness: true,
-      ...(flat !== undefined ? { flat } : {}) });
+    modelId: string, extra: Pick<Strike, 'flat' | 'castIndex'> = {}) =>
+    ctx.attack(target, { type, scale, tag, additional: false, modelId, weakness: true, ...extra });
 
   // S2MultiMeleeAttack 用 times=10 和 _triggerDelta=0.4，落地后才开始 6 秒阻回与加攻。
   const s2Interval = 0.4;
@@ -82,7 +84,23 @@ export function chen3({ index, stage, moduleType, effects: e, talents, golden }:
   const maxTargets = Math.max(1, Math.round(e['attack@max_target'] ?? 1));
 
   return {
-    ...(index === 3 ? { params: CHEN3_PARAMS } : {}),
+    ...(index === 3 ? {
+      params: CHEN3_PARAMS,
+      frameAttack: {
+        profile: ATTACK_FRAME_PROFILE,
+        form: (active) => active ? 's3' : 'normal',
+        emit(ctx, form, _segment, start) {
+          if (form === 's3') {
+            for (const target of start.targets.slice(0, maxTargets)) {
+              weak(ctx, target, 'arts', tripleScale, 'skill', 'chen3.s3.strike', { castIndex: start.castIndex });
+            }
+          } else {
+            const target = start.targets[0];
+            if (target !== undefined) weak(ctx, target, 'arts', 1, 'attack', 'chen3.attack', { castIndex: null });
+          }
+        },
+      },
+    } : {}),
     // skill_table.duration 只含落地后的 6 秒，前置斩击也属于这一次技能。
     ...(index === 2 ? { skillExtend: () => s2SlashDuration } : {}),
     /** 形意洞照让她的**全部**伤害（含装备追加/溅射/奥术附伤）都走弱点选型。 */
@@ -121,7 +139,7 @@ export function chen3({ index, stage, moduleType, effects: e, talents, golden }:
         // 剑气基值 = max(用户填写, 当前攻击力 × 5.3/5.5)；仍参与弱点选型和减伤。
         const floor = Math.max(0, ctx.snapshotAtk(target)) * projectileMinScale;
         const base = Math.max(projectileDamage, floor);
-        if (base > 0) weak(ctx, target, 'arts', 0, 'skill', 'chen3.s3.projectile', base);
+        if (base > 0) weak(ctx, target, 'arts', 0, 'skill', 'chen3.s3.projectile', { flat: base });
       }
     },
     update(ctx, active) {
@@ -163,8 +181,7 @@ export function chen3({ index, stage, moduleType, effects: e, talents, golden }:
         // S3「赤霄·天喟」：`_additionalTimes: 2` → 每个目标 3 段；
         // `attack@max_target` 是 **目标数** 上限（不是段数），所以按目标逐一分配。
         //
-        // 时序近似：客户端三段在动画开始后 0.533s / 0.600s / 0.667s 出伤
-        // （30fps 下第 16 / 18 / 20 帧，相邻约 2 帧）。同上，共用一次出手时间戳。
+        // 帧表之外的场景用同一时间戳近似三段出手。
         const chosen = ctx.targets.slice(0, maxTargets);
         for (const tgt of chosen.length ? chosen : [target]) {
           for (let i = 0; i < 3; i++) weak(ctx, tgt, 'arts', tripleScale, 'skill', 'chen3.s3.strike');

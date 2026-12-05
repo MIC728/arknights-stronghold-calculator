@@ -75,6 +75,57 @@ test('终极维式重锤：每有一种特殊维式重锤 +20% 攻击，并继�
   assert.equal(sumOf(mods, 'aspd'), 30);
 });
 
+test('终极维式重锤：五种特殊锤都计数，普通锤不计；不继承特殊锤自身攻击力', () => {
+  const field = [
+    equip('gear_终极维式重锤'),
+    equip('gear_维式重锤'),
+    equip('gear_加速维式重锤'),
+    equip('gear_坚固维式重锤'),
+    equip('gear_战栗维式重锤'),
+    equip('gear_灼燃维式重锤'),
+    equip('gear_电流维式重锤'),
+  ];
+  const mods = collectModifiers({
+    operatorId: 'char_180_amgoat',
+    build: buildWith('gear_终极维式重锤'),
+    scenario,
+    covenants: [],
+    at: 0,
+    fieldEquipment: field,
+  }).filter((m) => m.src === 'equip:gear_终极维式重锤');
+  assert.equal(sumOf(mods, 'atkPct'), 100, '5 种特殊锤 × 20%');
+  assert.equal(sumOf(mods, 'aspd'), 30);
+  assert.equal(sumOf(mods, 'ignoreDefPct'), 30);
+  assert.equal(mods.find((m) => m.k === 'ignoreDefPct')?.coverage, 'paralysis');
+});
+
+test('终极维式重锤手动组合：只吃勾选的特殊锤，仍然按种类加攻', () => {
+  const field = [equip('gear_终极维式重锤')];
+  const terminalHammer = {
+    mode: 'manual' as const,
+    hammers: ['gear_坚固维式重锤', 'gear_战栗维式重锤', 'gear_灼燃维式重锤'],
+  };
+  const mods = collectModifiers({
+    operatorId: 'char_180_amgoat',
+    build: buildWith('gear_终极维式重锤'),
+    scenario: { ...scenario, battle: { terminalHammer } },
+    covenants: [],
+    at: 0,
+    fieldEquipment: field,
+  }).filter((m) => m.src === 'equip:gear_终极维式重锤');
+  assert.equal(sumOf(mods, 'atkPct'), 60);
+});
+
+test('终极维式重锤手动组合会继承灼燃的持续伤害效果', () => {
+  const team = solo('gear_终极维式重锤');
+  const hooks = resolveEquipment(team, [team], {
+    mode: 'manual',
+    hammers: ['gear_灼燃维式重锤'],
+  });
+  const hit: Hit = { t: 0, type: 'arts', atkScale: 1, tags: ['skill'], modelId: 'test', isAdditional: false };
+  assert.ok(Math.abs(hooks.burningBuildup(hit, 100) - 10) < 1e-12);
+});
+
 test('终极维式重锤只把「普通维式重锤」算作无特殊效果', () => {
   const mods = collectModifiers({
     operatorId: 'char_180_amgoat',

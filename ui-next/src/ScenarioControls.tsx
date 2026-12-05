@@ -1,7 +1,8 @@
 ﻿import { useRef, useState } from 'react';
 import type { ReactNode } from 'react';
-import { bossImmunityLabels, bosses, modesForBoss, MAX_DURATION, MIN_DURATION, phaseLabel, selectedBoss } from './api/engine.ts';
+import { bossImmunityLabels, bosses, modesForBoss, MAX_DURATION, MIN_DURATION, phaseLabel, selectedBoss, store } from './api/engine.ts';
 import type { PhaseKind, ScenarioSettings, TargetDefense } from './api/engine.ts';
+import { SPECIAL_HEAVY_HAMMERS } from '../../src/domain/equipment.ts';
 import type { BossParty, BossSelection } from '../../src/data/bosses.ts';
 import { applyBossPreference, loadBossPreference } from './lineup.ts';
 import { Tip } from './components/Tooltip.tsx';
@@ -57,7 +58,10 @@ export type ScenarioFieldKey =
   | 'ursusKills' | 'ursusStacksPerKill' | 'steadfastUptime' | 'kazimierzExtraDeployments';
 
 /** 当前编队里哪些假设参数会参与结算，由 Dashboard 按编队即时计算后传入。 */
-export type ScenarioRelevance = Record<ScenarioFieldKey, boolean>;
+export type ScenarioRelevance = Record<ScenarioFieldKey, boolean> & {
+  /** 终极维式重锤是否在场；它不是数字字段，单独控制显隐。 */
+  terminalHammer?: boolean;
+};
 
 /** 各假设参数的默认值：null 字段默认 null，乌萨斯击倒数默认 0。 */
 const DEFAULT_SCENARIO_VALUES: Record<ScenarioFieldKey, number | null> = {
@@ -95,6 +99,14 @@ export function ScenarioControls({ settings, update, showUrsus, showSteadfast, r
   const hiddenCount = optionalKeys.filter((key) => !visible(key)).length;
   const selection = selectedBoss(settings);
   const boss = settings.boss;
+  const terminalHammers = settings.terminalHammers ?? [...SPECIAL_HEAVY_HAMMERS];
+  const selectedHammers = new Set(terminalHammers);
+  const toggleHammer = (itemId: string) => {
+    const next = new Set(selectedHammers);
+    if (next.has(itemId)) next.delete(itemId); else next.add(itemId);
+    update({ terminalHammers: [...next] });
+  };
+  const showTerminalHammer = Boolean(showAll || relevance?.terminalHammer || settings.terminalHammerMode === 'manual');
   const party = partyOf(boss);
   const players = playersOf(boss);
   const singleLevel = boss ? singleLevelOf(boss.modeId) ?? DEFAULT_SINGLE_LEVEL : DEFAULT_SINGLE_LEVEL;
@@ -163,21 +175,24 @@ export function ScenarioControls({ settings, update, showUrsus, showSteadfast, r
           </label>
           {party === 'multi' ? <>
             <label className="scenario-field"><span>难度</span>
-              <select className="ctl" value={boss?.modeId ?? DEFAULT_MULTI_MODE} disabled={!boss}
+              <select className="ctl" value={boss ? boss.modeId : ''} disabled={!boss}
                 onChange={(event) => update({ boss: { bossId: boss!.bossId, modeId: event.target.value, players, condition: boss!.condition } })}>
+                {!boss && <option value="" disabled>选择敌人后可用</option>}
                 {MULTI_MODES.map((mode) => <option key={mode.id} value={mode.id} disabled={boss ? !modesForBoss(boss.bossId).some((m) => m.id === mode.id) : false}>
                   {mode.name}</option>)}
               </select>
             </label>
             <label className="scenario-field"><span>人数</span>
-              <select className="ctl" value={players} disabled={!boss}
+              <select className="ctl" value={boss ? players : ''} disabled={!boss}
                 onChange={(event) => choosePlayers(Number(event.target.value))}>
+                {!boss && <option value="" disabled>选择敌人后可用</option>}
                 {[1, 2, 3, 4].map((count) => <option key={count} value={count}>{count} 人</option>)}
               </select>
             </label>
           </> : <label className="scenario-field"><span>规程等级</span>
-            <select className="ctl" value={singleLevel} disabled={!boss}
+            <select className="ctl" value={boss ? singleLevel : ''} disabled={!boss}
               onChange={(event) => chooseLevel(Number(event.target.value))}>
+              {!boss && <option value="" disabled>选择敌人后可用</option>}
               {Array.from({ length: MAX_SINGLE_LEVEL - MIN_SINGLE_LEVEL + 1 }, (_, index) => index + MIN_SINGLE_LEVEL).map((level) =>
                 <option key={level} value={level} disabled={boss ? !modesForBoss(boss.bossId).some((mode) => mode.id === `mode_single_${level}`) : false}>
                   {level}</option>)}
@@ -232,6 +247,26 @@ export function ScenarioControls({ settings, update, showUrsus, showSteadfast, r
           hint="在开场部署人数之外，假设额外完成的部署次数。每次为卡西米尔干员增加 20% 攻击力，总计仍受盟约层数上限约束。"
           value={settings.kazimierzExtraDeployments ?? 0}
           change={(kazimierzExtraDeployments) => update({ kazimierzExtraDeployments: kazimierzExtraDeployments ?? 0 })} />)}
+
+      {showTerminalHammer && <div className="scenario-slot scenario-hammer-setting" data-relevant="true">
+        <div className="scenario-field">
+          <span className="scenario-label"><span className="scenario-label-text">终极维式重锤</span></span>
+          <div className="switch" role="group" aria-label="终极维式重锤组合">
+            {([['auto', '自动识别'], ['manual', '默认组合']] as const).map(([mode, label]) =>
+              <button type="button" key={mode} aria-pressed={settings.terminalHammerMode === mode}
+                onClick={() => update({ terminalHammerMode: mode })}>{label}</button>)}
+          </div>
+        </div>
+        {settings.terminalHammerMode === 'manual' ? <>
+          <div className="scenario-hammer-list">
+            {SPECIAL_HEAVY_HAMMERS.map((itemId) => <label key={itemId} className="scenario-hammer-item">
+              <input type="checkbox" checked={selectedHammers.has(itemId)} onChange={() => toggleHammer(itemId)} />
+              <span>{store.getEquipment(itemId)?.name ?? itemId}</span>
+            </label>)}
+          </div>
+          <p className="scenario-hammer-note">已选 {selectedHammers.size} 种特殊锤：攻击力 +{selectedHammers.size * 20}%。</p>
+        </> : <p className="scenario-hammer-note">按场上实际装备识别其他维式重锤；普通维式重锤不计特殊效果，每种特殊锤 +20% 攻击。</p>}
+      </div>}
 
       {field('ursusKills',
         <NumberField label="乌萨斯击倒数" fieldKey="ursusKills"

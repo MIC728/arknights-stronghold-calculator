@@ -3,36 +3,35 @@ import { mod, traitMod } from './helpers.ts';
 
 const AFTERSHOCK_SCALE = 0.5;
 
-/** 每次出手时，单个目标实际吃到的基础余震段数。 */
-export function wisdelParams(stage: number): readonly [ParamSpec] {
-  const base = stage > 0 ? 2 : 1;
+/** S2 的统计目标数；主击始终对单，只放大余震/溅射。 */
+export function wisdelParams(_stage: number): readonly [ParamSpec] {
   return [{
-    key: 'wisdel_aftershocks',
-    label: '单目标基础余震段数',
-    min: base,
-    max: base * 3,
+    key: 'wisdel_targets',
+    label: '攻击目标数',
+    min: 1,
+    max: 3,
     step: 1,
-    default: base,
-    note: '额外余震波若覆盖同一目标，可提高此值。S1 自带的 2 段另计，S2 过载每发按模组决定段数。',
+    default: 3,
+    skillIndex: 2,
+    note: '只放大 S2 的余震/溅射段数；主击始终对单，1–3 目标',
   }];
 }
 
 export function wisdel({ index, stage, moduleAttributes, effects: e, talents }: OperatorConfig): OperatorMechanics {
   const t = talents ?? {};
-  // 「好礼」的主目标和爆炸倍率由 X 模组 2/3 级覆盖。
+  // 主目标和爆炸倍率；X 模组 2/3 级覆盖。
   const mainScale = stage >= 3 ? 1.25 : stage >= 2 ? 1.2 : (t['attack@main_atk_scale'] ?? 1);
   const bombScale = stage >= 3 ? 1.75 : stage >= 2 ? 1.7 : (t['attack@bomb_atk_scale'] ?? 0);
   const bombProb = t['attack@prob'] ?? 0;
   const moduleAspd = moduleAttributes?.attack_speed ?? 0;
   const params = wisdelParams(stage);
-  const [aftershocks] = params;
-  const configured = e[aftershocks.key];
-  const aftMax = typeof aftershocks.max === 'number' ? aftershocks.max : 1;
-  const aftMin = typeof aftershocks.min === 'number' ? aftershocks.min : 0;
-  const aftDefault = typeof aftershocks.default === 'number' ? aftershocks.default : aftMin;
-  const baseAftershocks = configured !== undefined && Number.isFinite(configured)
-    ? Math.min(aftMax, Math.max(aftMin, Math.round(configured)))
-    : aftDefault;
+  const [targetsParam] = params;
+  const configuredTargets = e[targetsParam.key];
+  const targetCount = configuredTargets !== undefined && Number.isFinite(configuredTargets)
+    ? Math.min(3, Math.max(1, Math.round(configuredTargets)))
+    : 3;
+  // 余震段数由职业特性/模组固定，不再作为用户参数。
+  const baseAftershocks = stage > 0 ? 2 : 1;
 
   const skillAtkPct = (e.atk ?? 0) * 100;
   const skillInterval = e.base_attack_time ?? 0;
@@ -43,7 +42,7 @@ export function wisdel({ index, stage, moduleAttributes, effects: e, talents }: 
   const s3BombProb = e['attack@prob'] ?? bombProb;
   let s2Start = -Infinity;
 
-  // 只结算首要目标。每段余震独立判定残影爆炸，并单独经过减伤和附伤规则。
+  // 主击一次；每段余震独立判定残影爆炸，单独经过减伤和附伤规则。
   const attack = (ctx: BattleActions, target: number, opts: {
     main: number; append: number; count: number; prob: number;
     mainId: string; appendId: string; bombId: string;
@@ -76,11 +75,19 @@ export function wisdel({ index, stage, moduleAttributes, effects: e, talents }: 
         });
         return;
       }
+      if (index === 2 && active && ctx.time - s2Start < 12.5) {
+        // 主击只打主目标一次；目标数只放大余震/溅射段数。
+        attack(ctx, target, {
+          main: 1, append: AFTERSHOCK_SCALE, count: baseAftershocks * targetCount, prob: bombProb,
+          mainId: 'wisdel.attack', appendId: 'wisdel.aftershock', bombId: 'wisdel.bomb',
+        });
+        return;
+      }
       if (index === 2 && active && ctx.time - s2Start >= 12.5) {
-        // 四发独立索敌，沿用 projectile_chr_wisdel_s2 的余震组件。单目标按每发的模组段数结算。
+        // 过载四发主击各一次；每发的余震/溅射按目标数放大。
         const round = {
           main: s2OverloadScale, append: s2OverloadScale * AFTERSHOCK_SCALE,
-          count: aftDefault, prob: bombProb,
+          count: baseAftershocks * targetCount, prob: bombProb,
           mainId: 'wisdel.s2.overload', appendId: 'wisdel.s2.overload.aftershock', bombId: 'wisdel.s2.overload.bomb',
         };
         for (let i = 0; i < 4; i++) {
@@ -101,8 +108,8 @@ export function wisdel({ index, stage, moduleAttributes, effects: e, talents }: 
       });
     },
     warnings: () => [
-      '维什戴尔的 DPS 未计入魂灵之影的法术伤害及其附着的残影。',
-      `按单目标结算，基础余震按 ${baseAftershocks} 段计；S1 强化攻击再加 2 段。`,
+      '维什戴尔 DPS 未计入魂灵之影的法术伤害及其附着的残影。',
+      `S2 主击对单；按 ${targetCount} 个目标统计余震/溅射，每目标基础余震 ${baseAftershocks} 段，S1 强化攻击再加 2 段。`,
     ],
   };
 }

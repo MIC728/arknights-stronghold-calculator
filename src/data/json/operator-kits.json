@@ -13262,10 +13262,17 @@
     "<获得时>【炎】【灵巧】层数+6",
     "<获得时>【炎】【灵巧】层数+12"
    ],
-   "basicAttack": {
-    "damageType": "physical",
-    "attacksWhenInactive": true,
-    "attacksWhenActive": true
+   "talents": {
+    "normal": {
+     "atk_scale": 0.4,
+     "prob": 0.2,
+     "duration": 1.5
+    },
+    "golden": {
+     "atk_scale": 0.4,
+     "prob": 0.2,
+     "duration": 1.5
+    }
    },
    "modules": {
     "uniequip_002_qiubai": {
@@ -13321,10 +13328,9 @@
       "spCost": 5,
       "initSp": 0,
       "spType": "INCREASE_WHEN_ATTACK",
-      "effects": {},
-      "basic": {
-       "mode": "unsupported",
-       "attacksWhenInactive": true
+      "effects": {
+       "aoe_scale": 2.1,
+       "duration": 2.0
       }
      },
      {
@@ -13335,10 +13341,9 @@
       "spCost": 5,
       "initSp": 0,
       "spType": "INCREASE_WHEN_ATTACK",
-      "effects": {},
-      "basic": {
-       "mode": "unsupported",
-       "attacksWhenInactive": true
+      "effects": {
+       "aoe_scale": 2.4,
+       "duration": 2.5
       }
      }
     ],
@@ -13351,12 +13356,11 @@
       "spCost": 13,
       "initSp": 2,
       "spType": "INCREASE_WHEN_ATTACK",
-      "effects": {},
-      "basic": {
-       "mode": "window",
-       "atkPct": 75,
-       "attacksWhenInactive": true,
-       "attacksWhenActive": true
+      "effects": {
+       "sword_begin_atk_scale": 1.95,
+       "sword_end_atk_scale": 1.95,
+       "atk": 0.75,
+       "sword_end_duration": 4.88
       }
      },
      {
@@ -13367,12 +13371,11 @@
       "spCost": 12,
       "initSp": 4,
       "spType": "INCREASE_WHEN_ATTACK",
-      "effects": {},
-      "basic": {
-       "mode": "window",
-       "atkPct": 90,
-       "attacksWhenInactive": true,
-       "attacksWhenActive": true
+      "effects": {
+       "sword_begin_atk_scale": 2.4,
+       "sword_end_atk_scale": 2.4,
+       "atk": 0.9,
+       "sword_end_duration": 4.88
       }
      }
     ],
@@ -13385,12 +13388,10 @@
       "spCost": 61,
       "initSp": 34,
       "spType": "INCREASE_WITH_TIME",
-      "effects": {},
-      "basic": {
-       "mode": "window",
-       "atkPct": 30,
-       "attacksWhenInactive": true,
-       "attacksWhenActive": true
+      "effects": {
+       "atk": 0.3,
+       "attack_speed": 10.0,
+       "max_stack_cnt": 5.0
       }
      },
      {
@@ -13401,12 +13402,10 @@
       "spCost": 58,
       "initSp": 38,
       "spType": "INCREASE_WITH_TIME",
-      "effects": {},
-      "basic": {
-       "mode": "window",
-       "atkPct": 40,
-       "attacksWhenInactive": true,
-       "attacksWhenActive": true
+      "effects": {
+       "atk": 0.4,
+       "attack_speed": 13.0,
+       "max_stack_cnt": 6.0
       }
      }
     ]
@@ -15771,10 +15770,21 @@
     "<战斗中>场上其他与自身拥有相同盟约的干员在本回合战斗期的叠层上限+7",
     "<战斗中>场上其他与自身拥有相同盟约的干员在本回合战斗期的叠层上限+14"
    ],
-   "basicAttack": {
-    "damageType": "arts",
-    "attacksWhenInactive": true,
-    "attacksWhenActive": true
+   "talents": {
+    "normal": {
+     "damage_resistance_pm": 0.08,
+     "damage_scale_m": 0.08,
+     "super_scale": 2.0,
+     "ep_damage_ratio_m": 0.0,
+     "prob": 0.18
+    },
+    "golden": {
+     "damage_resistance_pm": 0.08,
+     "damage_scale_m": 0.08,
+     "super_scale": 2.0,
+     "ep_damage_ratio_m": 0.0,
+     "prob": 0.18
+    }
    },
    "modules": {
     "uniequip_002_vvana": {
@@ -15827,7 +15837,9 @@
       "spCost": 5,
       "initSp": 0,
       "spType": "INCREASE_WITH_TIME",
-      "effects": {},
+      "effects": {
+       "atk_scale": 1.55
+      },
       "basic": {
        "mode": "nextAttack",
        "atkScale": 1.55
@@ -15841,7 +15853,9 @@
       "spCost": 4,
       "initSp": 0,
       "spType": "INCREASE_WITH_TIME",
-      "effects": {},
+      "effects": {
+       "atk_scale": 1.7
+      },
       "basic": {
        "mode": "nextAttack",
        "atkScale": 1.7
@@ -15857,12 +15871,15 @@
       "spCost": 32,
       "initSp": 9,
       "spType": "INCREASE_WITH_TIME",
-      "effects": {},
-      "basic": {
-       "mode": "window",
-       "atkPct": 20,
-       "attacksWhenInactive": true,
-       "attacksWhenActive": true
+      "effects": {
+       "atk": 0.2,
+       "def": 0.8,
+       "block_cnt": 1.0,
+       "attack@atk_scale_twice": 1.3,
+       "attack@prob_once": 0.8,
+       "attack@prob_twice": 0.2,
+       "attack@steal_atk_speed": 25.0,
+       "attack@steal_atk_speed_max": 25.0
       }
      },
      {
@@ -15873,12 +15890,15 @@
       "spCost": 30,
       "initSp": 12,
       "spType": "INCREASE_WITH_TIME",
-      "effects": {},
-      "basic": {
-       "mode": "window",
-       "atkPct": 30,
-       "attacksWhenInactive": true,
-       "attacksWhenActive": true
+      "effects": {
+       "atk": 0.3,
+       "def": 1.1,
+       "block_cnt": 1.0,
+       "attack@atk_scale_twice": 1.4,
+       "attack@prob_once": 0.8,
+       "attack@prob_twice": 0.2,
+       "attack@steal_atk_speed": 30.0,
+       "attack@steal_atk_speed_max": 30.0
       }
      }
     ],
@@ -15891,13 +15911,14 @@
       "spCost": 32,
       "initSp": 9,
       "spType": "INCREASE_WITH_TIME",
-      "effects": {},
-      "basic": {
-       "mode": "window",
-       "atkPct": 55.00000000000001,
-       "intervalAdd": 0.5,
-       "attacksWhenInactive": true,
-       "attacksWhenActive": true
+      "effects": {
+       "base_attack_time": 0.5,
+       "atk": 0.55,
+       "def": 0.4,
+       "magic_resistance": 15.0,
+       "enhance_duration": 25.0,
+       "talent_scale": 1.8,
+       "duration_plus": 15.0
       }
      },
      {
@@ -15908,13 +15929,14 @@
       "spCost": 30,
       "initSp": 12,
       "spType": "INCREASE_WITH_TIME",
-      "effects": {},
-      "basic": {
-       "mode": "window",
-       "atkPct": 75,
-       "intervalAdd": 0.5,
-       "attacksWhenInactive": true,
-       "attacksWhenActive": true
+      "effects": {
+       "base_attack_time": 0.5,
+       "atk": 0.75,
+       "def": 0.6,
+       "magic_resistance": 20.0,
+       "enhance_duration": 25.0,
+       "talent_scale": 2.0,
+       "duration_plus": 15.0
       }
      }
     ]
@@ -20312,13 +20334,22 @@
     "lethaniaShip"
    ],
    "traits": [
-    "<战斗中>【卡西米尔】【谢拉格】【莱塔尼亚】每叠加6层，本干员技力自然回复速度+0.01/秒，生命上限+1%",
-    "<战斗中>【卡西米尔】【谢拉格】【莱塔尼亚】每叠加3层，本干员技力自然回复速度+0.01/秒，生命上限+1%"
+    "<获得时>自身所属盟约层数+8（无需激活盟约）\n<战斗中>部署时使自身已激活的盟约层数+8（每场战斗至多叠加24层）",
+    "<获得时>自身所属盟约层数+16（无需激活盟约）\n<战斗中>部署时使自身已激活的盟约层数+16（每场战斗至多叠加48层）"
    ],
-   "basicAttack": {
-    "damageType": "physical",
-    "attacksWhenInactive": true,
-    "attacksWhenActive": true
+   "talents": {
+    "normal": {
+     "prob": 0.1,
+     "atk_scale": 1.6,
+     "not_combat": 5.0,
+     "def_penetrate": 0.25
+    },
+    "golden": {
+     "prob": 0.1,
+     "atk_scale": 1.6,
+     "not_combat": 5.0,
+     "def_penetrate": 0.25
+    }
    },
    "modules": {
     "uniequip_002_blkkgt": {
@@ -20371,10 +20402,9 @@
       "spCost": 6,
       "initSp": 0,
       "spType": "INCREASE_WHEN_ATTACK",
-      "effects": {},
-      "basic": {
-       "mode": "unsupported",
-       "attacksWhenInactive": true
+      "effects": {
+       "atk_scale_s1": 1.75,
+       "max_target": 5.0
       }
      },
      {
@@ -20385,10 +20415,9 @@
       "spCost": 5,
       "initSp": 0,
       "spType": "INCREASE_WHEN_ATTACK",
-      "effects": {},
-      "basic": {
-       "mode": "unsupported",
-       "attacksWhenInactive": true
+      "effects": {
+       "atk_scale_s1": 1.9,
+       "max_target": 6.0
       }
      }
     ],
@@ -20401,10 +20430,12 @@
       "spCost": 15,
       "initSp": 2,
       "spType": "INCREASE_WHEN_ATTACK",
-      "effects": {},
-      "basic": {
-       "mode": "unsupported",
-       "attacksWhenInactive": true
+      "effects": {
+       "dot_scale": 2.5,
+       "max_target": 5.0,
+       "blkkgt_s_2[not_blocked].trig_cnt": 2.0,
+       "blkkgt_s_2[blocked].trig_cnt": 3.0,
+       "prob": 1.0
       }
      },
      {
@@ -20415,10 +20446,12 @@
       "spCost": 12,
       "initSp": 5,
       "spType": "INCREASE_WHEN_ATTACK",
-      "effects": {},
-      "basic": {
-       "mode": "unsupported",
-       "attacksWhenInactive": true
+      "effects": {
+       "dot_scale": 2.8,
+       "max_target": 5.0,
+       "blkkgt_s_2[not_blocked].trig_cnt": 2.0,
+       "blkkgt_s_2[blocked].trig_cnt": 3.0,
+       "prob": 1.0
       }
      }
     ],
@@ -20427,28 +20460,38 @@
       "skillId": "skchr_blkkgt_3",
       "name": "归于宁静",
       "rank": 4,
-      "duration": 0,
+      "duration": 5,
       "spCost": 35,
       "initSp": 10,
       "spType": "INCREASE_WITH_TIME",
-      "effects": {},
-      "basic": {
-       "mode": "unsupported",
-       "attacksWhenInactive": true
+      "effects": {
+       "prob": 1.0,
+       "max_target": 5.0,
+       "d_atk_scale": 1.8,
+       "d_hit_interval": 0.3,
+       "p_force": 1.0,
+       "p_hit_interval": 1.0,
+       "e_atk_scale_end": 3.0,
+       "e_force": 2.0
       }
      },
      {
       "skillId": "skchr_blkkgt_3",
       "name": "归于宁静",
       "rank": 7,
-      "duration": 0,
+      "duration": 5,
       "spCost": 33,
       "initSp": 15,
       "spType": "INCREASE_WITH_TIME",
-      "effects": {},
-      "basic": {
-       "mode": "unsupported",
-       "attacksWhenInactive": true
+      "effects": {
+       "prob": 1.0,
+       "max_target": 6.0,
+       "d_atk_scale": 2.0,
+       "d_hit_interval": 0.3,
+       "p_force": 1.0,
+       "p_hit_interval": 1.0,
+       "e_atk_scale_end": 3.0,
+       "e_force": 2.0
       }
      }
     ]

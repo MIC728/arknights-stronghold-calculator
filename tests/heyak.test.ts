@@ -117,6 +117,27 @@ test('S2：逐发命中在不同逻辑帧，后续弹沿用原施放编号', () 
   }
 });
 
+test('S2 首领轮查表安排首发和八次追加，582 攻速跨入 14 帧循环', () => {
+  const build = createKitBuild(id, 'golden', 2, null);
+  for (const [speed, first, cycle] of [[100, 10, 32], [581, 6, 15], [582, 5, 14], [600, 5, 14]] as const) {
+    const result = simulateTeamBattle({
+      team: { members: [{ slotId: 's', role: 'subject', build }] },
+      scenario: { ...scenario, phases: [{ kind: 'boss', tickRate: 20, duration: 18 }] },
+      covenantMode: 'manual',
+      customBuffs: [
+        { id: 'ready', kind: 'initialSp', value: 10, scope: { mode: 'all' } },
+        { id: 'aspd', kind: 'aspd', value: speed - 100, scope: { mode: 'all' } },
+      ],
+    }).members.get('s')!;
+    const shots = result.events.filter(({ modelId, castIndex }) => modelId === 'heyak.s2' && castIndex === 0);
+    assert.equal(result.main.casts[0], 0);
+    assert.equal(result.panel.inSkill?.intervalSource, 'profile');
+    assert.equal(result.panel.inSkill?.intervalFrames, cycle);
+    assert.deepEqual(shots.slice(0, 18).map(({ t }) => Math.round(t * 20)),
+      Array.from({ length: 18 }, (_, index) => first + index % 9 + Math.floor(index / 9) * cycle));
+  }
+});
+
 test('Y 模组低于半血才施加法术脆弱，三档分别为 0%、10%、20%', () => {
   for (const [moduleStage, multiplier] of [[1, 1], [2, 1.1], [3, 1.2]] as const) {
     const build = { ...createKitBuild(id, 'golden', 2, 'uniequip_003_heyak'), moduleStage };

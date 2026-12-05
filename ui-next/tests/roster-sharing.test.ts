@@ -130,17 +130,25 @@ test('莫菲丝外援的二档头像、Ⅴ/Ⅵ 阶配装和专属参数可用于
   for (const tier of [5, 6] as const) {
     const draft = emptyDraft();
     const golden = chooseOperator(emptyMember(), id, 'golden');
-    const member = editMember(golden, { tier, modules: [module], params: { morphsPrimarySplash: 1, morphsCollisionTailSeconds: 0.2 } });
+    const member = editMember(golden, {
+      tier,
+      modules: [module],
+      params: { morphsTokenBlocking: 0, morphsPrimarySplash: 1, morphsCollisionTailSeconds: 0.2 },
+    });
     assert.equal(member.activeSkill, 'morphs.s3.r7');
     assert.equal(member.moduleStage, tier === 5 ? 1 : 3);
-    const [splash, collision] = operatorParams(member);
-    assert.equal(operatorParams(member).length, 2);
+    const params = operatorParams(member);
+    const [blocking, splash, collision] = params;
+    assert.equal(params.length, 3);
+    assert.equal(blocking?.key, 'morphsTokenBlocking');
+    assert.equal(blocking?.default, 1);
+    assert.deepEqual(blocking?.optionLabels, { 0: '否', 1: '是' });
     assert.equal(splash?.key, 'morphsPrimarySplash');
     assert.equal(splash?.default, 0);
     assert.deepEqual(splash?.optionLabels, { 0: '否', 1: '是' });
     assert.equal(collision?.key, 'morphsCollisionTailSeconds');
     assert.equal(collision?.default, 0.1);
-    assert.deepEqual(operatorParams({ ...member, activeSkill: 'morphs.s2.r7' }), []);
+    assert.deepEqual(operatorParams({ ...member, activeSkill: 'morphs.s2.r7' }), [blocking]);
     draft.members = [member];
     const token = await encodeShare({ draft, settings: defaultScenarioSettings() });
     const decoded = (await decodeShare(token)).draft.members[0]!;

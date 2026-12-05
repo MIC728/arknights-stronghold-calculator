@@ -1,7 +1,14 @@
+import attackFrameData from '../../../data/json/morphs-attack-frames.json' with { type: 'json' };
 import { roundHalfToEven } from '../../../time/quantize.ts';
+import type { AttackFrameProfile } from '../../../timing/attack-frame-schedule.ts';
 import { mod } from './helpers.ts';
 import type { BattleActions, OperatorConfig, OperatorMechanics, ParamSpec, Strike } from './types.ts';
 
+const blockParam = {
+  key: 'morphsTokenBlocking', label: '目标被卡尔顿阻挡', min: 0, max: 1, step: 1, default: 1,
+  optionLabels: { 0: '否', 1: '是' },
+  note: '选「否」时，停用 X 模组的阻挡加成和卡尔顿的普攻。碰撞伤害仍按落点结算。',
+} as const satisfies ParamSpec;
 const splashParam = {
   key: 'morphsPrimarySplash', label: '第二发也溅射主目标', min: 0, max: 1, step: 1, default: 0,
   optionLabels: { 0: '否', 1: '是' }, skillIndex: 3,
@@ -12,9 +19,10 @@ const collisionTailParam = {
   input: 'number', skillIndex: 3,
   note: '卡尔顿或目标缺少坐标时，估算同一轮受击的卡尔顿错峰撞到目标，使碰撞覆盖多持续多久。填 0 使用原始 0.5 秒。',
 } as const satisfies ParamSpec;
-export const MORPHS_PARAMS: readonly ParamSpec[] = [splashParam, collisionTailParam];
+export const MORPHS_PARAMS: readonly ParamSpec[] = [blockParam, splashParam, collisionTailParam];
 
 const EPS = 1e-8;
+const ATTACK_FRAME_PROFILE = attackFrameData as unknown as AttackFrameProfile;
 const TOKEN_INTERVAL = 1;
 const SPLASH_RADIUS = 1.5;
 const CAST_CLIP = 48 / 30;
@@ -75,10 +83,11 @@ export function morphs({ index, stage, golden, elite, level, moduleType, effects
   const collisionTail = Number.isFinite(requestedTail)
     ? Math.max(collisionTailParam.min, Math.min(collisionTailParam.max, requestedTail)) : collisionTailParam.default;
   const splashPrimary = (e[splashParam.key] ?? splashParam.default) >= 0.5;
+  const blocksTargets = (e[blockParam.key] ?? blockParam.default) >= 0.5;
   const tokens: Token[] = [];
   const bolts: Bolt[] = [];
   const collisionArrivals: CollisionArrival[] = [];
-  const blockers = new Map<number, Token>();
+  const nearbyTokens = new Map<number, Token>();
   const collided = new Map<number, { next: number; skillEnd: number; eventEnd: number }>();
   const penetration = new Map<number, number>();
   const nightmares = new Map<number, { end: number; atk: number; sampleAt: number;
@@ -204,10 +213,10 @@ export function morphs({ index, stage, golden, elite, level, moduleType, effects
       return;
     }
     const direct = 'summon' in destination ? destination.summon : undefined;
-    const blocker = target === undefined ? undefined : blockers.get(target);
-    // 缺坐标时仍可确定，正在阻挡直击目标的卡尔顿处于这枚弹的溅射范围内。
+    const nearbyToken = target === undefined ? undefined : nearbyTokens.get(target);
+    // 缺坐标时，用目标附近的卡尔顿估算这枚弹的溅射范围。
     const affected = tokens.filter((token) => token !== direct && (tile && token.cell
-      ? distance(tile, token.cell) <= SPLASH_RADIUS + EPS : token === blocker));
+      ? distance(tile, token.cell) <= SPLASH_RADIUS + EPS : token === nearbyToken));
     const atk = ctx.snapshotAtk(target ?? 0);
     if (target !== undefined) hit(ctx, target, e['attack@atk_scale']!, 'morphs.s3.attack',
       { castIndex, primaryAttack: true, tag: 'skill' });
@@ -237,11 +246,34 @@ export function morphs({ index, stage, golden, elite, level, moduleType, effects
     bolts.sort((a, b) => a.at - b.at);
   };
 
+  const launchNormal = (ctx: BattleActions, targets: readonly number[], mode: 0 | 2, windup: number) => {
+    const count = mode ? e['attack@max_target']! : 1;
+    for (const target of targets.slice(0, count)) {
+      const tile = ctx.targetOffset(target);
+      bolts.push({ at: ctx.time + windup + distance({ row: 0, col: 0 }, tile) / BOLT_SPEED, mode,
+        destination: { target }, tile,
+        castIndex: mode === 0 ? null : ctx.castIndex ?? null });
+    }
+    bolts.sort((a, b) => a.at - b.at);
+  };
+  const landDueBolts = (ctx: BattleActions) => {
+    while (bolts[0] && ctx.time + EPS >= bolts[0].at) landBolt(ctx, bolts.shift()!);
+  };
+
   return {
     ...(index === 1 ? { instant: true, chargeCount: 2, recoveryBlock: () => CAST_CLIP } : {}),
+    ...(index === 3 ? { frameAttack: {
+      profile: ATTACK_FRAME_PROFILE,
+      form: (inSkill) => inSkill ? 's3' : 'normal',
+      emit(ctx, form, _segment, start) {
+        if (form === 's3') launchS3(ctx, start.castIndex);
+        else launchNormal(ctx, start.targets, 0, 0);
+        landDueBolts(ctx);
+      },
+    } } : {}),
     modifyDamageHit(target, hit) {
       if (hit.type !== 'arts' && !hit.weakness) return hit;
-      const blocker = blockers.get(target);
+      const blocker = blocksTargets ? nearbyTokens.get(target) : undefined;
       const atkScale = hasModule && blocker && tokens.includes(blocker) ? hit.atkScale * 1.15 : hit.atkScale;
       const pen = (penetration.get(target) ?? 0) * penPerHit;
       if (!pen && atkScale === hit.atkScale) return hit;
@@ -288,7 +320,7 @@ export function morphs({ index, stage, golden, elite, level, moduleType, effects
       }
     },
     onSummonHitBy(ctx, target, damage) {
-      const token = blockers.get(target) ?? tokens[0];
+      const token = nearbyTokens.get(target) ?? tokens[0];
       if (token && damage !== undefined) damageToken(ctx, token, damage, false);
     },
     fire(ctx, inSkill) {
@@ -300,15 +332,7 @@ export function morphs({ index, stage, golden, elite, level, moduleType, effects
       const mode = inSkill && index === 2 ? 2 : 0;
       const enemies = [...ctx.targets];
       if (mode === 2) enemies.sort((a, b) => Number(nightmares.has(b)) - Number(nightmares.has(a)));
-      const count = mode ? e['attack@max_target']! : 1;
-      const emit = ctx.attackPeriod * (mode === 2 ? 15 : 16) / 48;
-      for (const target of enemies.slice(0, count)) {
-        const tile = ctx.targetOffset(target);
-        bolts.push({ at: ctx.time + emit + distance({ row: 0, col: 0 }, tile) / BOLT_SPEED, mode,
-          destination: { target }, tile,
-          castIndex: mode === 0 ? null : ctx.castIndex ?? null });
-      }
-      bolts.sort((a, b) => a.at - b.at);
+      launchNormal(ctx, enemies, mode, ctx.attackPeriod * (mode === 2 ? 15 : 16) / 48);
     },
     update(ctx) {
       canAttack = ctx.time + EPS >= s1LockedUntil;
@@ -328,7 +352,7 @@ export function morphs({ index, stage, golden, elite, level, moduleType, effects
         for (const token of summons) damageToken(ctx, token, atk * scale, true);
         for (const target of enemies) hit(ctx, target, scale, 'morphs.s1', { castIndex });
       }
-      while (bolts[0] && ctx.time + EPS >= bolts[0].at) landBolt(ctx, bolts.shift()!);
+      landDueBolts(ctx);
       for (const [id, nightmare] of nightmares) {
         if (ctx.time + EPS >= nightmare.wakeAt) {
           nightmares.delete(id);
@@ -368,12 +392,12 @@ export function morphs({ index, stage, golden, elite, level, moduleType, effects
         dot[field] = Math.max(dot[field], end);
         collided.set(target, dot);
       }
-      blockers.clear();
+      nearbyTokens.clear();
       for (const token of [...tokens]) {
-        const assigned = inRadius(ctx, token.cell, 0.71).filter((id) => !blockers.has(id)).slice(0, token.layers);
-        for (const id of assigned) blockers.set(id, token);
+        const assigned = inRadius(ctx, token.cell, 0.71).filter((id) => !nearbyTokens.has(id)).slice(0, token.layers);
+        for (const id of assigned) nearbyTokens.set(id, token);
         const target = assigned[0];
-        if (target === undefined || ctx.time + EPS < token.next) continue;
+        if (!blocksTargets || target === undefined || ctx.time + EPS < token.next) continue;
         token.next = ctx.time + TOKEN_INTERVAL;
         for (let i = 0; i < token.layers && ctx.hp(target) > 0; i++) {
           const dealt = ctx.attack(target, { type: 'arts', scale: 1, tag: 'proc', atkBase: tokenAtk,
@@ -384,11 +408,11 @@ export function morphs({ index, stage, golden, elite, level, moduleType, effects
       }
     },
     warnings: () => [
-      '莫菲丝的卡尔顿用木桩坐标近似落点与阻挡。无坐标时按目标集中、每个敌人只被一只卡尔顿阻挡估算。未模拟地形、移动、部署压死卡尔顿及跨干员施加的沉睡。',
+      '莫菲丝的卡尔顿用木桩坐标近似落点。无坐标时按目标集中、每个敌人附近有至多一只卡尔顿估算。未模拟地形、移动、部署压死卡尔顿及跨干员施加的沉睡。',
       '卡尔顿重生、噩梦与碰撞选敌按可复现的随机轨迹结算。无坐标时省略飞行距离。',
       '卡尔顿升级按被升级者回满生命。未单独模拟升级动作附带的最高生命值卡尔顿治疗。',
       ...(index === 1 ? ['一技能按 48 帧阻回、16 帧命中。施法结束的普攻冷却半帧复位未单独校准。'] : []),
-      ...(index === 3 ? ['三技能碰撞 DoT 随出手频率变化。缺少坐标时，直击敌人的弹道会溅射正在阻挡他的卡尔顿，并用覆盖修正估算错峰撞击；第二发是否溅射主目标由开关决定。常规期的自击覆盖按 0% 估算，显式受击事件仍按实际处理。'] : []),
+      ...(index === 3 ? ['三技能碰撞 DoT 随出手频率变化。缺少坐标时，直击敌人的弹道会溅射目标附近的卡尔顿，并用覆盖修正估算错峰撞击；第二发是否溅射主目标由开关决定。常规期的自击覆盖按 0% 估算，显式受击事件仍按实际处理。'] : []),
     ],
   };
 }

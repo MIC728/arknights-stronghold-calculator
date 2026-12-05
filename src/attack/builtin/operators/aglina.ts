@@ -24,8 +24,7 @@ import type { Modifier } from '../../../domain/modifier.ts';
  * - 派遣师特性 `sluggish 0.8`（攻击停顿）：控制，忽略。
  * - 技能（kit basic 已带基础数值）：
  *   - S1「秘杖·速充模式」：窗口 atkPct 60/80（generic）。
- *   - S2「秘杖·微粒模式」：窗口，攻击间隔 +0.15、每次仅造成 atkScale 0.35/0.4 法术伤害；
- *     kit basic 无 intervalAdd → 在 `activeModifiers` 补 `intervalAdd 0.15`。`attacksWhenInactive:false`。
+ *   - S2「秘杖·微粒模式」：窗口内攻击间隔乘以 0.15，每次造成 atkScale 0.35/0.4 法术伤害。
  *   - S3「秘杖·反重力模式」：窗口 atkPct 90/105，`attack@max_target` 4/5；
  *     覆盖 `fire` 攻击最多 max_target 个目标（单木桩=1）。`attacksWhenInactive:false`。
  */
@@ -67,8 +66,7 @@ export const aglina = (cfg: OperatorConfig): OperatorMechanics => {
     },
     activeModifiers: (casts: number): readonly Modifier[] => [
       ...(base.activeModifiers?.(casts) ?? []),
-      // S2「微粒模式」攻击间隔 +0.15（kit basic 未带 intervalAdd）。
-      ...(index === 2 ? [mod('intervalAdd', 0.15)] : []),
+      ...(index === 2 ? [mod('intervalMult', cfg.effects.base_attack_time ?? 0.15)] : []),
     ],
     fire(ctx: BattleActions, active: boolean) {
       // S3：攻击最多 max_target 个目标（单木桩=1）；其余技能由 generic 处理。

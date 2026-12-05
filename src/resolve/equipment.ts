@@ -1,11 +1,16 @@
 import { equipmentHasGrade, getEquipment, getEquipmentTier } from '../data/store.ts';
-import { HEAVY_HAMMERS, TERMINAL_HAMMER } from '../domain/equipment.ts';
+import { TERMINAL_HAMMER, terminalHammerSources } from '../domain/equipment.ts';
 import type { EquipmentEffect } from '../domain/equipment.ts';
+import type { TerminalHammerSetup } from '../domain/scenario.ts';
 import type { TeamMember } from '../domain/team.ts';
 import { equipmentHooks } from '../middleware/equipment.ts';
 import { membership } from './covenant-state.ts';
 
-export function resolveEquipment(member: TeamMember, members: readonly TeamMember[]) {
+export function resolveEquipment(
+  member: TeamMember,
+  members: readonly TeamMember[],
+  terminalHammer?: TerminalHammerSetup,
+) {
   const equipped = member.build.equipment;
   const crossbow = 'gear_动能单手弩';
   const accelerator = 'gear_动能加速器';
@@ -36,16 +41,13 @@ export function resolveEquipment(member: TeamMember, members: readonly TeamMembe
       warnings.add(`装备「${def.name}」没有${item.grade === 2 ? '进阶' : '基础'}档，按现有档位计算`);
     }
   }
-  // 终极维式重锤：继承场上所有维式重锤的特殊效果（灼燃的持续伤害等）。
+  // 终极维式重锤：继承选中的特殊锤效果（灼燃的持续伤害等）。
   if (equipped.some((item) => item.itemId === TERMINAL_HAMMER)) {
-    for (const other of members) {
-      for (const item of other.build.equipment) {
-        if (item.itemId === TERMINAL_HAMMER) continue;
-        if (!(HEAVY_HAMMERS as readonly string[]).includes(item.itemId)) continue;
-        const def = getEquipment(item.itemId);
-        if (!def) continue;
-        effects.push(...getEquipmentTier(def, item.grade)?.effects ?? []);
-      }
+    const field = members.flatMap((other) => other.build.equipment);
+    for (const source of terminalHammerSources(equipped, field, terminalHammer)) {
+      const def = getEquipment(source.itemId);
+      if (!def) continue;
+      effects.push(...getEquipmentTier(def, source.grade)?.effects ?? []);
     }
   }
 

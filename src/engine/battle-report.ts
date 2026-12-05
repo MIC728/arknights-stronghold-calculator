@@ -22,10 +22,10 @@ export function battleReports(input: CalculateInput, subjects: readonly TeamMemb
     return { slotId: subject.slotId, operator: { id: operator.id, name: operator.name } };
   });
   const { scenario } = input;
-  const battle = simulateTeamBattle(input, skillSubject);
+  const duration = totalDuration(scenario);
+  const battle = simulateTeamBattle(input, skillSubject, input.includeSkillRounds ? duration : 0);
   // 用固定参考战斗估计理论周期，避免结果受用户观测长度和分桶长度影响。
   const refPhase = scenario.phases[0]!;
-  const duration = totalDuration(scenario);
   const targetHp = hpForRatio(scenario.target);
   const previewDefenseHp = targetHp > 0 && Number.isFinite(targetHp) && scenario.target.defenses?.some((rule) => rule.trigger)
     ? targetHp : undefined;
@@ -71,7 +71,7 @@ function isSustainedSkill(main: BattleMember['main']): boolean {
     : skill.duration < 0 && !main.kit.rounds && !main.kit.attackSkill && !main.kit.instant;
 }
 
-function skillRoundsOf(member: BattleMember, duration: number): SkillRoundSample[] {
+function skillRoundsOf(member: BattleMember, duration: number, combatRanges?: Battle['combatRanges']): SkillRoundSample[] {
   const { main, events, skillTraces } = member;
   const windows = new Map(main.windows.map((window) => [window.castIndex, window]));
   const attributed = new Map<number, BattleMember['events']>();
@@ -84,27 +84,35 @@ function skillRoundsOf(member: BattleMember, duration: number): SkillRoundSample
   const sustained = isSustainedSkill(main);
   const rounds: SkillRoundSample[] = [];
   let eventIndex = 0;
+  let rangeIndex = 0;
   for (const [castIndex, cast] of main.casts.entries()) {
     if (cast >= duration) break;
+    while (combatRanges?.[rangeIndex] && cast >= combatRanges[rangeIndex]!.end - EPS) rangeIndex++;
+    const clearedAt = combatRanges?.[rangeIndex]?.clearedAt ?? Infinity;
+    if (cast > clearedAt + EPS) continue;
     const window = main.kit.attackSkill ? undefined : windows.get(castIndex);
     const start = window?.start ?? cast;
-    const end = Math.min(window?.end ?? start, duration);
+    const windowEnd = Math.min(window?.end ?? start, duration);
+    const endedByClear = clearedAt < windowEnd - EPS;
+    const end = endedByClear ? Math.max(start, clearedAt) : windowEnd;
+    const inWindow = endedByClear ? (t: number) => t <= end + EPS : (t: number) => t < end - EPS;
     const attributedHits = attributed.get(castIndex) ?? [];
     let hits = attributedHits;
     if (window) {
       while (events[eventIndex] && events[eventIndex]!.t < start - EPS) eventIndex++;
       const first = eventIndex;
-      while (events[eventIndex] && events[eventIndex]!.t < end - EPS) eventIndex++;
+      while (events[eventIndex] && inWindow(events[eventIndex]!.t)) eventIndex++;
       hits = events.slice(first, eventIndex);
     }
     const kind = !window ? 'complete' : sustained ? 'sustained'
-      : window.complete && window.end <= duration + EPS ? 'complete' : 'partial';
+      : !endedByClear && window.complete && window.end <= duration + EPS ? 'complete' : 'partial';
     const sample = summarizeSkillDamage(hits, { start, end, kind });
     const trace = window ? skillTraces.get(castIndex) : undefined;
     rounds.push({
       ...sample, castIndex,
+      ...(endedByClear ? { endedByClear } : {}),
       dps: end > start ? sample.damage / (end - start) : null,
-      tailDamage: window ? attributedHits.reduce((sum, hit) => hit.t >= end - EPS ? sum + hit.amount : sum, 0) : 0,
+      tailDamage: window ? attributedHits.reduce((sum, hit) => !inWindow(hit.t) ? sum + hit.amount : sum, 0) : 0,
       buffs: trace ? skillBuffCoverage(trace, start, end) : [],
       panel: trace?.panel ?? null,
     });
@@ -215,7 +223,9 @@ function battleReport(input: CalculateInput, operator: DpsReport['operator'], ba
     operator, byType, byModel: [...byModel].map(([modelId, m]) => ({ modelId, ...m,
       share: overall.totalDamage > 0 ? m.damage / overall.totalDamage : 0 })),
     maxHit,
-    skillDamage, skillRounds, overall: { ...overall, peakBurst: Math.max(phases.wave.peakBurst, phases.boss.peakBurst) }, phases,
+    skillDamage, skillRounds,
+    observedSkillRounds: input.includeSkillRounds ? skillRoundsOf(member, duration, battle.combatRanges) : undefined,
+    overall: { ...overall, peakBurst: Math.max(phases.wave.peakBurst, phases.boss.peakBurst) }, phases,
     metrics: { activeDps, steadyDps, cycleDps, period, coverage, battleDamage: overall.totalDamage, battleDps: overall.sustained },
     target: { def: target0.def, res: target0.res, fragility: target0.fragility, flags: [...target0.flags] },
     battle: { combatDuration: battle.combatDuration, skillCasts: main.casts, skillWindows: main.windows.map(({ start, end }) => ({ start, end })),

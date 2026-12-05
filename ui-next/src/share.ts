@@ -13,6 +13,7 @@ import { defaultCultivationNum, defaultMemberCultivationTier, emptyDraft, emptyM
 import type { ScenarioSettings } from './api/engine.ts';
 import { defaultScenarioSettings } from './lineup.ts';
 import * as store from '../../src/data/store.ts';
+import { SPECIAL_HEAVY_HAMMERS } from '../../src/domain/equipment.ts';
 import { getOperatorKit } from '../../src/data/kits.ts';
 import { packJson, unpackJson, packBinary, unpackBinary } from './share-codec.ts';
 import { presetOf } from './buff-presets.ts';
@@ -284,6 +285,9 @@ function toBinary({ draft, settings }: ShareSnapshot): ShareBinary {
       paralysisCoverage: settings.paralysisCoverage,
       lethania6Aspd: settings.lethania6Aspd,
       kazimierzExtraDeployments: settings.kazimierzExtraDeployments ?? 0,
+      terminalHammerMode: settings.terminalHammerMode === 'manual' ? 1 : 0,
+      terminalHammerMask: SPECIAL_HEAVY_HAMMERS.reduce((mask, itemId, index) =>
+        settings.terminalHammers?.includes(itemId) ? mask | (1 << index) : mask, 0),
     },
   };
 }
@@ -406,6 +410,10 @@ function fromBinary(result: { payload: ShareBinary; tableVersion: number }): Sha
     paralysisCoverage: s.paralysisCoverage,
     lethania6Aspd: s.lethania6Aspd,
     kazimierzExtraDeployments: s.kazimierzExtraDeployments ?? 0,
+    terminalHammerMode: s.terminalHammerMode === 1 ? 'manual' : 'auto',
+    terminalHammers: s.terminalHammerMode === 1
+      ? SPECIAL_HEAVY_HAMMERS.filter((_, index) => ((s.terminalHammerMask ?? 0) & (1 << index)) !== 0)
+      : [...SPECIAL_HEAVY_HAMMERS],
   };
 
   return { draft, settings };

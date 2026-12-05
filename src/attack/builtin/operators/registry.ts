@@ -95,10 +95,14 @@ import { closur } from './closur.ts';
 import { bgsnow } from './bgsnow.ts';
 import { ulpia, ULPIA_PARAMS } from './ulpia.ts';
 import { gnosis } from './gnosis.ts';
+import { blkkgt } from './blkkgt.ts';
+import { qiubai } from './qiubai.ts';
+import { vvana } from './vvana.ts';
 import { genericKitMechanics } from './generic.ts';
 
 /** 干员 short id → 专属模型工厂。新增干员只加自己的文件并在这里注册。 */
 export const kitAttackModels: Readonly<Record<string, (cfg: OperatorConfig) => OperatorMechanics>> = {
+  blkkgt, qiubai, vvana,
   amgoat: eyjafjalla,
   amiya3,
   logos,

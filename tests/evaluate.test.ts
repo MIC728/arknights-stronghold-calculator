@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { calculate } from '../src/engine/evaluate.ts';
+import { simulateTeamBattle } from '../src/engine/battle.ts';
 import { allOperators, getStatFrameLoosely } from '../src/data/store.ts';
 import { DEFAULT_FORMULA, DEFAULT_ROUNDING } from '../src/domain/scenario.ts';
 import { roundHalfToEven } from '../src/time/quantize.ts';
@@ -94,6 +95,26 @@ test('奥术产出附加法术伤害且不递归', () => {
   const ratio = r.byType.arts / r.overall.totalDamage;
   assert.ok(ratio > 0.2 && ratio < 0.55, `arts ratio=${ratio}`);
   assert.ok(r.byModel.some((m) => m.modelId.includes('arcaneShip')));
+});
+
+test('奥术附伤按实时攻击力结算，三人减法抗保留小数并封顶 100 点', () => {
+  const team: TeamInput = { members: [{ ...solo(pickOperator().id).members[0]!, covenantIds: ['arcaneShip'] }] };
+  const scenario = makeScenario([boss(40)]);
+  const atk = simulateTeamBattle({ team, scenario }).members.get('subject')!.panel.atStart.atk;
+  for (const [stacks, contributors, res, effectiveRes] of [[668, 2, 0, 0], [668, 3, 80, 16.6], [1_500, 3, 120, 20]] as const) {
+    const run = simulateTeamBattle({
+      team, scenario: { ...scenario, target: { ...scenario.target, res } },
+      covenantMode: 'manual', covenants: [{ id: 'arcaneShip', active: true, stacks, contributors }],
+      customBuffs: [
+        { id: 'atk', kind: 'atkAdd', value: 10_366 - atk, scope: { mode: 'all' } },
+        { id: 'aspd', kind: 'aspd', value: 500, scope: { mode: 'all' } },
+      ],
+    }).members.get('subject')!;
+    assert.equal(run.panel.atStart.atk, 10_366);
+    const arcane = run.events.filter(({ modelId }) => modelId === 'covenant:arcaneShip').at(-1)!;
+    const expected = 10_366 * (0.2 + 0.004 * stacks) * (1 - effectiveRes / 100);
+    assert.ok(Math.abs(arcane.amount - expected) < 1e-8, `${stacks} 层：${arcane.amount} != ${expected}`);
+  }
 });
 
 test('三坚守按伤害来源和 5 秒窗口结算，也支持木桩覆盖率', () => {

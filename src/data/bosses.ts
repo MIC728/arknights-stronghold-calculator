@@ -77,5 +77,5 @@ export function resolveBoss(selection: BossSelection) {
 
 export const bossImmunityLabels: Readonly<Record<TargetImmunity, string>> = {
   stunned: '晕眩', silenced: '沉默', asleep: '沉睡', frozen: '冻结', levitated: '浮空', disarmed: '缴械',
-  feared: '恐惧', paralyzed: '麻痹', attracted: '牵引', teleported: '传送', groundBound: '地面束缚',
+  feared: '恐惧', paralyzed: '麻痹', attracted: '牵引', teleported: '传送', groundBound: '地面束缚', rooted: '束缚',
 };

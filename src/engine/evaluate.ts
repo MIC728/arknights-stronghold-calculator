@@ -21,7 +21,7 @@ export interface CalculateInput {
   readonly activeSkill?: string;
   /** 时间轴切片长度（秒），默认 5；<=0 则不产出 series */
   readonly bucketSeconds?: number;
-  /** 记录耐久目标上每次开技的伤害及修饰覆盖，供逐轮明细使用。 */
+  /** 记录实战与耐久预演每次开技的伤害及修饰覆盖。 */
   readonly includeSkillRounds?: boolean;
   /** 用户自定义 buff（中性输入，由引擎翻译成 Modifier / 目标草稿 / 回技）。 */
   readonly customBuffs?: readonly CustomBuffInput[];
