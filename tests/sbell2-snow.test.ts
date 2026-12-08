@@ -3,7 +3,9 @@ import test from 'node:test';
 import {
   calculate, calculateTeam, createKitBuild, DEFAULT_FORMULA, DEFAULT_ROUNDING,
 } from '../src/index.ts';
-import type { ScenarioProfile } from '../src/index.ts';
+import type { ScenarioProfile, TeamMember } from '../src/index.ts';
+import { kitMechanicsFor } from '../src/attack/builtin/operators/registry.ts';
+import { simulateBattle } from '../src/engine/battle.ts';
 
 const scenario: ScenarioProfile = {
   phases: [{ kind: 'wave', tickRate: 30, duration: 120 }],
@@ -60,4 +62,45 @@ test('显式积雪事件只覆盖指定的圣聆初雪', () => {
   const ticks = (slot: string) => reports.get(slot)!.byModel.find((m) => m.modelId === 'snow.dot:sbell2')?.hits;
   assert.equal(ticks('s'), 20);
   assert.equal(ticks('t'), 67);
+});
+
+test('潜能不改变 S2 积雪倍率：p0 与 p4 都按 20%/s 结算', () => {
+  for (const [kind, tickRate] of [['boss', 20], ['wave', 30]] as const) {
+    const tick = (potential: number) => {
+      const build = { ...createKitBuild('char_1046_sbell2', 'golden', 2), potential };
+      const report = calculate({
+        team: { members: [{ slotId: 's', role: 'subject', build }] },
+        scenario: { ...scenario, phases: [{ kind, tickRate, duration: 120 }] },
+        bucketSeconds: 0,
+      });
+      const snow = report.byModel.find((m) => m.modelId === 'snow.dot:sbell2')!;
+      return { perHit: snow.damage / snow.hits, atk: report.panel.atStart.atk };
+    };
+    const p0 = tick(0);
+    const p4 = tick(4);
+    assert.ok(Math.abs(p0.perHit - p0.atk * 0.2 * 1.03) < 1e-8, `p0 ${kind}@${tickRate}`);
+    assert.ok(Math.abs(p4.perHit - p4.atk * 0.2 * 1.03) < 1e-8, `p4 ${kind}@${tickRate}`);
+  }
+});
+
+test('S1 瞬时技能持有固定 2.0 秒阻回，不随攻速缩放', () => {
+  const kit = kitMechanicsFor('sbell2')({ index: 1, stage: 1, effects: { atk_scale: 4.8, cold: 3.5 } });
+  assert.equal(kit.instant, true);
+  // 不同攻击间隔下都返回 2.0：阻回取 Skill 剪辑长度，不是 ctx.interval。
+  assert.equal(kit.recoveryBlock!({ interval: 0.5, attackPeriod: 0.5 } as any), 2.0);
+  assert.equal(kit.recoveryBlock!({ interval: 2.0, attackPeriod: 2.0 } as any), 2.0);
+
+  for (const tickRate of [20, 30] as const) {
+    const member: TeamMember = {
+      slotId: 's', role: 'subject', build: createKitBuild('char_1046_sbell2', 'golden', 1),
+    };
+    const result = simulateBattle({
+      team: { members: [member] },
+      covenantMode: 'manual',
+      covenants: [],
+      scenario: { ...scenario, phases: [{ kind: tickRate === 20 ? 'boss' : 'wave', tickRate, duration: 120 }] },
+    }, member);
+    // 12s SP 循环 + 2s 阻回 = 14s；首次 5s。
+    assert.deepEqual(result.main.casts, [5, 19, 33, 47, 61, 75, 89, 103, 117], `tickRate=${tickRate}`);
+  }
 });

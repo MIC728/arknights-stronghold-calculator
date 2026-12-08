@@ -15,6 +15,7 @@ import { skadi2 } from './skadi2.ts';
 import { chen3, CHEN3_PARAMS } from './chen3.ts';
 import { oblvns } from './oblvns.ts';
 import { wisdel, wisdelParams } from './wisdel.ts';
+import { angel2, ANGEL2_PARAMS } from './angel2.ts';
 import { snhunt } from './snhunt.ts';
 import { archetto } from './archet.ts';
 import { heyak } from './heyak.ts';
@@ -62,7 +63,7 @@ import { rosesa } from './rosesa.ts';
 import { sidero } from './sidero.ts';
 import { snakek } from './snakek.ts';
 import { tinman } from './tinman.ts';
-import { tocka } from './tocka.ts';
+import { tocka, TOCKA_PARAMS } from './tocka.ts';
 import { mlynar, MLYNAR_PARAMS } from './mlynar.ts';
 import { morphs, MORPHS_PARAMS } from './morphs.ts';
 import { utage } from './utage.ts';
@@ -98,11 +99,17 @@ import { gnosis } from './gnosis.ts';
 import { blkkgt } from './blkkgt.ts';
 import { qiubai } from './qiubai.ts';
 import { vvana } from './vvana.ts';
+import { demetr, DEMETR_PARAMS } from './demetr.ts';
+import { judge, JUDGE_PARAMS } from './judge.ts';
+import { etlchi } from './etlchi.ts';
+import { pepe } from './pepe.ts';
+import { headb2 } from './headb2.ts';
 import { genericKitMechanics } from './generic.ts';
 
 /** 干员 short id → 专属模型工厂。新增干员只加自己的文件并在这里注册。 */
 export const kitAttackModels: Readonly<Record<string, (cfg: OperatorConfig) => OperatorMechanics>> = {
-  blkkgt, qiubai, vvana,
+  blkkgt, qiubai, vvana, demetr, judge, etlchi,
+  pepe, headb2,
   amgoat: eyjafjalla,
   amiya3,
   logos,
@@ -122,6 +129,7 @@ export const kitAttackModels: Readonly<Record<string, (cfg: OperatorConfig) => O
   heyak,
   oblvns,
   wisdel,
+  angel2,
   svash2,
   demkni,
   lisa,
@@ -220,9 +228,13 @@ const kitParamSpecs: Readonly<Record<string, (stage: number) => readonly ParamSp
   mlynar: () => MLYNAR_PARAMS,
   morphs: () => MORPHS_PARAMS,
   wisdel: wisdelParams,
+  angel2: () => ANGEL2_PARAMS,
   pallas: () => PALLAS_PARAMS,
   helage: () => HELAGE_PARAMS,
   ulpia: () => ULPIA_PARAMS,
+  judge: () => JUDGE_PARAMS,
+  demetr: () => DEMETR_PARAMS,
+  tocka: () => TOCKA_PARAMS,
 };
 
 export const kitParamsFor = (short: string, stage: number): readonly ParamSpec[] => kitParamSpecs[short]?.(stage) ?? [];

@@ -104,6 +104,25 @@ export function replaceSnapshot(next: CompareSnapshot): CompareSnapshot[] {
   return updated;
 }
 
+/**
+ * 按给定 id 顺序重排并持久化。缺失的 id 忽略，没提到的快照按原相对顺序补到末尾，
+ * 因此不会因为一次排序丢掉任何一条。
+ */
+export function reorderSnapshots(order: readonly string[]): CompareSnapshot[] {
+  const current = loadSnapshots();
+  const pending = new Map(current.map((s) => [s.id, s]));
+  const next: CompareSnapshot[] = [];
+  for (const id of order) {
+    const item = pending.get(id);
+    if (!item) continue;
+    next.push(item);
+    pending.delete(id);
+  }
+  for (const item of pending.values()) next.push(item);
+  persist(next);
+  return next;
+}
+
 export function clearSnapshots(): void {
   try {
     localStorage.removeItem(STORAGE_KEY);

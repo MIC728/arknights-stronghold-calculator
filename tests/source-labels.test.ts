@@ -36,6 +36,7 @@ test('技能/天赋/模组/特质/支援用统一的「分类 · 名称」格式
 
 test('元素/环境/中文直写来源有稳定描述', () => {
   assert.equal(describeSource('element:erosion'), '元素 · 侵蚀');
+  assert.equal(describeSource('element:necrosis'), '元素 · 凋亡');
   assert.equal(describeSource('env:any'), '环境');
   assert.equal(describeSource('奥术'), '奥术');
   assert.equal(describeSource('侵蚀'), '侵蚀');

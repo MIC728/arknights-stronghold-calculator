@@ -11,16 +11,18 @@ from attack_replay import (
 from native_probe import DLL_SHA256, METADATA_SHA256, NativeProbe
 
 
-def build(trace, client, forms_by_mode, base_intervals):
+def build(trace, client, forms_by_mode, base_intervals, sub_abilities=None, fps=20):
     operator, = trace["operators"]
     modes = {mode["modeIndex"]: mode for mode in operator["modes"]}
     selected = {}
     for key, mode_index in forms_by_mode.items():
         attack, = modes[mode_index]["attacks"]
+        if key in (sub_abilities or {}):
+            attack = attack["subAbilities"][sub_abilities[key]]
         selected[key] = attack
     switches_component = len({attack["object"] for attack in selected.values()}) > 1
     probe = NativeProbe(client)
-    step = probe.from_double(DEFAULT_STEP, None)
+    step = probe.from_double(DEFAULT_STEP, None) if fps == 20 else probe.from_float(probe.default_step, None)
     reset, ready = probe_limits(probe)
     equal = largest_accepted(lambda value: probe.equals(value, 0, None))
     replay = compile_core()
@@ -70,7 +72,7 @@ def build(trace, client, forms_by_mode, base_intervals):
     return {
         "version": "26-11-27-15-08-30-14016618", "operator": operator["operator"],
         "dll": DLL_SHA256, "metadata": METADATA_SHA256,
-        "tickRate": 20, "minimumAspd": 20, "step": step,
+        "tickRate": fps, "minimumAspd": 20, "step": step,
         "readyTolerance": ready, "durationTolerance": equal, "forms": forms,
     }
 
@@ -83,14 +85,18 @@ def main():
                         help="Select a named attack form by its mode index in the trace")
     parser.add_argument("--base-interval", action="append", nargs=2, default=[], metavar=("NAME", "SECONDS"),
                         help="Override a form's base interval when the skill changes it")
+    parser.add_argument("--sub-ability", action="append", nargs=2, default=[], metavar=("NAME", "INDEX"),
+                        help="Select a child of an attack ability group")
+    parser.add_argument("--fps", type=int, choices=(20, 30), default=20)
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
     trace = json.loads(args.trace.read_text(encoding="utf-8"))
     forms_by_mode = {name: int(mode) for name, mode in args.form}
     base_intervals = {name: float(seconds) for name, seconds in args.base_interval}
-    if len(forms_by_mode) != len(args.form) or base_intervals.keys() - forms_by_mode.keys():
+    sub_abilities = {name: int(index) for name, index in args.sub_ability}
+    if len(forms_by_mode) != len(args.form) or (base_intervals.keys() | sub_abilities.keys()) - forms_by_mode.keys():
         parser.error("Use unique form names and apply interval overrides to selected forms")
-    data = build(trace, args.client_root.resolve(strict=True), forms_by_mode, base_intervals)
+    data = build(trace, args.client_root.resolve(strict=True), forms_by_mode, base_intervals, sub_abilities, args.fps)
     # Keep each ASPD row on its own line so changed rows are easy to review.
     chunks = []
     for name, form in data.pop("forms").items():

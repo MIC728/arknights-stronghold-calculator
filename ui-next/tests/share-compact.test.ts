@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { demoLineup } from '../src/lineup.ts';
+import { chooseOperator, demoLineup } from '../src/lineup.ts';
 import { decodeShare, encodeShare } from '../src/share.ts';
 import { decodeShareBinary, encodeShareBinary } from '../src/share-binary.ts';
 import type { BinMember } from '../src/share-binary.ts';
 import { unpackBinary } from '../src/share-codec.ts';
+import { operatorParams, paramValue } from '../src/components/LoadoutFields.ts';
 import { SPECIAL_HEAVY_HAMMERS } from '../../src/domain/equipment.ts';
 
 const V8_SINGLE = 'b42BkZJRjtGFiZGBgYLJjYjBnZGBmAIEPYJKhYcrrOxABCAAA';
@@ -28,6 +29,32 @@ test('默认木桩和 Boss 模板使用短链接，解码结果与已生成的 v
   assert.equal(bossToken.length + '?s='.length, 20);
   assert.equal(bossToken[0], 'x');
   assert.deepEqual(decodeShareBinary(await unpackBinary(bossToken)), decodeShareBinary(await unpackBinary(V8_BOSS)));
+});
+
+test('新约能天使的外援配装可往返分享', async () => {
+  const snapshot = singleMemberExample();
+  const id = 'char_1041_angel2';
+  snapshot.draft.members = [{
+    ...chooseOperator(snapshot.draft.members[0]!, id, 'golden'),
+    modules: ['uniequip_002_angel2'], moduleStage: 3,
+  }];
+  const restored = (await decodeShare(await encodeShare(snapshot))).draft.members[0]!;
+  assert.equal(restored.operatorId, id);
+  assert.equal(restored.activeSkill, 'angel2.s3.r7');
+  assert.deepEqual(restored.modules, ['uniequip_002_angel2']);
+  assert.equal(restored.moduleStage, 3);
+  assert.equal(operatorParams(restored).length, 0);
+
+  restored.activeSkill = 'angel2.s2.r7';
+  const [aspd] = operatorParams(restored);
+  assert.equal(aspd?.input, 'number');
+  assert.equal(paramValue(aspd!, undefined), 70);
+  const value = paramValue(aspd!, 82.5);
+  assert.equal(value, 82.5);
+  snapshot.draft.members = [{ ...restored, params: { [aspd!.key]: value } }];
+  const s2 = (await decodeShare(await encodeShare(snapshot))).draft.members[0]!;
+  assert.equal(s2.activeSkill, 'angel2.s2.r7');
+  assert.deepEqual(s2.params, { angel2_s2_aspd: 82.5 });
 });
 
 test('场景覆盖值和 Boss 机制开关能完整往返，包括零、负数和小数', async () => {
@@ -57,12 +84,14 @@ test('场景覆盖值和 Boss 机制开关能完整往返，包括零、负数�
   assert.deepEqual((await decodeShare(await encodeShare(snapshot))).settings, snapshot.settings);
 });
 
-test('卡西米尔额外部署随分享链接还原，旧链接默认零次', async () => {
+test('卡西米尔部署次数区分自动、显式零和正数，旧链接默认自动', async () => {
   const snapshot = singleMemberExample();
-  snapshot.settings.kazimierzExtraDeployments = 24;
-  const token = await encodeShare(snapshot);
-  assert.equal((await decodeShare(token)).settings.kazimierzExtraDeployments, 24);
-  assert.equal((await decodeShare(V8_SINGLE)).settings.kazimierzExtraDeployments, 0);
+  for (const deployments of [undefined, 0, 24]) {
+    snapshot.settings.kazimierzExtraDeployments = deployments;
+    const token = await encodeShare(snapshot);
+    assert.equal((await decodeShare(token)).settings.kazimierzExtraDeployments, deployments);
+  }
+  assert.equal((await decodeShare(V8_SINGLE)).settings.kazimierzExtraDeployments, undefined);
 });
 
 test('终极维式重锤的默认组合随分享链接往返', async () => {

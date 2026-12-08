@@ -9,6 +9,10 @@ from pathlib import Path
 
 MIN_ASPD = 100
 MAX_ASPD = 600
+NEXT_ATTACK_ABILITIES = {
+    "char_4037_demetr": "-928827624473682449",
+    "char_4116_blkkgt": "-5722483605112819814",
+}
 
 
 def matches_attack_form(operator, combo):
@@ -24,6 +28,12 @@ def matches_attack_form(operator, combo):
             or (combo["branch"] in ("fixed_wait", "fixed_timed_volley", "timer_attack", "timeout_attack")
                 and not key and not combo["animKey"])
         )
+
+    next_attack = NEXT_ATTACK_ABILITIES.get(operator["operator"])
+    if (next_attack and combo["skill"] == 1
+            and combo["branch"] == "per_hit_animation_event" and combo["animKey"] == "Skill_1"):
+        # This next-attack ability belongs to the skill prefab, not a character mode.
+        return combo["object"].endswith(f"/{next_attack}") and combo["object"] in operator["objects"]
 
     return any(
         matches(attack) or any(matches(sub) for sub in attack.get("subAbilities") or [])

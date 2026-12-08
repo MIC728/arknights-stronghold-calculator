@@ -117,7 +117,8 @@ test('重叠印痕逐份到期，固定法伤保留法穿与目标减抗', () =>
 
 test('S2 对全场选人，轮询就绪后为手动技能赋予自动开启与 35 攻速', () => {
   const receiver = withRule(eyja, 'manual');
-  const frozen = { ...tocka(2), alliesInRange: [] };
+  const base = tocka(2);
+  const frozen = { ...base, alliesInRange: [], build: { ...base.build, params: { s2_auto_cast_mode: 1 } } };
   assert.deepEqual(run([receiver]).get('eyja')!.main.casts, []);
   const team = run([frozen, receiver]);
   assert.equal(team.get('tocka')!.main.casts[0], 6);
@@ -133,6 +134,23 @@ test('S2 对全场选人，轮询就绪后为手动技能赋予自动开启与 3
     skillScheme: { mode: 'auto', rules: [{ skillIndex: 1, trigger: 'manual' }] },
   } };
   assert.deepEqual(run([frozen, automatic]).get('eyja')!.main.casts, []);
+});
+
+test('冻河 S2 默认代开两个手动技能，攻速只给实际标记目标', () => {
+  const base = tocka(2);
+  // 两名队友首次开技前只让冻河施加一次真实标记。
+  const frozen: TeamMember = { ...base, build: { ...base.build,
+    skillScheme: { mode: 'auto', rules: [{ skillIndex: 2, trigger: 'time', value: 28 }] },
+  } };
+  const first = withRule(eyja, 'manual');
+  const second = { ...first, slotId: 'other' };
+  const result = run([frozen, first, second]);
+  const unmarked = result.get(first.slotId)!;
+  const marked = result.get(second.slotId)!;
+  near(unmarked.main.casts[0]!, 29);
+  near(marked.main.casts[0]!, 29);
+  assert.equal(unmarked.panel.inSkill!.aspd, 100);
+  assert.equal(marked.panel.inSkill!.aspd, 135);
 });
 
 test('S3 按秒回技提前队友施法，消费后双方加攻每整秒降低 6 个百分点', () => {
@@ -186,7 +204,7 @@ test('20 帧相位先量化三技能发射，再按弹速 6 格每秒量化命�
   near(hit.t, cast + 0.1 + 0.35);
 });
 
-test('队友在范围内击倒敌人可使迅捷跨过 40 层，范围外不计，段内层数不写回输入', () => {
+test('冻河范围内的击倒不会让迅捷跨过开战的 38 层', () => {
   const frozen = { ...tocka(3), pos: { row: 0, col: 0 } };
   const swift = { id: 'swiftShip', active: true, contributors: 1, stacks: 38 };
   const castTimes = (col: number) => {
@@ -201,10 +219,10 @@ test('队友在范围内击倒敌人可使迅捷跨过 40 层，范围外不计�
   const inside = castTimes(2);
   const outside = castTimes(6);
   near(inside[0]!, outside[0]!);
-  near(outside[1]! - inside[1]!, 5.1);
+  near(outside[1]!, inside[1]!);
 });
 
-test('卫戍击倒特质普通档封顶 16 层、精锐档封顶 32 层', () => {
+test('冻河普通与精锐档、不同击倒数都使用给定的迅捷层数', () => {
   const secondCast = (state: OperatorState, count: number) => {
     const frozen = withRule(tocka(3, state), 'manual');
     const support = Array.from({ length: count - 1 }, (_, i) => ({ ...eyja, slotId: `shot-${i}` }));
@@ -217,11 +235,9 @@ test('卫戍击倒特质普通档封顶 16 层、精锐档封顶 32 层', () => 
     return result.main.casts[1]!;
   };
   for (const state of ['normal', 'golden'] as const) {
-    const layers = state === 'normal' ? 16 : 32;
-    const afterRecovery = 44 + 80 - 15 * (0.2 + 0.0035 * (38 + layers));
-    const capped = secondCast(state, 16);
-    near(capped, Math.ceil(afterRecovery * 30) / 30);
-    assert.equal(secondCast(state, 20), capped);
-    assert.ok(secondCast(state, 15) > capped);
+    const second = secondCast(state, 16);
+    assert.equal(second, 124);
+    assert.equal(secondCast(state, 20), second);
+    assert.equal(secondCast(state, 15), second);
   }
 });

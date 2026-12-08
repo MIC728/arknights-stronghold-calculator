@@ -4,7 +4,7 @@ import {
   kitVariants, calculate, createKitBuild, DEFAULT_FORMULA, DEFAULT_ROUNDING, store, estimateUrsusStacks,
 } from '../src/index.ts';
 import { kitMechanicsFor } from '../src/attack/builtin/operators/registry.ts';
-import { simulateBattle } from '../src/engine/battle.ts';
+import { simulateBattle, simulateTeamBattle } from '../src/engine/battle.ts';
 import type { ScenarioProfile, TeamMember } from '../src/index.ts';
 
 const id = 'char_4247_oxi';
@@ -92,6 +92,41 @@ test('S1 照霎白夜：下次攻击强化（强力击），触发后有阻回�
   assert.ok(model(report, 'oxi.attack')!.hits > model(report, 'oxi.s1')!.hits);
   // 阻回窗口的相位近似写进 warning。
   assert.ok(report.warnings.some((w) => w.includes('阻回')), 'S1 应提示阻回窗口的相位近似');
+});
+
+test('S1 首次强化命中按 Rank 7 倍率结算', () => {
+  const subject = member(1);
+  const { events, main } = simulateBattle({ team: { members: [subject] }, scenario }, subject);
+  const firstHit = events.find((event) => event.modelId === 'oxi.s1');
+  const window = main.windows[0];
+  assert.ok(firstHit && window);
+  const expectedDamage = Math.round(831 * 1.1) * 4.9;
+  assert.ok(Math.abs(firstHit.byType.arts - expectedDamage) < 1e-8);
+  assert.equal(window.start, firstHit.t);
+});
+
+test('S1 普攻间隔随攻速变化，技能动作和阻回固定 1.2 秒', () => {
+  const subject = member(1);
+  for (const tickRate of [20, 30] as const) {
+    for (const [aspd, interval] of [[50, 2.4], [100, 1.2], [200, 0.6], [600, 0.2]] as const) {
+      const input = {
+        team: { members: [subject] },
+        scenario: { ...scenario, phases: [{ kind: 'wave' as const, tickRate, duration: 120 }] },
+        customBuffs: [{ id: 'oxi-audit-aspd', kind: 'aspd' as const, value: aspd - 100, scope: { mode: 'all' as const } }],
+      };
+      const { events, main, panel } = simulateBattle(input, subject);
+      const label = `${tickRate} fps / ${aspd} ASPD`;
+      assert.ok(Math.abs(panel.atStart.interval! - interval) < 1e-8, label);
+      const complete = main.windows.filter((window) => window.complete);
+      assert.ok(complete.length > 1, label);
+      assert.ok(complete.every(({ start, end }) => Math.abs(end - start - 1.2) < 1e-8), label);
+      assert.equal(events.filter((event) => event.modelId === 'oxi.s1').length, main.casts.length, label);
+      const firstWindow = complete[0]!;
+      const nextAttack = events.find((event) => event.modelId === 'oxi.attack' && event.t > firstWindow.start);
+      assert.ok(nextAttack && nextAttack.t + 1e-8 >= firstWindow.end, label);
+      assert.ok(main.casts[1]! - firstWindow.end >= 8 - 1 / tickRate - 1e-8, label);
+    }
+  }
 });
 
 test('S2 阂断骤雪：受击触发，不空开；受击才反击并叠攻防', () => {
@@ -274,6 +309,47 @@ test('天赋 2 我即火焰：队友触发爆发、塔露拉不出手也会产�
   ctx.time = 4.1; kit.update!(ctx, false, 0.1);
   ctx.time = 10; kit.update!(ctx, false, 0.1);
   assert.ok(hits.length > before);
+});
+
+test('烛煌的灼燃爆发归烛煌，塔露拉获得完整足迹且只计自己的伤害', () => {
+  const base = member(3);
+  const subject: TeamMember = {
+    ...base,
+    build: { ...base.build, params: { oxi_normal_hits_per_wave: 0, oxi_overload_hits_per_wave: 0 } },
+  };
+  const source: TeamMember = {
+    slotId: 'blaze', role: 'support', build: createKitBuild('char_1040_blaze2', 'golden', 1),
+  };
+  const input = {
+    team: { members: [subject, source] },
+    scenario: { ...scenario, phases: [{ kind: 'wave' as const, tickRate: 30 as const, duration: 30 }] },
+    covenantMode: 'manual' as const,
+  };
+  const control = { ...input, team: { members: [subject, { ...source, away: true }] } };
+  const controlReport = calculate(control);
+  assert.equal(model(controlReport, 'oxi.field'), undefined);
+
+  const battle = simulateTeamBattle(input, subject);
+  const producer = battle.members.get(source.slotId)!;
+  const receiver = battle.members.get(subject.slotId)!;
+  const bursts = producer.events.filter((event) => event.modelId === 'blaze2.burning');
+  assert.equal(bursts.length, 1);
+  const burst = bursts[0]!;
+  assert.equal(burst.amount, 7000);
+  assert.ok(!receiver.events.some((event) => event.modelId === 'blaze2.burning' || event.modelId === 'talent:oxi.burning'));
+
+  const footsteps = receiver.events.filter((event) => event.modelId === 'oxi.field');
+  assert.equal(footsteps.length, Math.floor((5 + 3) / 0.3));
+  const damagePerTick = 831 * 0.12 * 1.15;
+  for (const [index, event] of footsteps.entries()) {
+    assert.ok(Math.abs(event.t - (burst.t + (index + 1) * 0.3)) < 1e-8);
+    assert.ok(Math.abs(event.byType.arts - damagePerTick) < 1e-8);
+  }
+  assert.ok(!receiver.events.some((event) => event.modelId === 'oxi.attack' && event.t >= burst.t));
+  const baselineDamage = 6 * Math.round(831 * 1.1);
+  assert.ok(Math.abs(controlReport.metrics.battleDps - baselineDamage / 30) < 1e-8);
+  const expectedDps = (baselineDamage + footsteps.length * damagePerTick) / 30;
+  assert.ok(Math.abs(calculate(input).metrics.battleDps - expectedDps) < 1e-8);
 });
 
 test('天赋 1 灼燃累积接入统一爆发：固定 7000 元素伤害且归属塔露拉', () => {

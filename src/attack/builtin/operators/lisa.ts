@@ -85,7 +85,7 @@ export function lisa({ index, effects: e, talents, moduleType, stage }: Operator
       for (const id of ctx.targets) ctx.stop?.(id, Math.max(dt * 2, 0.1));
     },
     fire(ctx, active) {
-      if (index === 3) return;
+      if (index === 3 && active) return;
       const targets = index === 2 && active
         ? ctx.targets.slice(0, e['attack@max_target'] ?? 1)
         : ctx.targets.slice(0, 1);

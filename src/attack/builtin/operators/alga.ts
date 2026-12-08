@@ -23,8 +23,7 @@ import type { Modifier } from '../../../domain/modifier.ts';
  * - B（`skill_table`）：
  *   - S1「交叉施压」`atk_scale` 1.25/1.45，连续攻击两次，攻击回复 4 SP（下一击强化）。
  *     客户端 `_waitForAttackEvent: 1` → 强力击。**阻回**由引擎的 `attackSkill` 票窗表达：
- *     触发后窗口 = `[本次出手, 下一次出手]` ≈ 一次攻击间隔，期间自然回技停止；`recoveryBlock`
- *     只作用于普通施法，对强力击无效，故模型不设置它。
+ *     触发后沿用默认窗口 `[本次出手, 下一次出手)`，期间自然回技停止。
  *   - S2「只为我的答案」15s 窗口 atk +40%/+50%，天赋效果提升至 `talent_scale` 倍（1.4/1.7）。
  *
  * 默认口径：单木桩无 block 事件 → 特性按未阻挡吃满 ×1.2/×1.3；天赋按范围内有精英/领袖吃满。
@@ -79,7 +78,7 @@ export const alga = (cfg: OperatorConfig): OperatorMechanics => {
       '团队光环（周围 8 格友方）未按队友建模，只计自身吃满；停顿/嘲讽/攻击距离为控制/仇恨，未计入',
       index === 2
         ? `S2「只为我的答案」天赋 ×${s2Scale}：窗口内额外 atkPct +${s2ExtraPct.toFixed(2)}（天赋 ${talentPct}%→${(talentPct + s2ExtraPct).toFixed(2)}%），叠加 kit 的 +50%`
-        : 'S1「交叉施压」为强力击（客户端 _waitForAttackEvent=1）：阻回由引擎 attackSkill 票窗≈一次攻击间隔表达，recoveryBlock 对强力击无效故未设置',
+        : 'S1「交叉施压」为强力击（客户端 _waitForAttackEvent=1）：阻回按触发后到下一次攻击的默认窗口估算',
       'S2 为普通窗口，窗口期间自然回技停止、结束后恢复；防御/生命加成、卫戍特质「获得乌萨斯呼吸器」不计入 DPS',
     ],
   };

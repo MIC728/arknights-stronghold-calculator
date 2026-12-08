@@ -3,7 +3,7 @@ import { kitMechanicsFor, hasKitMechanics } from '../attack/builtin/operators/re
 import type { BattleActions, Element, ElementBurst, HitExpectation, OperatorMechanics, TeamActions } from '../attack/builtin/operators/types.ts';
 import { covenantAdditionalDamage, covenantTargetDrafts, unimplementedCovenants } from '../covenants/interpreter.ts';
 import { lookupAttackCadence } from '../data/attack-cadence.ts';
-import { kitLoadout, getOperatorKit, kitRestartsShorterAttack, kitSkillType } from '../data/kits.ts';
+import { kitLoadout, getOperatorKit, kitRestartsShorterAttack, kitSkillType, kitUsesAmmo } from '../data/kits.ts';
 import { getOperator, getPotentialStats, getStatFrameLoosely } from '../data/store.ts';
 import type { CovenantState } from '../domain/build.ts';
 import type { Hit } from '../domain/damage.ts';
@@ -29,7 +29,7 @@ import type { EmitAttackFrame } from '../timing/attack-frame-schedule.ts';
 import type { TimedDamage } from './aggregate.ts';
 import type { CalculateInput } from './evaluate.ts';
 import type { SettledDamage } from './target.ts';
-import { buildTargetTimeline, isFloored, settleDamage, unattributedDamageStats } from './target.ts';
+import { buildTargetTimeline, isFloored, settleDamage, unattributedDamageStats, zeroCappedDamage } from './target.ts';
 import { trackTargetDefense } from './target-defense.ts';
 import { accumulateBurningSource, burningBurstShred, burningMeter } from './burning.ts';
 import {
@@ -38,6 +38,8 @@ import {
 } from './custom-buff.ts';
 
 const EPS = 1e-8;
+// 卫戍方案成功代开后跳过接下来的十次扫描，第十一次才能重试。
+const MANUAL_SKILL_RETRY_SECONDS = 2.2;
 const ready = (t: number, when: number) => t + EPS >= when;
 const modifier = (k: Modifier['k'], v: number, src: string): Modifier => ({ k, v, src });
 const relativePosition = (source: TeamMember, target?: GridPos) => {
@@ -99,6 +101,7 @@ interface Actor {
   /** 阻回（SP_RECOVER_STOPPED）截止时刻；自然回技在 `now` 早于它时暂停。 */
   spBlockedUntil: number;
   pendingCast: number;
+  nextManualSchemeCast: number;
   nextAttack: number;
   earliestAttackFrame: number;
   attackFrames?: AttackFrameSchedule;
@@ -295,7 +298,7 @@ function simulateRound(input: CalculateInput, skillSubject?: TeamMember, skillTr
   const elementReady = (enemy: Enemy) =>
     ready(now, enemy.element.erosion.end) && ready(now, enemy.element.necrosis.end) && ready(now, enemy.burning.readyAt);
   const stack = (id: string) => Math.max(0, covenants.get(id)?.stacks ?? 0);
-  const liveBonds = () => [...covenants.values()].filter((c) => c.active);
+  const liveBonds = [...covenants.values()].filter((c) => c.active);
   const skillCost = (skill: Loadout['skill'], member: TeamMember) =>
     covenantSkillCost(member, covenants.get('suntShip'), skill.spCost);
 
@@ -377,7 +380,7 @@ function simulateRound(input: CalculateInput, skillSubject?: TeamMember, skillTr
       heals: 0,
       // 初始技力 Buff 只在这里加一次；不管是基础还是自定义，都不能超过技力槽。
       sp: Math.min(maxSp, Math.max(0, initial)),
-      spBlockedUntil: -Infinity, pendingCast: Infinity,
+      spBlockedUntil: -Infinity, pendingCast: Infinity, nextManualSchemeCast: -Infinity,
       nextAttack: 0, earliestAttackFrame: 0,
       since: Infinity, end: Infinity, ammo: 0, alive: true, deadAt: Infinity, blocks: [], vortex: undefined,
       talentUsed: false,
@@ -388,8 +391,6 @@ function simulateRound(input: CalculateInput, skillSubject?: TeamMember, skillTr
   const actorBySlot = new Map(actors.map((a) => [a.member.slotId, a]));
   const firstSkillBuffs = new Map<Actor, Modifier>();
   const skillTalents = actors.flatMap((a) => a.kit.teamSkillTalent ?? []);
-  const sharedKillBonuses = actors.flatMap((a) => a.kit.covenantOnKill?.shared ? [a.kit.covenantOnKill] : []);
-  const killBonuses = new Map<Actor, Map<string, { gain: number; remaining: number }>>();
   for (const a of actors) {
     const talents = skillTalents.filter((talent) => talent.recipients.includes(a.member.build.operatorId));
     if (talents.length) {
@@ -397,19 +398,13 @@ function simulateRound(input: CalculateInput, skillSubject?: TeamMember, skillTr
       const best = talents.reduce((max, talent) => talent.firstSkillAspd > max.firstSkillAspd ? talent : max);
       if (best.firstSkillAspd > 0) firstSkillBuffs.set(a, modifier('aspd', best.firstSkillAspd, best.source));
     }
-    const grants = new Map<string, { gain: number; remaining: number }>();
-    const ownKillBonus = a.kit.covenantOnKill;
-    for (const rule of [...sharedKillBonuses, ...(ownKillBonus && !ownKillBonus.shared ? [ownKillBonus] : [])]) {
-      if (!covenants.get(rule.id)?.active || !membership(a.member).includes(rule.id)) continue;
-      if ((grants.get(rule.id)?.gain ?? 0) < rule.gain) grants.set(rule.id, { gain: rule.gain, remaining: rule.cap });
-    }
-    if (grants.size) killBonuses.set(a, grants);
   }
   const targetModifierActors = actors.filter((a) => a.kit.targetModifiers);
   const regenerationSources = actors.flatMap((actor) => actor.kit.auraRegeneration
     ? [{ actor, ...actor.kit.auraRegeneration }]
     : []);
   const skillListeners = actors.filter((a) => a.kit.onTeamSkillStart);
+  const ammoListeners = actors.filter((a) => a.kit.onTeamAmmoSpent);
   const hitByListeners = actors.filter((a) => a.kit.onTeamHitBy);
   const attackListeners = actors.filter((a) => a.kit.onTeamAttack);
   const defeatListeners = actors.filter((a) => a.kit.onEnemyDefeated);
@@ -431,19 +426,21 @@ function simulateRound(input: CalculateInput, skillSubject?: TeamMember, skillTr
   }
   const sourcesInRange = (giver: TeamMember, receiver: TeamMember) =>
     giver.slotId !== receiver.slotId && coversSupportRange(giver, receiver.slotId);
-  const auraFor = (source: Actor, recipient: TeamMember): readonly Modifier[] => {
-    const profession = getOperator(recipient.build.operatorId)?.profession ?? null;
-    const inRange = coversSupportRange(source.member, recipient.slotId);
-    return source.kit.auraModifiers?.({ active: active(source), profession, inRange }) ?? [];
+  const auraFor = (source: Actor, recipient: Actor): readonly Modifier[] => {
+    const { operatorId } = recipient.member.build;
+    const profession = getOperator(operatorId)?.profession ?? null;
+    const inRange = coversSupportRange(source.member, recipient.member.slotId);
+    const ammoSkill = kitUsesAmmo(recipient.loadout.skill.skillId);
+    return source.kit.auraModifiers?.({ active: active(source), profession, inRange, operatorId, ammoSkill }) ?? [];
   };
   const canReceiveInspiration = (recipient: TeamMember) =>
     getOperator(recipient.build.operatorId)?.subProfessionId !== 'bard';
-  const owned = (a: Actor) => liveBonds().filter((state) => receivesCovenant(a.member, state));
+  const owned = (a: Actor) => liveBonds.filter((state) => receivesCovenant(a.member, state));
   const targetAt = (id: number) => {
     const enemy = enemies[id];
     if (!enemy) return buildTargetTimeline(scenario.target, []).at(now);
     const states: TargetModifierDraft[] = [...enemy.modifiers.values(),
-      ...covenantTargetDrafts(liveBonds(), goldenCount),
+      ...covenantTargetDrafts(liveBonds, goldenCount),
       ...customTargetModifiers,
     ];
     const hpRatio = targetMaxHp > 0 ? enemy.hp / targetMaxHp : 0;
@@ -488,7 +485,7 @@ function simulateRound(input: CalculateInput, skillSubject?: TeamMember, skillTr
     const receiveInspiration = canReceiveInspiration(m);
     for (const source of actors) {
       if (!source.alive) continue;
-      if (source.kit.auraModifiers) extra.push(...auraFor(source, m));
+      if (source.kit.auraModifiers) extra.push(...auraFor(source, a));
       if (inspire && receiveInspiration && source.inspiration.length && sourcesInRange(source.member, m)) {
         extra.push(...source.inspiration);
       }
@@ -509,7 +506,7 @@ function simulateRound(input: CalculateInput, skillSubject?: TeamMember, skillTr
     const solo = bonds.find((c) => c.id === 'soloShip');
     const resolved = fold(a.frame, collectModifiers({
       build: m.build, operatorId: m.build.operatorId, scenario, at: now, goldenCount,
-      deployedCount: actors.length,
+      deployedCount: activeMembers.length,
       covenants: bonds, extraModifiers: ownBuffs, target,
       equipmentState: { attacks: a.attacks, skillCasts: a.casts.length, inSkill, heals: a.heals },
       fieldEquipment,
@@ -524,8 +521,9 @@ function simulateRound(input: CalculateInput, skillSubject?: TeamMember, skillTr
     const tickRate = clock.tickRateAt(at);
     const nativeInterval = s.rawAttackInterval ?? s.interval;
     const timing = a.kit.frameAttack;
-    const row = timing?.profile.tickRate === tickRate && (useProfile || !timing.emit)
-      ? attackFrameRow(timing.profile, timing.form(inSkill), s.aspd, nativeInterval)
+    const profile = timing?.profile.tickRate === tickRate ? timing.profile : timing?.alternateProfile;
+    const row = timing && profile?.tickRate === tickRate && (useProfile || !timing.emit)
+      ? attackFrameRow(profile, timing.form(inSkill), s.aspd, nativeInterval)
       : undefined;
     if (row) return { frames: row[0], tickRate, source: 'profile', emissions: row[4] } as const;
     const tableFrames = !inSkill || a.kit.fixedInterval === undefined
@@ -537,6 +535,8 @@ function simulateRound(input: CalculateInput, skillSubject?: TeamMember, skillTr
   };
 
   const baseDef = scenario.target.def;
+  /** 临时模式：单发伤害 > 30 万时整段清 0（按加权前单发伤害判定）。 */
+  const damageCapZero = scenario.battle?.damageCapZero === true;
   const up = (a: Actor, sp: number) => {
     // SP 是小数池：0.97 原样累加，跨过 cost 才施法；不要 floor/round，否则会产生系统性偏差。
     // 阻回（SP_RECOVER_STOPPED）期间停止自然回技；`recover()` 等强制回技不受影响。
@@ -612,26 +612,6 @@ function simulateRound(input: CalculateInput, skillSubject?: TeamMember, skillTr
       primaryAttack: primaryAttack || attackingActor === a && !hit.isAdditional &&
         (hit.tags.includes('attack') || hit.tags.includes('skill')) });
   };
-  const frontStackGrants = actors.flatMap((source) => {
-    const bonus = source.kit.frontCovenantStackBonus;
-    if (!bonus) return [];
-    const { pos, facing } = source.member;
-    if (!pos || !facing) {
-      source.ownWarnings.add('卫戍特质「身前一格干员额外叠层」需要阿米娅的站位和朝向');
-      return [];
-    }
-    const [dr, dc] = facing;
-    // 部署前将符文授给接收者，授予者退场后接收者仍持有。
-    return [{ row: pos.row + dr, col: pos.col + dc, bonus }];
-  });
-  const addRoundCovenantStacks = (actor: Actor, id: string, amount: number) => {
-    const state = covenants.get(id);
-    if (!state?.active || amount <= 0) return;
-    const pos = actor.member.pos;
-    const bonus = frontStackGrants.reduce((total, grant) =>
-      pos?.row === grant.row && pos.col === grant.col ? total + grant.bonus : total, 0);
-    covenants.set(id, { ...state, stacks: state.stacks + amount + bonus });
-  };
   const recordTargetsCleared = () => {
     if (enemies.every((target) => target.hp <= 0)) targetsClearedAt ??= now;
   };
@@ -647,13 +627,6 @@ function simulateRound(input: CalculateInput, skillSubject?: TeamMember, skillTr
     }
     if (before > 0 && enemy.hp === 0) {
       recordTargetsCleared();
-      const grants = killBonuses.get(a);
-      if (grants) for (const [id, rule] of grants) {
-        const gain = Math.min(rule.gain, rule.remaining);
-        if (gain <= 0) continue;
-        rule.remaining -= gain;
-        addRoundCovenantStacks(a, id, gain);
-      }
       for (const listener of defeatListeners) {
         if (listener.alive) listener.kit.onEnemyDefeated!(actions(listener), id, a.member.slotId, hit);
       }
@@ -707,7 +680,8 @@ function simulateRound(input: CalculateInput, skillSubject?: TeamMember, skillTr
         isFloored(damageHit, source, target, scenario.formula, direct)) flooredHit = true;
     const equipmentProcs = sourceEvents ? a.equipment.beforeDamage(hit) : [];
     const procs = expectation?.critical ? [...equipmentProcs, expectation.critical] : equipmentProcs;
-    const damage = settleDamage(damageHit, source, target, scenario.formula, procs, weight, direct);
+    const damage = zeroCappedDamage(settleDamage(damageHit, source, target, scenario.formula, procs, weight, direct),
+      weight, damageCapZero);
     const { amount } = damage;
     const landedWeight = weight * (damage.hitChance ?? 1);
     const reportedDamage = returnHpLoss ? Math.min(amount, enemy.hp) : amount;
@@ -729,7 +703,8 @@ function simulateRound(input: CalculateInput, skillSubject?: TeamMember, skillTr
       for (const extra of extraHits) {
         const extraHit: Hit = { t: now, type: extra.type, atkScale: extra.value / 100,
           isAdditional: true, tags: ['proc'], modelId: extra.modelId };
-        const extraDamage = settleDamage(extraHit, liveAttributes, targetAt(id), scenario.formula, [], weight);
+        const extraDamage = zeroCappedDamage(
+          settleDamage(extraHit, liveAttributes, targetAt(id), scenario.formula, [], weight), weight, damageCapZero);
         if (extraDamage.amount <= 0) continue;
         subtractHp(id, extraDamage.amount, a, extraHit);
         recordDamage(a, extraHit, extraDamage, weight, castIndex);
@@ -752,8 +727,8 @@ function simulateRound(input: CalculateInput, skillSubject?: TeamMember, skillTr
         const extra: Hit = { t: now, type: spec.type, atkScale: spec.atkScale,
           isAdditional: true, tags: ['proc'], modelId: spec.modelId,
           ...((a.equipment.weakness || a.kit.weaknessAll || a.customWeakness) ? { weakness: true } : {}) };
-        const extraDamage = settleDamage(extra, source, enemy.defense ? targetAt(id) : target,
-          scenario.formula, criticalProcs, landedWeight);
+        const extraDamage = zeroCappedDamage(settleDamage(extra, source, enemy.defense ? targetAt(id) : target,
+          scenario.formula, criticalProcs, landedWeight), landedWeight, damageCapZero);
         if (extraDamage.amount <= 0) continue;
         subtractHp(id, extraDamage.amount, a, extra);
         recordDamage(a, extra, extraDamage, landedWeight, castIndex);
@@ -775,8 +750,8 @@ function simulateRound(input: CalculateInput, skillSubject?: TeamMember, skillTr
           ...((a.kit.weaknessAll || a.customWeakness) ? { weakness: true } : {}) }, true, { weight: landedWeight }, castIndex);
       }
       const siracusaStacks = siracusaPower ? stack(siracusaPower.id) : 0;
-      if (siracusaPower && now < siracusaDeploymentDuration(siracusaStacks) + 10 && receivesCovenant(a.member, siracusaPower) &&
-          (hit.tags.includes('attack') || hit.tags.includes('skill'))) {
+      // 按普通伤害逐段判定，包含技能释放的浮游单元等独立命中。
+      if (siracusaPower && now < siracusaDeploymentDuration(siracusaStacks) + 10 && receivesCovenant(a.member, siracusaPower)) {
         takeDamage(a, id, { t: now, type: 'true', atkScale: 0, flat: 5000 + 50 * siracusaStacks,
           isAdditional: true, tags: ['proc'], modelId: 'covenant:siracusaShip' }, true, { weight: landedWeight * 0.03 }, castIndex);
       }
@@ -792,11 +767,13 @@ function simulateRound(input: CalculateInput, skillSubject?: TeamMember, skillTr
     t: now, type: s.type, atkScale: s.scale, tags: [s.tag], isAdditional: s.additional ?? false,
     ...(s.skipSourceEvents ? { skipSourceEvents: true } : {}),
     ...(s.normalAttack !== undefined ? { normalAttack: s.normalAttack } : {}),
+    ...(s.precomputed ? { precomputed: true } : {}),
     // 每个伤害来源独立 modelId：strike 传入的 s.modelId 不能被 loadout id 覆盖。
         modelId: s.modelId ?? a.loadout.id,
         ...(!s.unattributed && !s.skipSourceEvents && (s.weakness || a.equipment.weakness || a.kit.weaknessAll || a.customWeakness)
           ? { weakness: true } : {}),
     ...(s.flat !== undefined ? { flat: s.flat } : {}),
+    ...(s.damageBounds && { damageBounds: s.damageBounds }),
         ...(s.pen ? { penFlat: { arts: s.pen } } : {}),
         ...(s.penPct ? { penPct: s.penPct } : {}),
     ...(s.atkBase !== undefined ? { atkBase: s.atkBase } : {}),
@@ -847,12 +824,21 @@ function simulateRound(input: CalculateInput, skillSubject?: TeamMember, skillTr
     }
     notifyElementBurst(id, kind);
   };
+  const spendAmmo = (a: Actor, count: number, deferFinish = false) => {
+    if (!active(a) || a.ammo <= 0) return false;
+    a.ammo = Math.max(0, a.ammo - count);
+    for (const listener of ammoListeners) {
+      if (listener.alive) listener.kit.onTeamAmmoSpent!(actions(listener), count);
+    }
+    if (a.ammo === 0 && !deferFinish) finish(a);
+    return true;
+  };
   const actionMethods = (a: Actor): Omit<BattleActions, keyof ActionFrame> => ({
+    snapTime: (t) => clock.snapTime(t),
     allTargets: targets,
     blockedTargets: () => a.blocks,
     teamBlocksTarget: (id) => actors.some((unit) => unit.alive && unit.blocks.includes(id)),
     targetStopped: (id) => !ready(now, enemies[id]?.flags.get('stopped')?.end ?? -Infinity),
-    ownCovenantIds: () => membership(a.member),
     targetImmune: (effect) => targetImmune(scenario.target, effect),
     targetMaxHp,
     attack: (id, s) => hit(a, id, s), debuff, element: (id, kind, amount) => burst(a, id, kind, amount),
@@ -867,7 +853,6 @@ function simulateRound(input: CalculateInput, skillSubject?: TeamMember, skillTr
       // 所以把这一帧的份额直接并入；selfDealt 为本次命中产生的一次性累积。
       return applyBurning(a, target, selfDealt + footstepPerSecond / 60, modelId, castIndex);
     },
-    addRoundCovenantStacks: (id, amount) => addRoundCovenantStacks(a, id, amount),
     activeCovenantStacks: (id) => covenants.get(id)?.active ? stack(id) : 0,
     covenantStacks: (id) => stack(id),
     hasIncomingHits: (ids) => actors.some((unit) =>
@@ -951,12 +936,7 @@ function simulateRound(input: CalculateInput, skillSubject?: TeamMember, skillTr
     },
     cost: a.cost,
     get castIndex() { return a.casts.length ? a.casts.length - 1 : undefined; },
-    spendSkillRound: () => {
-      if (!active(a) || a.ammo <= 0) return false;
-      a.ammo -= 1;
-      if (a.ammo === 0) finish(a);
-      return true;
-    },
+    spendSkillRound: (count = 1, deferFinish = false) => spendAmmo(a, count, deferFinish),
     restoreSkillRounds: (amount) => {
       if (active(a) && a.kit.rounds) a.ammo = Math.min(a.kit.rounds, a.ammo + amount);
     },
@@ -965,6 +945,7 @@ function simulateRound(input: CalculateInput, skillSubject?: TeamMember, skillTr
     },
     loseLife: (ratio) => { a.selfLifeLoss += ratio; },
     get interval() { return stats(a, targetAt(0)).interval; },
+    get attackSpeed() { return stats(a, targetAt(0)).aspd; },
     get attackPeriod() {
       const timing = attackCadence(a, stats(a, targetAt(0)), now, active(a));
       return timing.frames / timing.tickRate;
@@ -1076,9 +1057,10 @@ function simulateRound(input: CalculateInput, skillSubject?: TeamMember, skillTr
       trace.panelMid = a.end === Infinity ? a.since : (a.since + a.end) / 2;
     }
   };
-  const beginCast = (a: Actor) => {
+  const beginCast = (a: Actor, delegated: boolean) => {
     const ctx = actions(a);
     if (a.kit.canStart?.(ctx) === false) return;
+    if (a.skillType === 'manual' && !delegated) a.nextManualSchemeCast = now + MANUAL_SKILL_RETRY_SECONDS;
     if (a.kit.castWindup) a.pendingCast = now + a.kit.castWindup;
     else cast(a, ctx);
   };
@@ -1282,7 +1264,7 @@ function simulateRound(input: CalculateInput, skillSubject?: TeamMember, skillTr
   const supportUpdateActors = actors.filter((source) => source.kit.updateSupport);
   const periodicSpProgress = new Map<Actor, Map<Actor, number>>();
   const endAfterAttack = new Set<Actor>();
-  const frameCasts: { actor: Actor; completing: boolean }[] = [];
+  const frameCasts: { actor: Actor; completing: boolean; delegated?: boolean }[] = [];
   let lastFrameTime = 0;
   let battleFrame = 0;
   // A skill reset or a phase change can bring the scheduled timestamp forward.
@@ -1343,9 +1325,11 @@ function simulateRound(input: CalculateInput, skillSubject?: TeamMember, skillTr
         if (!a.alive) continue;
         if (ready(now, a.pendingCast)) frameCasts.push({ actor: a, completing: true });
         else if (a.pendingCast === Infinity && a.kit.canCast !== false && !a.kit.attackSkill &&
-            (!active(a) && !endAfterAttack.has(a) || a.kit.lingeringEffect) && ready(a.sp, a.cost) &&
-            (requestedCasts.has(a) || skillTriggerReady(a, targetsInRange(a)))) {
-          frameCasts.push({ actor: a, completing: false });
+            (!active(a) && !endAfterAttack.has(a) || a.kit.lingeringEffect) && ready(a.sp, a.cost)) {
+          const delegated = requestedCasts.has(a);
+          if (delegated || (ready(now, a.nextManualSchemeCast) && skillTriggerReady(a, targetsInRange(a)))) {
+            frameCasts.push({ actor: a, completing: false, delegated });
+          }
         }
       }
       requestedCasts.clear();
@@ -1354,12 +1338,12 @@ function simulateRound(input: CalculateInput, skillSubject?: TeamMember, skillTr
           for (const actor of skillStartNotifications) notifyTeamSkillStart(actor);
           skillStartNotifications.length = 0;
         }
-        for (const { actor, completing } of frameCasts) {
+        for (const { actor, completing, delegated } of frameCasts) {
           if (Boolean(actor.kit.instant) !== instant || !actor.alive) continue;
           if (completing) {
             actor.pendingCast = Infinity;
             cast(actor, actions(actor));
-          } else beginCast(actor);
+          } else beginCast(actor, delegated ?? false);
         }
       }
       for (const effect of afterCasts) effect();
@@ -1378,10 +1362,8 @@ function simulateRound(input: CalculateInput, skillSubject?: TeamMember, skillTr
         if (on && ready(now, a.nextSnowTick)) {
           a.nextSnowTick += 1;
           for (const id of a.snow) hit(a, id, {
-            // 0 潜保留 S2 的固定 20% 口径；潜能改写雪地倍率时才使用天赋覆盖值。
-            type: 'arts', scale: a.member.build.potential > 0
-              ? (a.loadout.talents.talent_magic_scale ?? skill.effects['talent@s2_magic_scale'] ?? 0.2)
-              : (skill.effects['talent@s2_magic_scale'] ?? 0.2), tag: 'dot',
+            // S2 周期段固定按技能黑板的 20%/s；潜能只改面板/其他天赋，不切换这里。
+            type: 'arts', scale: skill.effects['talent@s2_magic_scale'] ?? 0.2, tag: 'dot',
             modelId: 'snow.dot:sbell2',
           });
         } else if (a.short === 'cetsyr') {
@@ -1451,13 +1433,14 @@ function simulateRound(input: CalculateInput, skillSubject?: TeamMember, skillTr
           }
           a.attacks += 1;
           a.earliestAttackFrame = battleFrame + MIN_ATTACK_FRAMES;
-          // 强力击/下次攻击类技能触发后会进入技能状态机，持有「阻回」（SP_RECOVER_STOPPED）：
-          // 客户端对这类无标注持续时间的技能使用动态持续时间 ≈ 实际攻击间隔。
-          // 这里把窗口放在强化攻击之后，长度 = 到下一次攻击的实际间隔，周期与客户端等价。
-          if (ticket) { a.since = now; a.end = a.nextAttack; }
-          if (on && a.kit.consumeRoundOnAttack && a.ammo > 0) {
-            a.ammo--;
-            if (a.ammo === 0 && !a.kit.deferAmmoFinish) finish(a);
+          // 触发后按专属动作时长或到下一次攻击的间隔结束阻回窗口。
+          if (ticket) {
+            const recoveryBlock = a.kit.recoveryBlock?.(actions(a, attackTargets));
+            a.since = now;
+            a.end = recoveryBlock === undefined ? a.nextAttack : clock.snapTime(now + recoveryBlock);
+          }
+          if (on && a.kit.consumeRoundOnAttack) {
+            spendAmmo(a, 1, a.kit.deferAmmoFinish);
           }
           if (!ticket && !on && skill.spType === 'INCREASE_WHEN_ATTACK') up(a, 1);
           if (a.loadout.module?.type === 'Y' && (a.short === 'logos' || a.short === 'amgoat') &&
@@ -1525,7 +1508,7 @@ function simulateRound(input: CalculateInput, skillSubject?: TeamMember, skillTr
   for (const a of actors) if (a.since < duration) a.windows.push({
     start: a.since, end: duration, castIndex: a.casts.length - 1, complete: ready(duration, a.end),
   });
-  for (const w of unimplementedCovenants(liveBonds().filter((c) => c.id !== 'arcaneShip' && c.id !== 'swiftShip'))) warnings.add(w);
+  for (const w of unimplementedCovenants(liveBonds.filter((c) => c.id !== 'arcaneShip' && c.id !== 'swiftShip'))) warnings.add(w);
   if (flooredHit) warnings.add('麻痹覆盖率按线性折算：本次有命中触发最低伤害保底，期望可能偏低');
   const results = new Map([...traces].map(([main, trace]) => {
     const panel = {

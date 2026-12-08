@@ -77,9 +77,9 @@ result = clamp(value, 属性下限, 属性上限)
 | 塔露拉 S2 | `skill_table.skchr_oxi_2` | `skillType AUTO`、`maxChargeTime 5`、`initSp 18`；受击触发，反伤 `retaliate_atk_scale` 1.7/2.3，攻/防 +0.37/0.47 可叠 5 层。 |
 | 塔露拉卫戍特质 | `activity_table` `garrisonDataDict.garrison_23_a/b` | `ex_bond_cnt` 2/4：乌萨斯击倒临时层数 4/6（普通）、6/8（精锐）。 |
 
-| 强力击类技能的阻回 | `SP_RECOVER_STOPPED`（异常效果编号 1，PRTS「阻回」）+ 客户端动态持续时间 | 「处于技能期间的单位皆持有阻回」：停止技力自然回复并阻止非强制性技力增加。无标注持续时间的「下次攻击」类技能（强力击）触发后使用**动态持续时间 ≈ 实际攻击间隔**（PRTS 作战机制/sandbox「动态持续时间」），期间主技力条变橙并递减（黄条显示宽度被错误设为攻击间隔）。本引擎在 `attackSkill` 的强化攻击命中后开一个到下一次攻击的窗口（长度 = 实际攻击间隔）来近似这段阻回，期间 `up()` 暂停自然回技。 |
+| 强力击类技能的阻回 | `SP_RECOVER_STOPPED`（异常效果编号 1，PRTS「阻回」）+ 对应技能的动作时长 | 技能期间停止自然回技，并阻止非强制性技力增加。先查专属技能规则，例如[塔露拉 S1](#塔露拉-s1-阻回与攻速)固定 1.2 秒。缺少独立时长时，计算器的 `attackSkill` 默认以到下一次攻击的间隔近似。 |
 
-| 瞬时技能的阻回 | `SP_RECOVER_STOPPED` + 客户端状态机 | 凛御银灰 S1/S2 的 `duration` 为 -1/0，客户端仍进入技能状态机并持有阻回；配置表未给时长，模型按 ≈实际攻击间隔暂停自然回技（用户实测；PRTS S1 备注「不提供阻回」与此冲突，存疑）。 |
+| 瞬时技能的阻回 | `SP_RECOVER_STOPPED` + 技能预制件的 `_timeMode` / `_animKey` | 瞬发技能仍可能持有阻回。`_timeMode: 1`（FROM_ANIMATION）= 剪辑长度，不随攻速；`2`（FROM_ATTACK_SPEED）才随攻击间隔。配置没给时长时退回「≈实际攻击间隔」（凛御银灰 S1/S2）。判定流程见[瞬时技能阻回判定](#瞬时技能阻回判定)。 |
 | 凛御银灰 S2 | `skill_table.skchr_svash2_2` | `AUTO`/手动、duration 0、maxChargeTime 2；`atk_scale` 2.6/3.2（R4/R7）、`max_target` 6、`cold` 4/5；物理，每个目标各结算一次。 |
 | 凛御银灰 S3 | `skill_table.skchr_svash2_3` | duration 48；`bird_atk_scale` 1.4/1.7、`damage_scale_display` 0.2/0.25、`weak[limit]` 2。本体不普攻，丹增用本体攻击力/攻击间隔代打；脆弱由 `damage_scale_display` 给出（内部值 `damage_scale` 是 1.2/1.25，不要当倍率）。 |
 | 凛御银灰模组 | `battle_equip_table.uniequip_002_svash2` | `attributeBlackboard.atk` 40/50/65；Stg.2/3 的 `addOrOverrideTalentDataBundle` 给天赋 1 追加 `atk` 0.07/0.10（+7%/+10%，未标注修饰器，模型按 `atkPct`）。 |
@@ -172,7 +172,7 @@ python -X utf8 scripts/trace_operator.py char_1037_amiya3 --client-root $gameRoo
 | 三技能加攻与回技 | `tocka_s3[bonus]` 使用 `ATK/MULTIPLIER`，每秒扣 `bonus_atk_dec_per_sec`，消费时清除同源旧加成。 `tocka_s3[skill_add_sp]` 每秒触发，检查来源技能生效且 `_spMask:ALL`、`_forceFlag:false` | 加攻走 `atkPct`，逐秒阶梯衰减。回技从新持有者获标起计时，受技力上限与阻回限制 |
 | 夜的哑然 | `tocka_t1[sp_and_heal]` event 2 通过 `ModifySp` 和 `SelectHealTarget`。 `heal_core` 的 `AdvancedApplyHeal` 取来源攻击力 | 精二零潜每次消费回 2 技力。80% 治疗及其生命影响未计入 |
 | 雪的印痕持续法伤 | 角色预制件直接引用 `tocka_mx_a[t2_dot]`。 `FixedValueDamage` 用 `cached_atk × 0.8`，类型 `MAGICAL / BUFF`。 `CalculateDamageByAtkWithSourceNoOnCalDmg` RVA `b3fb90` 略过源侧伤害事件，RVA `685ddf`、`685eb8` 保留法穿。 `OverrideGroup::_DoUpdateInternal` RVA `6e1030` 仅启用首个实例，`Buff::OnTick` RVA `6d54d0` 继续扣未启用实例的寿命 | 同源实例按施加顺序排队，保留快照与目标防御结算。20% 虚弱属于敌方减攻，当前没有对应的敌方伤害模拟 |
-| 卫戍特质 | 1.0.1 `V3_1_1.garrisonDataDict` 中，`garrison_190_a/b` 对应乌萨斯，`garrison_246_a/b` 对应迅捷。两条均为 `act1autochess_gar_event_enemykilled_inrange`、`at_root:1`、每次 1／2 层，每场上限分别为 16／32 与 8／16。精二攻击范围为 `range_table.3-18` | 任意友方击倒触发，按目标根格与冻河朝向判范围。模型对两条盟约仍共用 16／32 上限，层数仅影响本回合 |
+| 卫戍特质 | 1.0.1 `V3_1_1.garrisonDataDict` 中，`garrison_190_a/b` 对应乌萨斯，`garrison_246_a/b` 对应迅捷。两条均为 `act1autochess_gar_event_enemykilled_inrange`、`at_root:1`、每次 1／2 层，每场上限分别为 16／32 与 8／16。精二攻击范围为 `range_table.3-18` | 客户端按任意友方的击倒事件、目标根格与冻河朝向判定。计算器按开战输入结算。 |
 
 `chararts/char_4244_tocka.ab` 骨骼对象 `-1601489033387964317` 的一、二技能剪辑长度为 35/30 秒、65/30 秒，攻击事件在 11/30 秒、24/30 秒。两技能使用 `FROM_ANIMATION`，`AbstractAnimatedAbility::DoAttach` RVA `f90640` 读取剪辑长度，常规攻速不会缩放这一时长。三技能 `PlayBeginAnimation` RVA `9bdbf0` 等完 24/30 秒再调 `DoStartSkill`，20 秒效果从后者起算。常态与三技能循环剪辑均为 63/30 秒，攻击事件分别在第 1、3 个资源帧。投射物速度为普攻、印痕及二技能 10 格/秒，三技能 6 格/秒。计算器用格心距离代替原版挂点坐标，无法取得坐标时飞行时间为 0。同帧的多人事件按编队顺序结算。
 
@@ -249,6 +249,162 @@ node scripts/build-boss-data.mjs <activity_table.json> <enemy_database.json> <ac
 | 锏 | A 级。事件 14 的 `blkkgt_t_2[check]` 优先级 −1000，先读取目标原有的战栗以判百分比穿防。`blkkgt_t_1[check_disarmed]` 优先级 0，再判当次攻击倍率和施加战栗。X 模组事件 11 用 `DamageScale` 独立乘技能伤害。S3 的三个动画共 150 帧，动作节点按 `d_hit_interval=0.3` 等待后续斩击。 |
 | 仇白 | A 级。`qiubai_s_3[atk_speed]` 在事件 23 每次出手后加攻速。`qiubai_s_2[end_damage]` 的 `AdvancedApplyDamage` 在来源仍存活时由 `0x1152634` 进入 `CalculateDamageBySource`，尾斩沿用实时攻击力。入隙和 X 模分别由 `DamageViaAttr` 产生来源法术附伤，绕过来源伤害计算事件，防止相互触发。 |
 | 薇薇安娜 | A 级。`vvana_s_1[mode]` 在满蓄力的事件 33 清技力。Δ 模 `vvana_e_002_trait` 在事件 11 查目标是否处在灼燃爆发，并通过 `CalculateDamageBySource` 产生实时攻击倍率的元素附伤。`vvana_t_1[self]/[super]` 在事件 21 按结算法伤比例累积损伤。模型由统一时钟量化，伤害倍率不取整。 |
+
+## 批量复核流程
+
+检查现有模型时，先用已有数据和脚本扫本批全部适用组合。AI 按**差异原因**读证据。同一次复核可以包含建模、数值和帧流程，每项独立记录结论和覆盖范围。
+
+### 开始前固定输入
+
+- 记录计算器版本和工作区差异、客户端与热更版本、赛季、干员范围以及本次的检查项。用 `角色 ID + 形态 + 技能 ID/档位 + 模组/阶段` 对齐身份。测试输入再记目标、位置、相位、攻速、起始技力和随机种子中实际影响该项的字段。对旧缓存先核对版本和相关输入，符合则复用。
+- 每项先写清比较的字段或事件、参考来源以及容差。数值断言列出单位、取整位置和比较精度。帧断言列出零点、相位帧率、同帧事件的顺序依据、窗口首尾是否计入。执行期间发现口径缺失，标为待证并补上缺项。
+
+### 建模检查
+
+用已有原表、生成表和 [客户端 trace](#0-生成静态追踪报告)对齐能读取的字段。先查技能档位、配置默认值、触发事件、Buff 或技能预制件引用。能直接比对的字段逐条跑。差异出现后，只沿对应字段追到有效的角色形态、模组覆盖、模板或原生分支。配置值、代码行为和实测分别有各自的证据范围。发现同一默认值、同一模板或同一映射出错时，集中记录原因和受影响组合。
+
+### 数值计算检查
+
+先按[角色 DPS 计算顺序](engine.md#角色-dps-计算顺序)写出乘区、DPH、间隔、hit 数和分母，再用同一口径对照计算器。
+
+固定事件与命中数，再核对单次伤害、乘区、减伤、取整和技力入账等中间值。参考值从已核实规则做独立计算，可以用小算式、短脚本或原生组件探针。批量用例优先复用既有 `tests/` 的场景与入口，随机用例保存种子和完整输入。只在结果冲突时做手算复核，先把输入缩到第一处中间值差异。LLM 手算的结论经独立复算或原生结果确认后再写成基准。
+
+### 潜能复核
+
+潜能既改白值，也可能改天赋数值；两条链都要走，不能只看 `potential: 0`。潜力只影响面板/天赋，不改帧表，但会改变出手数与单发伤害，20fps 与 30fps 都要按同一套潜力档核对。
+
+**先读**：[engine.md 的角色 DPS 计算顺序](engine.md#角色-dps-计算顺序)与潜力白值入 frame 的位置、[operators.md](operators.md) 该干员条目里的潜能说明、`tests/potential-talent-coverage.test.ts`（销账表）、`scripts/build-potential-data.py`（生成规则）。
+
+**数据链（按顺序查）**
+
+1. `scripts/build-potential-data.py`
+   - `potential_stats()` 只收 `formulaItem == 'ADDITION'` 的 `ATK / MAX_HP / DEF / MAGIC_RESISTANCE / ATTACK_SPEED`；`COST` / `RESPAWN_TIME` 故意忽略。
+   - `talent_bundle()` 按 `requiredPotentialRank <= potential` 且 `unlockCondition.phase` 取候选最高档。
+   - 它的 `NORMAL_TALENT_PHASE` 必须与 `scripts/kits-data.mjs` 同名表逐项一致（两份是拷贝关系，改一处要同步另一处）。
+2. `src/data/json/potentials.json`（生成物，勿手改）
+   - `operators[<id>].stats[p]`：潜力 p 的累计白值。
+   - `operators[<id>].talents.{normal,golden}[p].values`：潜力 p 的天赋覆盖值。
+3. `src/data/kits.ts`
+   - `resolveTalents(build, operator, state)` 在 `operator.talents` 基线上按 `build.potential` 合并同名 key；`kitLoadout()` 把结果作为 `loadout.talents`，经 `src/engine/battle.ts` 的 `OperatorConfig.talents` 交给模型。
+4. 结算侧
+   - 白值：`src/engine/battle.ts` 的 frame 组装、`src/resolve/pipeline.ts::resolveStats` 把潜能 `atk/hp/def/res` 加到 `frame`，位置在局外养成 `*BaseMult` **之前**。
+   - 攻速：`src/resolve/pipeline.ts::potentialModifiers` 以 `aspd` modifier 注入。
+   - 天赋：模型必须真正读 `OperatorConfig.talents` 的对应 key。
+
+**检查步骤**
+
+1. 在 `potentials.json` 记下该干员的 `max` 和每个潜力档改动的 key。
+2. 白值：`createKitBuild(...)` 后设 `build.potential = p`，断言 `report.panel.atStart.atk/aspd` 与手算一致；确认攻击力先于 `atkBaseMult`，攻速走 modifier。
+3. 天赋：`resolveTalents({ ...build, potential: p }, kit, state)` 断言覆盖值；再到 `src/attack/builtin/operators/<short>.ts` 确认同名 key 被消费（如 `t.atk`、`t.attack_speed`）。
+4. 非 DPS 改动（治疗、承伤、回血、复活等）必须显式写进 `tests/potential-talent-coverage.test.ts` 的 `IGNORED` 并注明原因。
+5. 跑 `node --test tests/potential.test.ts tests/potential-talent-coverage.test.ts`；有专属模型的干员再补一条 `p0 vs p4/p5` 的面板/伤害断言。
+
+**判据**
+
+- `potential-talent-coverage.test.ts` 的 `missing` 必须为空。
+- 有独立模型的干员，潜能天赋差异必须能在模型源码找到消费点；找不到就是漏建模，不能只靠 `warnings` 掩盖。
+- `potential-talent-coverage.test.ts` 用字符串包含判断消费点，`atk` 这类通用 key 容易被 `atkPct` 误命中；关键天赋仍要人工确认模型真的读了 `t.<key>`。
+- 连续性：`potential: 0` 与 `potential: 1` 之间不应出现数量级跳变。凡是 `potential > 0` 才切换取值来源的分支（例如积雪倍率从技能黑板切到天赋黑板），必须证明 0→1 连续；否则优先怀疑分支选错了 key。
+- 面板断言要能区分「潜能先加白值再乘养成」与「潜能当 `atkPct`」两种写法。
+
+**示例（火陈 `char_1050_chen3`，20fps，精锐 S3）**：`stats` 在 p3 起 +28 攻击；`talents` 在 p4/p5 把 `atk 0.13→0.16`、`attack_speed 13→16`；`heal_atk_scale_*` 在 p2 起 30/161→35/166（非 DPS，已进 `IGNORED`）。实测 `panel.atStart`：p0 `854.28 / 121`，p3 `889.31 / 121`，p4 `912.92 / 124`，p5 与 p4 相同；`battleDps` 1767.24 → 1847.63 → 2010.50。
+
+### 帧流程复核
+
+先读 [已有帧表、逐段事件和批量清单](attack-cycle-automation.md#10-批量)，按同一形态、攻速和相位对齐。回放成功只说明相应的攻击分支能生成轨迹，证据与覆盖范围以清单为准。比较实际关心的事件，例如技能请求与受理、开始生效、攻击起手、出手、落地、技能结束、阻回变化及实际入账。技能窗口内 hit 数与归属于该技能的 hit 数各自明确统计条件。出现 ±1 hit 或 ±1 帧时，只留首个错位事件及相邻事件，再检查窗口口径或原生顺序。组件探针只能验证它实际跑过的计时器或结算路径。
+
+查技能时长或阻回时，先在角色文档找专属动作和例外，再用技能预制件的 `_timeMode` 找对应计时分支。`_waitForAttackEvent` 说明命中等待动画事件。若要判断是否吃攻速，对照基础档与一个能让两种假设给出不同结果的档位。见[塔露拉 S1 的 100／200 攻速对照](#塔露拉-s1-阻回与攻速)。
+
+### 瞬时技能阻回判定
+
+技能表 `duration` 为 -1/0 的瞬发技能不等于「没有阻回」。先查技能预制件的 CastSkill，再决定阻回时长：
+
+1. 用 `scripts/trace_operator.py <char_id> --client-root <client> --skill <n> --tables <decoded> --deps-dir <UnityPy>` 找到 CastSkill，看 `_timeMode`：
+   - `1`（FROM_ANIMATION）：阻回 = `_animKey` 对应的 Spine 剪辑长度，**常规攻速不会缩放**。用 `scripts/trace_attack_cycle.py <char_id> --skill <n> --no-native --no-baked --out <json>` 读 `operators[*].animations.skeletons[*][<anim>].durationSeconds`；`OnAttack` 事件时间另算。
+   - `2`（FROM_ATTACK_SPEED）：时长随攻击间隔变化，按 FROM_ATTACK_SPEED 的公式处理。
+   - `0`（配置/计时模式）：先看 `_cooldownKey` 和有无独立动画；若确认按 `_animKey` 的完整剪辑计，取剪辑常量并在 `warnings` 标注「暂用/待原生确认」。空弦 S2 暂按 `Skill_2` 1.3333s（`OnAttack` 0.7s）。
+   - 其它或配置没给时长：退回「≈实际攻击间隔」（凛御银灰 S1/S2），并在 `warnings` 里说明。
+2. 阻回写成**常量**：`recoveryBlock: () => <秒>`。不要因为「它约等于攻击间隔」就写 `ctx.interval`——攻速一高会错误缩短（圣聆初雪 S1 用 `ctx.interval` 会在 200 攻速下从 2.0s 掉到 1.0s）。
+3. 回归至少覆盖两档攻速，断言阻回不变（塔露拉 S1 的 100/200 对照；圣聆初雪 S1 的 20/30fps 用例）。
+
+已核实：圣聆初雪 S1 `[uc]skills.9ad938.ab/6517358655524028168` 的 CastSkill `_timeMode: 1`、`_animKey: "Skill"`；`Skill` 剪辑 2.0s、`OnAttack` 0.7667s → 阻回固定 2.0s。
+
+### 记录、复用与结束
+
+每类差异留一条记录。批量输出保留所有受影响的组合及其所属记录，给下一轮提供直接可用的查找入口。
+
+| 记录项 | 内容 |
+| --- | --- |
+| 检查项与适用范围 | 机制、原生分支或模板、适用条件、受影响的干员和技能 |
+| 观察 | 期望值与实际值，或第一处不同的帧事件 |
+| 可复跑证据 | 版本、具体输入或种子、运行命令、产物位置、证据等级 |
+| 结论与后续 | 一致、存在差异、已知模型边界、待证或工具未覆盖。未结项写明缺哪份证据或输入 |
+
+1. **先读既有记录。** 输入和适用条件匹配时直接引用。出现版本变化、独立分支、相反结果或新证据时，只重开受影响的结论。
+2. **同一原因集中追证。** 先复现再定位最早分歧。重复失败共用原因和记录。当前证据只够定位到某一层，且缺少具体的后续线索时，记下下一份能改变结论的证据，结束这一项。
+3. **以清单收尾。** 本次范围内的每个检查项都有状态，汇总实际检查数和待证数。若另行修正模型，保留最小反例并重跑受影响组合，再更新记录。新增自动化优先解决已经重复出现、输入稳定、能保留证据的差异。
+
+## 塔露拉复核入口
+
+接到「检查塔露拉」时，从 `char_4247_oxi` 开始。先读[塔露拉技能文档](operators.md#塔露拉)和本页[已核实的序列Ⅰ效果](#已核实的序列ⅰ效果)中的塔露拉行，再对照[角色实现](../src/attack/builtin/operators/oxi.ts)和[回归用例](../tests/oxi.test.ts)。属性查 `character_table.char_4247_oxi`，技能查 `skill_table.skchr_oxi_1/2/3`，Rank 4／7 对应 `levels[3]`／`levels[6]`。天赋查 `character_table.talents` 的精二档。以下数字以现有测试的精锐无模组、默认 Lv.60 自持有养成、30 fps、单木桩零防零抗为场景。按任务替换配置时重新计算参考值。
+
+```powershell
+node --test tests/oxi.test.ts tests/attack-cadence.test.ts tests/svash2.test.ts
+```
+
+| 要查的问题 | 预期与证据边界 | 去哪里对账 |
+| --- | --- | --- |
+| S1 强化打多少，阻回多长 | Rank 7 倍率 4.9。该场景首次强化前无怒火，首发为 `round(831 × 1.1) × 4.9 = 4478.6` 法术伤害。阻回按[专属固定时长 1.2 秒](#塔露拉-s1-阻回与攻速)结算。 | 查 `oxi.s1` 首击和 `skillWindows`。 |
+| S2 何时反击，哪次叠层生效 | 无受击时 0 次反击。测试在 1、2 秒各注入一次 `hit-by`，初始 18 SP 足够两次 8 SP 消耗。Rank 7 每层攻防 +47%、持续 5 秒、最多五层。 | `oxi.s2.counter`、`skillCasts`、受击前后面板和叠层到期。 |
+| S3 技能期打几次 | 默认每波单目标 1 hit，每轮普通段在相对时间 `0, 8/3, ..., 16 s` 共 7 次，过载在 `18, 20, ..., 34 s` 共 9 次。若过载每波吃 3 枚，先取一枚全额，再取两枚各 15%。 | 按 `castIndex` 只取一个完整技能，数 `oxi.s3.heatwave`、`oxi.s3.overload` 和 `.repeat`。足迹和灼燃爆发各用自己的来源 ID。 |
+| 瞬发技能的阻回能否套用 S1 | 凛御银灰 S2 的 `instant: true` 在 `start()` 当帧结算，现有模型以当时的攻击间隔估算阻回。精确客户端时长和前后摇仍待验证。 | [瞬发实现](../src/attack/builtin/operators/svash2.ts)与[阻回测试](../tests/svash2.test.ts)。看 `spBlockedUntil` 的写入和 `up()` 的判断。 |
+
+### 塔露拉 S1 阻回与攻速
+
+**照霎白夜（`skchr_oxi_1`）按原始 1.2 秒技能动作计阻回，常规攻速加成不会缩短这个时长。** 先核对这一技能的专属动作，再判断回技周期。
+
+| 总攻速 | 计算器普攻间隔 | 计算器 S1 阻回 |
+| --- | --- | --- |
+| 50 | 2.4 秒 | 1.2 秒 |
+| 100 | 1.2 秒 | 1.2 秒 |
+| 200 | 0.6 秒 | 1.2 秒 |
+| 600 | 0.2 秒 | 1.2 秒 |
+
+- **客户端资源。** 热更 `14016618` 的 `[uc]skills.9ad938.ab` 中，`CastSkill` 对象 `7552222088499482056` 设 `_switchToState: 1` 和 `_allowSpRecoveryWhenAffecting: 0`。攻击动作 `5996211561874771400` 的 `_timeMode: 1` 是 `FROM_ANIMATION`。原生 `DoAttach`（`0xfc0130`）读取 `Skill_1` 的剪辑长度。两份骨骼资源均为 36 个原片帧（1.2 秒），`OnAttack` 都在第 10 个原片帧。
+- **原生组件验证。** 用上述计时模式和剪辑长度初始化 `MeleeAttack` 的时长缓存，使用空子行为列表，在独立进程里调用 `OnAttackTimeChanged`（`0xfc0870`）。输入 1.2／0.6／0.2 秒普通攻击间隔，`GetDuration`（`0xfc03e0`）均返回约 1.2 秒。这一验证覆盖原生时长对攻速变化的响应。
+- **计算器回归。** 查[跨攻速用例](../tests/oxi.test.ts)，分别在 20／30 fps 验证上表，阻回为 24／36 帧。计算器在下一次出手时触发技能，以强化命中帧为阻回窗起点。30 fps、100 攻速下，首窗为 `[8.4 s, 9.6 s)`。单测 100 攻速会得到两种计时规则都能通过的结果，复核时务必同时看 200 攻速下的 0.6 秒普攻与 1.2 秒阻回。
+- **实战待证。** 记录技能受理帧、第一次攻击事件帧、技力条转入和退出阻回的帧。确认实际回技时，核对解除帧的第一笔自然技力入账。现有证据可以复用到时长结论，准确的起止帧序仍需实战录像或完整运行轨迹。
+
+```powershell
+node --test --test-name-pattern 'S1 普攻间隔随攻速变化' tests/oxi.test.ts
+```
+
+### 塔露拉与烛煌的 Buff 联动
+
+从一条能观测的链开始。这里的链是**烛煌造成灼燃爆发 → 塔露拉读到爆发 → 足迹定期造成法术伤害 → 计入塔露拉自己的 DPS**。开关设在烛煌是否在场。双方均精锐，烛煌 S1，塔露拉 S3 的两段每波命中都设 0，手动盟约模式下无额外盟约。战斗只跑 30 秒，以便完整看完一次足迹且避开下一次爆发。回归用例直接跑两人的队伍时间轴。
+
+| 核对点 | 预期和本次运行结果 |
+| --- | --- |
+| 烛煌离场 | 塔露拉只结算 6 次 `oxi.attack`，总伤 `6 × 914 = 5484`，DPS `5484 ÷ 30 = 182.8`，足迹 0 次。 |
+| 烛煌在场 | `blaze2.burning` 在约 17.467 秒产生 7000 元素伤害，归烛煌。足迹在爆发后 0.3 秒首次命中，此后每 0.3 秒一次，8 秒近似窗口中共有 `floor(8 ÷ 0.3) = 26` 次。塔露拉没有打出簇火或新的普攻。 |
+| 足迹数值和 DPS | 足迹取卡面攻击 831，倍率 0.12，并吃满层怒火的法术倍率 1.15。本场景每跳 `831 × 0.12 × 1.15 = 114.678`。塔露拉总伤 `5484 + 26 × 114.678 = 8465.628`，DPS `8465.628 ÷ 30 = 282.1876`。 |
+
+排查联动时逐个确认**来源事件、接收资格、生效窗口、结算数值、伤害归属**。某环已错就先修复或记录该环，不靠队伍总 DPS 猜原因。两个 Buff 争同一乘区或同类取最高时，做「都关／只开 A／只开 B／两者都开」四组。对触发链，先跑一组有来源和一组无来源，再按问题补目标、叠层或到期边界。用 `battleDps` 时先确认是整段相位的总伤除以相位时长，其他 DPS 指标遵循[伤害度量口径](engine.md#6-伤害度量口径)。上表的逐帧结果来自计算器，真实足迹铺设和阻回边界仍需要客户端或实战证据。
+
+## 新约能天使的弹药与轰炸
+
+取证版本为 `26-11-27-15-08-30-14016618`。技能、天赋、模组数值来自 `character_table`、`skill_table` 和 `battle_equip_table`。正式赛程 `V3_1_1` 商店无 `char_1041_angel2`，训练场卡提供 S3 与 X 模组参考，自选外援槽给出养成档位。户口按本项目的协防干员口径。[技能与模组资料](https://prts.wiki/w/新约能天使)
+
+| 复核项 | 客户端证据及模型 |
+| --- | --- |
+| 耗弹事件 | S3 两方向的 `AbilityEventCounter` 为 `_countEvent=4`、`_expendPerTrigger=5`。`OnEventCountConsumed` RVA `0x1064160` 向全局派发请求消耗的发数。共用引擎钩子发出同样的批量事件。 |
+| 火力电台的目标和倍率 | `ListenAmmoConsumeAbility::_OnConsumeAmmo` RVA `0xff38d0` 将发数传给 `angel2_t_1[target]`。模板循环掷骰后一次索敌。计算器对成功次数的尾概率逐枚出伤，统一锁定木桩。 |
+| 火力电台的落点与乘区 | 主链 `TalentBomb` 对象 `-6325590004108499729` 为物理普通伤害。弹道延迟约 0.3 秒，附加段间隔 0.1 秒。命中时 `Projectile.ActionController::_RunActions` RVA `0x963d70` 恢复伤害来源，有效来源经 `CalculateDamageBySource` 读取实时攻击力。 |
+| 铳弹协约和 X 模组 | `angel2_t_2` 先检查 `AMMO`，再检查 `laterano`，修改 ATK 的 `MULTIPLIER`。模组模板 `angel2_tr[e]` 使用 `GE` 比较自身血线和 0.8。 |
+| S2 偷取和攻击 | `angel2_s_2[select_target]` 对有效受体修改弹药上限并补弹，模式切换重启攻击状态机。攻击对象 `3670591584193012975` 为 `_useCachedAtkOnly=1`，模型在发射点取攻击力快照。 |
+| S1、S3 动作时间 | S1 对象 `1907782741202953455` 等待首个 `OnAttack`。S3 对象 `7303740197574534383` 等待首个 `OnAttack` 后追加 4 段，`_triggerDelta=0.1` 随动画速度换算。沿用逐帧回放生成 20、30 帧时序表，用烘焙事件核对首发。 |
+
+卫戍的整备场地开局不发送 S3 的投递坐标。模型按此起始状态运行，S1 的主动倾泻及 S2 的屏障不进入木桩输出。S1、S3 以发射时刻作为直击结算时刻。[卫戍协议帮助](https://prts.wiki/w/卫戍协议/帮助v2) · [攻击时序工具](attack-cycle-automation.md) · [干员模型](../src/attack/builtin/operators/angel2.ts)
 
 ## 如何从配置追到客户端代码
 

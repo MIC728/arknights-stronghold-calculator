@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <link rel="icon" href="data:," />
+  <title>CV parity · equipment rank</title>
+  <style>body{font:13px/1.5 ui-monospace,Consolas,monospace;background:#111;color:#ddd;padding:20px}pre{white-space:pre-wrap}</style>
+</head>
+<body>
+<pre id="out">running…</pre>
+<script type="module">
+  import { loadOpenCv } from './src/cv/opencv.ts';
+  import { loadEquipmentPack, equipmentPackRank } from './src/cv/assets.ts';
+
+  const out = document.getElementById('out');
+  const show = (v) => { out.textContent = typeof v === 'string' ? v : JSON.stringify(v, null, 2); };
+
+  async function toImageData(url) {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`fetch ${url}: ${res.status}`);
+    const bitmap = await createImageBitmap(await res.blob());
+    try {
+      const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
+      const ctx = canvas.getContext('2d', { willReadFrequently: true });
+      ctx.drawImage(bitmap, 0, 0);
+      return ctx.getImageData(0, 0, bitmap.width, bitmap.height);
+    } finally {
+      bitmap.close();
+    }
+  }
+
+  (async () => {
+    try {
+      const cv = await loadOpenCv();
+      const pack = await loadEquipmentPack();
+      if (!pack) throw new Error('equipment pack missing');
+      const ref = await (await fetch('/cv/fixtures/rank_equipment.json')).json();
+
+      const items = [];
+      let top1 = 0;
+      let overlap = 0;
+      let total = 0;
+      for (const item of ref.items) {
+        const image = await toImageData('/cv/fixtures/' + item.file);
+        const ranked = equipmentPackRank(cv, pack, image).slice(0, 12).map((r) => r.name);
+        const expected = item.top;
+        const sameTop = ranked[0] === expected[0];
+        const sameSet = ranked.filter((name, i) => name === expected[i]).length;
+        if (sameTop) top1 += 1;
+        overlap += sameSet;
+        total += expected.length;
+        items.push({ id: item.id, sameTop, sameSet, expectedTop3: expected.slice(0, 3), actualTop3: ranked.slice(0, 3) });
+      }
+      show({
+        ok: true,
+        summary: { items: ref.items.length, top1, overlap, total },
+        items,
+      });
+    } catch (error) {
+      show({ ok: false, error: String((error && error.stack) || error) });
+    }
+  })();
+</script>
+</body>
+</html>

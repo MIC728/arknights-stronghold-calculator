@@ -1,0 +1,1787 @@
+{
+  "modules": {
+    "columns": 12,
+    "rows": 18,
+    "names": [
+      "__default__",
+      "uniequip_002_aglina",
+      "uniequip_002_agoat2",
+      "uniequip_002_alga",
+      "uniequip_002_amgoat",
+      "uniequip_002_amiya3",
+      "uniequip_002_angel2",
+      "uniequip_002_aosta",
+      "uniequip_002_archet",
+      "uniequip_002_astesi",
+      "uniequip_002_aurora",
+      "uniequip_002_bdhkgt",
+      "uniequip_002_bgsnow",
+      "uniequip_002_billro",
+      "uniequip_002_bison",
+      "uniequip_002_blaze2",
+      "uniequip_002_bldsk",
+      "uniequip_002_blemsh",
+      "uniequip_002_blkkgt",
+      "uniequip_002_bluep",
+      "uniequip_002_branch",
+      "uniequip_002_brigid",
+      "uniequip_002_bubble",
+      "uniequip_002_buildr",
+      "uniequip_002_caledo",
+      "uniequip_002_cammou",
+      "uniequip_002_cathy",
+      "uniequip_002_cetsyr",
+      "uniequip_002_cgbird",
+      "uniequip_002_chen3",
+      "uniequip_002_chnut",
+      "uniequip_002_christ",
+      "uniequip_002_closur",
+      "uniequip_002_cqbw",
+      "uniequip_002_cuttle",
+      "uniequip_002_demetr",
+      "uniequip_002_demkni",
+      "uniequip_002_dusk",
+      "uniequip_002_ebnhlz",
+      "uniequip_002_estell",
+      "uniequip_002_ethan",
+      "uniequip_002_etlchi",
+      "uniequip_002_f12yin",
+      "uniequip_002_fang2",
+      "uniequip_002_fartth",
+      "uniequip_002_flamtl",
+      "uniequip_002_frncat",
+      "uniequip_002_frostl",
+      "uniequip_002_ghost",
+      "uniequip_002_ghost2",
+      "uniequip_002_glady",
+      "uniequip_002_glassb",
+      "uniequip_002_gnosis",
+      "uniequip_002_gravel",
+      "uniequip_002_greyy2",
+      "uniequip_002_halo",
+      "uniequip_002_halo2",
+      "uniequip_002_harold",
+      "uniequip_002_haruka",
+      "uniequip_002_hbound",
+      "uniequip_002_headb2",
+      "uniequip_002_helage",
+      "uniequip_002_heyak",
+      "uniequip_002_highmo",
+      "uniequip_002_hodrer",
+      "uniequip_002_indigo",
+      "uniequip_002_irene",
+      "uniequip_002_ironmn",
+      "uniequip_002_jaksel",
+      "uniequip_002_jesca2",
+      "uniequip_002_ju",
+      "uniequip_002_judge",
+      "uniequip_002_kaitou",
+      "uniequip_002_kazema",
+      "uniequip_002_kichi",
+      "uniequip_002_kjera",
+      "uniequip_002_lemuen",
+      "uniequip_002_leto",
+      "uniequip_002_liesel",
+      "uniequip_002_lisa",
+      "uniequip_002_lmlee",
+      "uniequip_002_logos",
+      "uniequip_002_lumen",
+      "uniequip_002_malist",
+      "uniequip_002_mantra",
+      "uniequip_002_mcnist",
+      "uniequip_002_meteo",
+      "uniequip_002_mitm",
+      "uniequip_002_mizuki",
+      "uniequip_002_mlynar",
+      "uniequip_002_mlyss",
+      "uniequip_002_monstr",
+      "uniequip_002_morphs",
+      "uniequip_002_nearl2",
+      "uniequip_002_nothin",
+      "uniequip_002_nymph",
+      "uniequip_002_oblvns",
+      "uniequip_002_pallas",
+      "uniequip_002_papyrs",
+      "uniequip_002_pasngr",
+      "uniequip_002_pepe",
+      "uniequip_002_phatm2",
+      "uniequip_002_pianst",
+      "uniequip_002_podego",
+      "uniequip_002_qiubai",
+      "uniequip_002_quercu",
+      "uniequip_002_robrta",
+      "uniequip_002_rosesa",
+      "uniequip_002_rosmon",
+      "uniequip_002_sbell2",
+      "uniequip_002_shu",
+      "uniequip_002_sidero",
+      "uniequip_002_siege2",
+      "uniequip_002_skadi",
+      "uniequip_002_skadi2",
+      "uniequip_002_skgoat",
+      "uniequip_002_slbell",
+      "uniequip_002_slent2",
+      "uniequip_002_snakek",
+      "uniequip_002_snhunt",
+      "uniequip_002_sntlla",
+      "uniequip_002_surtr",
+      "uniequip_002_svash2",
+      "uniequip_002_swire",
+      "uniequip_002_swllow",
+      "uniequip_002_thorn2",
+      "uniequip_002_thorns",
+      "uniequip_002_tinman",
+      "uniequip_002_turdus",
+      "uniequip_002_udflow",
+      "uniequip_002_ulpia",
+      "uniequip_002_utage",
+      "uniequip_002_varkis",
+      "uniequip_002_veen",
+      "uniequip_002_vigil",
+      "uniequip_002_vulpis",
+      "uniequip_002_vvana",
+      "uniequip_002_weedy",
+      "uniequip_002_whitew",
+      "uniequip_002_whitw2",
+      "uniequip_002_wildmn",
+      "uniequip_002_wisdel",
+      "uniequip_002_yak",
+      "uniequip_002_yu",
+      "uniequip_002_zumama",
+      "uniequip_003_aglina",
+      "uniequip_003_agoat2",
+      "uniequip_003_amgoat",
+      "uniequip_003_archet",
+      "uniequip_003_bgsnow",
+      "uniequip_003_billro",
+      "uniequip_003_blaze2",
+      "uniequip_003_blemsh",
+      "uniequip_003_blkkgt",
+      "uniequip_003_cgbird",
+      "uniequip_003_cqbw",
+      "uniequip_003_demkni",
+      "uniequip_003_dusk",
+      "uniequip_003_ebnhlz",
+      "uniequip_003_etlchi",
+      "uniequip_003_f12yin",
+      "uniequip_003_fartth",
+      "uniequip_003_flamtl",
+      "uniequip_003_ghost2",
+      "uniequip_003_glady",
+      "uniequip_003_gnosis",
+      "uniequip_003_halo2",
+      "uniequip_003_helage",
+      "uniequip_003_heyak",
+      "uniequip_003_hodrer",
+      "uniequip_003_irene",
+      "uniequip_003_ironmn",
+      "uniequip_003_jesca2",
+      "uniequip_003_judge",
+      "uniequip_003_lisa",
+      "uniequip_003_lmlee",
+      "uniequip_003_logos",
+      "uniequip_003_lumen",
+      "uniequip_003_mizuki",
+      "uniequip_003_mlyss",
+      "uniequip_003_nearl2",
+      "uniequip_003_nymph",
+      "uniequip_003_pallas",
+      "uniequip_003_pasngr",
+      "uniequip_003_pepe",
+      "uniequip_003_qiubai",
+      "uniequip_003_rosmon",
+      "uniequip_003_shu",
+      "uniequip_003_siege2",
+      "uniequip_003_skadi",
+      "uniequip_003_skadi2",
+      "uniequip_003_slent2",
+      "uniequip_003_surtr",
+      "uniequip_003_thorns",
+      "uniequip_003_ulpia",
+      "uniequip_003_vigil",
+      "uniequip_003_vulpis",
+      "uniequip_003_vvana",
+      "uniequip_003_weedy",
+      "uniequip_003_zumama",
+      "uniequip_004_aglina",
+      "uniequip_004_archet",
+      "uniequip_004_dusk",
+      "uniequip_004_ebnhlz",
+      "uniequip_004_ghost2",
+      "uniequip_004_gnosis",
+      "uniequip_004_heyak",
+      "uniequip_004_irene",
+      "uniequip_004_mizuki",
+      "uniequip_004_mlyss",
+      "uniequip_004_pasngr",
+      "uniequip_004_zumama"
+    ],
+    "aliases": {
+      "uniequip_002_pithst": "__default__",
+      "uniequip_002_acrbot": "__default__"
+    }
+  },
+  "moduleTypes": {
+    "columns": 12,
+    "rows": 10,
+    "names": [
+      "a",
+      "aft-d",
+      "aft-x",
+      "aft-y",
+      "alc-x",
+      "amb-x",
+      "amb-y",
+      "arc-x",
+      "arc-y",
+      "art-x",
+      "art-y",
+      "ast-x",
+      "b",
+      "bar-x",
+      "bar-y",
+      "bls-x",
+      "bls-y",
+      "bom-x",
+      "ccr-d",
+      "ccr-x",
+      "ccr-y",
+      "cen-x",
+      "cen-y",
+      "cha-x",
+      "cha-y",
+      "chg-x",
+      "cra-x",
+      "cra-y",
+      "cru-x",
+      "cru-y",
+      "csr-x",
+      "d",
+      "dea-x",
+      "dea-y",
+      "dec-x",
+      "dec-y",
+      "dre-x",
+      "dre-y",
+      "exe-x",
+      "fgt-x",
+      "fgt-y",
+      "fun-x",
+      "fun-y",
+      "gee-x",
+      "gua-x",
+      "gua-y",
+      "ham-x",
+      "hes-x",
+      "hes-y",
+      "hok-x",
+      "hok-y",
+      "hun-x",
+      "inc-x",
+      "ins-x",
+      "ins-y",
+      "isw-a",
+      "lib-x",
+      "lor-d",
+      "lor-x",
+      "lor-y",
+      "lps-x",
+      "mar-x",
+      "mar-y",
+      "mer-x",
+      "mer-y",
+      "msc-d",
+      "msc-x",
+      "msc-y",
+      "phy-x",
+      "plx-x",
+      "plx-y",
+      "pri-x",
+      "pri-y",
+      "pro-x",
+      "pro-y",
+      "prp-x",
+      "pum-x",
+      "pum-y",
+      "pus-x",
+      "pus-y",
+      "ra-a",
+      "rea-x",
+      "rea-y",
+      "rin-x",
+      "rin-y",
+      "rit-x",
+      "rpr-x",
+      "sbl-x",
+      "sbl-y",
+      "sie-x",
+      "so-a",
+      "soc-x",
+      "sol-x",
+      "sol-y",
+      "spc-x",
+      "spc-y",
+      "spt-x",
+      "spt-y",
+      "swo-x",
+      "swo-y",
+      "tac-d",
+      "tac-x",
+      "tac-y",
+      "umd-x",
+      "umd-y",
+      "uny-x",
+      "uny-y",
+      "wah-x",
+      "wah-y",
+      "wdm-x",
+      "wdm-y",
+      "x",
+      "xah-x",
+      "y"
+    ]
+  },
+  "moduleMeta": {
+    "uniequip_002_acrbot": {
+      "icon": "uny-x",
+      "color": "yellow",
+      "type": "X"
+    },
+    "uniequip_002_aglina": {
+      "icon": "dec-y",
+      "color": "grey",
+      "type": "Y"
+    },
+    "uniequip_002_agoat2": {
+      "icon": "wdm-x",
+      "color": "blue",
+      "type": "X"
+    },
+    "uniequip_002_alga": {
+      "icon": "ins-x",
+      "color": "red",
+      "type": "X"
+    },
+    "uniequip_002_amgoat": {
+      "icon": "ccr-x",
+      "color": "red",
+      "type": "X"
+    },
+    "uniequip_002_amiya3": {
+      "icon": "inc-x",
+      "color": "blue",
+      "type": "X"
+    },
+    "uniequip_002_angel2": {
+      "icon": "gee-x",
+      "color": "grey",
+      "type": "X"
+    },
+    "uniequip_002_aosta": {
+      "icon": "rpr-x",
+      "color": "red",
+      "type": "X"
+    },
+    "uniequip_002_archet": {
+      "icon": "mar-y",
+      "color": "red",
+      "type": "Y"
+    },
+    "uniequip_002_astesi": {
+      "icon": "aft-y",
+      "color": "red",
+      "type": "Y"
+    },
+    "uniequip_002_aurora": {
+      "icon": "hes-x",
+      "color": "grey",
+      "type": "X"
+    },
+    "uniequip_002_bdhkgt": {
+      "icon": "art-y",
+      "color": "red",
+      "type": "Y"
+    },
+    "uniequip_002_bgsnow": {
+      "icon": "arc-y",
+      "color": "red",
+      "type": "Y"
+    },
+    "uniequip_002_billro": {
+      "icon": "plx-x",
+      "color": "yellow",
+      "type": "X"
+    },
+    "uniequip_002_bison": {
+      "icon": "pro-x",
+      "color": "yellow",
+      "type": "X"
+    },
+    "uniequip_002_blaze2": {
+      "icon": "pri-x",
+      "color": "red",
+      "type": "X"
+    },
+    "uniequip_002_bldsk": {
+      "icon": "phy-x",
+      "color": "blue",
+      "type": "X"
+    },
+    "uniequip_002_blemsh": {
+      "icon": "gua-y",
+      "color": "yellow",
+      "type": "Y"
+    },
+    "uniequip_002_blkkgt": {
+      "icon": "swo-x",
+      "color": "red",
+      "type": "X"
+    },
+    "uniequip_002_bluep": {
+      "icon": "mar-y",
+      "color": "red",
+      "type": "Y"
+    },
+    "uniequip_002_branch": {
+      "icon": "uny-x",
+      "color": "yellow",
+      "type": "X"
+    },
+    "uniequip_002_brigid": {
+      "icon": "lps-x",
+      "color": "red",
+      "type": "X"
+    },
+    "uniequip_002_bubble": {
+      "icon": "pro-x",
+      "color": "yellow",
+      "type": "X"
+    },
+    "uniequip_002_buildr": {
+      "icon": "sol-x",
+      "color": "yellow",
+      "type": "X"
+    },
+    "uniequip_002_caledo": {
+      "icon": "prp-x",
+      "color": "red",
+      "type": "X"
+    },
+    "uniequip_002_cammou": {
+      "icon": "fun-y",
+      "color": "red",
+      "type": "Y"
+    },
+    "uniequip_002_cathy": {
+      "icon": "cra-x",
+      "color": "grey",
+      "type": "X"
+    },
+    "uniequip_002_cetsyr": {
+      "icon": "bar-x",
+      "color": "red",
+      "type": "X"
+    },
+    "uniequip_002_cgbird": {
+      "icon": "rin-x",
+      "color": "blue",
+      "type": "X"
+    },
+    "uniequip_002_chen3": {
+      "icon": "aft-x",
+      "color": "red",
+      "type": "X"
+    },
+    "uniequip_002_chnut": {
+      "icon": "wdm-x",
+      "color": "blue",
+      "type": "X"
+    },
+    "uniequip_002_christ": {
+      "icon": "pri-x",
+      "color": "red",
+      "type": "X"
+    },
+    "uniequip_002_closur": {
+      "icon": "tac-x",
+      "color": "yellow",
+      "type": "X"
+    },
+    "uniequip_002_cqbw": {
+      "icon": "art-x",
+      "color": "red",
+      "type": "X"
+    },
+    "uniequip_002_cuttle": {
+      "icon": "dea-x",
+      "color": "red",
+      "type": "X"
+    },
+    "uniequip_002_demetr": {
+      "icon": "fgt-y",
+      "color": "red",
+      "type": "Y"
+    },
+    "uniequip_002_demkni": {
+      "icon": "gua-x",
+      "color": "blue",
+      "type": "X"
+    },
+    "uniequip_002_dusk": {
+      "icon": "spc-x",
+      "color": "red",
+      "type": "X"
+    },
+    "uniequip_002_ebnhlz": {
+      "icon": "msc-x",
+      "color": "red",
+      "type": "X"
+    },
+    "uniequip_002_estell": {
+      "icon": "cen-y",
+      "color": "yellow",
+      "type": "Y"
+    },
+    "uniequip_002_ethan": {
+      "icon": "amb-x",
+      "color": "grey",
+      "type": "X"
+    },
+    "uniequip_002_etlchi": {
+      "icon": "rea-x",
+      "color": "blue",
+      "type": "X"
+    },
+    "uniequip_002_f12yin": {
+      "icon": "fgt-y",
+      "color": "red",
+      "type": "Y"
+    },
+    "uniequip_002_fang2": {
+      "icon": "chg-x",
+      "color": "green",
+      "type": "X"
+    },
+    "uniequip_002_fartth": {
+      "icon": "dea-x",
+      "color": "red",
+      "type": "X"
+    },
+    "uniequip_002_flamtl": {
+      "icon": "sol-y",
+      "color": "green",
+      "type": "Y"
+    },
+    "uniequip_002_frncat": {
+      "icon": "aft-x",
+      "color": "red",
+      "type": "X"
+    },
+    "uniequip_002_frostl": {
+      "icon": "lor-x",
+      "color": "red",
+      "type": "X"
+    },
+    "uniequip_002_ghost": {
+      "icon": "cen-x",
+      "color": "red",
+      "type": "X"
+    },
+    "uniequip_002_ghost2": {
+      "icon": "pum-x",
+      "color": "red",
+      "type": "X"
+    },
+    "uniequip_002_glady": {
+      "icon": "hok-x",
+      "color": "red",
+      "type": "X"
+    },
+    "uniequip_002_glassb": {
+      "icon": "dec-y",
+      "color": "grey",
+      "type": "Y"
+    },
+    "uniequip_002_gnosis": {
+      "icon": "umd-x",
+      "color": "grey",
+      "type": "X"
+    },
+    "uniequip_002_gravel": {
+      "icon": "exe-x",
+      "color": "grey",
+      "type": "X"
+    },
+    "uniequip_002_greyy2": {
+      "icon": "bom-x",
+      "color": "red",
+      "type": "X"
+    },
+    "uniequip_002_halo": {
+      "icon": "cha-y",
+      "color": "red",
+      "type": "Y"
+    },
+    "uniequip_002_halo2": {
+      "icon": "dec-y",
+      "color": "grey",
+      "type": "Y"
+    },
+    "uniequip_002_harold": {
+      "icon": "wdm-x",
+      "color": "blue",
+      "type": "X"
+    },
+    "uniequip_002_haruka": {
+      "icon": "bls-y",
+      "color": "grey",
+      "type": "Y"
+    },
+    "uniequip_002_hbound": {
+      "icon": "alc-x",
+      "color": "grey",
+      "type": "X"
+    },
+    "uniequip_002_headb2": {
+      "icon": "ham-x",
+      "color": "red",
+      "type": "X"
+    },
+    "uniequip_002_helage": {
+      "icon": "sbl-x",
+      "color": "yellow",
+      "type": "X"
+    },
+    "uniequip_002_heyak": {
+      "icon": "ccr-x",
+      "color": "red",
+      "type": "X"
+    },
+    "uniequip_002_highmo": {
+      "icon": "rea-x",
+      "color": "blue",
+      "type": "X"
+    },
+    "uniequip_002_hodrer": {
+      "icon": "cru-x",
+      "color": "blue",
+      "type": "X"
+    },
+    "uniequip_002_indigo": {
+      "icon": "msc-x",
+      "color": "red",
+      "type": "X"
+    },
+    "uniequip_002_irene": {
+      "icon": "swo-y",
+      "color": "red",
+      "type": "Y"
+    },
+    "uniequip_002_ironmn": {
+      "icon": "cra-x",
+      "color": "grey",
+      "type": "X"
+    },
+    "uniequip_002_jaksel": {
+      "icon": "fgt-x",
+      "color": "yellow",
+      "type": "X"
+    },
+    "uniequip_002_jesca2": {
+      "icon": "spt-x",
+      "color": "grey",
+      "type": "X"
+    },
+    "uniequip_002_ju": {
+      "icon": "sie-x",
+      "color": "red",
+      "type": "X"
+    },
+    "uniequip_002_judge": {
+      "icon": "uny-x",
+      "color": "yellow",
+      "type": "X"
+    },
+    "uniequip_002_kaitou": {
+      "icon": "pri-x",
+      "color": "red",
+      "type": "X"
+    },
+    "uniequip_002_kazema": {
+      "icon": "pum-x",
+      "color": "red",
+      "type": "X"
+    },
+    "uniequip_002_kichi": {
+      "icon": "rpr-x",
+      "color": "red",
+      "type": "X"
+    },
+    "uniequip_002_kjera": {
+      "icon": "fun-y",
+      "color": "red",
+      "type": "Y"
+    },
+    "uniequip_002_lemuen": {
+      "icon": "dea-y",
+      "color": "red",
+      "type": "Y"
+    },
+    "uniequip_002_leto": {
+      "icon": "lor-y",
+      "color": "red",
+      "type": "Y"
+    },
+    "uniequip_002_liesel": {
+      "icon": "spc-y",
+      "color": "grey",
+      "type": "Y"
+    },
+    "uniequip_002_lisa": {
+      "icon": "dec-x",
+      "color": "grey",
+      "type": "X"
+    },
+    "uniequip_002_lmlee": {
+      "icon": "mer-x",
+      "color": "grey",
+      "type": "X"
+    },
+    "uniequip_002_logos": {
+      "icon": "ccr-d",
+      "color": "red",
+      "type": "D"
+    },
+    "uniequip_002_lumen": {
+      "icon": "wah-x",
+      "color": "grey",
+      "type": "X"
+    },
+    "uniequip_002_malist": {
+      "icon": "fun-y",
+      "color": "red",
+      "type": "Y"
+    },
+    "uniequip_002_mantra": {
+      "icon": "pri-x",
+      "color": "red",
+      "type": "X"
+    },
+    "uniequip_002_mcnist": {
+      "icon": "so-a",
+      "color": "purple",
+      "type": "A"
+    },
+    "uniequip_002_meteo": {
+      "icon": "art-y",
+      "color": "red",
+      "type": "Y"
+    },
+    "uniequip_002_mitm": {
+      "icon": "tac-y",
+      "color": "red",
+      "type": "Y"
+    },
+    "uniequip_002_mizuki": {
+      "icon": "amb-x",
+      "color": "grey",
+      "type": "X"
+    },
+    "uniequip_002_mlynar": {
+      "icon": "lib-x",
+      "color": "grey",
+      "type": "X"
+    },
+    "uniequip_002_mlyss": {
+      "icon": "tac-x",
+      "color": "yellow",
+      "type": "X"
+    },
+    "uniequip_002_monstr": {
+      "icon": "xah-x",
+      "color": "blue",
+      "type": "X"
+    },
+    "uniequip_002_morphs": {
+      "icon": "soc-x",
+      "color": "grey",
+      "type": "X"
+    },
+    "uniequip_002_nearl2": {
+      "icon": "dre-x",
+      "color": "red",
+      "type": "X"
+    },
+    "uniequip_002_nothin": {
+      "icon": "mer-x",
+      "color": "grey",
+      "type": "X"
+    },
+    "uniequip_002_nymph": {
+      "icon": "pri-x",
+      "color": "red",
+      "type": "X"
+    },
+    "uniequip_002_oblvns": {
+      "icon": "lor-y",
+      "color": "red",
+      "type": "Y"
+    },
+    "uniequip_002_pallas": {
+      "icon": "ins-x",
+      "color": "red",
+      "type": "X"
+    },
+    "uniequip_002_papyrs": {
+      "icon": "xah-x",
+      "color": "blue",
+      "type": "X"
+    },
+    "uniequip_002_pasngr": {
+      "icon": "cha-x",
+      "color": "red",
+      "type": "X"
+    },
+    "uniequip_002_pepe": {
+      "icon": "ham-x",
+      "color": "red",
+      "type": "X"
+    },
+    "uniequip_002_phatm2": {
+      "icon": "rit-x",
+      "color": "red",
+      "type": "X"
+    },
+    "uniequip_002_pianst": {
+      "icon": "ast-x",
+      "color": "red",
+      "type": "X"
+    },
+    "uniequip_002_pithst": {
+      "icon": "rit-x",
+      "color": "red",
+      "type": "X"
+    },
+    "uniequip_002_podego": {
+      "icon": "dec-x",
+      "color": "grey",
+      "type": "X"
+    },
+    "uniequip_002_qiubai": {
+      "icon": "lor-x",
+      "color": "red",
+      "type": "X"
+    },
+    "uniequip_002_quercu": {
+      "icon": "bls-x",
+      "color": "blue",
+      "type": "X"
+    },
+    "uniequip_002_robrta": {
+      "icon": "cra-x",
+      "color": "grey",
+      "type": "X"
+    },
+    "uniequip_002_rosesa": {
+      "icon": "rin-x",
+      "color": "blue",
+      "type": "X"
+    },
+    "uniequip_002_rosmon": {
+      "icon": "bom-x",
+      "color": "red",
+      "type": "X"
+    },
+    "uniequip_002_sbell2": {
+      "icon": "plx-y",
+      "color": "red",
+      "type": "Y"
+    },
+    "uniequip_002_shu": {
+      "icon": "gua-x",
+      "color": "blue",
+      "type": "X"
+    },
+    "uniequip_002_sidero": {
+      "icon": "aft-y",
+      "color": "red",
+      "type": "Y"
+    },
+    "uniequip_002_siege2": {
+      "icon": "aft-x",
+      "color": "red",
+      "type": "X"
+    },
+    "uniequip_002_skadi": {
+      "icon": "dre-y",
+      "color": "grey",
+      "type": "Y"
+    },
+    "uniequip_002_skadi2": {
+      "icon": "bar-x",
+      "color": "red",
+      "type": "X"
+    },
+    "uniequip_002_skgoat": {
+      "icon": "dec-y",
+      "color": "grey",
+      "type": "Y"
+    },
+    "uniequip_002_slbell": {
+      "icon": "umd-x",
+      "color": "grey",
+      "type": "X"
+    },
+    "uniequip_002_slent2": {
+      "icon": "bls-x",
+      "color": "blue",
+      "type": "X"
+    },
+    "uniequip_002_snakek": {
+      "icon": "pro-x",
+      "color": "yellow",
+      "type": "X"
+    },
+    "uniequip_002_snhunt": {
+      "icon": "hun-x",
+      "color": "grey",
+      "type": "X"
+    },
+    "uniequip_002_sntlla": {
+      "icon": "spc-y",
+      "color": "grey",
+      "type": "Y"
+    },
+    "uniequip_002_surtr": {
+      "icon": "aft-x",
+      "color": "red",
+      "type": "X"
+    },
+    "uniequip_002_svash2": {
+      "icon": "csr-x",
+      "color": "green",
+      "type": "X"
+    },
+    "uniequip_002_swire": {
+      "icon": "ins-x",
+      "color": "red",
+      "type": "X"
+    },
+    "uniequip_002_swllow": {
+      "icon": "mar-y",
+      "color": "red",
+      "type": "Y"
+    },
+    "uniequip_002_thorn2": {
+      "icon": "alc-x",
+      "color": "grey",
+      "type": "X"
+    },
+    "uniequip_002_thorns": {
+      "icon": "lor-x",
+      "color": "red",
+      "type": "X"
+    },
+    "uniequip_002_tinman": {
+      "icon": "alc-x",
+      "color": "grey",
+      "type": "X"
+    },
+    "uniequip_002_turdus": {
+      "icon": "xah-x",
+      "color": "blue",
+      "type": "X"
+    },
+    "uniequip_002_udflow": {
+      "icon": "spt-x",
+      "color": "grey",
+      "type": "X"
+    },
+    "uniequip_002_ulpia": {
+      "icon": "cru-x",
+      "color": "blue",
+      "type": "X"
+    },
+    "uniequip_002_utage": {
+      "icon": "sbl-x",
+      "color": "yellow",
+      "type": "X"
+    },
+    "uniequip_002_varkis": {
+      "icon": "cen-y",
+      "color": "yellow",
+      "type": "Y"
+    },
+    "uniequip_002_veen": {
+      "icon": "msc-y",
+      "color": "red",
+      "type": "Y"
+    },
+    "uniequip_002_vigil": {
+      "icon": "tac-x",
+      "color": "yellow",
+      "type": "X"
+    },
+    "uniequip_002_vulpis": {
+      "icon": "sol-x",
+      "color": "yellow",
+      "type": "X"
+    },
+    "uniequip_002_vvana": {
+      "icon": "aft-d",
+      "color": "red",
+      "type": "D"
+    },
+    "uniequip_002_weedy": {
+      "icon": "pus-x",
+      "color": "grey",
+      "type": "X"
+    },
+    "uniequip_002_whitew": {
+      "icon": "lor-x",
+      "color": "red",
+      "type": "X"
+    },
+    "uniequip_002_whitw2": {
+      "icon": "fun-x",
+      "color": "red",
+      "type": "X"
+    },
+    "uniequip_002_wildmn": {
+      "icon": "chg-x",
+      "color": "green",
+      "type": "X"
+    },
+    "uniequip_002_wisdel": {
+      "icon": "bom-x",
+      "color": "red",
+      "type": "X"
+    },
+    "uniequip_002_yak": {
+      "icon": "pro-y",
+      "color": "grey",
+      "type": "Y"
+    },
+    "uniequip_002_yu": {
+      "icon": "prp-x",
+      "color": "red",
+      "type": "X"
+    },
+    "uniequip_002_zumama": {
+      "icon": "hes-x",
+      "color": "grey",
+      "type": "X"
+    },
+    "uniequip_003_aglina": {
+      "icon": "dec-x",
+      "color": "grey",
+      "type": "X"
+    },
+    "uniequip_003_agoat2": {
+      "icon": "wdm-y",
+      "color": "blue",
+      "type": "Y"
+    },
+    "uniequip_003_amgoat": {
+      "icon": "ccr-y",
+      "color": "red",
+      "type": "Y"
+    },
+    "uniequip_003_archet": {
+      "icon": "mar-x",
+      "color": "red",
+      "type": "X"
+    },
+    "uniequip_003_bgsnow": {
+      "icon": "arc-x",
+      "color": "grey",
+      "type": "X"
+    },
+    "uniequip_003_billro": {
+      "icon": "plx-y",
+      "color": "red",
+      "type": "Y"
+    },
+    "uniequip_003_blaze2": {
+      "icon": "pri-y",
+      "color": "red",
+      "type": "Y"
+    },
+    "uniequip_003_blemsh": {
+      "icon": "gua-x",
+      "color": "blue",
+      "type": "X"
+    },
+    "uniequip_003_blkkgt": {
+      "icon": "swo-y",
+      "color": "red",
+      "type": "Y"
+    },
+    "uniequip_003_cgbird": {
+      "icon": "rin-y",
+      "color": "blue",
+      "type": "Y"
+    },
+    "uniequip_003_cqbw": {
+      "icon": "art-y",
+      "color": "red",
+      "type": "Y"
+    },
+    "uniequip_003_demkni": {
+      "icon": "gua-y",
+      "color": "yellow",
+      "type": "Y"
+    },
+    "uniequip_003_dusk": {
+      "icon": "spc-y",
+      "color": "grey",
+      "type": "Y"
+    },
+    "uniequip_003_ebnhlz": {
+      "icon": "msc-y",
+      "color": "red",
+      "type": "Y"
+    },
+    "uniequip_003_etlchi": {
+      "icon": "rea-y",
+      "color": "red",
+      "type": "Y"
+    },
+    "uniequip_003_f12yin": {
+      "icon": "fgt-x",
+      "color": "yellow",
+      "type": "X"
+    },
+    "uniequip_003_fartth": {
+      "icon": "dea-y",
+      "color": "red",
+      "type": "Y"
+    },
+    "uniequip_003_flamtl": {
+      "icon": "sol-x",
+      "color": "yellow",
+      "type": "X"
+    },
+    "uniequip_003_ghost2": {
+      "icon": "pum-y",
+      "color": "yellow",
+      "type": "Y"
+    },
+    "uniequip_003_glady": {
+      "icon": "hok-y",
+      "color": "grey",
+      "type": "Y"
+    },
+    "uniequip_003_gnosis": {
+      "icon": "umd-y",
+      "color": "grey",
+      "type": "Y"
+    },
+    "uniequip_003_halo2": {
+      "icon": "dec-x",
+      "color": "grey",
+      "type": "X"
+    },
+    "uniequip_003_helage": {
+      "icon": "sbl-y",
+      "color": "grey",
+      "type": "Y"
+    },
+    "uniequip_003_heyak": {
+      "icon": "ccr-y",
+      "color": "red",
+      "type": "Y"
+    },
+    "uniequip_003_hodrer": {
+      "icon": "cru-y",
+      "color": "red",
+      "type": "Y"
+    },
+    "uniequip_003_irene": {
+      "icon": "swo-x",
+      "color": "red",
+      "type": "X"
+    },
+    "uniequip_003_ironmn": {
+      "icon": "cra-y",
+      "color": "grey",
+      "type": "Y"
+    },
+    "uniequip_003_jesca2": {
+      "icon": "spt-y",
+      "color": "grey",
+      "type": "Y"
+    },
+    "uniequip_003_judge": {
+      "icon": "uny-y",
+      "color": "red",
+      "type": "Y"
+    },
+    "uniequip_003_lisa": {
+      "icon": "dec-y",
+      "color": "grey",
+      "type": "Y"
+    },
+    "uniequip_003_lmlee": {
+      "icon": "mer-y",
+      "color": "red",
+      "type": "Y"
+    },
+    "uniequip_003_logos": {
+      "icon": "ccr-y",
+      "color": "red",
+      "type": "Y"
+    },
+    "uniequip_003_lumen": {
+      "icon": "wah-y",
+      "color": "blue",
+      "type": "Y"
+    },
+    "uniequip_003_mizuki": {
+      "icon": "amb-y",
+      "color": "yellow",
+      "type": "Y"
+    },
+    "uniequip_003_mlyss": {
+      "icon": "tac-y",
+      "color": "red",
+      "type": "Y"
+    },
+    "uniequip_003_nearl2": {
+      "icon": "dre-y",
+      "color": "grey",
+      "type": "Y"
+    },
+    "uniequip_003_nymph": {
+      "icon": "pri-y",
+      "color": "red",
+      "type": "Y"
+    },
+    "uniequip_003_pallas": {
+      "icon": "ins-y",
+      "color": "grey",
+      "type": "Y"
+    },
+    "uniequip_003_pasngr": {
+      "icon": "cha-y",
+      "color": "red",
+      "type": "Y"
+    },
+    "uniequip_003_pepe": {
+      "icon": "ra-a",
+      "color": "purple",
+      "type": "A"
+    },
+    "uniequip_003_qiubai": {
+      "icon": "lor-y",
+      "color": "red",
+      "type": "Y"
+    },
+    "uniequip_003_rosmon": {
+      "icon": "isw-a",
+      "color": "purple",
+      "type": "A"
+    },
+    "uniequip_003_shu": {
+      "icon": "gua-y",
+      "color": "yellow",
+      "type": "Y"
+    },
+    "uniequip_003_siege2": {
+      "icon": "aft-y",
+      "color": "red",
+      "type": "Y"
+    },
+    "uniequip_003_skadi": {
+      "icon": "dre-x",
+      "color": "red",
+      "type": "X"
+    },
+    "uniequip_003_skadi2": {
+      "icon": "bar-y",
+      "color": "yellow",
+      "type": "Y"
+    },
+    "uniequip_003_slent2": {
+      "icon": "bls-y",
+      "color": "grey",
+      "type": "Y"
+    },
+    "uniequip_003_surtr": {
+      "icon": "aft-y",
+      "color": "red",
+      "type": "Y"
+    },
+    "uniequip_003_thorns": {
+      "icon": "lor-d",
+      "color": "red",
+      "type": "D"
+    },
+    "uniequip_003_ulpia": {
+      "icon": "cru-y",
+      "color": "red",
+      "type": "Y"
+    },
+    "uniequip_003_vigil": {
+      "icon": "tac-y",
+      "color": "red",
+      "type": "Y"
+    },
+    "uniequip_003_vulpis": {
+      "icon": "sol-y",
+      "color": "green",
+      "type": "Y"
+    },
+    "uniequip_003_vvana": {
+      "icon": "aft-y",
+      "color": "red",
+      "type": "Y"
+    },
+    "uniequip_003_weedy": {
+      "icon": "pus-y",
+      "color": "grey",
+      "type": "Y"
+    },
+    "uniequip_003_zumama": {
+      "icon": "hes-y",
+      "color": "grey",
+      "type": "Y"
+    },
+    "uniequip_004_aglina": {
+      "icon": "isw-a",
+      "color": "purple",
+      "type": "A"
+    },
+    "uniequip_004_archet": {
+      "icon": "isw-a",
+      "color": "purple",
+      "type": "A"
+    },
+    "uniequip_004_dusk": {
+      "icon": "isw-a",
+      "color": "purple",
+      "type": "A"
+    },
+    "uniequip_004_ebnhlz": {
+      "icon": "msc-d",
+      "color": "red",
+      "type": "D"
+    },
+    "uniequip_004_ghost2": {
+      "icon": "isw-a",
+      "color": "purple",
+      "type": "A"
+    },
+    "uniequip_004_gnosis": {
+      "icon": "isw-a",
+      "color": "purple",
+      "type": "A"
+    },
+    "uniequip_004_heyak": {
+      "icon": "isw-a",
+      "color": "purple",
+      "type": "A"
+    },
+    "uniequip_004_irene": {
+      "icon": "isw-a",
+      "color": "purple",
+      "type": "A"
+    },
+    "uniequip_004_mizuki": {
+      "icon": "isw-a",
+      "color": "purple",
+      "type": "A"
+    },
+    "uniequip_004_mlyss": {
+      "icon": "tac-d",
+      "color": "red",
+      "type": "D"
+    },
+    "uniequip_004_pasngr": {
+      "icon": "ra-a",
+      "color": "purple",
+      "type": "A"
+    },
+    "uniequip_004_zumama": {
+      "icon": "ra-a",
+      "color": "purple",
+      "type": "A"
+    }
+  },
+  "skills": {
+    "columns": 16,
+    "rows": 23,
+    "names": [
+      "skchr_acrbot_1",
+      "skchr_aglina_1",
+      "skchr_aglina_2",
+      "skchr_aglina_3",
+      "skchr_agoat2_1",
+      "skchr_agoat2_2",
+      "skchr_agoat2_3",
+      "skchr_alga_1",
+      "skchr_alga_2",
+      "skchr_amgoat_1",
+      "skchr_amgoat_2",
+      "skchr_amgoat_3",
+      "skchr_amiya3_1",
+      "skchr_amiya3_2",
+      "skchr_angel2_1",
+      "skchr_angel2_2",
+      "skchr_angel2_3",
+      "skchr_aosta_2",
+      "skchr_archet_1",
+      "skchr_archet_2",
+      "skchr_archet_3",
+      "skchr_astesi_1",
+      "skchr_astesi_2",
+      "skchr_aurora_1",
+      "skchr_aurora_2",
+      "skchr_bdhkgt_1",
+      "skchr_bdhkgt_2",
+      "skchr_bgsnow_1",
+      "skchr_bgsnow_2",
+      "skchr_bgsnow_3",
+      "skchr_billro_1",
+      "skchr_billro_2",
+      "skchr_billro_3",
+      "skchr_bison_2",
+      "skchr_blaze2_1",
+      "skchr_blaze2_2",
+      "skchr_blaze2_3",
+      "skchr_bldsk_1",
+      "skchr_bldsk_2",
+      "skchr_blemsh_1",
+      "skchr_blemsh_2",
+      "skchr_blemsh_3",
+      "skchr_blkkgt_1",
+      "skchr_blkkgt_2",
+      "skchr_blkkgt_3",
+      "skchr_bluep_1",
+      "skchr_bluep_2",
+      "skchr_branch_1",
+      "skchr_branch_2",
+      "skchr_brigid_1",
+      "skchr_brigid_2",
+      "skchr_bubble_2",
+      "skchr_buildr_2",
+      "skchr_caledo_1",
+      "skchr_caledo_2",
+      "skchr_cammou_2",
+      "skchr_cathy_1",
+      "skchr_cathy_2",
+      "skchr_cetsyr_1",
+      "skchr_cetsyr_2",
+      "skchr_cetsyr_3",
+      "skchr_cgbird_2",
+      "skchr_cgbird_3",
+      "skchr_chen3_1",
+      "skchr_chen3_2",
+      "skchr_chen3_3",
+      "skchr_chnut_1",
+      "skchr_chnut_2",
+      "skchr_christ_1",
+      "skchr_christ_2",
+      "skchr_clemnt_1",
+      "skchr_clemnt_2",
+      "skchr_clemnt_3",
+      "skchr_closur_1",
+      "skchr_closur_2",
+      "skchr_closur_3",
+      "skchr_cqbw_1",
+      "skchr_cqbw_2",
+      "skchr_cqbw_3",
+      "skchr_ctrail_1",
+      "skchr_ctrail_2",
+      "skchr_cuttle_2",
+      "skchr_demetr_1",
+      "skchr_demetr_2",
+      "skchr_demetr_3",
+      "skchr_demkni_1",
+      "skchr_demkni_2",
+      "skchr_demkni_3",
+      "skchr_dusk_1",
+      "skchr_dusk_2",
+      "skchr_dusk_3",
+      "skchr_ebnhlz_1",
+      "skchr_ebnhlz_2",
+      "skchr_ebnhlz_3",
+      "skchr_estell_2",
+      "skchr_ethan_1",
+      "skchr_ethan_2",
+      "skchr_etlchi_1",
+      "skchr_etlchi_2",
+      "skchr_etlchi_3",
+      "skchr_f12yin_1",
+      "skchr_f12yin_2",
+      "skchr_f12yin_3",
+      "skchr_fang2_1",
+      "skchr_fang2_2",
+      "skchr_fartth_2",
+      "skchr_fartth_3",
+      "skchr_flamtl_1",
+      "skchr_flamtl_2",
+      "skchr_flamtl_3",
+      "skchr_frncat_1",
+      "skchr_frncat_2",
+      "skchr_frostl_1",
+      "skchr_frostl_2",
+      "skchr_ghost2_1",
+      "skchr_ghost2_2",
+      "skchr_ghost2_3",
+      "skchr_ghost_2",
+      "skchr_glady_1",
+      "skchr_glady_2",
+      "skchr_glady_3",
+      "skchr_glassb_1",
+      "skchr_glassb_2",
+      "skchr_gnosis_1",
+      "skchr_gnosis_2",
+      "skchr_gnosis_3",
+      "skchr_gravel_1",
+      "skchr_gravel_2",
+      "skchr_greyy2_2",
+      "skchr_halo2_1",
+      "skchr_halo2_2",
+      "skchr_halo2_3",
+      "skchr_halo_1",
+      "skchr_halo_2",
+      "skchr_harold_2",
+      "skchr_haruka_1",
+      "skchr_haruka_2",
+      "skchr_haruka_3",
+      "skchr_hbound_1",
+      "skchr_hbound_2",
+      "skchr_headb2_1",
+      "skchr_headb2_2",
+      "skchr_headb2_3",
+      "skchr_helage_1",
+      "skchr_helage_2",
+      "skchr_helage_3",
+      "skchr_heyak_1",
+      "skchr_heyak_2",
+      "skchr_heyak_3",
+      "skchr_highmo_1",
+      "skchr_highmo_2",
+      "skchr_hodrer_1",
+      "skchr_hodrer_2",
+      "skchr_hodrer_3",
+      "skchr_indigo_1",
+      "skchr_indigo_2",
+      "skchr_irene_1",
+      "skchr_irene_2",
+      "skchr_irene_3",
+      "skchr_ironmn_1",
+      "skchr_ironmn_2",
+      "skchr_ironmn_3",
+      "skchr_jaksel_1",
+      "skchr_jaksel_2",
+      "skchr_jesca2_1",
+      "skchr_jesca2_2",
+      "skchr_jesca2_3",
+      "skchr_ju_1",
+      "skchr_ju_2",
+      "skchr_judge_1",
+      "skchr_judge_2",
+      "skchr_judge_3",
+      "skchr_kaitou_1",
+      "skchr_kaitou_2",
+      "skchr_kazema_1",
+      "skchr_kazema_2",
+      "skchr_kichi_1",
+      "skchr_kichi_2",
+      "skchr_kjera_2",
+      "skchr_lemuen_1",
+      "skchr_lemuen_2",
+      "skchr_lemuen_3",
+      "skchr_leto_2",
+      "skchr_liesel_1",
+      "skchr_liesel_2",
+      "skchr_lisa_1",
+      "skchr_lisa_2",
+      "skchr_lisa_3",
+      "skchr_lmlee_1",
+      "skchr_lmlee_2",
+      "skchr_lmlee_3",
+      "skchr_logos_1",
+      "skchr_logos_2",
+      "skchr_logos_3",
+      "skchr_lumen_1",
+      "skchr_lumen_2",
+      "skchr_lumen_3",
+      "skchr_malist_2",
+      "skchr_mantra_1",
+      "skchr_mantra_2",
+      "skchr_mantra_3",
+      "skchr_mcnist_1",
+      "skchr_mcnist_2",
+      "skchr_mcnist_3",
+      "skchr_meteo_1",
+      "skchr_meteo_2",
+      "skchr_mitm_1",
+      "skchr_mitm_2",
+      "skchr_mizuki_1",
+      "skchr_mizuki_2",
+      "skchr_mizuki_3",
+      "skchr_mlynar_1",
+      "skchr_mlynar_2",
+      "skchr_mlynar_3",
+      "skchr_mlyss_1",
+      "skchr_mlyss_2",
+      "skchr_mlyss_3",
+      "skchr_monstr_1",
+      "skchr_monstr_2",
+      "skchr_monstr_3",
+      "skchr_morphs_1",
+      "skchr_morphs_2",
+      "skchr_morphs_3",
+      "skchr_nearl2_1",
+      "skchr_nearl2_2",
+      "skchr_nearl2_3",
+      "skchr_nothin_1",
+      "skchr_nothin_2",
+      "skchr_nymph_1",
+      "skchr_nymph_2",
+      "skchr_nymph_3",
+      "skchr_oblvns_1",
+      "skchr_oblvns_2",
+      "skchr_oblvns_3",
+      "skchr_oxi_1",
+      "skchr_oxi_2",
+      "skchr_oxi_3",
+      "skchr_pallas_1",
+      "skchr_pallas_2",
+      "skchr_pallas_3",
+      "skchr_papyrs_1",
+      "skchr_papyrs_2",
+      "skchr_pasngr_1",
+      "skchr_pasngr_2",
+      "skchr_pasngr_3",
+      "skchr_pepe_1",
+      "skchr_pepe_2",
+      "skchr_pepe_3",
+      "skchr_phatm2_1",
+      "skchr_phatm2_2",
+      "skchr_phatm2_3",
+      "skchr_pianst_1",
+      "skchr_pianst_2",
+      "skchr_pithst_1",
+      "skchr_podego_1",
+      "skchr_podego_2",
+      "skchr_qiubai_1",
+      "skchr_qiubai_2",
+      "skchr_qiubai_3",
+      "skchr_quercu_1",
+      "skchr_quercu_2",
+      "skchr_robrta_1",
+      "skchr_robrta_2",
+      "skchr_rosesa_1",
+      "skchr_rosesa_2",
+      "skchr_rosmon_1",
+      "skchr_rosmon_2",
+      "skchr_rosmon_3",
+      "skchr_sbell2_1",
+      "skchr_sbell2_2",
+      "skchr_sbell2_3",
+      "skchr_shu_1",
+      "skchr_shu_2",
+      "skchr_shu_3",
+      "skchr_sidero_2",
+      "skchr_siege2_1",
+      "skchr_siege2_2",
+      "skchr_siege2_3",
+      "skchr_skadi2_1",
+      "skchr_skadi2_2",
+      "skchr_skadi2_3",
+      "skchr_skadi_2",
+      "skchr_skadi_3",
+      "skchr_skgoat_2",
+      "skchr_slbell_1",
+      "skchr_slbell_2",
+      "skchr_slent2_1",
+      "skchr_slent2_2",
+      "skchr_slent2_3",
+      "skchr_snakek_2",
+      "skchr_snhunt_2",
+      "skchr_sntlla_2",
+      "skchr_surtr_1",
+      "skchr_surtr_2",
+      "skchr_surtr_3",
+      "skchr_svash2_1",
+      "skchr_svash2_2",
+      "skchr_svash2_3",
+      "skchr_swire_1",
+      "skchr_swire_2",
+      "skchr_swllow_1",
+      "skchr_swllow_2",
+      "skchr_taraxa_1",
+      "skchr_taraxa_2",
+      "skchr_thorn2_1",
+      "skchr_thorn2_2",
+      "skchr_thorn2_3",
+      "skchr_thorns_2",
+      "skchr_thorns_3",
+      "skchr_tinman_1",
+      "skchr_tinman_2",
+      "skchr_tocka_1",
+      "skchr_tocka_2",
+      "skchr_tocka_3",
+      "skchr_turdus_1",
+      "skchr_turdus_2",
+      "skchr_udflow_1",
+      "skchr_udflow_2",
+      "skchr_ulpia_1",
+      "skchr_ulpia_2",
+      "skchr_ulpia_3",
+      "skchr_utage_1",
+      "skchr_utage_2",
+      "skchr_varkis_1",
+      "skchr_varkis_2",
+      "skchr_veen_1",
+      "skchr_veen_2",
+      "skchr_veen_3",
+      "skchr_vigil_1",
+      "skchr_vigil_2",
+      "skchr_vigil_3",
+      "skchr_vulpis_1",
+      "skchr_vulpis_2",
+      "skchr_vulpis_3",
+      "skchr_vvana_1",
+      "skchr_vvana_2",
+      "skchr_vvana_3",
+      "skchr_weedy_1",
+      "skchr_weedy_2",
+      "skchr_weedy_3",
+      "skchr_whitew_1",
+      "skchr_whitew_2",
+      "skchr_whitw2_1",
+      "skchr_whitw2_2",
+      "skchr_whitw2_3",
+      "skchr_wildmn_1",
+      "skchr_wildmn_2",
+      "skchr_wisdel_1",
+      "skchr_wisdel_2",
+      "skchr_wisdel_3",
+      "skchr_yak_1",
+      "skchr_yak_2",
+      "skchr_yu_1",
+      "skchr_yu_2",
+      "skchr_yu_3",
+      "skchr_zumama_1",
+      "skchr_zumama_2",
+      "skchr_zumama_3",
+      "skcom_atk_up[2]",
+      "skcom_atk_up[3]",
+      "skcom_charge_cost[3]",
+      "skcom_def_up[2]",
+      "skcom_def_up[3]",
+      "skcom_heal_self[3]",
+      "skcom_heal_up[3]",
+      "skcom_powerstrike[2]",
+      "skcom_quickattack[3]"
+    ],
+    "aliases": {
+      "skchr_snhunt_1": "skcom_powerstrike[2]"
+    }
+  }
+}

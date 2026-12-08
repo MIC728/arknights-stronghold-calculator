@@ -191,37 +191,14 @@ export function chen3({ index, stage, moduleType, effects: e, talents, golden }:
       weak(ctx, target, 'arts', 1, 'attack', 'chen3.attack');
     },
     warnings: () => {
-      /**
-       * 她是外援：正式赛程的 `charShopChessDatas` 里没有她，所以**没有** `<战斗中>` 卫戍特质。
-       * 但训练场棋子卡 `trainingData.charChessDataDict.chess_char_6_01_a` 挂了
-       * `garrisonIds: ['garrison_40_a']`，而训练表里的 `garrison_40_a` 是
-       * `battleRuneKey: 'char_attribute_mul'`, `atk/max_hp = 1.3`（精锐 `garrison_40_b` = 1.6）。
-       * 主表同 id 的 `garrison_40_a` 是另一条效果（`env_gbuff_new_with_verify`，炎/投资人每3层）。
-       * 因为来源是 `trainingData`（`mode_training_2` / `trStageBossHP: 30000`），本模型判为
-       * **训练场专用**，不计入正式赛程；这条差异必须让用户看到。
-       */
-      /**
-       * 她是外援：正式赛程的 `charShopChessDatas` 里没有她，只存在于 `trainingData`。
-       *
-       * 训练场棋子卡绑定 `garrison_40_a/b`，两条 `eventType` 都是 `IN_BATTLE`，
-       * `battleRuneKey` 都是 `char_attribute_mul` → **基础**攻击力与生命上限 ×1.3 / ×1.6，
-       * 即走 `atkBaseMult` / `hpBaseMult`（战前乘算 + ToEven），不是 `atkPct`。
-       *
-       * 正式赛程的自选槽位 `garrisonIds` 为空，客户端按当前对局的 `actData` 查特质；
-       * 正式主表里同 id 的 `garrison_40_a/b` 归属**老鲤**，效果是【炎】【投资人】每叠
-       * 3 层攻击力 +1% / +2%。所以正式赛程**默认不计入** ×1.3/×1.6。
-       */
-      const common = [
-        '赤刃明霄陈是外援：正式赛程棋子表没有她，只存在于 trainingData。训练场棋子卡绑定 garrison_40_a/b（eventType = IN_BATTLE，battleRuneKey = char_attribute_mul，基础攻击力与生命上限 ×1.3 / ×1.6），本条按**训练场**口径；正式赛程按自选编队规则**默认不计入**（正式主表同 id 的 garrison_40_a 属于老鲤，效果是【炎】【投资人】每 3 层 +1% / +2%）',
-      ];
-      if (index === 1) return [...common,
+      if (index === 1) return [
         '赤刃明霄陈 S1「赤霄·奔夜」的「目标特殊能力失效」只作为控制效果记录，木桩没有特殊能力，不改变输出',
         'S1 二连击按 `_additionalTimes: 1`（= 1 次额外段）建模：每次出手两段，各用一次完整倍率、各自选弱点/减伤/扣血；第一段击倒目标时第二段按目标失效处理',
       ];
-      if (index === 2) return [...common,
+      if (index === 2) return [
         '赤刃明霄陈 S2 按单 Boss 估算：起手记首斩，末斩后一个 0.4 秒节拍落地。落点、移动动画和击倒后换目标加段未计入',
       ];
-      if (index === 3) return [...common,
+      if (index === 3) return [
         `S3 三连击来自 _additionalTimes: 2（每目标 3 段），且按 attack@max_target（当前 ${maxTargets}）逐个目标分配；逐目标站位与射程判定未建模`,
       ];
       // 默认木桩没有 block 事件，`TraitContext.blocking` 为 false。

@@ -46,6 +46,37 @@ test('锏 S1 两段只占一次出手，S3 十段及收尾可对账并阻回 5 �
   near(result.main.casts[1]! - end, 33);
 });
 
+test('锏 S1 两段按 Skill_1 动画事件分帧结算', () => {
+  const config = input(createKitBuild(BLKKGT, 'golden', 1, null), 20);
+  const result = run({ ...config,
+    scenario: { ...config.scenario, phases: [{ kind: 'wave', duration: 20, tickRate: 20 }] } });
+  const cast = result.main.casts[0]!;
+  const frames = [...new Set(result.events
+    .filter((e) => e.modelId === 'blkkgt.s1' && e.castIndex === 0)
+    .map((e) => Math.round((e.t - cast) * 20)))].sort((a, b) => a - b);
+  assert.deepEqual(frames, [10, 11]);
+});
+
+test('锏满攻速满迅捷时，S1 第 4 帧结束阻回、第 6 帧才能再次起手', () => {
+  const config = input(createKitBuild(BLKKGT, 'golden', 1, null), 8);
+  const result = run({ ...config,
+    customBuffs: [{ id: 'aspd', kind: 'aspd', value: 500, scope: { mode: 'all' } }],
+    covenants: [{ id: 'swiftShip', active: true, stacks: 999, contributors: 2 }],
+    scenario: { ...config.scenario, target: { hp: Infinity, def: 300, res: 0, immunities: ['disarmed'] },
+      phases: [{ kind: 'boss', duration: 8, tickRate: 20 }] },
+  });
+  const first = result.main.windows[0]!;
+  const offset = (t: number) => Math.round((t - first.start) * 20);
+  assert.equal(result.panel.atStart.intervalFrames, 6);
+  assert.equal(offset(first.end), 4);
+  assert.deepEqual(result.main.casts.slice(0, 4).map(offset), [0, 6, 12, 18]);
+  const hits = result.events.filter((e) => e.castIndex === 0 && e.modelId === 'blkkgt.s1');
+  assert.deepEqual(hits.map(({ t }) => offset(t)), [2, 2, 3, 3]);
+  const atk = result.panel.atStart.atk * 1.9;
+  near(hits[0]!.amount, (atk - 300) * 0.9);
+  near(hits[1]!.amount, (atk * 1.6 - 300) * 0.1);
+});
+
 test('锏 S2 可借队友阻挡多打一段', () => {
   const config = input(createKitBuild(BLKKGT, 'golden', 2, null), 17);
   const ally = { slotId: 'ally', role: 'support' as const, build: createKitBuild(QIUBAI, 'normal', 1, null) };

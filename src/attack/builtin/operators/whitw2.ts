@@ -41,7 +41,7 @@ const travel = (time: number, initial: number, acceleration: number, max: number
 };
 const radial = (angle: number, radius: number): Point => ({ row: Math.sin(angle) * radius, col: Math.cos(angle) * radius });
 
-export function whitw2({ index, stage, moduleType, golden, effects: e, talents = {}, teamTalentTargets = [] }: OperatorConfig): OperatorMechanics {
+export function whitw2({ index, stage, moduleType, effects: e, talents = {}, teamTalentTargets = [] }: OperatorConfig): OperatorMechanics {
   const x = moduleType === 'X' ? stage : 0;
   const initScale = x > 0 ? 0.35 : 0.2;
   const growthAt = talents.interval ?? Infinity;
@@ -122,8 +122,6 @@ export function whitw2({ index, stage, moduleType, golden, effects: e, talents =
     params: WHITW2_PARAMS,
     teamSkillTalent: { recipients: teamTalentTargets, initialSp: talents.sp ?? 0,
       firstSkillAspd: x === 3 ? 10 : x === 2 ? 6 : 0, source: 'talent:叙拉古的荣幸' },
-    covenantOnKill: { id: 'siracusaShip', gain: talents.bond_add_count ?? 0,
-      cap: talents.max_add_count_per_battle ?? 0, shared: golden ?? false },
     activeModifiers: () => [mod('atkPct', e.atk! * 100)],
     resetAttackOnCast: true,
     canAttack: (active) => !active || bodyReady,

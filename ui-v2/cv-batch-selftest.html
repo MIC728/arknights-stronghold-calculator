@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <link rel="icon" href="data:," />
+  <title>CV batch · browser recognize vs Python</title>
+  <style>body{font:13px/1.5 ui-monospace,Consolas,monospace;background:#111;color:#ddd;padding:20px}pre{white-space:pre-wrap}</style>
+</head>
+<body>
+<pre id="out">running…</pre>
+<script type="module">
+  import { loadOpenCv } from './src/cv/opencv.ts';
+  import { recognize } from './src/cv/recognize.ts';
+
+  const FILES = [
+    '0c2dbbe760ee46e0c5206bbef0ee3965.jpg',
+    'b4c548d80b60ebb23b67d8d43d3361b0.jpg',
+    '095f2f15d554d623f566b3049edcd825.jpg',
+    '26730218170a5f93e57e648929f42150.jpg',
+    'b6776b5f3f083a2716b855037bc8e0ad.png',
+    'bf51928b9e10ed56a5e587221aff4166.png',
+    '836378bb6eac34943fd884d695afbcf7.jpg',
+    '11d4ec36bbcb3a235911814c63bba286.jpg',
+    'd3a94d498ca49f72aa80dd5cb30859ba.jpg',
+  ];
+
+  const out = document.getElementById('out');
+
+  (async () => {
+    const results = [];
+    try {
+      await loadOpenCv();
+      for (const file of FILES) {
+        const t0 = performance.now();
+        try {
+          const res = await fetch('/cv/samples/root/' + file);
+          if (!res.ok) throw new Error('fetch ' + res.status);
+          const bitmap = await createImageBitmap(await res.blob(), { imageOrientation: 'from-image' });
+          try {
+            const r = await recognize(bitmap, {});
+            results.push({
+              file,
+              ok: true,
+              ms: Math.round(performance.now() - t0),
+              scene: r.scene,
+              size: r.image_size,
+              counts: {
+                covenants: r.covenants.length,
+                cards: r.cards.length,
+                slots: r.cards.reduce((n, c) => n + c.slots.length, 0),
+                inventory: r.inventory.length,
+              },
+              covenants: r.covenants.map((c) => ({ id: c.id, stacks: c.stacks })),
+              cards: r.cards.map((c) => ({
+                op: c.operator_id,
+                state: c.state,
+                level: c.level ?? null,
+                gear: c.slots.map((s) => s.equipment_id),
+              })),
+            });
+          } finally {
+            bitmap.close();
+          }
+        } catch (error) {
+          results.push({ file, ok: false, ms: Math.round(performance.now() - t0), error: String(error?.message || error) });
+        }
+      }
+    } catch (error) {
+      results.push({ fatal: String(error?.stack || error) });
+    }
+    out.textContent = JSON.stringify(results, null, 2);
+  })();
+</script>
+</body>
+</html>

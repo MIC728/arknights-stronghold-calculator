@@ -19,30 +19,42 @@ const run = (subject: TeamMember, covenants: readonly CovenantState[], more: rea
   ...(customBuffs && { customBuffs }),
 }, subject);
 
-test('卡西米尔一级计算所有部署位且按层数封顶', () => {
+test('卡西米尔一级自动按开场上场人数计算，手填次数覆盖自动值', () => {
   const subject = { ...member, covenantIds: ['kazimierzShip'] };
   const allies: TeamMember[] = [
     { ...member, slotId: 'a', role: 'support', covenantIds: [] },
     { ...member, slotId: 'b', role: 'support', covenantIds: [] },
   ];
   const baseAtk = run(subject, [], allies).panel.atStart.atk;
-  assert.ok(Math.abs(run(subject, [state('kazimierzShip', 5, 3)], allies).panel.atStart.atk / baseAtk - 1.55) < 1e-9);
-  assert.ok(Math.abs(run(subject, [state('kazimierzShip', 50, 3)], allies).panel.atStart.atk / baseAtk - 1.6) < 1e-9);
-  assert.equal(run({ ...subject, covenantIds: [] }, [state('kazimierzShip', 50, 3)], allies).panel.atStart.atk, baseAtk);
+  const manual = (deployments: number, stacks: number) => simulateBattle({
+    team: { members: [subject, ...allies] }, scenario: { ...scenario, battle: { kazimierzExtraDeployments: deployments } },
+    covenants: [state('kazimierzShip', stacks, 3)], covenantMode: 'manual',
+  }, subject).panel.atStart.atk;
+  const kazimierz = [state('kazimierzShip', 50, 3)];
+  assert.ok(Math.abs(run(subject, kazimierz, allies).panel.atStart.atk / baseAtk - 1.60) < 1e-9);
+  assert.ok(Math.abs(run(subject, kazimierz).panel.atStart.atk / baseAtk - 1.20) < 1e-9);
+  const withAway = allies.map((ally) => ally.slotId === 'b' ? { ...ally, away: true } : ally);
+  assert.ok(Math.abs(run(subject, kazimierz, withAway).panel.atStart.atk / baseAtk - 1.40) < 1e-9);
+  assert.equal(manual(0, 50), baseAtk);
+  assert.ok(Math.abs(manual(2, 50) / baseAtk - 1.40) < 1e-9);
+  assert.ok(Math.abs(manual(3, 5) / baseAtk - 1.55) < 1e-9);
+  assert.equal(run({ ...subject, covenantIds: [] }, kazimierz, allies).panel.atStart.atk, baseAtk);
 });
 
-test('额外部署次数只提高卡西米尔攻击，在层数上限停止', () => {
+test('卡西米尔部署加攻受开战盟约层数上限约束', () => {
   const mlynar: TeamMember = { slotId: 'mlynar', role: 'subject', build: createKitBuild('char_4064_mlynar', 'golden', 3) };
   const supports = Array.from({ length: 8 }, (_, i): TeamMember => ({ ...member, slotId: `ally${i}`, role: 'support' }));
-  const attackPct = (extra: number, active = true) => simulateBattle({
+  const attackPct = (deployments?: number, active = true) => simulateBattle({
     team: { members: [mlynar, ...supports] },
-    scenario: { ...scenario, battle: { kazimierzExtraDeployments: extra } },
+    scenario: { ...scenario, battle: { kazimierzExtraDeployments: deployments } },
     covenantMode: 'manual',
     covenants: [{ ...state('kazimierzShip', 999, 3), active }],
   }, mlynar).panel.atStart.modifiers.find((mod) => mod.src === 'covenant:kazimierzShip')?.v;
-  assert.equal(attackPct(0), 180);
-  assert.equal(attackPct(24), 660);
-  assert.equal(attackPct(44), 1049);
+  assert.equal(attackPct(), 180);
+  assert.equal(attackPct(0), undefined);
+  assert.equal(attackPct(24), 480);
+  assert.equal(attackPct(44), 880);
+  assert.equal(attackPct(60), 1049);
   assert.equal(attackPct(44, false), undefined);
 });
 
@@ -72,6 +84,25 @@ test('叙拉古六人固定真伤吃维谢增伤，延续到攻速结束后 10 �
     Math.abs(event.byType.true - 7500 * 0.03 * 1.25 * 1.35) < 1e-9));
   const arcane = (events: typeof firstTier) => events.filter((event) => event.modelId === 'covenant:arcaneShip');
   assert.deepEqual(arcane(secondTier), arcane(firstTier));
+});
+
+test('叙拉古按本体和技能狼群的每段普通伤害计算真伤期望', () => {
+  for (const skillIndex of [2, 3] as const) {
+    const subject: TeamMember = {
+      ...member, build: createKitBuild('char_1038_whitw2', 'golden', skillIndex), covenantIds: ['siracusaShip'],
+    };
+    const events = run(subject, [state('siracusaShip', 50, 6)]).events;
+    const eligible = events.filter(({ t, modelId }) => t < 62 &&
+      (modelId === 'whitw2.attack' || modelId === `whitw2.s${skillIndex}.wolf` || modelId === 'whitw2.s3.dot'));
+    assert.ok(eligible.some(({ modelId }) => modelId === `whitw2.s${skillIndex}.wolf`));
+    assert.ok(events.some(({ t, modelId }) => t < 62 && modelId === 'whitw2.wolf'));
+    if (skillIndex === 3) assert.ok(eligible.some(({ modelId }) => modelId === 'whitw2.s3.dot'));
+
+    const procs = events.filter(({ modelId }) => modelId === 'covenant:siracusaShip');
+    assert.equal(procs.length, eligible.length, `S${skillIndex} 的叙拉古判定次数`);
+    assert.deepEqual(procs.map(({ t, hitWeight }) => [t, hitWeight]),
+      eligible.map(({ t, hitWeight }) => [t, (hitWeight ?? 1) * 0.03]));
+  }
 });
 
 test('卡西米尔六人开技能刷新 30 秒附伤，取卡面攻击且不吃攻击方增伤', () => {

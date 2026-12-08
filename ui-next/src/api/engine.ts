@@ -63,12 +63,14 @@ export interface ScenarioSettings {
   paralysisCoverage: number | null;
   /** 莱塔尼亚 6 人乐部攻速估计，null = 默认 100 */
   lethania6Aspd: number | null;
-  /** 开战时已完成的额外部署次数。 */
+  /** 手动指定卡西米尔的开战部署次数，缺省自动。 */
   kazimierzExtraDeployments?: number;
   /** 终极维式重锤：自动识别场上其他锤，或使用默认特殊锤组合。 */
   terminalHammerMode: TerminalHammerMode;
   /** manual 模式下勾选吃的特殊锤 itemId。 */
   terminalHammers: string[];
+  /** 临时模式：单发伤害 > 30 万时整段清 0（含期望命中，按加权前单发伤害判定）。 */
+  damageCapZero?: boolean;
 }
 
 export const defaultSettings = (): ScenarioSettings => ({
@@ -85,9 +87,9 @@ export const defaultSettings = (): ScenarioSettings => ({
   abnormalCoverage: null,
   paralysisCoverage: null,
   lethania6Aspd: null,
-  kazimierzExtraDeployments: 0,
   terminalHammerMode: 'auto',
   terminalHammers: [...SPECIAL_HEAVY_HAMMERS],
+  damageCapZero: false,
 });
 
 export const phaseLabel = (phase: PhaseKind): string =>
@@ -264,7 +266,8 @@ function buildInput(
         terminalHammer: {
           mode: settings.terminalHammerMode ?? 'auto',
           hammers: settings.terminalHammers ?? [],
-        } },
+        },
+        damageCapZero: settings.damageCapZero === true },
       rounding: DEFAULT_ROUNDING,
       formula: DEFAULT_FORMULA,
     },

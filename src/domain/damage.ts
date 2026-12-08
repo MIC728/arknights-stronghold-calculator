@@ -17,6 +17,8 @@ export interface Hit {
   readonly atkScale: number;
   /** 本段独立的最终伤害倍率。 */
   readonly damageScale?: number;
+  /** Bounds for damage transferred from a temporary target, before probability weighting. */
+  readonly damageBounds?: { readonly min: number; readonly max: number };
   /** 固定值附加（不受倍率影响） */
   readonly flat?: number;
   /** 伤害已预计算时，按次改变攻击力倍率的装备无法生效。 */

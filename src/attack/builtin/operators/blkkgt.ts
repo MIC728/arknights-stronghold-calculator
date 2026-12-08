@@ -1,3 +1,4 @@
+import s1Timing from '../../../data/json/blkkgt-s1-timing.json' with { type: 'json' };
 import { traitMod } from './helpers.ts';
 import type { BattleActions, OperatorConfig, OperatorMechanics } from './types.ts';
 
@@ -5,7 +6,7 @@ const EPS = 1e-8;
 const MODULE = 'module:blkkgt';
 const front = (p: { row: number; col: number }) => Math.round(p.row) === 0 && Math.round(p.col) >= 0 && Math.round(p.col) <= 1;
 
-export function blkkgt({ index, stage, moduleType, effects: e, talents: t = {}, golden }: OperatorConfig): OperatorMechanics {
+export function blkkgt({ index, stage, moduleType, effects: e, talents: t = {} }: OperatorConfig): OperatorMechanics {
   const x = moduleType === 'X' && stage > 0;
   const y = moduleType === 'Y' && stage > 0;
   const preFright = y && stage >= 2;
@@ -18,8 +19,12 @@ export function blkkgt({ index, stage, moduleType, effects: e, talents: t = {}, 
   let nextSlash = Infinity;
   let slash = 0;
   let finalSlash = Infinity;
+  // S1 的两次 OnAttack 来自 Skill_1 动画事件，按客户端事件帧推迟到各自帧结算。
+  const s1Queue: { target: number; at: number; castIndex: number | null }[] = [];
+  let s1Recovery = 0;
 
-  const hit = (ctx: BattleActions, target: number, scale: number, modelId: string, proc = t.prob ?? 0.1) => {
+  const hit = (ctx: BattleActions, target: number, scale: number, modelId: string, proc = t.prob ?? 0.1,
+    castIndex?: number | null) => {
     if (ctx.hp(target) <= 0) return;
     const immune = ctx.targetImmune?.('disarmed') ?? false;
     const prior = (frightRolls.get(target) ?? []).filter(({ end }) => end > ctx.time + EPS);
@@ -31,6 +36,7 @@ export function blkkgt({ index, stage, moduleType, effects: e, talents: t = {}, 
         const weight = cover * chance;
         if (weight <= EPS) continue;
         ctx.attack(target, { type: 'physical', scale: scale * power, tag: skill ? 'skill' : 'attack', modelId,
+          ...(castIndex !== undefined ? { castIndex, primaryAttack: true } : {}),
           expectation: { weight }, ...(pen ? { penPct: { phys: pen } } : {}) });
       }
     }
@@ -48,7 +54,7 @@ export function blkkgt({ index, stage, moduleType, effects: e, talents: t = {}, 
   }).slice(0, e.max_target);
 
   return {
-    ...(index === 1 ? { attackSkill: true } : {}),
+    ...(index === 1 ? { attackSkill: true, recoveryBlock: () => s1Recovery } : {}),
     ...(index === 2 ? { instant: true, chargeCount: 2, recoveryBlock: (ctx) => ctx.attackPeriod } : {}),
     traitModifiers: () => [
       ...(y ? [traitMod('ignoreDefFlat', 70, MODULE)] : []),
@@ -56,9 +62,6 @@ export function blkkgt({ index, stage, moduleType, effects: e, talents: t = {}, 
     ],
     modifyDamageHit: (_, strike) => x && strike.modelId.startsWith('blkkgt.s')
       ? { ...strike, damageScale: (strike.damageScale ?? 1) * 1.1 } : strike,
-    battleStart(ctx) {
-      for (const id of ctx.ownCovenantIds?.() ?? []) ctx.addRoundCovenantStacks(id, golden ? 16 : 8);
-    },
     canAttack: (active) => canAttack && (index !== 3 || !active),
     canStart: (ctx) => ctx.time + EPS >= lockedUntil && skillTargets(ctx).length > 0,
     start(ctx) {
@@ -77,6 +80,10 @@ export function blkkgt({ index, stage, moduleType, effects: e, talents: t = {}, 
     },
     skillFinished() { nextSlash = finalSlash = Infinity; },
     update(ctx, active) {
+      while (s1Queue[0] && s1Queue[0].at <= ctx.time + EPS) {
+        const { target, castIndex } = s1Queue.shift()!;
+        hit(ctx, target, e.atk_scale_s1!, 'blkkgt.s1', undefined, castIndex);
+      }
       canAttack = ctx.time + EPS >= lockedUntil;
       if (preFright) {
         for (const target of (ctx.allTargets?.() ?? ctx.targets)) {
@@ -98,12 +105,25 @@ export function blkkgt({ index, stage, moduleType, effects: e, talents: t = {}, 
     },
     fire(ctx, powered) {
       if (index === 1 && powered) {
-        for (let i = 0; i < 2; i++) for (const target of skillTargets(ctx)) hit(ctx, target, e.atk_scale_s1!, 'blkkgt.s1');
+        const speed = ctx.attackSpeed ?? 100;
+        const row = ctx.frameStep === 1 / s1Timing.tickRate && Number.isInteger(speed) &&
+          speed >= s1Timing.minimumAspd && speed <= s1Timing.maximumAspd
+          ? s1Timing.rows[speed - s1Timing.minimumAspd] : undefined;
+        const offsets = row
+          ? row.slice(0, 2).map((frame) => frame * ctx.frameStep)
+          : s1Timing.eventSeconds.map((seconds) => seconds * 100 / speed);
+        s1Recovery = row ? row[2]! * ctx.frameStep : ctx.attackPeriod;
+        const targets = skillTargets(ctx);
+        const castIndex = ctx.castIndex ?? null;
+        for (const offset of offsets) {
+          for (const target of targets) s1Queue.push({ target, at: ctx.time + offset, castIndex });
+        }
       } else if (ctx.targets[0] !== undefined) {
         for (let i = 0; i < 2; i++) hit(ctx, ctx.targets[0], 1, 'blkkgt.attack');
       }
     },
-    warnings: () => ['锏的战栗以逐目标概率结算。技能范围按木桩坐标近似，牵引位移和无敌仅影响实战站位与生存。获得棋子时的盟约层数由输入体现。',
+    warnings: () => ['锏的战栗以逐目标概率结算。技能范围按木桩坐标近似，牵引位移和无敌仅影响实战站位与生存。盟约层数按开战输入。',
+      ...(index === 1 ? ['S1 在 20 帧、100–600 整数攻速下使用命中、收招及下次起手帧表；其余按动画和攻击间隔估算。'] : []),
       ...(index === 2 ? ['二技能每组斩击合并在施法帧。场景事件中被任意友方阻挡的目标吃第三段。'] : [])],
   };
 }

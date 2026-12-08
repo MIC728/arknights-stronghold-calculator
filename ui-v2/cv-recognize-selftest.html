@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <link rel="icon" href="data:," />
+  <title>CV recognize · browser report pipeline</title>
+  <style>
+    body { font: 13px/1.5 ui-monospace, Consolas, monospace; background: #111; color: #ddd; padding: 20px; }
+    pre { white-space: pre-wrap; }
+    #meta { color: #9cf; margin-bottom: 8px; }
+    .err { color: #e66; }
+  </style>
+</head>
+<body>
+<pre id="meta">running…</pre>
+<pre id="out"></pre>
+<script type="module">
+  import { loadOpenCv } from './src/cv/opencv.ts';
+  import { recognize, DEFAULT_CONFIG } from './src/cv/recognize.ts';
+
+  const metaEl = document.getElementById('meta');
+  const outEl = document.getElementById('out');
+  const say = (msg) => { metaEl.textContent = msg; };
+
+  async function loadSampleBitmap(url) {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`fetch ${url}: ${res.status}`);
+    // EXIF orientation applied like Python's ImageOps.exif_transpose().
+    return createImageBitmap(await res.blob(), { imageOrientation: 'from-image' });
+  }
+
+  (async () => {
+    const t0 = performance.now();
+    try {
+      say('loading OpenCV…');
+      await loadOpenCv();
+
+      say('decoding sample_report.jpg…');
+      const bitmap = await loadSampleBitmap('/cv/samples/sample_report.jpg');
+      try {
+        say(`recognizing ${bitmap.width}×${bitmap.height}…`);
+        const result = await recognize(bitmap, {});
+
+        const t1 = performance.now();
+        const firstCard = result.cards[0];
+        const firstSlot = firstCard?.slots?.[0];
+        const summary = {
+          ok: true,
+          elapsed_ms: Math.round(t1 - t0),
+          scene: result.scene,
+          image_size: result.image_size,
+          counts: {
+            covenants: result.covenants.length,
+            cards: result.cards.length,
+            inventory: result.inventory.length,
+            slots: result.cards.reduce((n, c) => n + c.slots.length, 0),
+          },
+          first_card: firstCard
+            ? {
+                bbox: firstCard.bbox,
+                operator_id: firstCard.operator_id,
+                operator_name: firstCard.operator_name,
+                state: firstCard.state,
+                tier: firstCard.tier ?? null,
+                level: firstCard.level ?? null,
+                slots: firstCard.slots.length,
+              }
+            : null,
+          first_slot: firstSlot
+            ? {
+                bbox: firstSlot.bbox,
+                slot_index: firstSlot.slot_index ?? null,
+                occupied: firstSlot.occupied,
+                equipment_id: firstSlot.equipment_id,
+                equipment_name: firstSlot.equipment_name,
+                grade: firstSlot.grade,
+              }
+            : null,
+        };
+        metaEl.textContent =
+          `done · scene=${result.scene} · covenants=${result.covenants.length} · ` +
+          `cards=${result.cards.length} · slots=${summary.counts.slots} · ${summary.elapsed_ms}ms`;
+        outEl.textContent = JSON.stringify(summary, null, 2) + '\n\n// full response\n' + JSON.stringify(result, null, 2);
+      } finally {
+        bitmap.close();
+      }
+    } catch (error) {
+      metaEl.innerHTML = '<span class="err">FAILED</span>';
+      outEl.textContent = JSON.stringify({ ok: false, error: String(error?.stack || error) }, null, 2);
+    }
+  })();
+
+  // Expose the default config for quick inspection in devtools.
+  window.__cvDefaultConfig = DEFAULT_CONFIG;
+</script>
+</body>
+</html>

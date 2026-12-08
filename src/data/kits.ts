@@ -67,6 +67,8 @@ const operators = new Map(Object.entries(data.operators as unknown as Record<str
 export const getOperatorKit = (id: string) => operators.get(id);
 const automaticSkills = new Set(data.automaticSkills);
 const passiveSkills = new Set(data.passiveSkills);
+const ammoSkills = new Set(data.ammoSkills);
+export const kitUsesAmmo = (id: string) => ammoSkills.has(id);
 /** 客户端原生触发方式，供只支持手动或非被动技能的支援判断。 */
 export const kitSkillType = (id: string) => passiveSkills.has(id) ? 'passive'
   : automaticSkills.has(id) ? 'automatic' : 'manual';

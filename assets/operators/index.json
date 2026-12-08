@@ -2915,6 +2915,24 @@
      "source": "client:dyn/arts/charavatars/elite/char_4152_morphs_2.png"
     }
    ]
+  },
+  {
+   "id": "char_1041_angel2",
+   "name": "新约能天使",
+   "aliases": [],
+   "wiki_title": "新约能天使",
+   "portraits": [
+    {
+     "form": "base",
+     "file": "portraits/char_1041_angel2_base.png",
+     "source": "client:dyn/arts/charavatars/char_1041_angel2.png"
+    },
+    {
+     "form": "elite_2",
+     "file": "portraits/char_1041_angel2_elite_2.png",
+     "source": "client:dyn/arts/charavatars/elite/char_1041_angel2_2.png"
+    }
+   ]
   }
  ]
 }

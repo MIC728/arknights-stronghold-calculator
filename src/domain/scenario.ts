@@ -138,7 +138,7 @@ export interface BattleSetup {
    * 原文每个乐部 +20，按最理想情况（多个乐部）默认 +100。
    */
   readonly lethania6Aspd?: number;
-  /** 假设在开场已完成的额外部署次数，推进卡西米尔的部署加攻。 */
+  /** 手动指定卡西米尔的开战部署次数，缺省按开场上场人数。 */
   readonly kazimierzExtraDeployments?: number;
   /** 终极维式重锤：自动读取场上其他锤，或使用固定的特殊锤组合。 */
   readonly terminalHammer?: TerminalHammerSetup;
@@ -148,6 +148,12 @@ export interface BattleSetup {
   readonly resetEachPhase?: boolean;
   /** 同质木桩的可选地面坐标，供溅射判定。 */
   readonly targetPositions?: readonly { readonly row: number; readonly col: number }[];
+  /**
+   * 临时模式「限伤清0」：单发伤害超过 30 万时整段清 0。
+   * 判定基于**加权前的单发伤害**，所以 10% 概率造成 100 万会清成 0，
+   * 而不是保留期望 10 万。
+   */
+  readonly damageCapZero?: boolean;
 }
 
 export type BattleEvent =

@@ -54,8 +54,11 @@ PHASE_INDEX = {'PHASE_0': 0, 'PHASE_1': 1, 'PHASE_2': 2}
 # Exact copy of scripts/kits-data.mjs `NORMAL_TALENT_PHASE`. Golden always uses 2.
 NORMAL_TALENT_PHASE = {
     'char_1037_amiya3': 2,
+    'char_180_amgoat': 2, 'char_4133_logos': 2,
     'char_4211_snhunt': 1, 'char_332_archet': 2, 'char_4182_oblvns': 2,
     'char_1035_wisdel': 2, 'char_4027_heyak': 2, 'char_1050_chen3': 2, 'char_4247_oxi': 2,
+    'char_1041_angel2': 2,
+    'char_1046_sbell2': 2,
     'char_1045_svash2': 2,
     'char_202_demkni': 2,
     'char_4179_monstr': 2,
@@ -66,6 +69,7 @@ NORMAL_TALENT_PHASE = {
     'char_4064_mlynar': 2,
     'char_4152_morphs': 2,
     'char_4116_blkkgt': 2, 'char_4082_qiubai': 2, 'char_4098_vvana': 2,
+    'char_4037_demetr': 2, 'char_4065_judge': 2, 'char_4010_etlchi': 2,
 }
 
 MAX_POTENTIAL = 5

@@ -15,12 +15,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { kitsData, kitSkillActivation, publicKitSkills, seasonMembership, withSelfSelectedOutsiders } from './kits-data.mjs';
+import { kitsData, kitSkillActivation, publicKitSkills, seasonMembership, SELF_SELECTED_OUTSIDERS,
+  withSelfSelectedOutsiders } from './kits-data.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..');
 // 没有商店行的外援配装只能从现有数据保留；重建时不允许静默丢失。
-const OUTSIDER_KIT_IDS = new Set(['char_4182_oblvns', 'char_1035_wisdel', 'char_4152_morphs']);
+const OUTSIDER_KIT_IDS = new Set(['char_4182_oblvns', ...Object.keys(SELF_SELECTED_OUTSIDERS)]);
 
 const args = process.argv.slice(2);
 const arg = (name, def) => {
@@ -389,7 +390,7 @@ function main() {
   // V3_1.trainingData。赤刃明霄陈（char_1050_chen3）就是其中之一——正式赛程把她当外援，
   // 训练场的棋子卡才是旁路来源，也是「有炎户口、无卫戍特质」的唯一证据。
   // 这里把训练场的棋子卡补进正式赛程，供 kitsData / seasonMembership 统一读取。
-  const seasonForKits = withSelfSelectedOutsiders(withTrainingOutsiders(season), chars);
+  const seasonForKits = withTrainingOutsiders(withSelfSelectedOutsiders(season, chars));
   const skills = readJson(SRC_SKILLS);
   const kits = kitsData(seasonForKits,
     chars, skills, readJson(SRC_BATTLE_EQUIP), readJson(SRC_MODULES),

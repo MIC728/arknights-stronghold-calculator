@@ -13,6 +13,8 @@ import { getPotential } from '../src/data/store.ts';
  * 其余差异 key 必须能在对应干员模型（或共享雪地结算）源码中找到消费点。
  */
 const IGNORED = new Set([
+  'etlchi:damage_resistance', // 濒死自救仅影响生存。
+  'etlchi:etlchi_t_2[heal].hp_ratio',
   'clemnt:damage_resistance_normal',
   'clemnt:damage_resistance_seamonster',
   'tocka:heal_scale',
@@ -24,6 +26,7 @@ const IGNORED = new Set([
   'cetsyr:damage_resistance',
   'chen3:heal_atk_scale_min',
   'chen3:heal_atk_scale_max',
+  'sbell2:talent_magic_scale', // 天赋黑板值属于入雪 NORMAL 段；模型只保留 S2 周期段（20%/s）。
   'vvana:damage_resistance_pm', // 烛火的承伤减免，当前模型仅使用输出加成。
 ]);
 

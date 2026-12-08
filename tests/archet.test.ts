@@ -64,7 +64,8 @@ test('兰登战术在各自的周期整点回技，普通 S2 前三次开技只�
     team: { members: [{ slotId: 'a', role: 'subject', build }] },
     scenario, covenantMode: 'manual', covenants: [],
   }).members.get('a')!;
-  assert.deepEqual(result.main.casts.slice(0, 3).map((t) => Math.round(t * 30)), [271, 541, 826]);
+  // S2 阻回 1.3333s（Skill_2 完整剪辑）：第二次/第三次开技比无阻回时后移。
+  assert.deepEqual(result.main.casts.slice(0, 3).map((t) => Math.round(t * 30)), [271, 601, 901]);
 });
 
 test('Y2／Y3 的铁弦在没有受击事件时也提供部署技力', () => {
@@ -105,6 +106,14 @@ test('S1/S2/S3 三段伤害倍率与命中数正确', () => {
   s3.fire(p3.ctx, true);
   assert.deepEqual(p3.shots.map((s) => [s.target, s.scale, s.modelId]),
     [[0, 1, 'archet.s3'], [0, 1, 'archet.s3'], [0, 1, 'archet.s3']]);
+});
+
+test('S2 瞬发 5 连击持有固定 1.3333s 阻回（Skill_2 完整剪辑）', () => {
+  const s2 = factory({ index: 2, stage: 0, moduleType: undefined,
+    effects: { atk_scale: 1.2, times: 5, cnt: 2 }, talents: { interval: 2.5 } });
+  assert.equal(s2.instant, true);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  assert.ok(Math.abs(s2.recoveryBlock!({} as any) - 1.3333333730697632) < 1e-9);
 });
 
 test('模组固定攻速注入：Y 含地面敌人 +8，A 单独加，X 不加', () => {

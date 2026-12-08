@@ -157,7 +157,8 @@
     "char_4078_bdhkgt",
     "char_308_swire",
     "char_1037_amiya3",
-    "char_4152_morphs"
+    "char_4152_morphs",
+    "char_1041_angel2"
   ],
   "equipment": [
     "gear_M3茧甲",
@@ -471,7 +472,8 @@
     "uniequip_002_bdhkgt",
     "uniequip_002_swire",
     "uniequip_002_amiya3",
-    "uniequip_002_morphs"
+    "uniequip_002_morphs",
+    "uniequip_002_angel2"
   ],
   "bosses": [
     "boss_1",

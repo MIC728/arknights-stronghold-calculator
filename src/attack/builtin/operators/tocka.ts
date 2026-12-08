@@ -1,5 +1,5 @@
 import { mod } from './helpers.ts';
-import type { BattleActions, BattleUnit, OperatorConfig, OperatorMechanics } from './types.ts';
+import type { BattleActions, BattleUnit, OperatorConfig, OperatorMechanics, ParamSpec } from './types.ts';
 
 const EPS = 1e-9;
 const POLL = 0.2;
@@ -9,6 +9,14 @@ const MARK_DOT = 'tocka.t2.dot';
 const S3_ATTACK = 'tocka.s3.attack';
 const S1_MARK = 'tocka.s1';
 const S2_MARK = 'tocka.s2';
+export const TOCKA_PARAMS = [{
+  key: 's2_auto_cast_mode',
+  label: 'S2 代开范围',
+  skillIndex: 2,
+  min: 0, max: 1, step: 1, default: 0,
+  optionLabels: { 0: '全队代开（最优 DPS）', 1: '模拟实战选人' },
+  note: '全队代开只扩大手动技能的代开范围。攻速仍按二技能实际选人结算。',
+}] satisfies readonly ParamSpec[];
 // Spine 剪辑原始秒数与事件比例。引擎在下一逻辑帧执行到期事件。
 const S1_CLIP = 35 / 30;
 const S2_CLIP = 65 / 30;
@@ -40,8 +48,10 @@ const inAttackRange = (offset?: BattleUnit['offset']) => {
 
 /** 冻河的标记依赖选中对象实际施法、受击或离场的时间。 */
 export function tocka({ index, effects: e, talents: t = {} }: OperatorConfig): OperatorMechanics {
+  const teamwideAuto = index === 2 && e.s2_auto_cast_mode !== 1;
   const s2Marks = new Map<string, number>();
   const s2Auto = new Map<string, { next: number; end: number }>();
+  let nextTeamAuto = POLL;
   const dots = new Map<number, { instances: { atk: number; end: number }[]; next: number }>();
   const shots: Shot[] = [];
   let releaseAt = Infinity;
@@ -52,7 +62,6 @@ export function tocka({ index, effects: e, talents: t = {} }: OperatorConfig): O
   let enhanced = false;
   let s3Mark: string | undefined;
   let s3NextSp = Infinity;
-  let garrisonLayers = 0;
 
   const armAttack = () => { enhanced = (t['attack@t2_buff_duration'] ?? 0) > 0; };
   const s1Targets = (ctx: BattleActions) => {
@@ -71,7 +80,7 @@ export function tocka({ index, effects: e, talents: t = {} }: OperatorConfig): O
   const consumeS2 = (ctx: BattleActions, slotId: string) => {
     if (!s2Marks.delete(slotId)) return;
     const end = ctx.time + e.buff_duration!;
-    s2Auto.set(slotId, { next: ctx.time + POLL, end });
+    if (!teamwideAuto) s2Auto.set(slotId, { next: ctx.time + POLL, end });
     ctx.team?.mark(slotId, S2_MARK, e.buff_duration!);
     ctx.team?.buff(slotId, 'aspd', e.attack_speed!, e.buff_duration!, 'support:冻河 · 意欲呼啸之心');
     ctx.recover(t.sp ?? 0);
@@ -166,15 +175,6 @@ export function tocka({ index, effects: e, talents: t = {} }: OperatorConfig): O
       ctx.stun?.(target, e.stun!);
       ctx.recover(t.sp ?? 0);
     },
-    onEnemyDefeated(ctx, target) {
-      // garrison_190_a/b 按击倒位置的根格判定。精二攻击范围为 3-18。
-      if (!inAttackRange(ctx.targetOffset(target))) return;
-      const gain = Math.min(t.bond_add_count ?? 0, (t.max_add_count_per_battle ?? 0) - garrisonLayers);
-      if (gain <= 0) return;
-      garrisonLayers += gain;
-      ctx.addRoundCovenantStacks('ursusShip', gain);
-      ctx.addRoundCovenantStacks('swiftShip', gain);
-    },
     fire(ctx, active) {
       const first = ctx.targets[0];
       if (first === undefined) return;
@@ -213,8 +213,13 @@ export function tocka({ index, effects: e, talents: t = {} }: OperatorConfig): O
           armAttack();
         }
       }
-      if (team && index === 2 && (s2Marks.size || s2Auto.size)) {
+      const pollTeam = teamwideAuto && team?.alive && ctx.time + EPS >= nextTeamAuto;
+      if (team && index === 2 && (s2Marks.size || s2Auto.size || pollTeam)) {
         const units = team.members();
+        if (pollTeam) {
+          nextTeamAuto += POLL;
+          for (const unit of units) team.tryCast(unit.slotId);
+        }
         for (const [slotId, next] of s2Marks) {
           const unit = units.find((x) => x.slotId === slotId);
           if (!unit) s2Marks.delete(slotId);
@@ -283,7 +288,9 @@ export function tocka({ index, effects: e, talents: t = {} }: OperatorConfig): O
       '冻河天赋「夜的哑然」的技力已计入，治疗与「雪的印痕」的虚弱（敌方减攻）缺少双方生命和敌方伤害结算，未计入。',
       '冻河使用客户端动作事件与弹速估算命中帧，弹道按格心距离。缺坐标时飞行时间为 0，并按理想范围覆盖。',
       ...(index === 1 ? ['一技能按 hit-by 记录消耗标记并施加晕眩。当前未结算屏障吸收与衰减，等血量按编队逆序选人。'] : []),
-      ...(index === 2 ? ['二技能用编队逆序近似创建先后；手动技能轮询沿用引擎已有的技能可用条件。'] : []),
+      ...(index === 2 ? [teamwideAuto
+        ? '二技能按全队持续代开估算，攻速按实际标记目标结算。'
+        : '二技能按编队逆序模拟选人，代开和攻速仅在标记触发后的增益期间生效。'] : []),
       ...(index === 3 ? ['三技能技力比例相同时按创建时间倒序，模拟以编队顺序作为创建顺序。'] : []),
     ],
   };

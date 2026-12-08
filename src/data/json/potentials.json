@@ -151,21 +151,21 @@
      "aspd": 0
     },
     {
-     "atk": 25.0,
+     "atk": 25,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 25.0,
+     "atk": 25,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 25.0,
+     "atk": 25,
      "hp": 0,
      "def": 0,
      "res": 0,
@@ -176,100 +176,100 @@
     "normal": [
      {
       "values": {
-       "cnt": 1.0,
+       "cnt": 1,
        "atk": 0.15,
-       "buff_duration": 10.0,
-       "attack_speed": 20.0
+       "buff_duration": 10,
+       "attack_speed": 20
       }
      },
      {
       "values": {
-       "cnt": 1.0,
+       "cnt": 1,
        "atk": 0.15,
-       "buff_duration": 10.0,
-       "attack_speed": 20.0
+       "buff_duration": 10,
+       "attack_speed": 20
       }
      },
      {
       "values": {
-       "cnt": 1.0,
+       "cnt": 1,
        "atk": 0.2,
-       "buff_duration": 10.0,
-       "attack_speed": 20.0
+       "buff_duration": 10,
+       "attack_speed": 20
       }
      },
      {
       "values": {
-       "cnt": 1.0,
+       "cnt": 1,
        "atk": 0.2,
-       "buff_duration": 10.0,
-       "attack_speed": 20.0
+       "buff_duration": 10,
+       "attack_speed": 20
       }
      },
      {
       "values": {
-       "cnt": 1.0,
+       "cnt": 1,
        "atk": 0.2,
-       "buff_duration": 10.0,
-       "attack_speed": 20.0
+       "buff_duration": 10,
+       "attack_speed": 20
       }
      },
      {
       "values": {
-       "cnt": 1.0,
+       "cnt": 1,
        "atk": 0.2,
-       "buff_duration": 10.0,
-       "attack_speed": 22.0
+       "buff_duration": 10,
+       "attack_speed": 22
       }
      }
     ],
     "golden": [
      {
       "values": {
-       "cnt": 1.0,
+       "cnt": 1,
        "atk": 0.15,
-       "buff_duration": 10.0,
-       "attack_speed": 20.0
+       "buff_duration": 10,
+       "attack_speed": 20
       }
      },
      {
       "values": {
-       "cnt": 1.0,
+       "cnt": 1,
        "atk": 0.15,
-       "buff_duration": 10.0,
-       "attack_speed": 20.0
+       "buff_duration": 10,
+       "attack_speed": 20
       }
      },
      {
       "values": {
-       "cnt": 1.0,
+       "cnt": 1,
        "atk": 0.2,
-       "buff_duration": 10.0,
-       "attack_speed": 20.0
+       "buff_duration": 10,
+       "attack_speed": 20
       }
      },
      {
       "values": {
-       "cnt": 1.0,
+       "cnt": 1,
        "atk": 0.2,
-       "buff_duration": 10.0,
-       "attack_speed": 20.0
+       "buff_duration": 10,
+       "attack_speed": 20
       }
      },
      {
       "values": {
-       "cnt": 1.0,
+       "cnt": 1,
        "atk": 0.2,
-       "buff_duration": 10.0,
-       "attack_speed": 20.0
+       "buff_duration": 10,
+       "attack_speed": 20
       }
      },
      {
       "values": {
-       "cnt": 1.0,
+       "cnt": 1,
        "atk": 0.2,
-       "buff_duration": 10.0,
-       "attack_speed": 22.0
+       "buff_duration": 10,
+       "attack_speed": 22
       }
      }
     ]
@@ -312,21 +312,21 @@
      "aspd": 0
     },
     {
-     "atk": 35.0,
+     "atk": 35,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 35.0,
+     "atk": 35,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 35.0,
+     "atk": 35,
      "hp": 0,
      "def": 0,
      "res": 0,
@@ -355,10 +355,10 @@
      {
       "values": {
        "atk_scale": 1.5,
-       "stun": 5.0,
+       "stun": 5,
        "projectile_range": 1.7,
-       "ability_range_forward_extend": 2.0,
-       "block_cnt": 1.0
+       "ability_range_forward_extend": 2,
+       "block_cnt": 1
       }
      }
     ]
@@ -389,21 +389,21 @@
      "aspd": 0
     },
     {
-     "atk": 24.0,
+     "atk": 24,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 24.0,
+     "atk": 24,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 24.0,
+     "atk": 24,
      "hp": 0,
      "def": 0,
      "res": 0,
@@ -430,28 +430,28 @@
     },
     {
      "atk": 0,
-     "hp": 250.0,
+     "hp": 250,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 45.0,
-     "hp": 250.0,
+     "atk": 45,
+     "hp": 250,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 45.0,
-     "hp": 250.0,
+     "atk": 45,
+     "hp": 250,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 45.0,
-     "hp": 250.0,
+     "atk": 45,
+     "hp": 250,
      "def": 0,
      "res": 0,
      "aspd": 0
@@ -483,21 +483,21 @@
      "aspd": 0
     },
     {
-     "atk": 25.0,
+     "atk": 25,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 25.0,
+     "atk": 25,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 25.0,
+     "atk": 25,
      "hp": 0,
      "def": 0,
      "res": 0,
@@ -530,21 +530,21 @@
      "aspd": 0
     },
     {
-     "atk": 25.0,
+     "atk": 25,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 25.0,
+     "atk": 25,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 25.0,
+     "atk": 25,
      "hp": 0,
      "def": 0,
      "res": 0,
@@ -637,21 +637,21 @@
      "aspd": 0
     },
     {
-     "atk": 26.0,
+     "atk": 26,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 26.0,
+     "atk": 26,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 26.0,
+     "atk": 26,
      "hp": 0,
      "def": 0,
      "res": 0,
@@ -775,21 +775,21 @@
     },
     {
      "atk": 0,
-     "hp": 150.0,
+     "hp": 150,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
      "atk": 0,
-     "hp": 150.0,
+     "hp": 150,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
      "atk": 0,
-     "hp": 150.0,
+     "hp": 150,
      "def": 0,
      "res": 0,
      "aspd": 0
@@ -869,21 +869,21 @@
     },
     {
      "atk": 0,
-     "hp": 270.0,
+     "hp": 270,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
      "atk": 0,
-     "hp": 270.0,
+     "hp": 270,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
      "atk": 0,
-     "hp": 270.0,
+     "hp": 270,
      "def": 0,
      "res": 0,
      "aspd": 0
@@ -915,21 +915,21 @@
      "aspd": 0
     },
     {
-     "atk": 35.0,
+     "atk": 35,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 35.0,
+     "atk": 35,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 35.0,
+     "atk": 35,
      "hp": 0,
      "def": 0,
      "res": 0,
@@ -962,21 +962,21 @@
      "aspd": 0
     },
     {
-     "atk": 35.0,
+     "atk": 35,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 35.0,
+     "atk": 35,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 35.0,
+     "atk": 35,
      "hp": 0,
      "def": 0,
      "res": 0,
@@ -986,22 +986,64 @@
    "talents": {
     "normal": [
      {
-      "values": {}
+      "values": {
+       "t1_atk_scale": 1.35,
+       "prob_normal": 0.25,
+       "prob_special": 0.5,
+       "damage_resistance_normal": 0.3,
+       "damage_resistance_seamonster": 0.5,
+       "tag": 0
+      }
      },
      {
-      "values": {}
+      "values": {
+       "t1_atk_scale": 1.35,
+       "prob_normal": 0.25,
+       "prob_special": 0.5,
+       "damage_resistance_normal": 0.3,
+       "damage_resistance_seamonster": 0.5,
+       "tag": 0
+      }
      },
      {
-      "values": {}
+      "values": {
+       "t1_atk_scale": 1.5,
+       "prob_normal": 0.25,
+       "prob_special": 0.5,
+       "damage_resistance_normal": 0.3,
+       "damage_resistance_seamonster": 0.5,
+       "tag": 0
+      }
      },
      {
-      "values": {}
+      "values": {
+       "t1_atk_scale": 1.5,
+       "prob_normal": 0.25,
+       "prob_special": 0.5,
+       "damage_resistance_normal": 0.3,
+       "damage_resistance_seamonster": 0.5,
+       "tag": 0
+      }
      },
      {
-      "values": {}
+      "values": {
+       "t1_atk_scale": 1.5,
+       "prob_normal": 0.25,
+       "prob_special": 0.5,
+       "damage_resistance_normal": 0.35,
+       "damage_resistance_seamonster": 0.55,
+       "tag": 0
+      }
      },
      {
-      "values": {}
+      "values": {
+       "t1_atk_scale": 1.5,
+       "prob_normal": 0.25,
+       "prob_special": 0.5,
+       "damage_resistance_normal": 0.35,
+       "damage_resistance_seamonster": 0.55,
+       "tag": 0
+      }
      }
     ],
     "golden": [
@@ -1012,7 +1054,7 @@
        "prob_special": 0.5,
        "damage_resistance_normal": 0.3,
        "damage_resistance_seamonster": 0.5,
-       "tag": 0.0
+       "tag": 0
       }
      },
      {
@@ -1022,7 +1064,7 @@
        "prob_special": 0.5,
        "damage_resistance_normal": 0.3,
        "damage_resistance_seamonster": 0.5,
-       "tag": 0.0
+       "tag": 0
       }
      },
      {
@@ -1032,7 +1074,7 @@
        "prob_special": 0.5,
        "damage_resistance_normal": 0.3,
        "damage_resistance_seamonster": 0.5,
-       "tag": 0.0
+       "tag": 0
       }
      },
      {
@@ -1042,7 +1084,7 @@
        "prob_special": 0.5,
        "damage_resistance_normal": 0.3,
        "damage_resistance_seamonster": 0.5,
-       "tag": 0.0
+       "tag": 0
       }
      },
      {
@@ -1052,7 +1094,7 @@
        "prob_special": 0.5,
        "damage_resistance_normal": 0.35,
        "damage_resistance_seamonster": 0.55,
-       "tag": 0.0
+       "tag": 0
       }
      },
      {
@@ -1062,7 +1104,7 @@
        "prob_special": 0.5,
        "damage_resistance_normal": 0.35,
        "damage_resistance_seamonster": 0.55,
-       "tag": 0.0
+       "tag": 0
       }
      }
     ]
@@ -1093,21 +1135,21 @@
      "aspd": 0
     },
     {
-     "atk": 40.0,
+     "atk": 40,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 40.0,
+     "atk": 40,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 40.0,
+     "atk": 40,
      "hp": 0,
      "def": 0,
      "res": 0,
@@ -1118,9 +1160,9 @@
     "normal": [
      {
       "values": {
-       "sp": 2.0,
+       "sp": 2,
        "heal_scale": 0.8,
-       "attack@t2_buff_duration": 6.0,
+       "attack@t2_buff_duration": 6,
        "attack@t2_magic_atk_scale": 0.8,
        "attack@projectile_range": 1.5,
        "attack@t2_atk": -0.2
@@ -1128,9 +1170,9 @@
      },
      {
       "values": {
-       "sp": 2.0,
+       "sp": 2,
        "heal_scale": 0.8,
-       "attack@t2_buff_duration": 6.0,
+       "attack@t2_buff_duration": 6,
        "attack@t2_magic_atk_scale": 0.8,
        "attack@projectile_range": 1.5,
        "attack@t2_atk": -0.2
@@ -1138,9 +1180,9 @@
      },
      {
       "values": {
-       "sp": 2.0,
-       "heal_scale": 1.0,
-       "attack@t2_buff_duration": 6.0,
+       "sp": 2,
+       "heal_scale": 1,
+       "attack@t2_buff_duration": 6,
        "attack@t2_magic_atk_scale": 0.8,
        "attack@projectile_range": 1.5,
        "attack@t2_atk": -0.2
@@ -1148,9 +1190,9 @@
      },
      {
       "values": {
-       "sp": 2.0,
-       "heal_scale": 1.0,
-       "attack@t2_buff_duration": 6.0,
+       "sp": 2,
+       "heal_scale": 1,
+       "attack@t2_buff_duration": 6,
        "attack@t2_magic_atk_scale": 0.8,
        "attack@projectile_range": 1.5,
        "attack@t2_atk": -0.2
@@ -1158,9 +1200,9 @@
      },
      {
       "values": {
-       "sp": 2.0,
-       "heal_scale": 1.0,
-       "attack@t2_buff_duration": 8.0,
+       "sp": 2,
+       "heal_scale": 1,
+       "attack@t2_buff_duration": 8,
        "attack@t2_magic_atk_scale": 0.8,
        "attack@projectile_range": 1.5,
        "attack@t2_atk": -0.2
@@ -1168,9 +1210,9 @@
      },
      {
       "values": {
-       "sp": 2.0,
-       "heal_scale": 1.0,
-       "attack@t2_buff_duration": 8.0,
+       "sp": 2,
+       "heal_scale": 1,
+       "attack@t2_buff_duration": 8,
        "attack@t2_magic_atk_scale": 0.8,
        "attack@projectile_range": 1.5,
        "attack@t2_atk": -0.2
@@ -1180,9 +1222,9 @@
     "golden": [
      {
       "values": {
-       "sp": 2.0,
+       "sp": 2,
        "heal_scale": 0.8,
-       "attack@t2_buff_duration": 6.0,
+       "attack@t2_buff_duration": 6,
        "attack@t2_magic_atk_scale": 0.8,
        "attack@projectile_range": 1.5,
        "attack@t2_atk": -0.2
@@ -1190,9 +1232,9 @@
      },
      {
       "values": {
-       "sp": 2.0,
+       "sp": 2,
        "heal_scale": 0.8,
-       "attack@t2_buff_duration": 6.0,
+       "attack@t2_buff_duration": 6,
        "attack@t2_magic_atk_scale": 0.8,
        "attack@projectile_range": 1.5,
        "attack@t2_atk": -0.2
@@ -1200,9 +1242,9 @@
      },
      {
       "values": {
-       "sp": 2.0,
-       "heal_scale": 1.0,
-       "attack@t2_buff_duration": 6.0,
+       "sp": 2,
+       "heal_scale": 1,
+       "attack@t2_buff_duration": 6,
        "attack@t2_magic_atk_scale": 0.8,
        "attack@projectile_range": 1.5,
        "attack@t2_atk": -0.2
@@ -1210,9 +1252,9 @@
      },
      {
       "values": {
-       "sp": 2.0,
-       "heal_scale": 1.0,
-       "attack@t2_buff_duration": 6.0,
+       "sp": 2,
+       "heal_scale": 1,
+       "attack@t2_buff_duration": 6,
        "attack@t2_magic_atk_scale": 0.8,
        "attack@projectile_range": 1.5,
        "attack@t2_atk": -0.2
@@ -1220,9 +1262,9 @@
      },
      {
       "values": {
-       "sp": 2.0,
-       "heal_scale": 1.0,
-       "attack@t2_buff_duration": 8.0,
+       "sp": 2,
+       "heal_scale": 1,
+       "attack@t2_buff_duration": 8,
        "attack@t2_magic_atk_scale": 0.8,
        "attack@projectile_range": 1.5,
        "attack@t2_atk": -0.2
@@ -1230,9 +1272,9 @@
      },
      {
       "values": {
-       "sp": 2.0,
-       "heal_scale": 1.0,
-       "attack@t2_buff_duration": 8.0,
+       "sp": 2,
+       "heal_scale": 1,
+       "attack@t2_buff_duration": 8,
        "attack@t2_magic_atk_scale": 0.8,
        "attack@projectile_range": 1.5,
        "attack@t2_atk": -0.2
@@ -1261,28 +1303,28 @@
     {
      "atk": 0,
      "hp": 0,
-     "def": 25.0,
+     "def": 25,
      "res": 0,
      "aspd": 0
     },
     {
      "atk": 0,
-     "hp": 180.0,
-     "def": 25.0,
+     "hp": 180,
+     "def": 25,
      "res": 0,
      "aspd": 0
     },
     {
      "atk": 0,
-     "hp": 180.0,
-     "def": 25.0,
+     "hp": 180,
+     "def": 25,
      "res": 0,
      "aspd": 0
     },
     {
      "atk": 0,
-     "hp": 180.0,
-     "def": 25.0,
+     "hp": 180,
+     "def": 25,
      "res": 0,
      "aspd": 0
     }
@@ -1292,61 +1334,61 @@
      {
       "values": {
        "respawn_time": 0.8,
-       "sp": 4.0,
+       "sp": 4,
        "hp_recovery_per_sec_by_max_hp_ratio": 0.015,
-       "interval": 15.0,
-       "def": 60.0,
-       "cnt": 3.0
+       "interval": 15,
+       "def": 60,
+       "cnt": 3
       }
      },
      {
       "values": {
        "respawn_time": 0.8,
-       "sp": 4.0,
+       "sp": 4,
        "hp_recovery_per_sec_by_max_hp_ratio": 0.015,
-       "interval": 15.0,
-       "def": 60.0,
-       "cnt": 3.0
+       "interval": 15,
+       "def": 60,
+       "cnt": 3
       }
      },
      {
       "values": {
        "respawn_time": 0.8,
-       "sp": 4.0,
+       "sp": 4,
        "hp_recovery_per_sec_by_max_hp_ratio": 0.015,
-       "interval": 15.0,
-       "def": 60.0,
-       "cnt": 3.0
+       "interval": 15,
+       "def": 60,
+       "cnt": 3
       }
      },
      {
       "values": {
        "respawn_time": 0.8,
-       "sp": 4.0,
+       "sp": 4,
        "hp_recovery_per_sec_by_max_hp_ratio": 0.015,
-       "interval": 15.0,
-       "def": 60.0,
-       "cnt": 3.0
+       "interval": 15,
+       "def": 60,
+       "cnt": 3
       }
      },
      {
       "values": {
        "respawn_time": 0.8,
-       "sp": 4.0,
+       "sp": 4,
        "hp_recovery_per_sec_by_max_hp_ratio": 0.02,
-       "interval": 15.0,
-       "def": 80.0,
-       "cnt": 3.0
+       "interval": 15,
+       "def": 80,
+       "cnt": 3
       }
      },
      {
       "values": {
        "respawn_time": 0.8,
-       "sp": 4.0,
+       "sp": 4,
        "hp_recovery_per_sec_by_max_hp_ratio": 0.02,
-       "interval": 15.0,
-       "def": 80.0,
-       "cnt": 3.0
+       "interval": 15,
+       "def": 80,
+       "cnt": 3
       }
      }
     ],
@@ -1354,61 +1396,61 @@
      {
       "values": {
        "respawn_time": 0.8,
-       "sp": 4.0,
+       "sp": 4,
        "hp_recovery_per_sec_by_max_hp_ratio": 0.015,
-       "interval": 15.0,
-       "def": 60.0,
-       "cnt": 3.0
+       "interval": 15,
+       "def": 60,
+       "cnt": 3
       }
      },
      {
       "values": {
        "respawn_time": 0.8,
-       "sp": 4.0,
+       "sp": 4,
        "hp_recovery_per_sec_by_max_hp_ratio": 0.015,
-       "interval": 15.0,
-       "def": 60.0,
-       "cnt": 3.0
+       "interval": 15,
+       "def": 60,
+       "cnt": 3
       }
      },
      {
       "values": {
        "respawn_time": 0.8,
-       "sp": 4.0,
+       "sp": 4,
        "hp_recovery_per_sec_by_max_hp_ratio": 0.015,
-       "interval": 15.0,
-       "def": 60.0,
-       "cnt": 3.0
+       "interval": 15,
+       "def": 60,
+       "cnt": 3
       }
      },
      {
       "values": {
        "respawn_time": 0.8,
-       "sp": 4.0,
+       "sp": 4,
        "hp_recovery_per_sec_by_max_hp_ratio": 0.015,
-       "interval": 15.0,
-       "def": 60.0,
-       "cnt": 3.0
+       "interval": 15,
+       "def": 60,
+       "cnt": 3
       }
      },
      {
       "values": {
        "respawn_time": 0.8,
-       "sp": 4.0,
+       "sp": 4,
        "hp_recovery_per_sec_by_max_hp_ratio": 0.02,
-       "interval": 15.0,
-       "def": 80.0,
-       "cnt": 3.0
+       "interval": 15,
+       "def": 80,
+       "cnt": 3
       }
      },
      {
       "values": {
        "respawn_time": 0.8,
-       "sp": 4.0,
+       "sp": 4,
        "hp_recovery_per_sec_by_max_hp_ratio": 0.02,
-       "interval": 15.0,
-       "def": 80.0,
-       "cnt": 3.0
+       "interval": 15,
+       "def": 80,
+       "cnt": 3
       }
      }
     ]
@@ -1489,21 +1531,21 @@
      "atk": 0,
      "hp": 0,
      "def": 0,
-     "res": 8.0,
+     "res": 8,
      "aspd": 0
     },
     {
      "atk": 0,
      "hp": 0,
      "def": 0,
-     "res": 8.0,
+     "res": 8,
      "aspd": 0
     },
     {
      "atk": 0,
      "hp": 0,
      "def": 0,
-     "res": 8.0,
+     "res": 8,
      "aspd": 0
     }
    ],
@@ -1533,42 +1575,42 @@
       "values": {
        "hp_ratio": 0.4,
        "damage_scale": 1.3,
-       "attack@max_target": 2.0
+       "attack@max_target": 2
       }
      },
      {
       "values": {
        "hp_ratio": 0.4,
        "damage_scale": 1.3,
-       "attack@max_target": 2.0
+       "attack@max_target": 2
       }
      },
      {
       "values": {
        "hp_ratio": 0.4,
        "damage_scale": 1.3,
-       "attack@max_target": 2.0
+       "attack@max_target": 2
       }
      },
      {
       "values": {
        "hp_ratio": 0.4,
        "damage_scale": 1.3,
-       "attack@max_target": 2.0
+       "attack@max_target": 2
       }
      },
      {
       "values": {
        "hp_ratio": 0.4,
        "damage_scale": 1.33,
-       "attack@max_target": 2.0
+       "attack@max_target": 2
       }
      },
      {
       "values": {
        "hp_ratio": 0.4,
        "damage_scale": 1.33,
-       "attack@max_target": 2.0
+       "attack@max_target": 2
       }
      }
     ]
@@ -1599,21 +1641,21 @@
      "aspd": 0
     },
     {
-     "atk": 27.0,
+     "atk": 27,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 27.0,
+     "atk": 27,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 27.0,
+     "atk": 27,
      "hp": 0,
      "def": 0,
      "res": 0,
@@ -1646,21 +1688,21 @@
      "aspd": 0
     },
     {
-     "atk": 34.0,
+     "atk": 34,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 34.0,
+     "atk": 34,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 34.0,
+     "atk": 34,
      "hp": 0,
      "def": 0,
      "res": 0,
@@ -1697,21 +1739,21 @@
      "hp": 0,
      "def": 0,
      "res": 0,
-     "aspd": 6.0
+     "aspd": 6
     },
     {
      "atk": 0,
      "hp": 0,
      "def": 0,
      "res": 0,
-     "aspd": 6.0
+     "aspd": 6
     },
     {
      "atk": 0,
      "hp": 0,
      "def": 0,
      "res": 0,
-     "aspd": 6.0
+     "aspd": 6
     }
    ],
    "talents": {
@@ -1738,32 +1780,32 @@
     "golden": [
      {
       "values": {
-       "attack_speed": 12.0
+       "attack_speed": 12
       }
      },
      {
       "values": {
-       "attack_speed": 12.0
+       "attack_speed": 12
       }
      },
      {
       "values": {
-       "attack_speed": 12.0
+       "attack_speed": 12
       }
      },
      {
       "values": {
-       "attack_speed": 12.0
+       "attack_speed": 12
       }
      },
      {
       "values": {
-       "attack_speed": 12.0
+       "attack_speed": 12
       }
      },
      {
       "values": {
-       "attack_speed": 12.0
+       "attack_speed": 12
       }
      }
     ]
@@ -1794,21 +1836,21 @@
      "aspd": 0
     },
     {
-     "atk": 25.0,
+     "atk": 25,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 25.0,
+     "atk": 25,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 25.0,
+     "atk": 25,
      "hp": 0,
      "def": 0,
      "res": 0,
@@ -1841,25 +1883,25 @@
      "aspd": 0
     },
     {
-     "atk": 25.0,
+     "atk": 25,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 25.0,
+     "atk": 25,
      "hp": 0,
      "def": 0,
      "res": 0,
-     "aspd": 8.0
+     "aspd": 8
     },
     {
-     "atk": 25.0,
+     "atk": 25,
      "hp": 0,
      "def": 0,
      "res": 0,
-     "aspd": 8.0
+     "aspd": 8
     }
    ]
   },
@@ -1888,21 +1930,21 @@
      "aspd": 0
     },
     {
-     "atk": 28.0,
+     "atk": 28,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 28.0,
+     "atk": 28,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 28.0,
+     "atk": 28,
      "hp": 0,
      "def": 0,
      "res": 0,
@@ -1935,21 +1977,21 @@
      "aspd": 0
     },
     {
-     "atk": 31.0,
+     "atk": 31,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 31.0,
+     "atk": 31,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 31.0,
+     "atk": 31,
      "hp": 0,
      "def": 0,
      "res": 0,
@@ -2083,21 +2125,21 @@
      "aspd": 0
     },
     {
-     "atk": 34.0,
+     "atk": 34,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 34.0,
+     "atk": 34,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 34.0,
+     "atk": 34,
      "hp": 0,
      "def": 0,
      "res": 0,
@@ -2108,56 +2150,80 @@
     "normal": [
      {
       "values": {
-       "interval": 10.0,
-       "max_cast_cnt": 5.0,
-       "move_speed": -0.1,
-       "talent_magic_scale": 0.2,
-       "first_snow": 0.0
+       "interval": 5.5,
+       "max_cast_cnt": 5,
+       "move_speed": -0.12,
+       "talent_magic_scale": 0.75,
+       "first_snow": 0,
+       "hp_ratio": 1,
+       "cold": 1.5,
+       "freeze": 4,
+       "c2e_freeze": 8
       }
      },
      {
       "values": {
-       "interval": 10.0,
-       "max_cast_cnt": 5.0,
-       "move_speed": -0.1,
-       "talent_magic_scale": 0.2,
-       "first_snow": 0.0
+       "interval": 5.5,
+       "max_cast_cnt": 5,
+       "move_speed": -0.12,
+       "talent_magic_scale": 0.75,
+       "first_snow": 0,
+       "hp_ratio": 1,
+       "cold": 1.5,
+       "freeze": 4,
+       "c2e_freeze": 8
       }
      },
      {
       "values": {
-       "interval": 10.0,
-       "max_cast_cnt": 5.0,
-       "move_speed": -0.1,
-       "talent_magic_scale": 0.2,
-       "first_snow": 0.0
+       "interval": 5.5,
+       "max_cast_cnt": 5,
+       "move_speed": -0.12,
+       "talent_magic_scale": 0.75,
+       "first_snow": 0,
+       "hp_ratio": 1,
+       "cold": 2,
+       "freeze": 4,
+       "c2e_freeze": 8
       }
      },
      {
       "values": {
-       "interval": 10.0,
-       "max_cast_cnt": 5.0,
-       "move_speed": -0.1,
-       "talent_magic_scale": 0.2,
-       "first_snow": 0.0
+       "interval": 5.5,
+       "max_cast_cnt": 5,
+       "move_speed": -0.12,
+       "talent_magic_scale": 0.75,
+       "first_snow": 0,
+       "hp_ratio": 1,
+       "cold": 2,
+       "freeze": 4,
+       "c2e_freeze": 8
       }
      },
      {
       "values": {
-       "interval": 10.0,
-       "max_cast_cnt": 5.0,
-       "move_speed": -0.1,
-       "talent_magic_scale": 0.25,
-       "first_snow": 0.0
+       "interval": 5.5,
+       "max_cast_cnt": 5,
+       "move_speed": -0.12,
+       "talent_magic_scale": 0.8,
+       "first_snow": 0,
+       "hp_ratio": 1,
+       "cold": 2,
+       "freeze": 4,
+       "c2e_freeze": 8
       }
      },
      {
       "values": {
-       "interval": 10.0,
-       "max_cast_cnt": 5.0,
-       "move_speed": -0.1,
-       "talent_magic_scale": 0.25,
-       "first_snow": 0.0
+       "interval": 5.5,
+       "max_cast_cnt": 5,
+       "move_speed": -0.12,
+       "talent_magic_scale": 0.8,
+       "first_snow": 0,
+       "hp_ratio": 1,
+       "cold": 2,
+       "freeze": 4,
+       "c2e_freeze": 8
       }
      }
     ],
@@ -2165,79 +2231,79 @@
      {
       "values": {
        "interval": 5.5,
-       "max_cast_cnt": 5.0,
+       "max_cast_cnt": 5,
        "move_speed": -0.12,
        "talent_magic_scale": 0.75,
-       "first_snow": 0.0,
-       "hp_ratio": 1.0,
+       "first_snow": 0,
+       "hp_ratio": 1,
        "cold": 1.5,
-       "freeze": 4.0,
-       "c2e_freeze": 8.0
+       "freeze": 4,
+       "c2e_freeze": 8
       }
      },
      {
       "values": {
        "interval": 5.5,
-       "max_cast_cnt": 5.0,
+       "max_cast_cnt": 5,
        "move_speed": -0.12,
        "talent_magic_scale": 0.75,
-       "first_snow": 0.0,
-       "hp_ratio": 1.0,
+       "first_snow": 0,
+       "hp_ratio": 1,
        "cold": 1.5,
-       "freeze": 4.0,
-       "c2e_freeze": 8.0
+       "freeze": 4,
+       "c2e_freeze": 8
       }
      },
      {
       "values": {
        "interval": 5.5,
-       "max_cast_cnt": 5.0,
+       "max_cast_cnt": 5,
        "move_speed": -0.12,
        "talent_magic_scale": 0.75,
-       "first_snow": 0.0,
-       "hp_ratio": 1.0,
-       "cold": 2.0,
-       "freeze": 4.0,
-       "c2e_freeze": 8.0
+       "first_snow": 0,
+       "hp_ratio": 1,
+       "cold": 2,
+       "freeze": 4,
+       "c2e_freeze": 8
       }
      },
      {
       "values": {
        "interval": 5.5,
-       "max_cast_cnt": 5.0,
+       "max_cast_cnt": 5,
        "move_speed": -0.12,
        "talent_magic_scale": 0.75,
-       "first_snow": 0.0,
-       "hp_ratio": 1.0,
-       "cold": 2.0,
-       "freeze": 4.0,
-       "c2e_freeze": 8.0
+       "first_snow": 0,
+       "hp_ratio": 1,
+       "cold": 2,
+       "freeze": 4,
+       "c2e_freeze": 8
       }
      },
      {
       "values": {
        "interval": 5.5,
-       "max_cast_cnt": 5.0,
+       "max_cast_cnt": 5,
        "move_speed": -0.12,
        "talent_magic_scale": 0.8,
-       "first_snow": 0.0,
-       "hp_ratio": 1.0,
-       "cold": 2.0,
-       "freeze": 4.0,
-       "c2e_freeze": 8.0
+       "first_snow": 0,
+       "hp_ratio": 1,
+       "cold": 2,
+       "freeze": 4,
+       "c2e_freeze": 8
       }
      },
      {
       "values": {
        "interval": 5.5,
-       "max_cast_cnt": 5.0,
+       "max_cast_cnt": 5,
        "move_speed": -0.12,
        "talent_magic_scale": 0.8,
-       "first_snow": 0.0,
-       "hp_ratio": 1.0,
-       "cold": 2.0,
-       "freeze": 4.0,
-       "c2e_freeze": 8.0
+       "first_snow": 0,
+       "hp_ratio": 1,
+       "cold": 2,
+       "freeze": 4,
+       "c2e_freeze": 8
       }
      }
     ]
@@ -2268,21 +2334,21 @@
      "aspd": 0
     },
     {
-     "atk": 21.0,
+     "atk": 21,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 21.0,
+     "atk": 21,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 21.0,
+     "atk": 21,
      "hp": 0,
      "def": 0,
      "res": 0,
@@ -2369,21 +2435,21 @@
      "aspd": 0
     },
     {
-     "atk": 35.0,
+     "atk": 35,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 35.0,
+     "atk": 35,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 35.0,
+     "atk": 35,
      "hp": 0,
      "def": 0,
      "res": 0,
@@ -2394,160 +2460,160 @@
     "normal": [
      {
       "values": {
-       "arcane_idle_delay": 3.0,
+       "arcane_idle_delay": 3,
        "arcane_step_interval": 0.5,
        "arcane_step": 0.025,
        "arcane_max": 0.15,
        "ep_damage_ratio": 0.11,
-       "field_duration": 3.0,
+       "field_duration": 3,
        "field_interval": 0.3,
        "field_atk_scale": 0.12,
-       "max_count": 25.0
+       "max_count": 25
       }
      },
      {
       "values": {
-       "arcane_idle_delay": 3.0,
+       "arcane_idle_delay": 3,
        "arcane_step_interval": 0.5,
        "arcane_step": 0.025,
        "arcane_max": 0.15,
        "ep_damage_ratio": 0.11,
-       "field_duration": 3.0,
+       "field_duration": 3,
        "field_interval": 0.3,
        "field_atk_scale": 0.12,
-       "max_count": 25.0
+       "max_count": 25
       }
      },
      {
       "values": {
-       "arcane_idle_delay": 3.0,
+       "arcane_idle_delay": 3,
        "arcane_step_interval": 0.5,
        "arcane_step": 0.025,
        "arcane_max": 0.15,
        "ep_damage_ratio": 0.11,
-       "field_duration": 4.0,
+       "field_duration": 4,
        "field_interval": 0.3,
        "field_atk_scale": 0.15,
-       "max_count": 25.0
+       "max_count": 25
       }
      },
      {
       "values": {
-       "arcane_idle_delay": 3.0,
+       "arcane_idle_delay": 3,
        "arcane_step_interval": 0.5,
        "arcane_step": 0.025,
        "arcane_max": 0.15,
        "ep_damage_ratio": 0.11,
-       "field_duration": 4.0,
+       "field_duration": 4,
        "field_interval": 0.3,
        "field_atk_scale": 0.15,
-       "max_count": 25.0
+       "max_count": 25
       }
      },
      {
       "values": {
-       "arcane_idle_delay": 3.0,
+       "arcane_idle_delay": 3,
        "arcane_step_interval": 0.5,
        "arcane_step": 0.03,
        "arcane_max": 0.18,
        "ep_damage_ratio": 0.13,
-       "field_duration": 4.0,
+       "field_duration": 4,
        "field_interval": 0.3,
        "field_atk_scale": 0.15,
-       "max_count": 25.0
+       "max_count": 25
       }
      },
      {
       "values": {
-       "arcane_idle_delay": 3.0,
+       "arcane_idle_delay": 3,
        "arcane_step_interval": 0.5,
        "arcane_step": 0.03,
        "arcane_max": 0.18,
        "ep_damage_ratio": 0.13,
-       "field_duration": 4.0,
+       "field_duration": 4,
        "field_interval": 0.3,
        "field_atk_scale": 0.15,
-       "max_count": 25.0
+       "max_count": 25
       }
      }
     ],
     "golden": [
      {
       "values": {
-       "arcane_idle_delay": 3.0,
+       "arcane_idle_delay": 3,
        "arcane_step_interval": 0.5,
        "arcane_step": 0.025,
        "arcane_max": 0.15,
        "ep_damage_ratio": 0.11,
-       "field_duration": 3.0,
+       "field_duration": 3,
        "field_interval": 0.3,
        "field_atk_scale": 0.12,
-       "max_count": 25.0
+       "max_count": 25
       }
      },
      {
       "values": {
-       "arcane_idle_delay": 3.0,
+       "arcane_idle_delay": 3,
        "arcane_step_interval": 0.5,
        "arcane_step": 0.025,
        "arcane_max": 0.15,
        "ep_damage_ratio": 0.11,
-       "field_duration": 3.0,
+       "field_duration": 3,
        "field_interval": 0.3,
        "field_atk_scale": 0.12,
-       "max_count": 25.0
+       "max_count": 25
       }
      },
      {
       "values": {
-       "arcane_idle_delay": 3.0,
+       "arcane_idle_delay": 3,
        "arcane_step_interval": 0.5,
        "arcane_step": 0.025,
        "arcane_max": 0.15,
        "ep_damage_ratio": 0.11,
-       "field_duration": 4.0,
+       "field_duration": 4,
        "field_interval": 0.3,
        "field_atk_scale": 0.15,
-       "max_count": 25.0
+       "max_count": 25
       }
      },
      {
       "values": {
-       "arcane_idle_delay": 3.0,
+       "arcane_idle_delay": 3,
        "arcane_step_interval": 0.5,
        "arcane_step": 0.025,
        "arcane_max": 0.15,
        "ep_damage_ratio": 0.11,
-       "field_duration": 4.0,
+       "field_duration": 4,
        "field_interval": 0.3,
        "field_atk_scale": 0.15,
-       "max_count": 25.0
+       "max_count": 25
       }
      },
      {
       "values": {
-       "arcane_idle_delay": 3.0,
+       "arcane_idle_delay": 3,
        "arcane_step_interval": 0.5,
        "arcane_step": 0.03,
        "arcane_max": 0.18,
        "ep_damage_ratio": 0.13,
-       "field_duration": 4.0,
+       "field_duration": 4,
        "field_interval": 0.3,
        "field_atk_scale": 0.15,
-       "max_count": 25.0
+       "max_count": 25
       }
      },
      {
       "values": {
-       "arcane_idle_delay": 3.0,
+       "arcane_idle_delay": 3,
        "arcane_step_interval": 0.5,
        "arcane_step": 0.03,
        "arcane_max": 0.18,
        "ep_damage_ratio": 0.13,
-       "field_duration": 4.0,
+       "field_duration": 4,
        "field_interval": 0.3,
        "field_atk_scale": 0.15,
-       "max_count": 25.0
+       "max_count": 25
       }
      }
     ]
@@ -2580,21 +2646,21 @@
     {
      "atk": 0,
      "hp": 0,
-     "def": 27.0,
+     "def": 27,
      "res": 0,
      "aspd": 0
     },
     {
      "atk": 0,
      "hp": 0,
-     "def": 27.0,
+     "def": 27,
      "res": 0,
      "aspd": 0
     },
     {
      "atk": 0,
      "hp": 0,
-     "def": 27.0,
+     "def": 27,
      "res": 0,
      "aspd": 0
     }
@@ -2603,112 +2669,112 @@
     "normal": [
      {
       "values": {
-       "max_stack_cnt": 5.0,
-       "interval": 20.0,
+       "max_stack_cnt": 5,
+       "interval": 20,
        "atk": 0.05,
        "def": 0.04,
-       "sp": 1.0
+       "sp": 1
       }
      },
      {
       "values": {
-       "max_stack_cnt": 5.0,
-       "interval": 20.0,
+       "max_stack_cnt": 5,
+       "interval": 20,
        "atk": 0.05,
        "def": 0.04,
-       "sp": 1.0
+       "sp": 1
       }
      },
      {
       "values": {
-       "max_stack_cnt": 5.0,
-       "interval": 20.0,
+       "max_stack_cnt": 5,
+       "interval": 20,
        "atk": 0.05,
        "def": 0.04,
-       "sp": 1.0
+       "sp": 1
       }
      },
      {
       "values": {
-       "max_stack_cnt": 5.0,
-       "interval": 20.0,
+       "max_stack_cnt": 5,
+       "interval": 20,
        "atk": 0.05,
        "def": 0.04,
-       "sp": 1.0
+       "sp": 1
       }
      },
      {
       "values": {
-       "max_stack_cnt": 5.0,
-       "interval": 20.0,
+       "max_stack_cnt": 5,
+       "interval": 20,
        "atk": 0.06,
        "def": 0.05,
-       "sp": 1.0
+       "sp": 1
       }
      },
      {
       "values": {
-       "max_stack_cnt": 5.0,
-       "interval": 20.0,
+       "max_stack_cnt": 5,
+       "interval": 20,
        "atk": 0.06,
        "def": 0.05,
-       "sp": 1.0
+       "sp": 1
       }
      }
     ],
     "golden": [
      {
       "values": {
-       "max_stack_cnt": 5.0,
-       "interval": 20.0,
+       "max_stack_cnt": 5,
+       "interval": 20,
        "atk": 0.05,
        "def": 0.04,
-       "sp": 1.0
+       "sp": 1
       }
      },
      {
       "values": {
-       "max_stack_cnt": 5.0,
-       "interval": 20.0,
+       "max_stack_cnt": 5,
+       "interval": 20,
        "atk": 0.05,
        "def": 0.04,
-       "sp": 1.0
+       "sp": 1
       }
      },
      {
       "values": {
-       "max_stack_cnt": 5.0,
-       "interval": 20.0,
+       "max_stack_cnt": 5,
+       "interval": 20,
        "atk": 0.05,
        "def": 0.04,
-       "sp": 1.0
+       "sp": 1
       }
      },
      {
       "values": {
-       "max_stack_cnt": 5.0,
-       "interval": 20.0,
+       "max_stack_cnt": 5,
+       "interval": 20,
        "atk": 0.05,
        "def": 0.04,
-       "sp": 1.0
+       "sp": 1
       }
      },
      {
       "values": {
-       "max_stack_cnt": 5.0,
-       "interval": 20.0,
+       "max_stack_cnt": 5,
+       "interval": 20,
        "atk": 0.06,
        "def": 0.05,
-       "sp": 1.0
+       "sp": 1
       }
      },
      {
       "values": {
-       "max_stack_cnt": 5.0,
-       "interval": 20.0,
+       "max_stack_cnt": 5,
+       "interval": 20,
        "atk": 0.06,
        "def": 0.05,
-       "sp": 1.0
+       "sp": 1
       }
      }
     ]
@@ -2739,21 +2805,21 @@
      "aspd": 0
     },
     {
-     "atk": 32.0,
+     "atk": 32,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 32.0,
+     "atk": 32,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 32.0,
+     "atk": 32,
      "hp": 0,
      "def": 0,
      "res": 0,
@@ -2785,37 +2851,37 @@
      {
       "values": {
        "damage_scale": 1.2,
-       "min_target_cnt": 3.0
+       "min_target_cnt": 3
       }
      },
      {
       "values": {
        "damage_scale": 1.2,
-       "min_target_cnt": 3.0
+       "min_target_cnt": 3
       }
      },
      {
       "values": {
        "damage_scale": 1.2,
-       "min_target_cnt": 3.0
+       "min_target_cnt": 3
       }
      },
      {
       "values": {
        "damage_scale": 1.2,
-       "min_target_cnt": 3.0
+       "min_target_cnt": 3
       }
      },
      {
       "values": {
        "damage_scale": 1.25,
-       "min_target_cnt": 3.0
+       "min_target_cnt": 3
       }
      },
      {
       "values": {
        "damage_scale": 1.25,
-       "min_target_cnt": 3.0
+       "min_target_cnt": 3
       }
      }
     ]
@@ -2847,21 +2913,21 @@
     },
     {
      "atk": 0,
-     "hp": 160.0,
+     "hp": 160,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
      "atk": 0,
-     "hp": 160.0,
+     "hp": 160,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
      "atk": 0,
-     "hp": 160.0,
+     "hp": 160,
      "def": 0,
      "res": 0,
      "aspd": 0
@@ -2953,21 +3019,21 @@
      "aspd": 0
     },
     {
-     "atk": 34.0,
+     "atk": 34,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 34.0,
+     "atk": 34,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 34.0,
+     "atk": 34,
      "hp": 0,
      "def": 0,
      "res": 0,
@@ -3003,21 +3069,21 @@
      "atk": 0,
      "hp": 0,
      "def": 0,
-     "res": 10.0,
+     "res": 10,
      "aspd": 0
     },
     {
      "atk": 0,
      "hp": 0,
      "def": 0,
-     "res": 10.0,
+     "res": 10,
      "aspd": 0
     },
     {
      "atk": 0,
      "hp": 0,
      "def": 0,
-     "res": 10.0,
+     "res": 10,
      "aspd": 0
     }
    ]
@@ -3047,21 +3113,21 @@
      "aspd": 0
     },
     {
-     "atk": 26.0,
+     "atk": 26,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 26.0,
+     "atk": 26,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 26.0,
+     "atk": 26,
      "hp": 0,
      "def": 0,
      "res": 0,
@@ -3094,21 +3160,21 @@
      "aspd": 0
     },
     {
-     "atk": 26.0,
+     "atk": 26,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 26.0,
+     "atk": 26,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 26.0,
+     "atk": 26,
      "hp": 0,
      "def": 0,
      "res": 0,
@@ -3140,37 +3206,37 @@
      {
       "values": {
        "atk_scale": 0.18,
-       "duration": 3.0
+       "duration": 3
       }
      },
      {
       "values": {
        "atk_scale": 0.18,
-       "duration": 3.0
+       "duration": 3
       }
      },
      {
       "values": {
        "atk_scale": 0.18,
-       "duration": 3.0
+       "duration": 3
       }
      },
      {
       "values": {
        "atk_scale": 0.18,
-       "duration": 3.0
+       "duration": 3
       }
      },
      {
       "values": {
        "atk_scale": 0.2,
-       "duration": 3.0
+       "duration": 3
       }
      },
      {
       "values": {
        "atk_scale": 0.2,
-       "duration": 3.0
+       "duration": 3
       }
      }
     ]
@@ -3201,21 +3267,21 @@
      "aspd": 0
     },
     {
-     "atk": 27.0,
+     "atk": 27,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 27.0,
+     "atk": 27,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 27.0,
+     "atk": 27,
      "hp": 0,
      "def": 0,
      "res": 0,
@@ -3248,21 +3314,21 @@
      "aspd": 0
     },
     {
-     "atk": 35.0,
+     "atk": 35,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 35.0,
+     "atk": 35,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 35.0,
+     "atk": 35,
      "hp": 0,
      "def": 0,
      "res": 0,
@@ -3293,32 +3359,32 @@
     "golden": [
      {
       "values": {
-       "attack_speed": 12.0
+       "attack_speed": 12
       }
      },
      {
       "values": {
-       "attack_speed": 12.0
+       "attack_speed": 12
       }
      },
      {
       "values": {
-       "attack_speed": 12.0
+       "attack_speed": 12
       }
      },
      {
       "values": {
-       "attack_speed": 12.0
+       "attack_speed": 12
       }
      },
      {
       "values": {
-       "attack_speed": 14.0
+       "attack_speed": 14
       }
      },
      {
       "values": {
-       "attack_speed": 14.0
+       "attack_speed": 14
       }
      }
     ]
@@ -3349,21 +3415,21 @@
      "aspd": 0
     },
     {
-     "atk": 25.0,
+     "atk": 25,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 25.0,
+     "atk": 25,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 25.0,
+     "atk": 25,
      "hp": 0,
      "def": 0,
      "res": 0,
@@ -3396,21 +3462,21 @@
      "aspd": 0
     },
     {
-     "atk": 23.0,
+     "atk": 23,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 23.0,
+     "atk": 23,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 23.0,
+     "atk": 23,
      "hp": 0,
      "def": 0,
      "res": 0,
@@ -3421,37 +3487,37 @@
     "normal": [
      {
       "values": {
-       "min_attack_speed": 50.0,
+       "min_attack_speed": 50,
        "min_hp_ratio": 0.5
       }
      },
      {
       "values": {
-       "min_attack_speed": 50.0,
+       "min_attack_speed": 50,
        "min_hp_ratio": 0.5
       }
      },
      {
       "values": {
-       "min_attack_speed": 50.0,
+       "min_attack_speed": 50,
        "min_hp_ratio": 0.5
       }
      },
      {
       "values": {
-       "min_attack_speed": 50.0,
+       "min_attack_speed": 50,
        "min_hp_ratio": 0.5
       }
      },
      {
       "values": {
-       "min_attack_speed": 50.0,
+       "min_attack_speed": 50,
        "min_hp_ratio": 0.5
       }
      },
      {
       "values": {
-       "min_attack_speed": 50.0,
+       "min_attack_speed": 50,
        "min_hp_ratio": 0.5
       }
      }
@@ -3459,37 +3525,37 @@
     "golden": [
      {
       "values": {
-       "min_attack_speed": 100.0,
+       "min_attack_speed": 100,
        "min_hp_ratio": 0.3
       }
      },
      {
       "values": {
-       "min_attack_speed": 100.0,
+       "min_attack_speed": 100,
        "min_hp_ratio": 0.3
       }
      },
      {
       "values": {
-       "min_attack_speed": 100.0,
+       "min_attack_speed": 100,
        "min_hp_ratio": 0.3
       }
      },
      {
       "values": {
-       "min_attack_speed": 100.0,
+       "min_attack_speed": 100,
        "min_hp_ratio": 0.3
       }
      },
      {
       "values": {
-       "min_attack_speed": 100.0,
+       "min_attack_speed": 100,
        "min_hp_ratio": 0.3
       }
      },
      {
       "values": {
-       "min_attack_speed": 100.0,
+       "min_attack_speed": 100,
        "min_hp_ratio": 0.3
       }
      }
@@ -3521,21 +3587,21 @@
      "aspd": 0
     },
     {
-     "atk": 32.0,
+     "atk": 32,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 32.0,
+     "atk": 32,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 32.0,
+     "atk": 32,
      "hp": 0,
      "def": 0,
      "res": 0,
@@ -3568,21 +3634,21 @@
      "aspd": 0
     },
     {
-     "atk": 24.0,
+     "atk": 24,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 24.0,
+     "atk": 24,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 24.0,
+     "atk": 24,
      "hp": 0,
      "def": 0,
      "res": 0,
@@ -3615,21 +3681,21 @@
      "aspd": 0
     },
     {
-     "atk": 25.0,
+     "atk": 25,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 25.0,
+     "atk": 25,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 25.0,
+     "atk": 25,
      "hp": 0,
      "def": 0,
      "res": 0,
@@ -3662,21 +3728,21 @@
      "aspd": 0
     },
     {
-     "atk": 27.0,
+     "atk": 27,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 27.0,
+     "atk": 27,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 27.0,
+     "atk": 27,
      "hp": 0,
      "def": 0,
      "res": 0,
@@ -3769,21 +3835,21 @@
      "aspd": 0
     },
     {
-     "atk": 32.0,
+     "atk": 32,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 32.0,
+     "atk": 32,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 32.0,
+     "atk": 32,
      "hp": 0,
      "def": 0,
      "res": 0,
@@ -3819,21 +3885,21 @@
      "atk": 0,
      "hp": 0,
      "def": 0,
-     "res": 12.0,
+     "res": 12,
      "aspd": 0
     },
     {
      "atk": 0,
      "hp": 0,
      "def": 0,
-     "res": 12.0,
+     "res": 12,
      "aspd": 0
     },
     {
      "atk": 0,
      "hp": 0,
      "def": 0,
-     "res": 12.0,
+     "res": 12,
      "aspd": 0
     }
    ]
@@ -3863,21 +3929,21 @@
      "aspd": 0
     },
     {
-     "atk": 33.0,
+     "atk": 33,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 33.0,
+     "atk": 33,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 33.0,
+     "atk": 33,
      "hp": 0,
      "def": 0,
      "res": 0,
@@ -3910,21 +3976,21 @@
      "aspd": 0
     },
     {
-     "atk": 25.0,
+     "atk": 25,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 25.0,
+     "atk": 25,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 25.0,
+     "atk": 25,
      "hp": 0,
      "def": 0,
      "res": 0,
@@ -3957,21 +4023,21 @@
      "aspd": 0
     },
     {
-     "atk": 40.0,
+     "atk": 40,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 40.0,
+     "atk": 40,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 40.0,
+     "atk": 40,
      "hp": 0,
      "def": 0,
      "res": 0,
@@ -4004,21 +4070,21 @@
      "aspd": 0
     },
     {
-     "atk": 26.0,
+     "atk": 26,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 26.0,
+     "atk": 26,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 26.0,
+     "atk": 26,
      "hp": 0,
      "def": 0,
      "res": 0,
@@ -4105,21 +4171,21 @@
      "aspd": 0
     },
     {
-     "atk": 32.0,
+     "atk": 32,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 32.0,
+     "atk": 32,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 32.0,
+     "atk": 32,
      "hp": 0,
      "def": 0,
      "res": 0,
@@ -4151,37 +4217,37 @@
      {
       "values": {
        "attack@prob": 0.4,
-       "attack@sluggish": 2.0
+       "attack@sluggish": 2
       }
      },
      {
       "values": {
        "attack@prob": 0.4,
-       "attack@sluggish": 2.0
+       "attack@sluggish": 2
       }
      },
      {
       "values": {
        "attack@prob": 0.4,
-       "attack@sluggish": 2.0
+       "attack@sluggish": 2
       }
      },
      {
       "values": {
        "attack@prob": 0.4,
-       "attack@sluggish": 2.0
+       "attack@sluggish": 2
       }
      },
      {
       "values": {
        "attack@prob": 0.4,
-       "attack@sluggish": 2.0
+       "attack@sluggish": 2
       }
      },
      {
       "values": {
        "attack@prob": 0.4,
-       "attack@sluggish": 2.0
+       "attack@sluggish": 2
       }
      }
     ]
@@ -4212,21 +4278,21 @@
      "aspd": 0
     },
     {
-     "atk": 25.0,
+     "atk": 25,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 25.0,
+     "atk": 25,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 25.0,
+     "atk": 25,
      "hp": 0,
      "def": 0,
      "res": 0,
@@ -4314,21 +4380,21 @@
     },
     {
      "atk": 0,
-     "hp": 250.0,
+     "hp": 250,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
      "atk": 0,
-     "hp": 250.0,
+     "hp": 250,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
      "atk": 0,
-     "hp": 250.0,
+     "hp": 250,
      "def": 0,
      "res": 0,
      "aspd": 0
@@ -4414,21 +4480,21 @@
      "aspd": 0
     },
     {
-     "atk": 25.0,
+     "atk": 25,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 25.0,
+     "atk": 25,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 25.0,
+     "atk": 25,
      "hp": 0,
      "def": 0,
      "res": 0,
@@ -4459,32 +4525,32 @@
     "golden": [
      {
       "values": {
-       "duration": 5.0
+       "duration": 5
       }
      },
      {
       "values": {
-       "duration": 5.0
+       "duration": 5
       }
      },
      {
       "values": {
-       "duration": 5.0
+       "duration": 5
       }
      },
      {
       "values": {
-       "duration": 5.0
+       "duration": 5
       }
      },
      {
       "values": {
-       "duration": 6.0
+       "duration": 6
       }
      },
      {
       "values": {
-       "duration": 6.0
+       "duration": 6
       }
      }
     ]
@@ -4560,32 +4626,32 @@
     "golden": [
      {
       "values": {
-       "def": 50.0
+       "def": 50
       }
      },
      {
       "values": {
-       "def": 50.0
+       "def": 50
       }
      },
      {
       "values": {
-       "def": 50.0
+       "def": 50
       }
      },
      {
       "values": {
-       "def": 50.0
+       "def": 50
       }
      },
      {
       "values": {
-       "def": 70.0
+       "def": 70
       }
      },
      {
       "values": {
-       "def": 70.0
+       "def": 70
       }
      }
     ]
@@ -4717,27 +4783,141 @@
      "aspd": 0
     },
     {
-     "atk": 28.0,
+     "atk": 28,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 28.0,
+     "atk": 28,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 28.0,
+     "atk": 28,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     }
-   ]
+   ],
+   "talents": {
+    "normal": [
+     {
+      "values": {
+       "max_hp_ratio": 3,
+       "kill_hp_ratio": 0.1,
+       "born_hp_ratio": 0.5,
+       "higher_effect_hp_ratio": 1,
+       "atk_scale": 0.5
+      }
+     },
+     {
+      "values": {
+       "max_hp_ratio": 3,
+       "kill_hp_ratio": 0.1,
+       "born_hp_ratio": 0.5,
+       "higher_effect_hp_ratio": 1,
+       "atk_scale": 0.5
+      }
+     },
+     {
+      "values": {
+       "max_hp_ratio": 3,
+       "kill_hp_ratio": 0.1,
+       "born_hp_ratio": 0.55,
+       "higher_effect_hp_ratio": 1,
+       "atk_scale": 0.5
+      }
+     },
+     {
+      "values": {
+       "max_hp_ratio": 3,
+       "kill_hp_ratio": 0.1,
+       "born_hp_ratio": 0.55,
+       "higher_effect_hp_ratio": 1,
+       "atk_scale": 0.5
+      }
+     },
+     {
+      "values": {
+       "max_hp_ratio": 3,
+       "kill_hp_ratio": 0.1,
+       "born_hp_ratio": 0.55,
+       "higher_effect_hp_ratio": 1,
+       "atk_scale": 0.53
+      }
+     },
+     {
+      "values": {
+       "max_hp_ratio": 3,
+       "kill_hp_ratio": 0.1,
+       "born_hp_ratio": 0.55,
+       "higher_effect_hp_ratio": 1,
+       "atk_scale": 0.53
+      }
+     }
+    ],
+    "golden": [
+     {
+      "values": {
+       "max_hp_ratio": 3,
+       "kill_hp_ratio": 0.1,
+       "born_hp_ratio": 0.5,
+       "higher_effect_hp_ratio": 1,
+       "atk_scale": 0.5
+      }
+     },
+     {
+      "values": {
+       "max_hp_ratio": 3,
+       "kill_hp_ratio": 0.1,
+       "born_hp_ratio": 0.5,
+       "higher_effect_hp_ratio": 1,
+       "atk_scale": 0.5
+      }
+     },
+     {
+      "values": {
+       "max_hp_ratio": 3,
+       "kill_hp_ratio": 0.1,
+       "born_hp_ratio": 0.55,
+       "higher_effect_hp_ratio": 1,
+       "atk_scale": 0.5
+      }
+     },
+     {
+      "values": {
+       "max_hp_ratio": 3,
+       "kill_hp_ratio": 0.1,
+       "born_hp_ratio": 0.55,
+       "higher_effect_hp_ratio": 1,
+       "atk_scale": 0.5
+      }
+     },
+     {
+      "values": {
+       "max_hp_ratio": 3,
+       "kill_hp_ratio": 0.1,
+       "born_hp_ratio": 0.55,
+       "higher_effect_hp_ratio": 1,
+       "atk_scale": 0.53
+      }
+     },
+     {
+      "values": {
+       "max_hp_ratio": 3,
+       "kill_hp_ratio": 0.1,
+       "born_hp_ratio": 0.55,
+       "higher_effect_hp_ratio": 1,
+       "atk_scale": 0.53
+      }
+     }
+    ]
+   }
   },
   "char_263_skadi": {
    "max": 5,
@@ -4764,21 +4944,21 @@
      "aspd": 0
     },
     {
-     "atk": 33.0,
+     "atk": 33,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 33.0,
+     "atk": 33,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 33.0,
+     "atk": 33,
      "hp": 0,
      "def": 0,
      "res": 0,
@@ -4860,21 +5040,21 @@
     {
      "atk": 0,
      "hp": 0,
-     "def": 23.0,
+     "def": 23,
      "res": 0,
      "aspd": 0
     },
     {
      "atk": 0,
      "hp": 0,
-     "def": 23.0,
+     "def": 23,
      "res": 0,
      "aspd": 0
     },
     {
      "atk": 0,
      "hp": 0,
-     "def": 23.0,
+     "def": 23,
      "res": 0,
      "aspd": 0
     }
@@ -4903,44 +5083,44 @@
     "golden": [
      {
       "values": {
-       "max_stack_cnt": 5.0,
-       "interval": 20.0,
-       "attack_speed": 5.0
+       "max_stack_cnt": 5,
+       "interval": 20,
+       "attack_speed": 5
       }
      },
      {
       "values": {
-       "max_stack_cnt": 5.0,
-       "interval": 20.0,
-       "attack_speed": 5.0
+       "max_stack_cnt": 5,
+       "interval": 20,
+       "attack_speed": 5
       }
      },
      {
       "values": {
-       "max_stack_cnt": 5.0,
-       "interval": 20.0,
-       "attack_speed": 5.0
+       "max_stack_cnt": 5,
+       "interval": 20,
+       "attack_speed": 5
       }
      },
      {
       "values": {
-       "max_stack_cnt": 5.0,
-       "interval": 20.0,
-       "attack_speed": 5.0
+       "max_stack_cnt": 5,
+       "interval": 20,
+       "attack_speed": 5
       }
      },
      {
       "values": {
-       "max_stack_cnt": 5.0,
-       "interval": 20.0,
-       "attack_speed": 5.0
+       "max_stack_cnt": 5,
+       "interval": 20,
+       "attack_speed": 5
       }
      },
      {
       "values": {
-       "max_stack_cnt": 5.0,
-       "interval": 20.0,
-       "attack_speed": 5.0
+       "max_stack_cnt": 5,
+       "interval": 20,
+       "attack_speed": 5
       }
      }
     ]
@@ -4978,14 +5158,14 @@
      "aspd": 0
     },
     {
-     "atk": 28.0,
+     "atk": 28,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 28.0,
+     "atk": 28,
      "hp": 0,
      "def": 0,
      "res": 0,
@@ -5016,44 +5196,44 @@
     "golden": [
      {
       "values": {
-       "max_stack_cnt": 5.0,
-       "interval": 15.0,
-       "attack_speed": 4.0
+       "max_stack_cnt": 5,
+       "interval": 15,
+       "attack_speed": 4
       }
      },
      {
       "values": {
-       "max_stack_cnt": 5.0,
-       "interval": 15.0,
-       "attack_speed": 4.0
+       "max_stack_cnt": 5,
+       "interval": 15,
+       "attack_speed": 4
       }
      },
      {
       "values": {
-       "max_stack_cnt": 5.0,
-       "interval": 15.0,
-       "attack_speed": 4.0
+       "max_stack_cnt": 5,
+       "interval": 15,
+       "attack_speed": 4
       }
      },
      {
       "values": {
-       "max_stack_cnt": 5.0,
-       "interval": 15.0,
-       "attack_speed": 4.0
+       "max_stack_cnt": 5,
+       "interval": 15,
+       "attack_speed": 4
       }
      },
      {
       "values": {
-       "max_stack_cnt": 5.0,
-       "interval": 15.0,
-       "attack_speed": 4.0
+       "max_stack_cnt": 5,
+       "interval": 15,
+       "attack_speed": 4
       }
      },
      {
       "values": {
-       "max_stack_cnt": 5.0,
-       "interval": 15.0,
-       "attack_speed": 4.0
+       "max_stack_cnt": 5,
+       "interval": 15,
+       "attack_speed": 4
       }
      }
     ]
@@ -5086,21 +5266,21 @@
     {
      "atk": 0,
      "hp": 0,
-     "def": 28.0,
+     "def": 28,
      "res": 0,
      "aspd": 0
     },
     {
      "atk": 0,
      "hp": 0,
-     "def": 28.0,
+     "def": 28,
      "res": 0,
      "aspd": 0
     },
     {
      "atk": 0,
      "hp": 0,
-     "def": 28.0,
+     "def": 28,
      "res": 0,
      "aspd": 0
     }
@@ -5131,21 +5311,21 @@
      "aspd": 0
     },
     {
-     "atk": 21.0,
+     "atk": 21,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 21.0,
+     "atk": 21,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 21.0,
+     "atk": 21,
      "hp": 0,
      "def": 0,
      "res": 0,
@@ -5177,43 +5357,43 @@
      {
       "values": {
        "prob": 0.3,
-       "charge_atk_speed_on_evade.attack_speed": 12.0,
-       "charge_atk_speed_on_evade.duration": 5.0
+       "charge_atk_speed_on_evade.attack_speed": 12,
+       "charge_atk_speed_on_evade.duration": 5
       }
      },
      {
       "values": {
        "prob": 0.3,
-       "charge_atk_speed_on_evade.attack_speed": 12.0,
-       "charge_atk_speed_on_evade.duration": 5.0
+       "charge_atk_speed_on_evade.attack_speed": 12,
+       "charge_atk_speed_on_evade.duration": 5
       }
      },
      {
       "values": {
        "prob": 0.3,
-       "charge_atk_speed_on_evade.attack_speed": 12.0,
-       "charge_atk_speed_on_evade.duration": 5.0
+       "charge_atk_speed_on_evade.attack_speed": 12,
+       "charge_atk_speed_on_evade.duration": 5
       }
      },
      {
       "values": {
        "prob": 0.3,
-       "charge_atk_speed_on_evade.attack_speed": 12.0,
-       "charge_atk_speed_on_evade.duration": 5.0
+       "charge_atk_speed_on_evade.attack_speed": 12,
+       "charge_atk_speed_on_evade.duration": 5
       }
      },
      {
       "values": {
        "prob": 0.33,
-       "charge_atk_speed_on_evade.attack_speed": 12.0,
-       "charge_atk_speed_on_evade.duration": 5.0
+       "charge_atk_speed_on_evade.attack_speed": 12,
+       "charge_atk_speed_on_evade.duration": 5
       }
      },
      {
       "values": {
        "prob": 0.33,
-       "charge_atk_speed_on_evade.attack_speed": 12.0,
-       "charge_atk_speed_on_evade.duration": 5.0
+       "charge_atk_speed_on_evade.attack_speed": 12,
+       "charge_atk_speed_on_evade.duration": 5
       }
      }
     ]
@@ -5246,21 +5426,21 @@
     {
      "atk": 0,
      "hp": 0,
-     "def": 27.0,
+     "def": 27,
      "res": 0,
      "aspd": 0
     },
     {
      "atk": 0,
      "hp": 0,
-     "def": 27.0,
+     "def": 27,
      "res": 0,
      "aspd": 0
     },
     {
      "atk": 0,
      "hp": 0,
-     "def": 27.0,
+     "def": 27,
      "res": 0,
      "aspd": 0
     }
@@ -5291,21 +5471,21 @@
      "aspd": 0
     },
     {
-     "atk": 26.0,
+     "atk": 26,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 26.0,
+     "atk": 26,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 26.0,
+     "atk": 26,
      "hp": 0,
      "def": 0,
      "res": 0,
@@ -5340,21 +5520,21 @@
     {
      "atk": 0,
      "hp": 0,
-     "def": 27.0,
+     "def": 27,
      "res": 0,
      "aspd": 0
     },
     {
      "atk": 0,
      "hp": 0,
-     "def": 27.0,
+     "def": 27,
      "res": 0,
      "aspd": 0
     },
     {
      "atk": 0,
      "hp": 0,
-     "def": 27.0,
+     "def": 27,
      "res": 0,
      "aspd": 0
     }
@@ -5432,21 +5612,21 @@
      "aspd": 0
     },
     {
-     "atk": 32.0,
+     "atk": 32,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 32.0,
+     "atk": 32,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 32.0,
+     "atk": 32,
      "hp": 0,
      "def": 0,
      "res": 0,
@@ -5528,21 +5708,21 @@
     {
      "atk": 0,
      "hp": 0,
-     "def": 25.0,
+     "def": 25,
      "res": 0,
      "aspd": 0
     },
     {
      "atk": 0,
      "hp": 0,
-     "def": 25.0,
+     "def": 25,
      "res": 0,
      "aspd": 0
     },
     {
      "atk": 0,
      "hp": 0,
-     "def": 25.0,
+     "def": 25,
      "res": 0,
      "aspd": 0
     }
@@ -5572,37 +5752,37 @@
      {
       "values": {
        "atk": -0.08,
-       "duration": 5.0
+       "duration": 5
       }
      },
      {
       "values": {
        "atk": -0.08,
-       "duration": 5.0
+       "duration": 5
       }
      },
      {
       "values": {
        "atk": -0.08,
-       "duration": 5.0
+       "duration": 5
       }
      },
      {
       "values": {
        "atk": -0.08,
-       "duration": 5.0
+       "duration": 5
       }
      },
      {
       "values": {
        "atk": -0.08,
-       "duration": 5.0
+       "duration": 5
       }
      },
      {
       "values": {
        "atk": -0.08,
-       "duration": 5.0
+       "duration": 5
       }
      }
     ]
@@ -5633,21 +5813,21 @@
      "aspd": 0
     },
     {
-     "atk": 21.0,
+     "atk": 21,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 21.0,
+     "atk": 21,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 21.0,
+     "atk": 21,
      "hp": 0,
      "def": 0,
      "res": 0,
@@ -5781,21 +5961,21 @@
      "aspd": 0
     },
     {
-     "atk": 27.0,
+     "atk": 27,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 27.0,
+     "atk": 27,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 27.0,
+     "atk": 27,
      "hp": 0,
      "def": 0,
      "res": 0,
@@ -5829,21 +6009,21 @@
     },
     {
      "atk": 0,
-     "hp": 160.0,
+     "hp": 160,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
      "atk": 0,
-     "hp": 160.0,
+     "hp": 160,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
      "atk": 0,
-     "hp": 160.0,
+     "hp": 160,
      "def": 0,
      "res": 0,
      "aspd": 0
@@ -5875,21 +6055,21 @@
      "aspd": 0
     },
     {
-     "atk": 28.0,
+     "atk": 28,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 28.0,
+     "atk": 28,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 28.0,
+     "atk": 28,
      "hp": 0,
      "def": 0,
      "res": 0,
@@ -6016,21 +6196,21 @@
      "aspd": 0
     },
     {
-     "atk": 36.0,
+     "atk": 36,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 36.0,
+     "atk": 36,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 36.0,
+     "atk": 36,
      "hp": 0,
      "def": 0,
      "res": 0,
@@ -6062,37 +6242,37 @@
      {
       "values": {
        "prob": 0.18,
-       "duration": 4.0
+       "duration": 4
       }
      },
      {
       "values": {
        "prob": 0.18,
-       "duration": 4.0
+       "duration": 4
       }
      },
      {
       "values": {
        "prob": 0.18,
-       "duration": 4.0
+       "duration": 4
       }
      },
      {
       "values": {
        "prob": 0.18,
-       "duration": 4.0
+       "duration": 4
       }
      },
      {
       "values": {
        "prob": 0.2,
-       "duration": 4.0
+       "duration": 4
       }
      },
      {
       "values": {
        "prob": 0.2,
-       "duration": 4.0
+       "duration": 4
       }
      }
     ]
@@ -6127,85 +6307,85 @@
      "hp": 0,
      "def": 0,
      "res": 0,
-     "aspd": 8.0
+     "aspd": 8
     },
     {
      "atk": 0,
      "hp": 0,
      "def": 0,
      "res": 0,
-     "aspd": 8.0
+     "aspd": 8
     },
     {
      "atk": 0,
      "hp": 0,
      "def": 0,
      "res": 0,
-     "aspd": 8.0
+     "aspd": 8
     }
    ],
    "talents": {
     "normal": [
      {
       "values": {
-       "cnt": 1.0
+       "cnt": 1
       }
      },
      {
       "values": {
-       "cnt": 1.0
+       "cnt": 1
       }
      },
      {
       "values": {
-       "cnt": 1.0
+       "cnt": 1
       }
      },
      {
       "values": {
-       "cnt": 1.0
+       "cnt": 1
       }
      },
      {
       "values": {
-       "cnt": 1.0
+       "cnt": 1
       }
      },
      {
       "values": {
-       "cnt": 1.0
+       "cnt": 1
       }
      }
     ],
     "golden": [
      {
       "values": {
-       "cnt": 1.0
+       "cnt": 1
       }
      },
      {
       "values": {
-       "cnt": 1.0
+       "cnt": 1
       }
      },
      {
       "values": {
-       "cnt": 1.0
+       "cnt": 1
       }
      },
      {
       "values": {
-       "cnt": 1.0
+       "cnt": 1
       }
      },
      {
       "values": {
-       "cnt": 1.0
+       "cnt": 1
       }
      },
      {
       "values": {
-       "cnt": 1.0
+       "cnt": 1
       }
      }
     ]
@@ -6240,21 +6420,21 @@
      "hp": 0,
      "def": 0,
      "res": 0,
-     "aspd": 8.0
+     "aspd": 8
     },
     {
      "atk": 0,
-     "hp": 140.0,
+     "hp": 140,
      "def": 0,
      "res": 0,
-     "aspd": 8.0
+     "aspd": 8
     },
     {
      "atk": 0,
-     "hp": 140.0,
+     "hp": 140,
      "def": 0,
      "res": 0,
-     "aspd": 8.0
+     "aspd": 8
     }
    ]
   },
@@ -6330,21 +6510,21 @@
      "aspd": 0
     },
     {
-     "atk": 23.0,
+     "atk": 23,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 23.0,
+     "atk": 23,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 23.0,
+     "atk": 23,
      "hp": 0,
      "def": 0,
      "res": 0,
@@ -6375,42 +6555,42 @@
     "golden": [
      {
       "values": {
-       "attack_speed": 6.0,
+       "attack_speed": 6,
        "prob": 0.15,
        "atk_scale": 1.5
       }
      },
      {
       "values": {
-       "attack_speed": 6.0,
+       "attack_speed": 6,
        "prob": 0.15,
        "atk_scale": 1.5
       }
      },
      {
       "values": {
-       "attack_speed": 6.0,
+       "attack_speed": 6,
        "prob": 0.15,
        "atk_scale": 1.5
       }
      },
      {
       "values": {
-       "attack_speed": 6.0,
+       "attack_speed": 6,
        "prob": 0.15,
        "atk_scale": 1.5
       }
      },
      {
       "values": {
-       "attack_speed": 6.0,
+       "attack_speed": 6,
        "prob": 0.15,
        "atk_scale": 1.5
       }
      },
      {
       "values": {
-       "attack_speed": 6.0,
+       "attack_speed": 6,
        "prob": 0.15,
        "atk_scale": 1.5
       }
@@ -6443,21 +6623,21 @@
      "aspd": 0
     },
     {
-     "atk": 33.0,
+     "atk": 33,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 33.0,
+     "atk": 33,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 33.0,
+     "atk": 33,
      "hp": 0,
      "def": 0,
      "res": 0,
@@ -6490,21 +6670,21 @@
      "aspd": 0
     },
     {
-     "atk": 26.0,
+     "atk": 26,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 26.0,
+     "atk": 26,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 26.0,
+     "atk": 26,
      "hp": 0,
      "def": 0,
      "res": 0,
@@ -6535,32 +6715,32 @@
     "golden": [
      {
       "values": {
-       "attack_speed": 21.0
+       "attack_speed": 21
       }
      },
      {
       "values": {
-       "attack_speed": 21.0
+       "attack_speed": 21
       }
      },
      {
       "values": {
-       "attack_speed": 21.0
+       "attack_speed": 21
       }
      },
      {
       "values": {
-       "attack_speed": 21.0
+       "attack_speed": 21
       }
      },
      {
       "values": {
-       "attack_speed": 24.0
+       "attack_speed": 24
       }
      },
      {
       "values": {
-       "attack_speed": 24.0
+       "attack_speed": 24
       }
      }
     ]
@@ -6591,21 +6771,21 @@
      "aspd": 0
     },
     {
-     "atk": 31.0,
+     "atk": 31,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 31.0,
+     "atk": 31,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 31.0,
+     "atk": 31,
      "hp": 0,
      "def": 0,
      "res": 0,
@@ -6619,8 +6799,8 @@
        "ep_damage_scale": 3.5,
        "hp_ratio": 0.12,
        "hp_recovery_per_sec_by_max_hp_ratio": 0.03,
-       "stun": 5.0,
-       "dynamic": 6000.0
+       "stun": 5,
+       "dynamic": 6000
       }
      },
      {
@@ -6628,8 +6808,8 @@
        "ep_damage_scale": 3.5,
        "hp_ratio": 0.12,
        "hp_recovery_per_sec_by_max_hp_ratio": 0.03,
-       "stun": 5.0,
-       "dynamic": 6000.0
+       "stun": 5,
+       "dynamic": 6000
       }
      },
      {
@@ -6637,8 +6817,8 @@
        "ep_damage_scale": 3.5,
        "hp_ratio": 0.12,
        "hp_recovery_per_sec_by_max_hp_ratio": 0.035,
-       "stun": 5.0,
-       "dynamic": 6000.0
+       "stun": 5,
+       "dynamic": 6000
       }
      },
      {
@@ -6646,8 +6826,8 @@
        "ep_damage_scale": 3.5,
        "hp_ratio": 0.12,
        "hp_recovery_per_sec_by_max_hp_ratio": 0.035,
-       "stun": 5.0,
-       "dynamic": 6000.0
+       "stun": 5,
+       "dynamic": 6000
       }
      },
      {
@@ -6655,8 +6835,8 @@
        "ep_damage_scale": 3.8,
        "hp_ratio": 0.15,
        "hp_recovery_per_sec_by_max_hp_ratio": 0.035,
-       "stun": 5.0,
-       "dynamic": 6000.0
+       "stun": 5,
+       "dynamic": 6000
       }
      },
      {
@@ -6664,8 +6844,8 @@
        "ep_damage_scale": 3.8,
        "hp_ratio": 0.15,
        "hp_recovery_per_sec_by_max_hp_ratio": 0.035,
-       "stun": 5.0,
-       "dynamic": 6000.0
+       "stun": 5,
+       "dynamic": 6000
       }
      }
     ],
@@ -6675,8 +6855,8 @@
        "ep_damage_scale": 3.5,
        "hp_ratio": 0.12,
        "hp_recovery_per_sec_by_max_hp_ratio": 0.03,
-       "stun": 5.0,
-       "dynamic": 6000.0
+       "stun": 5,
+       "dynamic": 6000
       }
      },
      {
@@ -6684,8 +6864,8 @@
        "ep_damage_scale": 3.5,
        "hp_ratio": 0.12,
        "hp_recovery_per_sec_by_max_hp_ratio": 0.03,
-       "stun": 5.0,
-       "dynamic": 6000.0
+       "stun": 5,
+       "dynamic": 6000
       }
      },
      {
@@ -6693,8 +6873,8 @@
        "ep_damage_scale": 3.5,
        "hp_ratio": 0.12,
        "hp_recovery_per_sec_by_max_hp_ratio": 0.035,
-       "stun": 5.0,
-       "dynamic": 6000.0
+       "stun": 5,
+       "dynamic": 6000
       }
      },
      {
@@ -6702,8 +6882,8 @@
        "ep_damage_scale": 3.5,
        "hp_ratio": 0.12,
        "hp_recovery_per_sec_by_max_hp_ratio": 0.035,
-       "stun": 5.0,
-       "dynamic": 6000.0
+       "stun": 5,
+       "dynamic": 6000
       }
      },
      {
@@ -6711,8 +6891,8 @@
        "ep_damage_scale": 3.8,
        "hp_ratio": 0.15,
        "hp_recovery_per_sec_by_max_hp_ratio": 0.035,
-       "stun": 5.0,
-       "dynamic": 6000.0
+       "stun": 5,
+       "dynamic": 6000
       }
      },
      {
@@ -6720,8 +6900,8 @@
        "ep_damage_scale": 3.8,
        "hp_ratio": 0.15,
        "hp_recovery_per_sec_by_max_hp_ratio": 0.035,
-       "stun": 5.0,
-       "dynamic": 6000.0
+       "stun": 5,
+       "dynamic": 6000
       }
      }
     ]
@@ -6752,21 +6932,21 @@
      "aspd": 0
     },
     {
-     "atk": 25.0,
+     "atk": 25,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 25.0,
+     "atk": 25,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 25.0,
+     "atk": 25,
      "hp": 0,
      "def": 0,
      "res": 0,
@@ -6799,21 +6979,21 @@
      "aspd": 0
     },
     {
-     "atk": 25.0,
+     "atk": 25,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 25.0,
+     "atk": 25,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 25.0,
+     "atk": 25,
      "hp": 0,
      "def": 0,
      "res": 0,
@@ -6825,60 +7005,60 @@
      {
       "values": {
        "atk_scale_base": 1.1,
-       "cnt": 3.0,
+       "cnt": 3,
        "atk_scale_up": 1.15,
        "damage_resistance": 0.15,
-       "taunt_level": 1.0,
+       "taunt_level": 1,
        "atk_scale": 0.15
       }
      },
      {
       "values": {
        "atk_scale_base": 1.1,
-       "cnt": 3.0,
+       "cnt": 3,
        "atk_scale_up": 1.15,
        "damage_resistance": 0.15,
-       "taunt_level": 1.0,
+       "taunt_level": 1,
        "atk_scale": 0.15
       }
      },
      {
       "values": {
        "atk_scale_base": 1.13,
-       "cnt": 3.0,
+       "cnt": 3,
        "atk_scale_up": 1.18,
        "damage_resistance": 0.15,
-       "taunt_level": 1.0,
+       "taunt_level": 1,
        "atk_scale": 0.15
       }
      },
      {
       "values": {
        "atk_scale_base": 1.13,
-       "cnt": 3.0,
+       "cnt": 3,
        "atk_scale_up": 1.18,
        "damage_resistance": 0.15,
-       "taunt_level": 1.0,
+       "taunt_level": 1,
        "atk_scale": 0.15
       }
      },
      {
       "values": {
        "atk_scale_base": 1.13,
-       "cnt": 3.0,
+       "cnt": 3,
        "atk_scale_up": 1.18,
        "damage_resistance": 0.15,
-       "taunt_level": 1.0,
+       "taunt_level": 1,
        "atk_scale": 0.18
       }
      },
      {
       "values": {
        "atk_scale_base": 1.13,
-       "cnt": 3.0,
+       "cnt": 3,
        "atk_scale_up": 1.18,
        "damage_resistance": 0.15,
-       "taunt_level": 1.0,
+       "taunt_level": 1,
        "atk_scale": 0.18
       }
      }
@@ -6887,60 +7067,60 @@
      {
       "values": {
        "atk_scale_base": 1.1,
-       "cnt": 3.0,
+       "cnt": 3,
        "atk_scale_up": 1.15,
        "damage_resistance": 0.15,
-       "taunt_level": 1.0,
+       "taunt_level": 1,
        "atk_scale": 0.15
       }
      },
      {
       "values": {
        "atk_scale_base": 1.1,
-       "cnt": 3.0,
+       "cnt": 3,
        "atk_scale_up": 1.15,
        "damage_resistance": 0.15,
-       "taunt_level": 1.0,
+       "taunt_level": 1,
        "atk_scale": 0.15
       }
      },
      {
       "values": {
        "atk_scale_base": 1.13,
-       "cnt": 3.0,
+       "cnt": 3,
        "atk_scale_up": 1.18,
        "damage_resistance": 0.15,
-       "taunt_level": 1.0,
+       "taunt_level": 1,
        "atk_scale": 0.15
       }
      },
      {
       "values": {
        "atk_scale_base": 1.13,
-       "cnt": 3.0,
+       "cnt": 3,
        "atk_scale_up": 1.18,
        "damage_resistance": 0.15,
-       "taunt_level": 1.0,
+       "taunt_level": 1,
        "atk_scale": 0.15
       }
      },
      {
       "values": {
        "atk_scale_base": 1.13,
-       "cnt": 3.0,
+       "cnt": 3,
        "atk_scale_up": 1.18,
        "damage_resistance": 0.15,
-       "taunt_level": 1.0,
+       "taunt_level": 1,
        "atk_scale": 0.18
       }
      },
      {
       "values": {
        "atk_scale_base": 1.13,
-       "cnt": 3.0,
+       "cnt": 3,
        "atk_scale_up": 1.18,
        "damage_resistance": 0.15,
-       "taunt_level": 1.0,
+       "taunt_level": 1,
        "atk_scale": 0.18
       }
      }
@@ -6972,21 +7152,21 @@
      "aspd": 0
     },
     {
-     "atk": 26.0,
+     "atk": 26,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 26.0,
+     "atk": 26,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 26.0,
+     "atk": 26,
      "hp": 0,
      "def": 0,
      "res": 0,
@@ -7144,21 +7324,21 @@
      "aspd": 0
     },
     {
-     "atk": 25.0,
+     "atk": 25,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 25.0,
+     "atk": 25,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 25.0,
+     "atk": 25,
      "hp": 0,
      "def": 0,
      "res": 0,
@@ -7203,21 +7383,21 @@
      "aspd": 0
     },
     {
-     "atk": 23.0,
+     "atk": 23,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 23.0,
+     "atk": 23,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 23.0,
+     "atk": 23,
      "hp": 0,
      "def": 0,
      "res": 0,
@@ -7249,37 +7429,37 @@
      {
       "values": {
        "def": -0.35,
-       "attack_speed": 18.0
+       "attack_speed": 18
       }
      },
      {
       "values": {
        "def": -0.35,
-       "attack_speed": 18.0
+       "attack_speed": 18
       }
      },
      {
       "values": {
        "def": -0.35,
-       "attack_speed": 18.0
+       "attack_speed": 18
       }
      },
      {
       "values": {
        "def": -0.35,
-       "attack_speed": 18.0
+       "attack_speed": 18
       }
      },
      {
       "values": {
        "def": -0.35,
-       "attack_speed": 21.0
+       "attack_speed": 21
       }
      },
      {
       "values": {
        "def": -0.35,
-       "attack_speed": 21.0
+       "attack_speed": 21
       }
      }
     ]
@@ -7310,21 +7490,21 @@
      "aspd": 0
     },
     {
-     "atk": 31.0,
+     "atk": 31,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 31.0,
+     "atk": 31,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 31.0,
+     "atk": 31,
      "hp": 0,
      "def": 0,
      "res": 0,
@@ -7364,14 +7544,14 @@
      "aspd": 0
     },
     {
-     "atk": 34.0,
+     "atk": 34,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 34.0,
+     "atk": 34,
      "hp": 0,
      "def": 0,
      "res": 0,
@@ -7383,43 +7563,43 @@
      {
       "values": {
        "move_speed": -0.8,
-       "sp": 1.0,
-       "interval": 10.0
+       "sp": 1,
+       "interval": 10
       }
      },
      {
       "values": {
        "move_speed": -0.8,
-       "sp": 1.0,
-       "interval": 10.0
+       "sp": 1,
+       "interval": 10
       }
      },
      {
       "values": {
        "move_speed": -0.8,
-       "sp": 1.0,
-       "interval": 10.0
+       "sp": 1,
+       "interval": 10
       }
      },
      {
       "values": {
        "move_speed": -0.8,
-       "sp": 1.0,
-       "interval": 10.0
+       "sp": 1,
+       "interval": 10
       }
      },
      {
       "values": {
        "move_speed": -0.8,
-       "sp": 1.0,
-       "interval": 10.0
+       "sp": 1,
+       "interval": 10
       }
      },
      {
       "values": {
        "move_speed": -0.8,
-       "sp": 1.0,
-       "interval": 10.0
+       "sp": 1,
+       "interval": 10
       }
      }
     ],
@@ -7427,43 +7607,43 @@
      {
       "values": {
        "move_speed": -0.8,
-       "sp": 2.0,
-       "interval": 10.0
+       "sp": 2,
+       "interval": 10
       }
      },
      {
       "values": {
        "move_speed": -0.8,
-       "sp": 2.0,
-       "interval": 10.0
+       "sp": 2,
+       "interval": 10
       }
      },
      {
       "values": {
        "move_speed": -0.8,
-       "sp": 2.0,
-       "interval": 10.0
+       "sp": 2,
+       "interval": 10
       }
      },
      {
       "values": {
        "move_speed": -0.8,
-       "sp": 2.0,
-       "interval": 10.0
+       "sp": 2,
+       "interval": 10
       }
      },
      {
       "values": {
        "move_speed": -0.8,
-       "sp": 2.0,
-       "interval": 10.0
+       "sp": 2,
+       "interval": 10
       }
      },
      {
       "values": {
        "move_speed": -0.8,
-       "sp": 2.0,
-       "interval": 10.0
+       "sp": 2,
+       "interval": 10
       }
      }
     ]
@@ -7488,28 +7668,28 @@
     },
     {
      "atk": 0,
-     "hp": 160.0,
+     "hp": 160,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
      "atk": 0,
-     "hp": 160.0,
+     "hp": 160,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
      "atk": 0,
-     "hp": 160.0,
+     "hp": 160,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
      "atk": 0,
-     "hp": 160.0,
+     "hp": 160,
      "def": 0,
      "res": 0,
      "aspd": 0
@@ -7539,44 +7719,44 @@
     "golden": [
      {
       "values": {
-       "cost": -1.0,
+       "cost": -1,
        "def": 0.06,
-       "cond.cost": 10.0
+       "cond.cost": 10
       }
      },
      {
       "values": {
-       "cost": -1.0,
+       "cost": -1,
        "def": 0.06,
-       "cond.cost": 10.0
+       "cond.cost": 10
       }
      },
      {
       "values": {
-       "cost": -1.0,
+       "cost": -1,
        "def": 0.06,
-       "cond.cost": 10.0
+       "cond.cost": 10
       }
      },
      {
       "values": {
-       "cost": -1.0,
+       "cost": -1,
        "def": 0.06,
-       "cond.cost": 10.0
+       "cond.cost": 10
       }
      },
      {
       "values": {
-       "cost": -1.0,
+       "cost": -1,
        "def": 0.08,
-       "cond.cost": 10.0
+       "cond.cost": 10
       }
      },
      {
       "values": {
-       "cost": -1.0,
+       "cost": -1,
        "def": 0.08,
-       "cond.cost": 10.0
+       "cond.cost": 10
       }
      }
     ]
@@ -7607,21 +7787,21 @@
      "aspd": 0
     },
     {
-     "atk": 27.0,
+     "atk": 27,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 27.0,
+     "atk": 27,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 27.0,
+     "atk": 27,
      "hp": 0,
      "def": 0,
      "res": 0,
@@ -7632,37 +7812,37 @@
     "normal": [
      {
       "values": {
-       "sp": 7.0,
+       "sp": 7,
        "interval": 2.5
       }
      },
      {
       "values": {
-       "sp": 7.0,
+       "sp": 7,
        "interval": 2.5
       }
      },
      {
       "values": {
-       "sp": 7.0,
+       "sp": 7,
        "interval": 2.5
       }
      },
      {
       "values": {
-       "sp": 7.0,
+       "sp": 7,
        "interval": 2.5
       }
      },
      {
       "values": {
-       "sp": 9.0,
+       "sp": 9,
        "interval": 2.5
       }
      },
      {
       "values": {
-       "sp": 9.0,
+       "sp": 9,
        "interval": 2.5
       }
      }
@@ -7670,37 +7850,37 @@
     "golden": [
      {
       "values": {
-       "sp": 7.0,
+       "sp": 7,
        "interval": 2.5
       }
      },
      {
       "values": {
-       "sp": 7.0,
+       "sp": 7,
        "interval": 2.5
       }
      },
      {
       "values": {
-       "sp": 7.0,
+       "sp": 7,
        "interval": 2.5
       }
      },
      {
       "values": {
-       "sp": 7.0,
+       "sp": 7,
        "interval": 2.5
       }
      },
      {
       "values": {
-       "sp": 9.0,
+       "sp": 9,
        "interval": 2.5
       }
      },
      {
       "values": {
-       "sp": 9.0,
+       "sp": 9,
        "interval": 2.5
       }
      }
@@ -7732,21 +7912,21 @@
      "aspd": 0
     },
     {
-     "atk": 23.0,
+     "atk": 23,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 23.0,
+     "atk": 23,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 23.0,
+     "atk": 23,
      "hp": 0,
      "def": 0,
      "res": 0,
@@ -7826,21 +8006,21 @@
      "aspd": 0
     },
     {
-     "atk": 28.0,
+     "atk": 28,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 28.0,
+     "atk": 28,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 28.0,
+     "atk": 28,
      "hp": 0,
      "def": 0,
      "res": 0,
@@ -7873,21 +8053,21 @@
      "aspd": 0
     },
     {
-     "atk": 25.0,
+     "atk": 25,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 25.0,
+     "atk": 25,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 25.0,
+     "atk": 25,
      "hp": 0,
      "def": 0,
      "res": 0,
@@ -7922,21 +8102,21 @@
     {
      "atk": 0,
      "hp": 0,
-     "def": 35.0,
+     "def": 35,
      "res": 0,
      "aspd": 0
     },
     {
      "atk": 0,
      "hp": 0,
-     "def": 35.0,
+     "def": 35,
      "res": 0,
      "aspd": 0
     },
     {
      "atk": 0,
      "hp": 0,
-     "def": 35.0,
+     "def": 35,
      "res": 0,
      "aspd": 0
     }
@@ -7967,21 +8147,21 @@
      "aspd": 0
     },
     {
-     "atk": 35.0,
+     "atk": 35,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 35.0,
+     "atk": 35,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 35.0,
+     "atk": 35,
      "hp": 0,
      "def": 0,
      "res": 0,
@@ -8014,21 +8194,21 @@
      "aspd": 0
     },
     {
-     "atk": 30.0,
+     "atk": 30,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 30.0,
+     "atk": 30,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 30.0,
+     "atk": 30,
      "hp": 0,
      "def": 0,
      "res": 0,
@@ -8156,21 +8336,21 @@
     },
     {
      "atk": 0,
-     "hp": 200.0,
+     "hp": 200,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
      "atk": 0,
-     "hp": 200.0,
+     "hp": 200,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
      "atk": 0,
-     "hp": 200.0,
+     "hp": 200,
      "def": 0,
      "res": 0,
      "aspd": 0
@@ -8256,21 +8436,21 @@
      "aspd": 0
     },
     {
-     "atk": 23.0,
+     "atk": 23,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 23.0,
+     "atk": 23,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 23.0,
+     "atk": 23,
      "hp": 0,
      "def": 0,
      "res": 0,
@@ -8303,21 +8483,21 @@
      "aspd": 0
     },
     {
-     "atk": 27.0,
+     "atk": 27,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 27.0,
+     "atk": 27,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 27.0,
+     "atk": 27,
      "hp": 0,
      "def": 0,
      "res": 0,
@@ -8327,65 +8507,89 @@
    "talents": {
     "normal": [
      {
-      "values": {}
+      "values": {
+       "atk": 0.14,
+       "sp_min": 7,
+       "sp_max": 16
+      }
      },
      {
-      "values": {}
+      "values": {
+       "atk": 0.14,
+       "sp_min": 7,
+       "sp_max": 16
+      }
      },
      {
-      "values": {}
+      "values": {
+       "atk": 0.14,
+       "sp_min": 10,
+       "sp_max": 20
+      }
      },
      {
-      "values": {}
+      "values": {
+       "atk": 0.14,
+       "sp_min": 10,
+       "sp_max": 20
+      }
      },
      {
-      "values": {}
+      "values": {
+       "atk": 0.14,
+       "sp_min": 10,
+       "sp_max": 20
+      }
      },
      {
-      "values": {}
+      "values": {
+       "atk": 0.16,
+       "sp_min": 10,
+       "sp_max": 20
+      }
      }
     ],
     "golden": [
      {
       "values": {
        "atk": 0.14,
-       "sp_min": 7.0,
-       "sp_max": 16.0
+       "sp_min": 7,
+       "sp_max": 16
       }
      },
      {
       "values": {
        "atk": 0.14,
-       "sp_min": 7.0,
-       "sp_max": 16.0
+       "sp_min": 7,
+       "sp_max": 16
       }
      },
      {
       "values": {
        "atk": 0.14,
-       "sp_min": 10.0,
-       "sp_max": 20.0
+       "sp_min": 10,
+       "sp_max": 20
       }
      },
      {
       "values": {
        "atk": 0.14,
-       "sp_min": 10.0,
-       "sp_max": 20.0
+       "sp_min": 10,
+       "sp_max": 20
       }
      },
      {
       "values": {
        "atk": 0.14,
-       "sp_min": 10.0,
-       "sp_max": 20.0
+       "sp_min": 10,
+       "sp_max": 20
       }
      },
      {
       "values": {
        "atk": 0.16,
-       "sp_min": 10.0,
-       "sp_max": 20.0
+       "sp_min": 10,
+       "sp_max": 20
       }
      }
     ]
@@ -8416,21 +8620,21 @@
      "aspd": 0
     },
     {
-     "atk": 25.0,
+     "atk": 25,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 25.0,
+     "atk": 25,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 25.0,
+     "atk": 25,
      "hp": 0,
      "def": 0,
      "res": 0,
@@ -8441,124 +8645,124 @@
     "normal": [
      {
       "values": {
-       "interval": 20.0,
+       "interval": 20,
        "scale": 1.1,
-       "attack@silence_duration": 2.0,
-       "sp": 5.0,
-       "attack_speed": 0.0,
-       "attack@cnt": 0.0
+       "attack@silence_duration": 2,
+       "sp": 5,
+       "attack_speed": 0,
+       "attack@cnt": 0
       }
      },
      {
       "values": {
-       "interval": 20.0,
+       "interval": 20,
        "scale": 1.1,
-       "attack@silence_duration": 2.0,
-       "sp": 5.0,
-       "attack_speed": 0.0,
-       "attack@cnt": 0.0
+       "attack@silence_duration": 2,
+       "sp": 5,
+       "attack_speed": 0,
+       "attack@cnt": 0
       }
      },
      {
       "values": {
-       "interval": 20.0,
+       "interval": 20,
        "scale": 1.1,
-       "attack@silence_duration": 2.0,
-       "sp": 6.0,
-       "attack_speed": 0.0,
-       "attack@cnt": 0.0
+       "attack@silence_duration": 2,
+       "sp": 6,
+       "attack_speed": 0,
+       "attack@cnt": 0
       }
      },
      {
       "values": {
-       "interval": 20.0,
+       "interval": 20,
        "scale": 1.1,
-       "attack@silence_duration": 2.0,
-       "sp": 6.0,
-       "attack_speed": 0.0,
-       "attack@cnt": 0.0
+       "attack@silence_duration": 2,
+       "sp": 6,
+       "attack_speed": 0,
+       "attack@cnt": 0
       }
      },
      {
       "values": {
-       "interval": 20.0,
+       "interval": 20,
        "scale": 1.1,
-       "attack@silence_duration": 2.0,
-       "sp": 6.0,
-       "attack_speed": 0.0,
-       "attack@cnt": 0.0
+       "attack@silence_duration": 2,
+       "sp": 6,
+       "attack_speed": 0,
+       "attack@cnt": 0
       }
      },
      {
       "values": {
-       "interval": 16.0,
+       "interval": 16,
        "scale": 1.1,
-       "attack@silence_duration": 2.0,
-       "sp": 6.0,
-       "attack_speed": 0.0,
-       "attack@cnt": 0.0
+       "attack@silence_duration": 2,
+       "sp": 6,
+       "attack_speed": 0,
+       "attack@cnt": 0
       }
      }
     ],
     "golden": [
      {
       "values": {
-       "interval": 20.0,
+       "interval": 20,
        "scale": 1.1,
-       "attack@silence_duration": 2.0,
-       "sp": 5.0,
-       "attack_speed": 0.0,
-       "attack@cnt": 0.0
+       "attack@silence_duration": 2,
+       "sp": 5,
+       "attack_speed": 0,
+       "attack@cnt": 0
       }
      },
      {
       "values": {
-       "interval": 20.0,
+       "interval": 20,
        "scale": 1.1,
-       "attack@silence_duration": 2.0,
-       "sp": 5.0,
-       "attack_speed": 0.0,
-       "attack@cnt": 0.0
+       "attack@silence_duration": 2,
+       "sp": 5,
+       "attack_speed": 0,
+       "attack@cnt": 0
       }
      },
      {
       "values": {
-       "interval": 20.0,
+       "interval": 20,
        "scale": 1.1,
-       "attack@silence_duration": 2.0,
-       "sp": 6.0,
-       "attack_speed": 0.0,
-       "attack@cnt": 0.0
+       "attack@silence_duration": 2,
+       "sp": 6,
+       "attack_speed": 0,
+       "attack@cnt": 0
       }
      },
      {
       "values": {
-       "interval": 20.0,
+       "interval": 20,
        "scale": 1.1,
-       "attack@silence_duration": 2.0,
-       "sp": 6.0,
-       "attack_speed": 0.0,
-       "attack@cnt": 0.0
+       "attack@silence_duration": 2,
+       "sp": 6,
+       "attack_speed": 0,
+       "attack@cnt": 0
       }
      },
      {
       "values": {
-       "interval": 20.0,
+       "interval": 20,
        "scale": 1.1,
-       "attack@silence_duration": 2.0,
-       "sp": 6.0,
-       "attack_speed": 0.0,
-       "attack@cnt": 0.0
+       "attack@silence_duration": 2,
+       "sp": 6,
+       "attack_speed": 0,
+       "attack@cnt": 0
       }
      },
      {
       "values": {
-       "interval": 16.0,
+       "interval": 16,
        "scale": 1.1,
-       "attack@silence_duration": 2.0,
-       "sp": 6.0,
-       "attack_speed": 0.0,
-       "attack@cnt": 0.0
+       "attack@silence_duration": 2,
+       "sp": 6,
+       "attack_speed": 0,
+       "attack@cnt": 0
       }
      }
     ]
@@ -8615,37 +8819,37 @@
      {
       "values": {
        "attack@scale": 0.05,
-       "attack@shield_duration": 8.0
+       "attack@shield_duration": 8
       }
      },
      {
       "values": {
        "attack@scale": 0.05,
-       "attack@shield_duration": 8.0
+       "attack@shield_duration": 8
       }
      },
      {
       "values": {
        "attack@scale": 0.05,
-       "attack@shield_duration": 8.0
+       "attack@shield_duration": 8
       }
      },
      {
       "values": {
        "attack@scale": 0.05,
-       "attack@shield_duration": 8.0
+       "attack@shield_duration": 8
       }
      },
      {
       "values": {
        "attack@scale": 0.07,
-       "attack@shield_duration": 8.0
+       "attack@shield_duration": 8
       }
      },
      {
       "values": {
        "attack@scale": 0.07,
-       "attack@shield_duration": 8.0
+       "attack@shield_duration": 8
       }
      }
     ],
@@ -8653,37 +8857,37 @@
      {
       "values": {
        "attack@scale": 0.2,
-       "attack@shield_duration": 8.0
+       "attack@shield_duration": 8
       }
      },
      {
       "values": {
        "attack@scale": 0.2,
-       "attack@shield_duration": 8.0
+       "attack@shield_duration": 8
       }
      },
      {
       "values": {
        "attack@scale": 0.2,
-       "attack@shield_duration": 8.0
+       "attack@shield_duration": 8
       }
      },
      {
       "values": {
        "attack@scale": 0.2,
-       "attack@shield_duration": 8.0
+       "attack@shield_duration": 8
       }
      },
      {
       "values": {
        "attack@scale": 0.22,
-       "attack@shield_duration": 8.0
+       "attack@shield_duration": 8
       }
      },
      {
       "values": {
        "attack@scale": 0.22,
-       "attack@shield_duration": 8.0
+       "attack@shield_duration": 8
       }
      }
     ]
@@ -8714,21 +8918,21 @@
      "aspd": 0
     },
     {
-     "atk": 24.0,
+     "atk": 24,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 24.0,
+     "atk": 24,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 24.0,
+     "atk": 24,
      "hp": 0,
      "def": 0,
      "res": 0,
@@ -8760,37 +8964,37 @@
      {
       "values": {
        "duration": 3.1,
-       "poison_damage": 75.0
+       "poison_damage": 75
       }
      },
      {
       "values": {
        "duration": 3.1,
-       "poison_damage": 75.0
+       "poison_damage": 75
       }
      },
      {
       "values": {
        "duration": 3.1,
-       "poison_damage": 75.0
+       "poison_damage": 75
       }
      },
      {
       "values": {
        "duration": 3.1,
-       "poison_damage": 75.0
+       "poison_damage": 75
       }
      },
      {
       "values": {
        "duration": 3.1,
-       "poison_damage": 85.0
+       "poison_damage": 85
       }
      },
      {
       "values": {
        "duration": 3.1,
-       "poison_damage": 85.0
+       "poison_damage": 85
       }
      }
     ]
@@ -8821,21 +9025,21 @@
      "aspd": 0
     },
     {
-     "atk": 46.0,
+     "atk": 46,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 46.0,
+     "atk": 46,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 46.0,
+     "atk": 46,
      "hp": 0,
      "def": 0,
      "res": 0,
@@ -8868,21 +9072,21 @@
      "aspd": 0
     },
     {
-     "atk": 28.0,
+     "atk": 28,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 28.0,
+     "atk": 28,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 28.0,
+     "atk": 28,
      "hp": 0,
      "def": 0,
      "res": 0,
@@ -8895,8 +9099,8 @@
       "values": {
        "damage_resistance_pm": 0.08,
        "damage_scale_m": 0.08,
-       "super_scale": 2.0,
-       "ep_damage_ratio_m": 0.0,
+       "super_scale": 2,
+       "ep_damage_ratio_m": 0,
        "prob": 0.18
       }
      },
@@ -8904,8 +9108,8 @@
       "values": {
        "damage_resistance_pm": 0.08,
        "damage_scale_m": 0.08,
-       "super_scale": 2.0,
-       "ep_damage_ratio_m": 0.0,
+       "super_scale": 2,
+       "ep_damage_ratio_m": 0,
        "prob": 0.18
       }
      },
@@ -8913,8 +9117,8 @@
       "values": {
        "damage_resistance_pm": 0.08,
        "damage_scale_m": 0.08,
-       "super_scale": 2.0,
-       "ep_damage_ratio_m": 0.0,
+       "super_scale": 2,
+       "ep_damage_ratio_m": 0,
        "prob": 0.2
       }
      },
@@ -8922,8 +9126,8 @@
       "values": {
        "damage_resistance_pm": 0.08,
        "damage_scale_m": 0.08,
-       "super_scale": 2.0,
-       "ep_damage_ratio_m": 0.0,
+       "super_scale": 2,
+       "ep_damage_ratio_m": 0,
        "prob": 0.2
       }
      },
@@ -8931,8 +9135,8 @@
       "values": {
        "damage_resistance_pm": 0.09,
        "damage_scale_m": 0.09,
-       "super_scale": 2.0,
-       "ep_damage_ratio_m": 0.0,
+       "super_scale": 2,
+       "ep_damage_ratio_m": 0,
        "prob": 0.2
       }
      },
@@ -8940,8 +9144,8 @@
       "values": {
        "damage_resistance_pm": 0.09,
        "damage_scale_m": 0.09,
-       "super_scale": 2.0,
-       "ep_damage_ratio_m": 0.0,
+       "super_scale": 2,
+       "ep_damage_ratio_m": 0,
        "prob": 0.2
       }
      }
@@ -8951,8 +9155,8 @@
       "values": {
        "damage_resistance_pm": 0.08,
        "damage_scale_m": 0.08,
-       "super_scale": 2.0,
-       "ep_damage_ratio_m": 0.0,
+       "super_scale": 2,
+       "ep_damage_ratio_m": 0,
        "prob": 0.18
       }
      },
@@ -8960,8 +9164,8 @@
       "values": {
        "damage_resistance_pm": 0.08,
        "damage_scale_m": 0.08,
-       "super_scale": 2.0,
-       "ep_damage_ratio_m": 0.0,
+       "super_scale": 2,
+       "ep_damage_ratio_m": 0,
        "prob": 0.18
       }
      },
@@ -8969,8 +9173,8 @@
       "values": {
        "damage_resistance_pm": 0.08,
        "damage_scale_m": 0.08,
-       "super_scale": 2.0,
-       "ep_damage_ratio_m": 0.0,
+       "super_scale": 2,
+       "ep_damage_ratio_m": 0,
        "prob": 0.2
       }
      },
@@ -8978,8 +9182,8 @@
       "values": {
        "damage_resistance_pm": 0.08,
        "damage_scale_m": 0.08,
-       "super_scale": 2.0,
-       "ep_damage_ratio_m": 0.0,
+       "super_scale": 2,
+       "ep_damage_ratio_m": 0,
        "prob": 0.2
       }
      },
@@ -8987,8 +9191,8 @@
       "values": {
        "damage_resistance_pm": 0.09,
        "damage_scale_m": 0.09,
-       "super_scale": 2.0,
-       "ep_damage_ratio_m": 0.0,
+       "super_scale": 2,
+       "ep_damage_ratio_m": 0,
        "prob": 0.2
       }
      },
@@ -8996,8 +9200,8 @@
       "values": {
        "damage_resistance_pm": 0.09,
        "damage_scale_m": 0.09,
-       "super_scale": 2.0,
-       "ep_damage_ratio_m": 0.0,
+       "super_scale": 2,
+       "ep_damage_ratio_m": 0,
        "prob": 0.2
       }
      }
@@ -9031,21 +9235,21 @@
     {
      "atk": 0,
      "hp": 0,
-     "def": 27.0,
+     "def": 27,
      "res": 0,
      "aspd": 0
     },
     {
      "atk": 0,
      "hp": 0,
-     "def": 27.0,
+     "def": 27,
      "res": 0,
      "aspd": 0
     },
     {
      "atk": 0,
      "hp": 0,
-     "def": 27.0,
+     "def": 27,
      "res": 0,
      "aspd": 0
     }
@@ -9130,21 +9334,21 @@
      "aspd": 0
     },
     {
-     "atk": 15.0,
+     "atk": 15,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 15.0,
+     "atk": 15,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 15.0,
+     "atk": 15,
      "hp": 0,
      "def": 0,
      "res": 0,
@@ -9232,21 +9436,21 @@
     },
     {
      "atk": 0,
-     "hp": 250.0,
+     "hp": 250,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
      "atk": 0,
-     "hp": 250.0,
+     "hp": 250,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
      "atk": 0,
-     "hp": 250.0,
+     "hp": 250,
      "def": 0,
      "res": 0,
      "aspd": 0
@@ -9276,32 +9480,32 @@
     "golden": [
      {
       "values": {
-       "magic_resistance": 15.0
+       "magic_resistance": 15
       }
      },
      {
       "values": {
-       "magic_resistance": 15.0
+       "magic_resistance": 15
       }
      },
      {
       "values": {
-       "magic_resistance": 15.0
+       "magic_resistance": 15
       }
      },
      {
       "values": {
-       "magic_resistance": 15.0
+       "magic_resistance": 15
       }
      },
      {
       "values": {
-       "magic_resistance": 15.0
+       "magic_resistance": 15
       }
      },
      {
       "values": {
-       "magic_resistance": 15.0
+       "magic_resistance": 15
       }
      }
     ]
@@ -9332,27 +9536,213 @@
      "aspd": 0
     },
     {
-     "atk": 24.0,
+     "atk": 24,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 24.0,
+     "atk": 24,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 24.0,
+     "atk": 24,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     }
-   ]
+   ],
+   "talents": {
+    "normal": [
+     {
+      "values": {
+       "attack@def": -0.07,
+       "attack@limited_stack_cnt": 5,
+       "attack@s2_limited_stack_cnt": 8,
+       "attack@def_dec_duration": 10,
+       "min_hp_ratio": 1,
+       "max_hp_ratio": 0.2,
+       "min_add_on_scale": 0,
+       "max_add_on_scale": 0.28,
+       "trig_cnt": 20,
+       "init_prob": 0.8,
+       "dec_prob": 0.02
+      }
+     },
+     {
+      "values": {
+       "attack@def": -0.07,
+       "attack@limited_stack_cnt": 5,
+       "attack@s2_limited_stack_cnt": 8,
+       "attack@def_dec_duration": 10,
+       "min_hp_ratio": 1,
+       "max_hp_ratio": 0.2,
+       "min_add_on_scale": 0,
+       "max_add_on_scale": 0.28,
+       "trig_cnt": 20,
+       "init_prob": 0.8,
+       "dec_prob": 0.02
+      }
+     },
+     {
+      "values": {
+       "attack@def": -0.07,
+       "attack@limited_stack_cnt": 5,
+       "attack@s2_limited_stack_cnt": 8,
+       "attack@def_dec_duration": 10,
+       "min_hp_ratio": 1,
+       "max_hp_ratio": 0.2,
+       "min_add_on_scale": 0,
+       "max_add_on_scale": 0.28,
+       "trig_cnt": 20,
+       "init_prob": 0.8,
+       "dec_prob": 0.02
+      }
+     },
+     {
+      "values": {
+       "attack@def": -0.07,
+       "attack@limited_stack_cnt": 5,
+       "attack@s2_limited_stack_cnt": 8,
+       "attack@def_dec_duration": 10,
+       "min_hp_ratio": 1,
+       "max_hp_ratio": 0.2,
+       "min_add_on_scale": 0,
+       "max_add_on_scale": 0.28,
+       "trig_cnt": 20,
+       "init_prob": 0.8,
+       "dec_prob": 0.02
+      }
+     },
+     {
+      "values": {
+       "attack@def": -0.07,
+       "attack@limited_stack_cnt": 5,
+       "attack@s2_limited_stack_cnt": 8,
+       "attack@def_dec_duration": 10,
+       "min_hp_ratio": 1,
+       "max_hp_ratio": 0.2,
+       "min_add_on_scale": 0,
+       "max_add_on_scale": 0.36,
+       "trig_cnt": 20,
+       "init_prob": 0.8,
+       "dec_prob": 0.02
+      }
+     },
+     {
+      "values": {
+       "attack@def": -0.07,
+       "attack@limited_stack_cnt": 5,
+       "attack@s2_limited_stack_cnt": 8,
+       "attack@def_dec_duration": 10,
+       "min_hp_ratio": 1,
+       "max_hp_ratio": 0.2,
+       "min_add_on_scale": 0,
+       "max_add_on_scale": 0.36,
+       "trig_cnt": 20,
+       "init_prob": 0.8,
+       "dec_prob": 0.02
+      }
+     }
+    ],
+    "golden": [
+     {
+      "values": {
+       "attack@def": -0.07,
+       "attack@limited_stack_cnt": 5,
+       "attack@s2_limited_stack_cnt": 8,
+       "attack@def_dec_duration": 10,
+       "min_hp_ratio": 1,
+       "max_hp_ratio": 0.2,
+       "min_add_on_scale": 0,
+       "max_add_on_scale": 0.28,
+       "trig_cnt": 20,
+       "init_prob": 0.8,
+       "dec_prob": 0.02
+      }
+     },
+     {
+      "values": {
+       "attack@def": -0.07,
+       "attack@limited_stack_cnt": 5,
+       "attack@s2_limited_stack_cnt": 8,
+       "attack@def_dec_duration": 10,
+       "min_hp_ratio": 1,
+       "max_hp_ratio": 0.2,
+       "min_add_on_scale": 0,
+       "max_add_on_scale": 0.28,
+       "trig_cnt": 20,
+       "init_prob": 0.8,
+       "dec_prob": 0.02
+      }
+     },
+     {
+      "values": {
+       "attack@def": -0.07,
+       "attack@limited_stack_cnt": 5,
+       "attack@s2_limited_stack_cnt": 8,
+       "attack@def_dec_duration": 10,
+       "min_hp_ratio": 1,
+       "max_hp_ratio": 0.2,
+       "min_add_on_scale": 0,
+       "max_add_on_scale": 0.28,
+       "trig_cnt": 20,
+       "init_prob": 0.8,
+       "dec_prob": 0.02
+      }
+     },
+     {
+      "values": {
+       "attack@def": -0.07,
+       "attack@limited_stack_cnt": 5,
+       "attack@s2_limited_stack_cnt": 8,
+       "attack@def_dec_duration": 10,
+       "min_hp_ratio": 1,
+       "max_hp_ratio": 0.2,
+       "min_add_on_scale": 0,
+       "max_add_on_scale": 0.28,
+       "trig_cnt": 20,
+       "init_prob": 0.8,
+       "dec_prob": 0.02
+      }
+     },
+     {
+      "values": {
+       "attack@def": -0.07,
+       "attack@limited_stack_cnt": 5,
+       "attack@s2_limited_stack_cnt": 8,
+       "attack@def_dec_duration": 10,
+       "min_hp_ratio": 1,
+       "max_hp_ratio": 0.2,
+       "min_add_on_scale": 0,
+       "max_add_on_scale": 0.36,
+       "trig_cnt": 20,
+       "init_prob": 0.8,
+       "dec_prob": 0.02
+      }
+     },
+     {
+      "values": {
+       "attack@def": -0.07,
+       "attack@limited_stack_cnt": 5,
+       "attack@s2_limited_stack_cnt": 8,
+       "attack@def_dec_duration": 10,
+       "min_hp_ratio": 1,
+       "max_hp_ratio": 0.2,
+       "min_add_on_scale": 0,
+       "max_add_on_scale": 0.36,
+       "trig_cnt": 20,
+       "init_prob": 0.8,
+       "dec_prob": 0.02
+      }
+     }
+    ]
+   }
   },
   "char_4088_hodrer": {
    "max": 5,
@@ -9373,28 +9763,28 @@
     },
     {
      "atk": 0,
-     "hp": 250.0,
+     "hp": 250,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 45.0,
-     "hp": 250.0,
+     "atk": 45,
+     "hp": 250,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 45.0,
-     "hp": 250.0,
+     "atk": 45,
+     "hp": 250,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 45.0,
-     "hp": 250.0,
+     "atk": 45,
+     "hp": 250,
      "def": 0,
      "res": 0,
      "aspd": 0
@@ -9426,21 +9816,21 @@
      "aspd": 0
     },
     {
-     "atk": 26.0,
+     "atk": 26,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 26.0,
+     "atk": 26,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 26.0,
+     "atk": 26,
      "hp": 0,
      "def": 0,
      "res": 0,
@@ -9520,21 +9910,21 @@
      "aspd": 0
     },
     {
-     "atk": 40.0,
+     "atk": 40,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 40.0,
+     "atk": 40,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 40.0,
+     "atk": 40,
      "hp": 0,
      "def": 0,
      "res": 0,
@@ -9567,21 +9957,21 @@
      "aspd": 0
     },
     {
-     "atk": 32.0,
+     "atk": 32,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 32.0,
+     "atk": 32,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 32.0,
+     "atk": 32,
      "hp": 0,
      "def": 0,
      "res": 0,
@@ -9614,21 +10004,21 @@
      "aspd": 0
     },
     {
-     "atk": 27.0,
+     "atk": 27,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 27.0,
+     "atk": 27,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 27.0,
+     "atk": 27,
      "hp": 0,
      "def": 0,
      "res": 0,
@@ -9638,22 +10028,64 @@
    "talents": {
     "normal": [
      {
-      "values": {}
+      "values": {
+       "prob": 0.4,
+       "atk_scale": 0.6,
+       "sluggish": 0.8,
+       "duration": 5,
+       "magic_resistance": -10,
+       "atk_addition": 150
+      }
      },
      {
-      "values": {}
+      "values": {
+       "prob": 0.4,
+       "atk_scale": 0.6,
+       "sluggish": 0.8,
+       "duration": 5,
+       "magic_resistance": -10,
+       "atk_addition": 150
+      }
      },
      {
-      "values": {}
+      "values": {
+       "prob": 0.4,
+       "atk_scale": 0.6,
+       "sluggish": 0.8,
+       "duration": 5,
+       "magic_resistance": -10,
+       "atk_addition": 165
+      }
      },
      {
-      "values": {}
+      "values": {
+       "prob": 0.4,
+       "atk_scale": 0.6,
+       "sluggish": 0.8,
+       "duration": 5,
+       "magic_resistance": -10,
+       "atk_addition": 165
+      }
      },
      {
-      "values": {}
+      "values": {
+       "prob": 0.4,
+       "atk_scale": 0.65,
+       "sluggish": 0.8,
+       "duration": 5,
+       "magic_resistance": -10,
+       "atk_addition": 165
+      }
      },
      {
-      "values": {}
+      "values": {
+       "prob": 0.4,
+       "atk_scale": 0.65,
+       "sluggish": 0.8,
+       "duration": 5,
+       "magic_resistance": -10,
+       "atk_addition": 165
+      }
      }
     ],
     "golden": [
@@ -9662,9 +10094,9 @@
        "prob": 0.4,
        "atk_scale": 0.6,
        "sluggish": 0.8,
-       "duration": 5.0,
-       "magic_resistance": -10.0,
-       "atk_addition": 150.0
+       "duration": 5,
+       "magic_resistance": -10,
+       "atk_addition": 150
       }
      },
      {
@@ -9672,9 +10104,9 @@
        "prob": 0.4,
        "atk_scale": 0.6,
        "sluggish": 0.8,
-       "duration": 5.0,
-       "magic_resistance": -10.0,
-       "atk_addition": 150.0
+       "duration": 5,
+       "magic_resistance": -10,
+       "atk_addition": 150
       }
      },
      {
@@ -9682,9 +10114,9 @@
        "prob": 0.4,
        "atk_scale": 0.6,
        "sluggish": 0.8,
-       "duration": 5.0,
-       "magic_resistance": -10.0,
-       "atk_addition": 165.0
+       "duration": 5,
+       "magic_resistance": -10,
+       "atk_addition": 165
       }
      },
      {
@@ -9692,9 +10124,9 @@
        "prob": 0.4,
        "atk_scale": 0.6,
        "sluggish": 0.8,
-       "duration": 5.0,
-       "magic_resistance": -10.0,
-       "atk_addition": 165.0
+       "duration": 5,
+       "magic_resistance": -10,
+       "atk_addition": 165
       }
      },
      {
@@ -9702,9 +10134,9 @@
        "prob": 0.4,
        "atk_scale": 0.65,
        "sluggish": 0.8,
-       "duration": 5.0,
-       "magic_resistance": -10.0,
-       "atk_addition": 165.0
+       "duration": 5,
+       "magic_resistance": -10,
+       "atk_addition": 165
       }
      },
      {
@@ -9712,9 +10144,9 @@
        "prob": 0.4,
        "atk_scale": 0.65,
        "sluggish": 0.8,
-       "duration": 5.0,
-       "magic_resistance": -10.0,
-       "atk_addition": 165.0
+       "duration": 5,
+       "magic_resistance": -10,
+       "atk_addition": 165
       }
      }
     ]
@@ -9745,21 +10177,21 @@
      "aspd": 0
     },
     {
-     "atk": 25.0,
+     "atk": 25,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 25.0,
+     "atk": 25,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 25.0,
+     "atk": 25,
      "hp": 0,
      "def": 0,
      "res": 0,
@@ -9792,21 +10224,21 @@
      "aspd": 0
     },
     {
-     "atk": 23.0,
+     "atk": 23,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 23.0,
+     "atk": 23,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 23.0,
+     "atk": 23,
      "hp": 0,
      "def": 0,
      "res": 0,
@@ -9884,44 +10316,44 @@
     "golden": [
      {
       "values": {
-       "flag": 1.0,
-       "value": -1.0,
-       "max_stack_cnt": 5.0
+       "flag": 1,
+       "value": -1,
+       "max_stack_cnt": 5
       }
      },
      {
       "values": {
-       "flag": 1.0,
-       "value": -1.0,
-       "max_stack_cnt": 5.0
+       "flag": 1,
+       "value": -1,
+       "max_stack_cnt": 5
       }
      },
      {
       "values": {
-       "flag": 1.0,
-       "value": -1.0,
-       "max_stack_cnt": 5.0
+       "flag": 1,
+       "value": -1,
+       "max_stack_cnt": 5
       }
      },
      {
       "values": {
-       "flag": 1.0,
-       "value": -1.0,
-       "max_stack_cnt": 5.0
+       "flag": 1,
+       "value": -1,
+       "max_stack_cnt": 5
       }
      },
      {
       "values": {
-       "flag": 1.0,
-       "value": -1.0,
-       "max_stack_cnt": 5.0
+       "flag": 1,
+       "value": -1,
+       "max_stack_cnt": 5
       }
      },
      {
       "values": {
-       "flag": 1.0,
-       "value": -1.0,
-       "max_stack_cnt": 5.0
+       "flag": 1,
+       "value": -1,
+       "max_stack_cnt": 5
       }
      }
     ]
@@ -9952,21 +10384,21 @@
      "aspd": 0
     },
     {
-     "atk": 25.0,
+     "atk": 25,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 25.0,
+     "atk": 25,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 25.0,
+     "atk": 25,
      "hp": 0,
      "def": 0,
      "res": 0,
@@ -9979,42 +10411,42 @@
       "values": {
        "sp_recovery_per_sec": 0.4,
        "damage_scale": 1.2,
-       "atk": 1.0
+       "atk": 1
       }
      },
      {
       "values": {
        "sp_recovery_per_sec": 0.4,
        "damage_scale": 1.2,
-       "atk": 1.0
+       "atk": 1
       }
      },
      {
       "values": {
        "sp_recovery_per_sec": 0.4,
        "damage_scale": 1.2,
-       "atk": 1.0
+       "atk": 1
       }
      },
      {
       "values": {
        "sp_recovery_per_sec": 0.4,
        "damage_scale": 1.2,
-       "atk": 1.0
+       "atk": 1
       }
      },
      {
       "values": {
        "sp_recovery_per_sec": 0.4,
        "damage_scale": 1.23,
-       "atk": 1.0
+       "atk": 1
       }
      },
      {
       "values": {
        "sp_recovery_per_sec": 0.4,
        "damage_scale": 1.23,
-       "atk": 1.0
+       "atk": 1
       }
      }
     ],
@@ -10023,42 +10455,42 @@
       "values": {
        "sp_recovery_per_sec": 0.4,
        "damage_scale": 1.2,
-       "atk": 1.0
+       "atk": 1
       }
      },
      {
       "values": {
        "sp_recovery_per_sec": 0.4,
        "damage_scale": 1.2,
-       "atk": 1.0
+       "atk": 1
       }
      },
      {
       "values": {
        "sp_recovery_per_sec": 0.4,
        "damage_scale": 1.2,
-       "atk": 1.0
+       "atk": 1
       }
      },
      {
       "values": {
        "sp_recovery_per_sec": 0.4,
        "damage_scale": 1.2,
-       "atk": 1.0
+       "atk": 1
       }
      },
      {
       "values": {
        "sp_recovery_per_sec": 0.4,
        "damage_scale": 1.23,
-       "atk": 1.0
+       "atk": 1
       }
      },
      {
       "values": {
        "sp_recovery_per_sec": 0.4,
        "damage_scale": 1.23,
-       "atk": 1.0
+       "atk": 1
       }
      }
     ]
@@ -10134,43 +10566,43 @@
     "golden": [
      {
       "values": {
-       "times": 7.0,
-       "attack_speed": 15.0,
+       "times": 7,
+       "attack_speed": 15,
        "one_minus_status_resistance": -0.5
       }
      },
      {
       "values": {
-       "times": 7.0,
-       "attack_speed": 15.0,
+       "times": 7,
+       "attack_speed": 15,
        "one_minus_status_resistance": -0.5
       }
      },
      {
       "values": {
-       "times": 7.0,
-       "attack_speed": 15.0,
+       "times": 7,
+       "attack_speed": 15,
        "one_minus_status_resistance": -0.5
       }
      },
      {
       "values": {
-       "times": 7.0,
-       "attack_speed": 15.0,
+       "times": 7,
+       "attack_speed": 15,
        "one_minus_status_resistance": -0.5
       }
      },
      {
       "values": {
-       "times": 5.0,
-       "attack_speed": 15.0,
+       "times": 5,
+       "attack_speed": 15,
        "one_minus_status_resistance": -0.5
       }
      },
      {
       "values": {
-       "times": 5.0,
-       "attack_speed": 15.0,
+       "times": 5,
+       "attack_speed": 15,
        "one_minus_status_resistance": -0.5
       }
      }
@@ -10202,21 +10634,21 @@
      "aspd": 0
     },
     {
-     "atk": 23.0,
+     "atk": 23,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 23.0,
+     "atk": 23,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 23.0,
+     "atk": 23,
      "hp": 0,
      "def": 0,
      "res": 0,
@@ -10229,7 +10661,7 @@
       "values": {
        "prob": 0.1,
        "atk_scale": 1.6,
-       "not_combat": 5.0,
+       "not_combat": 5,
        "def_penetrate": 0.25
       }
      },
@@ -10237,7 +10669,7 @@
       "values": {
        "prob": 0.1,
        "atk_scale": 1.6,
-       "not_combat": 5.0,
+       "not_combat": 5,
        "def_penetrate": 0.25
       }
      },
@@ -10245,7 +10677,7 @@
       "values": {
        "prob": 0.1,
        "atk_scale": 1.65,
-       "not_combat": 5.0,
+       "not_combat": 5,
        "def_penetrate": 0.25
       }
      },
@@ -10253,7 +10685,7 @@
       "values": {
        "prob": 0.1,
        "atk_scale": 1.65,
-       "not_combat": 5.0,
+       "not_combat": 5,
        "def_penetrate": 0.25
       }
      },
@@ -10261,7 +10693,7 @@
       "values": {
        "prob": 0.1,
        "atk_scale": 1.65,
-       "not_combat": 5.0,
+       "not_combat": 5,
        "def_penetrate": 0.3
       }
      },
@@ -10269,7 +10701,7 @@
       "values": {
        "prob": 0.1,
        "atk_scale": 1.65,
-       "not_combat": 5.0,
+       "not_combat": 5,
        "def_penetrate": 0.3
       }
      }
@@ -10279,7 +10711,7 @@
       "values": {
        "prob": 0.1,
        "atk_scale": 1.6,
-       "not_combat": 5.0,
+       "not_combat": 5,
        "def_penetrate": 0.25
       }
      },
@@ -10287,7 +10719,7 @@
       "values": {
        "prob": 0.1,
        "atk_scale": 1.6,
-       "not_combat": 5.0,
+       "not_combat": 5,
        "def_penetrate": 0.25
       }
      },
@@ -10295,7 +10727,7 @@
       "values": {
        "prob": 0.1,
        "atk_scale": 1.65,
-       "not_combat": 5.0,
+       "not_combat": 5,
        "def_penetrate": 0.25
       }
      },
@@ -10303,7 +10735,7 @@
       "values": {
        "prob": 0.1,
        "atk_scale": 1.65,
-       "not_combat": 5.0,
+       "not_combat": 5,
        "def_penetrate": 0.25
       }
      },
@@ -10311,7 +10743,7 @@
       "values": {
        "prob": 0.1,
        "atk_scale": 1.65,
-       "not_combat": 5.0,
+       "not_combat": 5,
        "def_penetrate": 0.3
       }
      },
@@ -10319,7 +10751,7 @@
       "values": {
        "prob": 0.1,
        "atk_scale": 1.65,
-       "not_combat": 5.0,
+       "not_combat": 5,
        "def_penetrate": 0.3
       }
      }
@@ -10354,21 +10786,21 @@
      "atk": 0,
      "hp": 0,
      "def": 0,
-     "res": 8.0,
+     "res": 8,
      "aspd": 0
     },
     {
      "atk": 0,
      "hp": 0,
      "def": 0,
-     "res": 8.0,
+     "res": 8,
      "aspd": 0
     },
     {
      "atk": 0,
      "hp": 0,
      "def": 0,
-     "res": 8.0,
+     "res": 8,
      "aspd": 0
     }
    ],
@@ -10439,37 +10871,37 @@
     },
     {
      "atk": 0,
-     "hp": 200.0,
+     "hp": 200,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
      "atk": 0,
-     "hp": 200.0,
+     "hp": 200,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 22.0,
-     "hp": 200.0,
+     "atk": 22,
+     "hp": 200,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 22.0,
-     "hp": 200.0,
+     "atk": 22,
+     "hp": 200,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 22.0,
-     "hp": 200.0,
+     "atk": 22,
+     "hp": 200,
      "def": 0,
-     "res": 8.0,
+     "res": 8,
      "aspd": 0
     }
    ],
@@ -10564,35 +10996,35 @@
     },
     {
      "atk": 0,
-     "hp": 200.0,
+     "hp": 200,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
      "atk": 0,
-     "hp": 200.0,
+     "hp": 200,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 30.0,
-     "hp": 200.0,
+     "atk": 30,
+     "hp": 200,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 30.0,
-     "hp": 200.0,
+     "atk": 30,
+     "hp": 200,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 30.0,
-     "hp": 200.0,
+     "atk": 30,
+     "hp": 200,
      "def": 0,
      "res": 0,
      "aspd": 0
@@ -10624,21 +11056,21 @@
      "aspd": 0
     },
     {
-     "atk": 35.0,
+     "atk": 35,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 35.0,
+     "atk": 35,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 35.0,
+     "atk": 35,
      "hp": 0,
      "def": 0,
      "res": 0,
@@ -10731,27 +11163,201 @@
      "aspd": 0
     },
     {
-     "atk": 30.0,
+     "atk": 30,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 30.0,
+     "atk": 30,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 30.0,
+     "atk": 30,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     }
-   ]
+   ],
+   "talents": {
+    "normal": [
+     {
+      "values": {
+       "dot_duration": 5,
+       "attack@steal_hp": 75,
+       "attack@steal_hp_max": 1350,
+       "magic_value": 200,
+       "interval": 1,
+       "hp_ratio": 0.25,
+       "damage_resistance": 0.1,
+       "etlchi_t_2[heal].hp_ratio": 0.5,
+       "take_extra_enemy_key": 0,
+       "skill_index": 2
+      }
+     },
+     {
+      "values": {
+       "dot_duration": 5,
+       "attack@steal_hp": 75,
+       "attack@steal_hp_max": 1350,
+       "magic_value": 200,
+       "interval": 1,
+       "hp_ratio": 0.25,
+       "damage_resistance": 0.1,
+       "etlchi_t_2[heal].hp_ratio": 0.5,
+       "take_extra_enemy_key": 0,
+       "skill_index": 2
+      }
+     },
+     {
+      "values": {
+       "dot_duration": 5,
+       "attack@steal_hp": 75,
+       "attack@steal_hp_max": 1350,
+       "magic_value": 200,
+       "interval": 1,
+       "hp_ratio": 0.25,
+       "damage_resistance": 0.15,
+       "etlchi_t_2[heal].hp_ratio": 0.55,
+       "take_extra_enemy_key": 0,
+       "skill_index": 2
+      }
+     },
+     {
+      "values": {
+       "dot_duration": 5,
+       "attack@steal_hp": 75,
+       "attack@steal_hp_max": 1350,
+       "magic_value": 200,
+       "interval": 1,
+       "hp_ratio": 0.25,
+       "damage_resistance": 0.15,
+       "etlchi_t_2[heal].hp_ratio": 0.55,
+       "take_extra_enemy_key": 0,
+       "skill_index": 2
+      }
+     },
+     {
+      "values": {
+       "dot_duration": 5,
+       "attack@steal_hp": 75,
+       "attack@steal_hp_max": 1350,
+       "magic_value": 250,
+       "interval": 1,
+       "hp_ratio": 0.25,
+       "damage_resistance": 0.15,
+       "etlchi_t_2[heal].hp_ratio": 0.55,
+       "take_extra_enemy_key": 0,
+       "skill_index": 2
+      }
+     },
+     {
+      "values": {
+       "dot_duration": 5,
+       "attack@steal_hp": 75,
+       "attack@steal_hp_max": 1350,
+       "magic_value": 250,
+       "interval": 1,
+       "hp_ratio": 0.25,
+       "damage_resistance": 0.15,
+       "etlchi_t_2[heal].hp_ratio": 0.55,
+       "take_extra_enemy_key": 0,
+       "skill_index": 2
+      }
+     }
+    ],
+    "golden": [
+     {
+      "values": {
+       "dot_duration": 5,
+       "attack@steal_hp": 75,
+       "attack@steal_hp_max": 1350,
+       "magic_value": 200,
+       "interval": 1,
+       "hp_ratio": 0.25,
+       "damage_resistance": 0.1,
+       "etlchi_t_2[heal].hp_ratio": 0.5,
+       "take_extra_enemy_key": 0,
+       "skill_index": 2
+      }
+     },
+     {
+      "values": {
+       "dot_duration": 5,
+       "attack@steal_hp": 75,
+       "attack@steal_hp_max": 1350,
+       "magic_value": 200,
+       "interval": 1,
+       "hp_ratio": 0.25,
+       "damage_resistance": 0.1,
+       "etlchi_t_2[heal].hp_ratio": 0.5,
+       "take_extra_enemy_key": 0,
+       "skill_index": 2
+      }
+     },
+     {
+      "values": {
+       "dot_duration": 5,
+       "attack@steal_hp": 75,
+       "attack@steal_hp_max": 1350,
+       "magic_value": 200,
+       "interval": 1,
+       "hp_ratio": 0.25,
+       "damage_resistance": 0.15,
+       "etlchi_t_2[heal].hp_ratio": 0.55,
+       "take_extra_enemy_key": 0,
+       "skill_index": 2
+      }
+     },
+     {
+      "values": {
+       "dot_duration": 5,
+       "attack@steal_hp": 75,
+       "attack@steal_hp_max": 1350,
+       "magic_value": 200,
+       "interval": 1,
+       "hp_ratio": 0.25,
+       "damage_resistance": 0.15,
+       "etlchi_t_2[heal].hp_ratio": 0.55,
+       "take_extra_enemy_key": 0,
+       "skill_index": 2
+      }
+     },
+     {
+      "values": {
+       "dot_duration": 5,
+       "attack@steal_hp": 75,
+       "attack@steal_hp_max": 1350,
+       "magic_value": 250,
+       "interval": 1,
+       "hp_ratio": 0.25,
+       "damage_resistance": 0.15,
+       "etlchi_t_2[heal].hp_ratio": 0.55,
+       "take_extra_enemy_key": 0,
+       "skill_index": 2
+      }
+     },
+     {
+      "values": {
+       "dot_duration": 5,
+       "attack@steal_hp": 75,
+       "attack@steal_hp_max": 1350,
+       "magic_value": 250,
+       "interval": 1,
+       "hp_ratio": 0.25,
+       "damage_resistance": 0.15,
+       "etlchi_t_2[heal].hp_ratio": 0.55,
+       "take_extra_enemy_key": 0,
+       "skill_index": 2
+      }
+     }
+    ]
+   }
   },
   "char_4211_snhunt": {
    "max": 5,
@@ -10778,21 +11384,21 @@
      "aspd": 0
     },
     {
-     "atk": 32.0,
+     "atk": 32,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 32.0,
+     "atk": 32,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 32.0,
+     "atk": 32,
      "hp": 0,
      "def": 0,
      "res": 0,
@@ -10804,37 +11410,37 @@
      {
       "values": {
        "atk_scale": 1.5,
-       "cold": 2.0
+       "cold": 2
       }
      },
      {
       "values": {
        "atk_scale": 1.5,
-       "cold": 2.0
+       "cold": 2
       }
      },
      {
       "values": {
        "atk_scale": 1.5,
-       "cold": 2.0
+       "cold": 2
       }
      },
      {
       "values": {
        "atk_scale": 1.5,
-       "cold": 2.0
+       "cold": 2
       }
      },
      {
       "values": {
        "atk_scale": 1.55,
-       "cold": 2.0
+       "cold": 2
       }
      },
      {
       "values": {
        "atk_scale": 1.55,
-       "cold": 2.0
+       "cold": 2
       }
      }
     ],
@@ -10842,37 +11448,37 @@
      {
       "values": {
        "atk_scale": 1.8,
-       "cold": 3.0
+       "cold": 3
       }
      },
      {
       "values": {
        "atk_scale": 1.8,
-       "cold": 3.0
+       "cold": 3
       }
      },
      {
       "values": {
        "atk_scale": 1.8,
-       "cold": 3.0
+       "cold": 3
       }
      },
      {
       "values": {
        "atk_scale": 1.8,
-       "cold": 3.0
+       "cold": 3
       }
      },
      {
       "values": {
        "atk_scale": 1.85,
-       "cold": 3.0
+       "cold": 3
       }
      },
      {
       "values": {
        "atk_scale": 1.85,
-       "cold": 3.0
+       "cold": 3
       }
      }
     ]
@@ -10903,21 +11509,21 @@
      "aspd": 0
     },
     {
-     "atk": 27.0,
+     "atk": 27,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 27.0,
+     "atk": 27,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 27.0,
+     "atk": 27,
      "hp": 0,
      "def": 0,
      "res": 0,
@@ -10954,21 +11560,21 @@
      "hp": 0,
      "def": 0,
      "res": 0,
-     "aspd": 8.0
+     "aspd": 8
     },
     {
      "atk": 0,
      "hp": 0,
      "def": 0,
      "res": 0,
-     "aspd": 8.0
+     "aspd": 8
     },
     {
      "atk": 0,
      "hp": 0,
      "def": 0,
      "res": 0,
-     "aspd": 8.0
+     "aspd": 8
     }
    ],
    "talents": {
@@ -11053,21 +11659,21 @@
     {
      "atk": 0,
      "hp": 0,
-     "def": 24.0,
+     "def": 24,
      "res": 0,
      "aspd": 0
     },
     {
      "atk": 0,
      "hp": 0,
-     "def": 24.0,
+     "def": 24,
      "res": 0,
      "aspd": 0
     },
     {
      "atk": 0,
      "hp": 0,
-     "def": 24.0,
+     "def": 24,
      "res": 0,
      "aspd": 0
     }
@@ -11134,21 +11740,21 @@
      "aspd": 0
     },
     {
-     "atk": 27.0,
+     "atk": 27,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 27.0,
+     "atk": 27,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 27.0,
+     "atk": 27,
      "hp": 0,
      "def": 0,
      "res": 0,
@@ -11183,21 +11789,21 @@
     {
      "atk": 0,
      "hp": 0,
-     "def": 20.0,
+     "def": 20,
      "res": 0,
      "aspd": 0
     },
     {
      "atk": 0,
      "hp": 0,
-     "def": 20.0,
+     "def": 20,
      "res": 0,
      "aspd": 0
     },
     {
      "atk": 0,
      "hp": 0,
-     "def": 20.0,
+     "def": 20,
      "res": 0,
      "aspd": 0
     }
@@ -11253,61 +11859,61 @@
     "normal": [
      {
       "values": {
-       "cnt": 3.0,
+       "cnt": 3,
        "range_radius": 1.15,
-       "cooldown": 6.0,
-       "dynamic_spd": 30.0,
-       "talent_duration": 6.0,
+       "cooldown": 6,
+       "dynamic_spd": 30,
+       "talent_duration": 6,
        "attack@trait_mul": 1.2
       }
      },
      {
       "values": {
-       "cnt": 3.0,
+       "cnt": 3,
        "range_radius": 1.15,
-       "cooldown": 6.0,
-       "dynamic_spd": 30.0,
-       "talent_duration": 6.0,
+       "cooldown": 6,
+       "dynamic_spd": 30,
+       "talent_duration": 6,
        "attack@trait_mul": 1.2
       }
      },
      {
       "values": {
-       "cnt": 3.0,
+       "cnt": 3,
        "range_radius": 1.15,
-       "cooldown": 6.0,
-       "dynamic_spd": 30.0,
-       "talent_duration": 6.0,
+       "cooldown": 6,
+       "dynamic_spd": 30,
+       "talent_duration": 6,
        "attack@trait_mul": 1.2
       }
      },
      {
       "values": {
-       "cnt": 3.0,
+       "cnt": 3,
        "range_radius": 1.15,
-       "cooldown": 6.0,
-       "dynamic_spd": 30.0,
-       "talent_duration": 6.0,
+       "cooldown": 6,
+       "dynamic_spd": 30,
+       "talent_duration": 6,
        "attack@trait_mul": 1.2
       }
      },
      {
       "values": {
-       "cnt": 3.0,
+       "cnt": 3,
        "range_radius": 1.15,
-       "cooldown": 6.0,
-       "dynamic_spd": 30.0,
-       "talent_duration": 6.0,
+       "cooldown": 6,
+       "dynamic_spd": 30,
+       "talent_duration": 6,
        "attack@trait_mul": 1.2
       }
      },
      {
       "values": {
-       "cnt": 3.0,
+       "cnt": 3,
        "range_radius": 1.15,
-       "cooldown": 6.0,
-       "dynamic_spd": 30.0,
-       "talent_duration": 6.0,
+       "cooldown": 6,
+       "dynamic_spd": 30,
+       "talent_duration": 6,
        "attack@trait_mul": 1.2
       }
      }
@@ -11315,66 +11921,66 @@
     "golden": [
      {
       "values": {
-       "cnt": 3.0,
+       "cnt": 3,
        "range_radius": 1.15,
-       "cooldown": 6.0,
-       "dynamic_spd": 30.0,
-       "talent_duration": 6.0,
+       "cooldown": 6,
+       "dynamic_spd": 30,
+       "talent_duration": 6,
        "attack@trait_mul": 1.5,
        "damage_resistance": 0.1
       }
      },
      {
       "values": {
-       "cnt": 3.0,
+       "cnt": 3,
        "range_radius": 1.15,
-       "cooldown": 6.0,
-       "dynamic_spd": 30.0,
-       "talent_duration": 6.0,
+       "cooldown": 6,
+       "dynamic_spd": 30,
+       "talent_duration": 6,
        "attack@trait_mul": 1.5,
        "damage_resistance": 0.1
       }
      },
      {
       "values": {
-       "cnt": 3.0,
+       "cnt": 3,
        "range_radius": 1.15,
-       "cooldown": 6.0,
-       "dynamic_spd": 30.0,
-       "talent_duration": 6.0,
+       "cooldown": 6,
+       "dynamic_spd": 30,
+       "talent_duration": 6,
        "attack@trait_mul": 1.5,
        "damage_resistance": 0.1
       }
      },
      {
       "values": {
-       "cnt": 3.0,
+       "cnt": 3,
        "range_radius": 1.15,
-       "cooldown": 6.0,
-       "dynamic_spd": 30.0,
-       "talent_duration": 6.0,
+       "cooldown": 6,
+       "dynamic_spd": 30,
+       "talent_duration": 6,
        "attack@trait_mul": 1.5,
        "damage_resistance": 0.1
       }
      },
      {
       "values": {
-       "cnt": 3.0,
+       "cnt": 3,
        "range_radius": 1.15,
-       "cooldown": 6.0,
-       "dynamic_spd": 30.0,
-       "talent_duration": 6.0,
+       "cooldown": 6,
+       "dynamic_spd": 30,
+       "talent_duration": 6,
        "attack@trait_mul": 1.5,
        "damage_resistance": 0.15
       }
      },
      {
       "values": {
-       "cnt": 3.0,
+       "cnt": 3,
        "range_radius": 1.15,
-       "cooldown": 6.0,
-       "dynamic_spd": 30.0,
-       "talent_duration": 6.0,
+       "cooldown": 6,
+       "dynamic_spd": 30,
+       "talent_duration": 6,
        "attack@trait_mul": 1.5,
        "damage_resistance": 0.15
       }
@@ -11407,21 +12013,21 @@
      "aspd": 0
     },
     {
-     "atk": 30.0,
+     "atk": 30,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 30.0,
+     "atk": 30,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 30.0,
+     "atk": 30,
      "hp": 0,
      "def": 0,
      "res": 0,
@@ -11448,28 +12054,28 @@
     },
     {
      "atk": 0,
-     "hp": 200.0,
+     "hp": 200,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 25.0,
-     "hp": 200.0,
+     "atk": 25,
+     "hp": 200,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 25.0,
-     "hp": 200.0,
+     "atk": 25,
+     "hp": 200,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 25.0,
-     "hp": 200.0,
+     "atk": 25,
+     "hp": 200,
      "def": 0,
      "res": 0,
      "aspd": 0
@@ -11501,21 +12107,21 @@
      "aspd": 0
     },
     {
-     "atk": 52.0,
+     "atk": 52,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 52.0,
+     "atk": 52,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 52.0,
+     "atk": 52,
      "hp": 0,
      "def": 0,
      "res": 0,
@@ -11548,21 +12154,21 @@
      "aspd": 0
     },
     {
-     "atk": 28.0,
+     "atk": 28,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 28.0,
+     "atk": 28,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 28.0,
+     "atk": 28,
      "hp": 0,
      "def": 0,
      "res": 0,
@@ -11574,55 +12180,55 @@
      {
       "values": {
        "atk": 0.13,
-       "attack_speed": 13.0,
-       "stack_time": 7.0,
-       "heal_atk_scale_min": 30.0,
-       "heal_atk_scale_max": 161.0
+       "attack_speed": 13,
+       "stack_time": 7,
+       "heal_atk_scale_min": 30,
+       "heal_atk_scale_max": 161
       }
      },
      {
       "values": {
        "atk": 0.13,
-       "attack_speed": 13.0,
-       "stack_time": 7.0,
-       "heal_atk_scale_min": 30.0,
-       "heal_atk_scale_max": 161.0
+       "attack_speed": 13,
+       "stack_time": 7,
+       "heal_atk_scale_min": 30,
+       "heal_atk_scale_max": 161
       }
      },
      {
       "values": {
        "atk": 0.13,
-       "attack_speed": 13.0,
-       "stack_time": 7.0,
-       "heal_atk_scale_min": 35.0,
-       "heal_atk_scale_max": 166.0
+       "attack_speed": 13,
+       "stack_time": 7,
+       "heal_atk_scale_min": 35,
+       "heal_atk_scale_max": 166
       }
      },
      {
       "values": {
        "atk": 0.13,
-       "attack_speed": 13.0,
-       "stack_time": 7.0,
-       "heal_atk_scale_min": 35.0,
-       "heal_atk_scale_max": 166.0
+       "attack_speed": 13,
+       "stack_time": 7,
+       "heal_atk_scale_min": 35,
+       "heal_atk_scale_max": 166
       }
      },
      {
       "values": {
        "atk": 0.16,
-       "attack_speed": 16.0,
-       "stack_time": 7.0,
-       "heal_atk_scale_min": 35.0,
-       "heal_atk_scale_max": 166.0
+       "attack_speed": 16,
+       "stack_time": 7,
+       "heal_atk_scale_min": 35,
+       "heal_atk_scale_max": 166
       }
      },
      {
       "values": {
        "atk": 0.16,
-       "attack_speed": 16.0,
-       "stack_time": 7.0,
-       "heal_atk_scale_min": 35.0,
-       "heal_atk_scale_max": 166.0
+       "attack_speed": 16,
+       "stack_time": 7,
+       "heal_atk_scale_min": 35,
+       "heal_atk_scale_max": 166
       }
      }
     ],
@@ -11630,55 +12236,55 @@
      {
       "values": {
        "atk": 0.13,
-       "attack_speed": 13.0,
-       "stack_time": 7.0,
-       "heal_atk_scale_min": 30.0,
-       "heal_atk_scale_max": 161.0
+       "attack_speed": 13,
+       "stack_time": 7,
+       "heal_atk_scale_min": 30,
+       "heal_atk_scale_max": 161
       }
      },
      {
       "values": {
        "atk": 0.13,
-       "attack_speed": 13.0,
-       "stack_time": 7.0,
-       "heal_atk_scale_min": 30.0,
-       "heal_atk_scale_max": 161.0
+       "attack_speed": 13,
+       "stack_time": 7,
+       "heal_atk_scale_min": 30,
+       "heal_atk_scale_max": 161
       }
      },
      {
       "values": {
        "atk": 0.13,
-       "attack_speed": 13.0,
-       "stack_time": 7.0,
-       "heal_atk_scale_min": 35.0,
-       "heal_atk_scale_max": 166.0
+       "attack_speed": 13,
+       "stack_time": 7,
+       "heal_atk_scale_min": 35,
+       "heal_atk_scale_max": 166
       }
      },
      {
       "values": {
        "atk": 0.13,
-       "attack_speed": 13.0,
-       "stack_time": 7.0,
-       "heal_atk_scale_min": 35.0,
-       "heal_atk_scale_max": 166.0
+       "attack_speed": 13,
+       "stack_time": 7,
+       "heal_atk_scale_min": 35,
+       "heal_atk_scale_max": 166
       }
      },
      {
       "values": {
        "atk": 0.16,
-       "attack_speed": 16.0,
-       "stack_time": 7.0,
-       "heal_atk_scale_min": 35.0,
-       "heal_atk_scale_max": 166.0
+       "attack_speed": 16,
+       "stack_time": 7,
+       "heal_atk_scale_min": 35,
+       "heal_atk_scale_max": 166
       }
      },
      {
       "values": {
        "atk": 0.16,
-       "attack_speed": 16.0,
-       "stack_time": 7.0,
-       "heal_atk_scale_min": 35.0,
-       "heal_atk_scale_max": 166.0
+       "attack_speed": 16,
+       "stack_time": 7,
+       "heal_atk_scale_min": 35,
+       "heal_atk_scale_max": 166
       }
      }
     ]
@@ -11709,21 +12315,21 @@
      "aspd": 0
     },
     {
-     "atk": 26.0,
+     "atk": 26,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 26.0,
+     "atk": 26,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 26.0,
+     "atk": 26,
      "hp": 0,
      "def": 0,
      "res": 0,
@@ -11734,148 +12340,148 @@
     "normal": [
      {
       "values": {
-       "delay": 1.0,
+       "delay": 1,
        "def_penetrate_ratio": 0.03,
        "magic_resist_penetrate_ratio": 0.02,
-       "attack@angle": 20.0,
-       "max_cnt": 10.0,
-       "enable": 1.0,
-       "attack_speed": 12.0,
-       "cnt": 3.0
+       "attack@angle": 20,
+       "max_cnt": 10,
+       "enable": 1,
+       "attack_speed": 12,
+       "cnt": 3
       }
      },
      {
       "values": {
-       "delay": 1.0,
+       "delay": 1,
        "def_penetrate_ratio": 0.03,
        "magic_resist_penetrate_ratio": 0.02,
-       "attack@angle": 20.0,
-       "max_cnt": 10.0,
-       "enable": 1.0,
-       "attack_speed": 12.0,
-       "cnt": 3.0
+       "attack@angle": 20,
+       "max_cnt": 10,
+       "enable": 1,
+       "attack_speed": 12,
+       "cnt": 3
       }
      },
      {
       "values": {
-       "delay": 1.0,
+       "delay": 1,
        "def_penetrate_ratio": 0.03,
        "magic_resist_penetrate_ratio": 0.02,
-       "attack@angle": 20.0,
-       "max_cnt": 10.0,
-       "enable": 1.0,
-       "attack_speed": 12.0,
-       "cnt": 3.0
+       "attack@angle": 20,
+       "max_cnt": 10,
+       "enable": 1,
+       "attack_speed": 12,
+       "cnt": 3
       }
      },
      {
       "values": {
-       "delay": 1.0,
+       "delay": 1,
        "def_penetrate_ratio": 0.03,
        "magic_resist_penetrate_ratio": 0.02,
-       "attack@angle": 20.0,
-       "max_cnt": 10.0,
-       "enable": 1.0,
-       "attack_speed": 12.0,
-       "cnt": 3.0
+       "attack@angle": 20,
+       "max_cnt": 10,
+       "enable": 1,
+       "attack_speed": 12,
+       "cnt": 3
       }
      },
      {
       "values": {
-       "delay": 1.0,
+       "delay": 1,
        "def_penetrate_ratio": 0.03,
        "magic_resist_penetrate_ratio": 0.02,
-       "attack@angle": 20.0,
-       "max_cnt": 10.0,
-       "enable": 1.0,
-       "attack_speed": 16.0,
-       "cnt": 3.0
+       "attack@angle": 20,
+       "max_cnt": 10,
+       "enable": 1,
+       "attack_speed": 16,
+       "cnt": 3
       }
      },
      {
       "values": {
-       "delay": 1.0,
+       "delay": 1,
        "def_penetrate_ratio": 0.03,
        "magic_resist_penetrate_ratio": 0.02,
-       "attack@angle": 20.0,
-       "max_cnt": 10.0,
-       "enable": 1.0,
-       "attack_speed": 16.0,
-       "cnt": 3.0
+       "attack@angle": 20,
+       "max_cnt": 10,
+       "enable": 1,
+       "attack_speed": 16,
+       "cnt": 3
       }
      }
     ],
     "golden": [
      {
       "values": {
-       "delay": 1.0,
+       "delay": 1,
        "def_penetrate_ratio": 0.03,
        "magic_resist_penetrate_ratio": 0.02,
-       "attack@angle": 20.0,
-       "max_cnt": 10.0,
-       "enable": 1.0,
-       "attack_speed": 12.0,
-       "cnt": 3.0
+       "attack@angle": 20,
+       "max_cnt": 10,
+       "enable": 1,
+       "attack_speed": 12,
+       "cnt": 3
       }
      },
      {
       "values": {
-       "delay": 1.0,
+       "delay": 1,
        "def_penetrate_ratio": 0.03,
        "magic_resist_penetrate_ratio": 0.02,
-       "attack@angle": 20.0,
-       "max_cnt": 10.0,
-       "enable": 1.0,
-       "attack_speed": 12.0,
-       "cnt": 3.0
+       "attack@angle": 20,
+       "max_cnt": 10,
+       "enable": 1,
+       "attack_speed": 12,
+       "cnt": 3
       }
      },
      {
       "values": {
-       "delay": 1.0,
+       "delay": 1,
        "def_penetrate_ratio": 0.03,
        "magic_resist_penetrate_ratio": 0.02,
-       "attack@angle": 20.0,
-       "max_cnt": 10.0,
-       "enable": 1.0,
-       "attack_speed": 12.0,
-       "cnt": 3.0
+       "attack@angle": 20,
+       "max_cnt": 10,
+       "enable": 1,
+       "attack_speed": 12,
+       "cnt": 3
       }
      },
      {
       "values": {
-       "delay": 1.0,
+       "delay": 1,
        "def_penetrate_ratio": 0.03,
        "magic_resist_penetrate_ratio": 0.02,
-       "attack@angle": 20.0,
-       "max_cnt": 10.0,
-       "enable": 1.0,
-       "attack_speed": 12.0,
-       "cnt": 3.0
+       "attack@angle": 20,
+       "max_cnt": 10,
+       "enable": 1,
+       "attack_speed": 12,
+       "cnt": 3
       }
      },
      {
       "values": {
-       "delay": 1.0,
+       "delay": 1,
        "def_penetrate_ratio": 0.03,
        "magic_resist_penetrate_ratio": 0.02,
-       "attack@angle": 20.0,
-       "max_cnt": 10.0,
-       "enable": 1.0,
-       "attack_speed": 16.0,
-       "cnt": 3.0
+       "attack@angle": 20,
+       "max_cnt": 10,
+       "enable": 1,
+       "attack_speed": 16,
+       "cnt": 3
       }
      },
      {
       "values": {
-       "delay": 1.0,
+       "delay": 1,
        "def_penetrate_ratio": 0.03,
        "magic_resist_penetrate_ratio": 0.02,
-       "attack@angle": 20.0,
-       "max_cnt": 10.0,
-       "enable": 1.0,
-       "attack_speed": 16.0,
-       "cnt": 3.0
+       "attack@angle": 20,
+       "max_cnt": 10,
+       "enable": 1,
+       "attack_speed": 16,
+       "cnt": 3
       }
      }
     ]
@@ -11906,21 +12512,21 @@
      "aspd": 0
     },
     {
-     "atk": 32.0,
+     "atk": 32,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 32.0,
+     "atk": 32,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 32.0,
+     "atk": 32,
      "hp": 0,
      "def": 0,
      "res": 0,
@@ -11934,7 +12540,7 @@
        "attack@main_atk_scale": 1.15,
        "attack@prob": 0.15,
        "attack@bomb_atk_scale": 1.5,
-       "attack@stun": 1.0,
+       "attack@stun": 1,
        "attack@range_radius": 1.1
       }
      },
@@ -11943,7 +12549,7 @@
        "attack@main_atk_scale": 1.15,
        "attack@prob": 0.15,
        "attack@bomb_atk_scale": 1.5,
-       "attack@stun": 1.0,
+       "attack@stun": 1,
        "attack@range_radius": 1.1
       }
      },
@@ -11952,7 +12558,7 @@
        "attack@main_atk_scale": 1.15,
        "attack@prob": 0.15,
        "attack@bomb_atk_scale": 1.5,
-       "attack@stun": 1.0,
+       "attack@stun": 1,
        "attack@range_radius": 1.1
       }
      },
@@ -11961,7 +12567,7 @@
        "attack@main_atk_scale": 1.15,
        "attack@prob": 0.15,
        "attack@bomb_atk_scale": 1.5,
-       "attack@stun": 1.0,
+       "attack@stun": 1,
        "attack@range_radius": 1.1
       }
      },
@@ -11970,7 +12576,7 @@
        "attack@main_atk_scale": 1.15,
        "attack@prob": 0.15,
        "attack@bomb_atk_scale": 1.6,
-       "attack@stun": 1.0,
+       "attack@stun": 1,
        "attack@range_radius": 1.1
       }
      },
@@ -11979,7 +12585,7 @@
        "attack@main_atk_scale": 1.15,
        "attack@prob": 0.15,
        "attack@bomb_atk_scale": 1.6,
-       "attack@stun": 1.0,
+       "attack@stun": 1,
        "attack@range_radius": 1.1
       }
      }
@@ -11990,7 +12596,7 @@
        "attack@main_atk_scale": 1.15,
        "attack@prob": 0.15,
        "attack@bomb_atk_scale": 1.5,
-       "attack@stun": 1.0,
+       "attack@stun": 1,
        "attack@range_radius": 1.1
       }
      },
@@ -11999,7 +12605,7 @@
        "attack@main_atk_scale": 1.15,
        "attack@prob": 0.15,
        "attack@bomb_atk_scale": 1.5,
-       "attack@stun": 1.0,
+       "attack@stun": 1,
        "attack@range_radius": 1.1
       }
      },
@@ -12008,7 +12614,7 @@
        "attack@main_atk_scale": 1.15,
        "attack@prob": 0.15,
        "attack@bomb_atk_scale": 1.5,
-       "attack@stun": 1.0,
+       "attack@stun": 1,
        "attack@range_radius": 1.1
       }
      },
@@ -12017,7 +12623,7 @@
        "attack@main_atk_scale": 1.15,
        "attack@prob": 0.15,
        "attack@bomb_atk_scale": 1.5,
-       "attack@stun": 1.0,
+       "attack@stun": 1,
        "attack@range_radius": 1.1
       }
      },
@@ -12026,7 +12632,7 @@
        "attack@main_atk_scale": 1.15,
        "attack@prob": 0.15,
        "attack@bomb_atk_scale": 1.6,
-       "attack@stun": 1.0,
+       "attack@stun": 1,
        "attack@range_radius": 1.1
       }
      },
@@ -12035,7 +12641,7 @@
        "attack@main_atk_scale": 1.15,
        "attack@prob": 0.15,
        "attack@bomb_atk_scale": 1.6,
-       "attack@stun": 1.0,
+       "attack@stun": 1,
        "attack@range_radius": 1.1
       }
      }
@@ -12067,21 +12673,21 @@
      "aspd": 0
     },
     {
-     "atk": 25.0,
+     "atk": 25,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 25.0,
+     "atk": 25,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 25.0,
+     "atk": 25,
      "hp": 0,
      "def": 0,
      "res": 0,
@@ -12161,21 +12767,21 @@
      "aspd": 0
     },
     {
-     "atk": 26.0,
+     "atk": 26,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 26.0,
+     "atk": 26,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 26.0,
+     "atk": 26,
      "hp": 0,
      "def": 0,
      "res": 0,
@@ -12208,21 +12814,21 @@
      "aspd": 0
     },
     {
-     "atk": 27.0,
+     "atk": 27,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 27.0,
+     "atk": 27,
      "hp": 0,
      "def": 0,
      "res": 0,
      "aspd": 0
     },
     {
-     "atk": 27.0,
+     "atk": 27,
      "hp": 0,
      "def": 0,
      "res": 0,
@@ -12233,13 +12839,13 @@
     "normal": [
      {
       "values": {
-       "max_token_cnt": 4.0,
-       "block_cnt": 1.0,
+       "max_token_cnt": 4,
+       "block_cnt": 1,
        "spawn_prob": 0.6,
-       "spawn_prob_morphs": 1.0,
+       "spawn_prob_morphs": 1,
        "damage_scale": 0.1,
        "pen_per_stack": 0.8,
-       "morphs_t_2[penetrate].max_stack_cnt": 15.0,
+       "morphs_t_2[penetrate].max_stack_cnt": 15,
        "range_radius": 1.5,
        "damage_duration": 0.5,
        "interval": 0.1
@@ -12247,13 +12853,13 @@
      },
      {
       "values": {
-       "max_token_cnt": 4.0,
-       "block_cnt": 1.0,
+       "max_token_cnt": 4,
+       "block_cnt": 1,
        "spawn_prob": 0.6,
-       "spawn_prob_morphs": 1.0,
+       "spawn_prob_morphs": 1,
        "damage_scale": 0.1,
        "pen_per_stack": 0.8,
-       "morphs_t_2[penetrate].max_stack_cnt": 15.0,
+       "morphs_t_2[penetrate].max_stack_cnt": 15,
        "range_radius": 1.5,
        "damage_duration": 0.5,
        "interval": 0.1
@@ -12261,13 +12867,13 @@
      },
      {
       "values": {
-       "max_token_cnt": 4.0,
-       "block_cnt": 1.0,
+       "max_token_cnt": 4,
+       "block_cnt": 1,
        "spawn_prob": 0.68,
-       "spawn_prob_morphs": 1.0,
+       "spawn_prob_morphs": 1,
        "damage_scale": 0.1,
        "pen_per_stack": 0.8,
-       "morphs_t_2[penetrate].max_stack_cnt": 15.0,
+       "morphs_t_2[penetrate].max_stack_cnt": 15,
        "range_radius": 1.5,
        "damage_duration": 0.5,
        "interval": 0.1
@@ -12275,13 +12881,13 @@
      },
      {
       "values": {
-       "max_token_cnt": 4.0,
-       "block_cnt": 1.0,
+       "max_token_cnt": 4,
+       "block_cnt": 1,
        "spawn_prob": 0.68,
-       "spawn_prob_morphs": 1.0,
+       "spawn_prob_morphs": 1,
        "damage_scale": 0.1,
        "pen_per_stack": 0.8,
-       "morphs_t_2[penetrate].max_stack_cnt": 15.0,
+       "morphs_t_2[penetrate].max_stack_cnt": 15,
        "range_radius": 1.5,
        "damage_duration": 0.5,
        "interval": 0.1
@@ -12289,13 +12895,13 @@
      },
      {
       "values": {
-       "max_token_cnt": 4.0,
-       "block_cnt": 1.0,
+       "max_token_cnt": 4,
+       "block_cnt": 1,
        "spawn_prob": 0.68,
-       "spawn_prob_morphs": 1.0,
+       "spawn_prob_morphs": 1,
        "damage_scale": 0.14,
-       "pen_per_stack": 1.0,
-       "morphs_t_2[penetrate].max_stack_cnt": 18.0,
+       "pen_per_stack": 1,
+       "morphs_t_2[penetrate].max_stack_cnt": 18,
        "range_radius": 1.5,
        "damage_duration": 0.5,
        "interval": 0.1
@@ -12303,13 +12909,13 @@
      },
      {
       "values": {
-       "max_token_cnt": 4.0,
-       "block_cnt": 1.0,
+       "max_token_cnt": 4,
+       "block_cnt": 1,
        "spawn_prob": 0.68,
-       "spawn_prob_morphs": 1.0,
+       "spawn_prob_morphs": 1,
        "damage_scale": 0.14,
-       "pen_per_stack": 1.0,
-       "morphs_t_2[penetrate].max_stack_cnt": 18.0,
+       "pen_per_stack": 1,
+       "morphs_t_2[penetrate].max_stack_cnt": 18,
        "range_radius": 1.5,
        "damage_duration": 0.5,
        "interval": 0.1
@@ -12319,13 +12925,13 @@
     "golden": [
      {
       "values": {
-       "max_token_cnt": 4.0,
-       "block_cnt": 1.0,
+       "max_token_cnt": 4,
+       "block_cnt": 1,
        "spawn_prob": 0.6,
-       "spawn_prob_morphs": 1.0,
+       "spawn_prob_morphs": 1,
        "damage_scale": 0.1,
        "pen_per_stack": 0.8,
-       "morphs_t_2[penetrate].max_stack_cnt": 15.0,
+       "morphs_t_2[penetrate].max_stack_cnt": 15,
        "range_radius": 1.5,
        "damage_duration": 0.5,
        "interval": 0.1
@@ -12333,13 +12939,13 @@
      },
      {
       "values": {
-       "max_token_cnt": 4.0,
-       "block_cnt": 1.0,
+       "max_token_cnt": 4,
+       "block_cnt": 1,
        "spawn_prob": 0.6,
-       "spawn_prob_morphs": 1.0,
+       "spawn_prob_morphs": 1,
        "damage_scale": 0.1,
        "pen_per_stack": 0.8,
-       "morphs_t_2[penetrate].max_stack_cnt": 15.0,
+       "morphs_t_2[penetrate].max_stack_cnt": 15,
        "range_radius": 1.5,
        "damage_duration": 0.5,
        "interval": 0.1
@@ -12347,13 +12953,13 @@
      },
      {
       "values": {
-       "max_token_cnt": 4.0,
-       "block_cnt": 1.0,
+       "max_token_cnt": 4,
+       "block_cnt": 1,
        "spawn_prob": 0.68,
-       "spawn_prob_morphs": 1.0,
+       "spawn_prob_morphs": 1,
        "damage_scale": 0.1,
        "pen_per_stack": 0.8,
-       "morphs_t_2[penetrate].max_stack_cnt": 15.0,
+       "morphs_t_2[penetrate].max_stack_cnt": 15,
        "range_radius": 1.5,
        "damage_duration": 0.5,
        "interval": 0.1
@@ -12361,13 +12967,13 @@
      },
      {
       "values": {
-       "max_token_cnt": 4.0,
-       "block_cnt": 1.0,
+       "max_token_cnt": 4,
+       "block_cnt": 1,
        "spawn_prob": 0.68,
-       "spawn_prob_morphs": 1.0,
+       "spawn_prob_morphs": 1,
        "damage_scale": 0.1,
        "pen_per_stack": 0.8,
-       "morphs_t_2[penetrate].max_stack_cnt": 15.0,
+       "morphs_t_2[penetrate].max_stack_cnt": 15,
        "range_radius": 1.5,
        "damage_duration": 0.5,
        "interval": 0.1
@@ -12375,13 +12981,13 @@
      },
      {
       "values": {
-       "max_token_cnt": 4.0,
-       "block_cnt": 1.0,
+       "max_token_cnt": 4,
+       "block_cnt": 1,
        "spawn_prob": 0.68,
-       "spawn_prob_morphs": 1.0,
+       "spawn_prob_morphs": 1,
        "damage_scale": 0.14,
-       "pen_per_stack": 1.0,
-       "morphs_t_2[penetrate].max_stack_cnt": 18.0,
+       "pen_per_stack": 1,
+       "morphs_t_2[penetrate].max_stack_cnt": 18,
        "range_radius": 1.5,
        "damage_duration": 0.5,
        "interval": 0.1
@@ -12389,16 +12995,189 @@
      },
      {
       "values": {
-       "max_token_cnt": 4.0,
-       "block_cnt": 1.0,
+       "max_token_cnt": 4,
+       "block_cnt": 1,
        "spawn_prob": 0.68,
-       "spawn_prob_morphs": 1.0,
+       "spawn_prob_morphs": 1,
        "damage_scale": 0.14,
-       "pen_per_stack": 1.0,
-       "morphs_t_2[penetrate].max_stack_cnt": 18.0,
+       "pen_per_stack": 1,
+       "morphs_t_2[penetrate].max_stack_cnt": 18,
        "range_radius": 1.5,
        "damage_duration": 0.5,
        "interval": 0.1
+      }
+     }
+    ]
+   }
+  },
+  "char_1041_angel2": {
+   "max": 5,
+   "stats": [
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 0,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 30,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 30,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    },
+    {
+     "atk": 30,
+     "hp": 0,
+     "def": 0,
+     "res": 0,
+     "aspd": 0
+    }
+   ],
+   "talents": {
+    "normal": [
+     {
+      "values": {
+       "hp_ratio": 0.06,
+       "aoe_atk_scale": 1.5,
+       "prob": 0.25,
+       "damage_scale": 1.5,
+       "atk": 0.09,
+       "mult": 2
+      }
+     },
+     {
+      "values": {
+       "hp_ratio": 0.06,
+       "aoe_atk_scale": 1.5,
+       "prob": 0.25,
+       "damage_scale": 1.5,
+       "atk": 0.09,
+       "mult": 2
+      }
+     },
+     {
+      "values": {
+       "hp_ratio": 0.06,
+       "aoe_atk_scale": 1.5,
+       "prob": 0.25,
+       "damage_scale": 1.5,
+       "atk": 0.13,
+       "mult": 2
+      }
+     },
+     {
+      "values": {
+       "hp_ratio": 0.06,
+       "aoe_atk_scale": 1.5,
+       "prob": 0.25,
+       "damage_scale": 1.5,
+       "atk": 0.13,
+       "mult": 2
+      }
+     },
+     {
+      "values": {
+       "hp_ratio": 0.06,
+       "aoe_atk_scale": 1.65,
+       "prob": 0.25,
+       "damage_scale": 1.65,
+       "atk": 0.13,
+       "mult": 2
+      }
+     },
+     {
+      "values": {
+       "hp_ratio": 0.06,
+       "aoe_atk_scale": 1.65,
+       "prob": 0.25,
+       "damage_scale": 1.65,
+       "atk": 0.13,
+       "mult": 2
+      }
+     }
+    ],
+    "golden": [
+     {
+      "values": {
+       "hp_ratio": 0.06,
+       "aoe_atk_scale": 1.5,
+       "prob": 0.25,
+       "damage_scale": 1.5,
+       "atk": 0.09,
+       "mult": 2
+      }
+     },
+     {
+      "values": {
+       "hp_ratio": 0.06,
+       "aoe_atk_scale": 1.5,
+       "prob": 0.25,
+       "damage_scale": 1.5,
+       "atk": 0.09,
+       "mult": 2
+      }
+     },
+     {
+      "values": {
+       "hp_ratio": 0.06,
+       "aoe_atk_scale": 1.5,
+       "prob": 0.25,
+       "damage_scale": 1.5,
+       "atk": 0.13,
+       "mult": 2
+      }
+     },
+     {
+      "values": {
+       "hp_ratio": 0.06,
+       "aoe_atk_scale": 1.5,
+       "prob": 0.25,
+       "damage_scale": 1.5,
+       "atk": 0.13,
+       "mult": 2
+      }
+     },
+     {
+      "values": {
+       "hp_ratio": 0.06,
+       "aoe_atk_scale": 1.65,
+       "prob": 0.25,
+       "damage_scale": 1.65,
+       "atk": 0.13,
+       "mult": 2
+      }
+     },
+     {
+      "values": {
+       "hp_ratio": 0.06,
+       "aoe_atk_scale": 1.65,
+       "prob": 0.25,
+       "damage_scale": 1.65,
+       "atk": 0.13,
+       "mult": 2
       }
      }
     ]

@@ -33,6 +33,9 @@ export function archetto({ index, effects: e, talents, moduleType, stage }: Oper
   const xStage = moduleType === 'X' ? moduleStage : 0;
   const interval = xStage >= 2 ? (xStage >= 3 ? 2.2 : 2.3) : baseInterval;
   const selfInterval = xStage >= 2 ? (xStage >= 3 ? 1.8 : 2.0) : interval;
+  // S2「箭矢·追猎」的 CastSkill 设 `_switchToState: 1` / `_allowSpRecoveryWhenAffecting: 0`；
+  // 暂按 `Skill_2` 完整剪辑 1.3333333730697632s 计阻回（OnAttack 在 0.7s），待原生 GetDuration 确认。
+  const S2_RECOVERY_BLOCK = 1.3333333730697632;
 
   const moduleAspd = moduleType === 'Y' && moduleStage > 0
     ? [2, 3, 4][moduleStage - 1]! + 8
@@ -42,7 +45,7 @@ export function archetto({ index, effects: e, talents, moduleType, stage }: Oper
 
   return {
     ...(index === 1 ? { attackSkill: true } : {}),
-    ...(index === 2 ? { instant: true, chargeCount: e.cnt ?? 1 } : {}),
+    ...(index === 2 ? { instant: true, chargeCount: e.cnt ?? 1, recoveryBlock: () => S2_RECOVERY_BLOCK } : {}),
     initialSp: moduleType === 'Y' && moduleStage >= 2 ? (moduleStage === 3 ? 9 : 5) : 0,
     activeModifiers: () => (index === 3 ? [mod('atkPct', (e.atk ?? 0) * 100)] : []),
     traitModifiers: () => (moduleAspd ? [traitMod('aspd', moduleAspd, 'module:archet')] : []),
@@ -89,7 +92,7 @@ export function archetto({ index, effects: e, talents, moduleType, stage }: Oper
       '空弦天赋「铁弦」的部署护盾与破盾回 7 点技力依赖受击，未计入',
       moduleType === 'Y' ? 'Y 模组「范围内存在地面敌人时攻速+8」按木桩为地面敌人、始终生效估算' : '',
       index === 1 ? '箭矢·散逸的「周围其他敌人」按射程内其他目标近似，未用真实溅射半径' : '',
-      index === 2 ? '箭矢·追猎按单体 5 连击结算；弹射到其他敌人时每次减少 1 段，未建模' : '',
+      index === 2 ? '箭矢·追猎按单体 5 连击结算；弹射到其他敌人时每次减少 1 段，未建模；阻回暂按 Skill_2 完整剪辑 1.3333s（待原生 GetDuration 确认）' : '',
       index === 3 ? '箭矢·暴风按单木桩 3 连击 ×1.0 结算；攻击距离+1 与多目标分配未单独建模' : '',
     ].filter(Boolean),
   };

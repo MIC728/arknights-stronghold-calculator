@@ -598,6 +598,7 @@ cd ui && npm run typecheck && npm run build
 
 - [ ] `atkBaseMult` / `atkPct` / `atkAdd` / `atkFinalAdd` / `damageMult` 放对桶了吗？
 - [ ] `aspd` / `intervalAdd` / `intervalMult` 按 §3.1 的公式放对了吗？帧对齐是 round 吗？
+- [ ] 瞬发技能（`duration` -1/0）是否漏了阻回？查 CastSkill 的 `_timeMode`：`1`=FROM_ANIMATION（剪辑长度、不随攻速），`2`=FROM_ATTACK_SPEED（随攻击间隔）；阻回用常量，别用 `ctx.interval` 凑。详见 `docs/client-mechanics.md#瞬时技能阻回判定`。
 - [ ] blackboard 比例项进 `atkPct` 前 ×100 了吗？`base_attack_time` 当成增量而不是 base 了吗？
 - [ ] 模组固定属性只加一次吗？`panel.frame.atk` 与 `resolveStats` 一致吗？
 - [ ] 状态机是 `t` 的纯函数吗？被乱序/重复调用会出错吗？

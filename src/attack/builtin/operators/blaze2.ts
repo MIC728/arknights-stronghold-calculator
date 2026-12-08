@@ -30,7 +30,6 @@ export function blaze2({ index, stage, moduleType, effects: e, talents = {} }: O
   const talentScale = x && stage >= 2 ? stage === 2 ? 3.9 : 4.2 : talents.ep_damage_scale ?? 0;
   const moduleAtk = x && stage >= 2 ? stage === 2 ? 5 : 10 : 0;
   let moduleAtkEnd = -Infinity;
-  let garrisonLayers = 0;
   let nextLifeLoss = Infinity;
   let nextAura = Infinity;
   let attackResumes = 0;
@@ -77,11 +76,6 @@ export function blaze2({ index, stage, moduleType, effects: e, talents = {} }: O
       if (kind === 'burning2' && talentScale) {
         ctx.attack(target, { type: 'element', scale: talentScale, tag: 'proc', modelId: 'blaze2.t1' });
       }
-      const layers = Math.min(talents.bond_add_count ?? 0, (talents.max_add_count_per_battle ?? 0) - garrisonLayers);
-      if (!ctx.targets.includes(target) || layers <= 0) return;
-      garrisonLayers += layers;
-      ctx.addRoundCovenantStacks('yanShip', layers);
-      ctx.addRoundCovenantStacks('victoriaShip', layers);
     },
     cast(ctx) {
       if (index === 1) {

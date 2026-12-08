@@ -284,7 +284,7 @@ function toBinary({ draft, settings }: ShareSnapshot): ShareBinary {
       abnormalCoverage: settings.abnormalCoverage,
       paralysisCoverage: settings.paralysisCoverage,
       lethania6Aspd: settings.lethania6Aspd,
-      kazimierzExtraDeployments: settings.kazimierzExtraDeployments ?? 0,
+      kazimierzExtraDeployments: settings.kazimierzExtraDeployments,
       terminalHammerMode: settings.terminalHammerMode === 'manual' ? 1 : 0,
       terminalHammerMask: SPECIAL_HEAVY_HAMMERS.reduce((mask, itemId, index) =>
         settings.terminalHammers?.includes(itemId) ? mask | (1 << index) : mask, 0),
@@ -409,7 +409,7 @@ function fromBinary(result: { payload: ShareBinary; tableVersion: number }): Sha
     abnormalCoverage: s.abnormalCoverage,
     paralysisCoverage: s.paralysisCoverage,
     lethania6Aspd: s.lethania6Aspd,
-    kazimierzExtraDeployments: s.kazimierzExtraDeployments ?? 0,
+    ...(s.kazimierzExtraDeployments !== undefined ? { kazimierzExtraDeployments: s.kazimierzExtraDeployments } : {}),
     terminalHammerMode: s.terminalHammerMode === 1 ? 'manual' : 'auto',
     terminalHammers: s.terminalHammerMode === 1
       ? SPECIAL_HEAVY_HAMMERS.filter((_, index) => ((s.terminalHammerMask ?? 0) & (1 << index)) !== 0)

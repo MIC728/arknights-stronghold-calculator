@@ -40,6 +40,10 @@ export function heyak({ index, effects: e, moduleType, stage }: OperatorConfig):
   const volleys: {
     target: number; remaining: number; next: number; castIndex: number | null; schedule?: readonly number[];
   }[] = [];
+  // S3：Skill_3_Begin 0.2667s + 每轮攻击父组件 0.5s 定时前摇。
+  let s3FirstAt = -Infinity;
+  // 前摇期间触发的出手改记为前摇结束时的首击，避免直接丢弃。
+  let s3Pending: { target: number; at: number } | undefined;
   // S3 攻击间隔延长：客户端 blackboard `base_attack_time`，按 intervalAdd 处理。
   const intervalAdd = e.base_attack_time ?? 1.4;
   // S3 旋风伤害取行进三格后的最大值。
@@ -66,27 +70,40 @@ export function heyak({ index, effects: e, moduleType, stage }: OperatorConfig):
         : [],
     } : {}),
     canAttack: () => true,
-    ...(index === 2 ? {
-      frameAttack: { profile: S2_ATTACK_FRAME_PROFILE, form: (active) => active ? 's2' : 'normal' },
-      update(ctx) {
-        for (let i = 0; i < volleys.length;) {
-          const volley = volleys[i]!;
-          if (ctx.hp(volley.target) <= 0) {
+    ...(index === 3 ? {
+      afterCast(ctx) {
+        s3FirstAt = ctx.time + 0.26666666666666666 + 0.5;
+        s3Pending = undefined;
+      },
+      skillFinished() { s3Pending = undefined; },
+    } : {}),
+    update(ctx) {
+      if (index === 3 && s3Pending && ctx.time + 1e-8 >= s3Pending.at) {
+        const { target } = s3Pending;
+        s3Pending = undefined;
+        if (ctx.hp(target) > 0) fireHit(ctx, target, swirlScale, 'skill', 'heyak.s3');
+      }
+      if (index !== 2) return;
+      for (let i = 0; i < volleys.length;) {
+        const volley = volleys[i]!;
+        if (ctx.hp(volley.target) <= 0) {
+          volleys.splice(i, 1);
+          continue;
+        }
+        if (ctx.time + 1e-8 >= volley.next) {
+          ctx.attack(volley.target, { ...shot, castIndex: volley.castIndex });
+          if (--volley.remaining === 0) {
             volleys.splice(i, 1);
             continue;
           }
-          if (ctx.time + 1e-8 >= volley.next) {
-            ctx.attack(volley.target, { ...shot, castIndex: volley.castIndex });
-            if (--volley.remaining === 0) {
-              volleys.splice(i, 1);
-              continue;
-            }
-            // 等待到下一可用逻辑帧，再从本发起算下一次等待。
-            volley.next = volley.schedule?.[volley.schedule.length - volley.remaining] ?? ctx.time + shotInterval;
-          }
-          i++;
+          // 等待到下一可用逻辑帧，再从本发起算下一次等待。
+          volley.next = volley.schedule?.[volley.schedule.length - volley.remaining] ?? ctx.time + shotInterval;
         }
-      },
+        i++;
+      }
+    },
+    ...(index === 2 ? {
+      frameAttack: { profile: S2_ATTACK_FRAME_PROFILE, form: (active) => active ? 's2' : 'normal' },
     } : {}),
     fire(ctx, active, emissions) {
       const target = ctx.targets[0];
@@ -114,7 +131,12 @@ export function heyak({ index, effects: e, moduleType, stage }: OperatorConfig):
         return;
       }
       if (index === 3 && active) {
-        // S3：旋风单体命中，取行进三格后的最大倍率。
+        // S3：等 Skill_3_Begin(0.2667s) + 父组件 0.5s 前摇后再出手；前摇内的那次出手顺延为首击。
+        if (ctx.time + 1e-8 < s3FirstAt) {
+          s3Pending ??= { target, at: s3FirstAt };
+          return;
+        }
+        // 旋风单体命中，取行进三格后的最大倍率。
         fireHit(ctx, target, swirlScale, 'skill', 'heyak.s3');
         return;
       }
@@ -124,7 +146,7 @@ export function heyak({ index, effects: e, moduleType, stage }: OperatorConfig):
       '天赋「传承终焉」对空中目标的攻击力提升（110%/120%，X 模组 130%/135%、A 模组 140%/145%）与「特殊能力失效」未计入：木桩按地面目标处理',
       '天赋「曾有羽翼」的失重，以及浮空、失去特殊能力均不影响地面单木桩直伤，未建模',
       '默认忽略卫戍特质的战斗内盟约叠层（每次开技 +4/+8，每场上限 8/16）',
-      index === 3 ? 'S3 单目标伤害按旋风行进三格后的最大倍率计算' : '',
+      index === 3 ? 'S3 单目标伤害按旋风行进三格后的最大倍率计算；已按 Skill_3_Begin 0.2667s + 父组件 0.5s 延迟首击，旋风的发射/弹道命中时点仍按出手帧近似' : '',
       moduleType === 'A' && stage >= 3 ? 'A 模组 Stg.3 的技能溅射未计入单目标模型' : '',
     ].filter(Boolean),
   };

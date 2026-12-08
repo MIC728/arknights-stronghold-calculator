@@ -148,9 +148,8 @@ export const arcaneShredCap = (state?: CovenantState): number =>
 
 export const siracusaDeploymentDuration = (stacks: number): number => 32 + 0.4 * stacks;
 
-/** 回合开场编队一同部署，卡西米尔计入每名上场干员。叙拉古的攻速随部署窗口结束。 */
-export function deploymentCovenantMods(states: readonly CovenantState[], at: number, deployedCount: number,
-  kazimierzExtraDeployments = 0): Modifier[] {
+/** 卡西米尔加攻使用固定的开战部署次数。叙拉古的攻速随部署窗口结束。 */
+export function deploymentCovenantMods(states: readonly CovenantState[], at: number, deployedCount: number): Modifier[] {
   const mods: Modifier[] = [];
   const siracusa = states.find((state) => state.id === 'siracusaShip' && state.active);
   if (siracusa && at >= 0 && at < siracusaDeploymentDuration(siracusa.stacks)) {
@@ -158,11 +157,11 @@ export function deploymentCovenantMods(states: readonly CovenantState[], at: num
   }
   const kazimierz = states.find((state) => state.id === 'kazimierzShip' && state.active);
   if (kazimierz) {
-    if (!Number.isSafeInteger(kazimierzExtraDeployments) || kazimierzExtraDeployments < 0) {
-      throw new Error('卡西米尔额外部署次数必须为非负整数');
+    if (!Number.isSafeInteger(deployedCount) || deployedCount < 0) {
+      throw new Error('卡西米尔部署次数必须为非负整数');
     }
-    const atkPct = Math.min(20 * (deployedCount + kazimierzExtraDeployments), 50 + kazimierz.stacks);
-    mods.push({ k: 'atkPct', v: atkPct, src: 'covenant:kazimierzShip' });
+    const atkPct = Math.min(20 * deployedCount, 50 + kazimierz.stacks);
+    if (atkPct > 0) mods.push({ k: 'atkPct', v: atkPct, src: 'covenant:kazimierzShip' });
   }
   return mods;
 }

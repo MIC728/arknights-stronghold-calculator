@@ -106,7 +106,7 @@ export interface ShareBinary {
  * v7：每个成员 away 后追加养成档 varint；buffs 之后追加全队潜力/养成配置。
  * v8：v7 的潜能/暂离/养成档改为每成员 1 字节位打包；全队配置也收成 1 字节。
  * v9：干员和装备位打包，场景仅存相对固定默认值的改动，空区段省略。
- * v10：场景变更掩码新增卡西米尔额外部署次数；默认零次时仍编码为 v9。
+ * v10：场景变更掩码新增卡西米尔部署次数。缺省（自动）仍编码为 v9，显式 0 使用 v10。
  * v11：终极维式重锤的自动/默认组合与特殊锤位掩码；自动模式仍编码为 v9/v10。
  * v2–v10 仍可解码。
  */
@@ -148,7 +148,6 @@ const V9_SCENARIO_DEFAULTS: Readonly<Omit<BinSettings, 'boss'>> = {
   abnormalCoverage: null,
   paralysisCoverage: null,
   lethania6Aspd: null,
-  kazimierzExtraDeployments: 0,
   terminalHammerMode: 0,
   terminalHammerMask: 0,
 };
@@ -610,7 +609,6 @@ function readLegacySettings(r: Reader): BinSettings {
     abnormalCoverage: r.nullableNumber(),
     paralysisCoverage: r.nullableNumber(),
     lethania6Aspd: r.nullableNumber(),
-    kazimierzExtraDeployments: 0,
     terminalHammerMode: 0,
     terminalHammerMask: 0,
   };
@@ -619,7 +617,7 @@ function readLegacySettings(r: Reader): BinSettings {
 export function encodeShareBinary(payload: ShareBinary, tableVersion: number): Uint8Array {
   const terminalManual = payload.settings.terminalHammerMode === 1;
   const format = terminalManual ? FORMAT_VERSION
-    : payload.settings.kazimierzExtraDeployments ? KAZIMIERZ_FORMAT_VERSION : COMPACT_FORMAT_VERSION;
+    : payload.settings.kazimierzExtraDeployments !== undefined ? KAZIMIERZ_FORMAT_VERSION : COMPACT_FORMAT_VERSION;
   const w = new Writer();
   w.u8(format);
   w.u8(tableVersion);

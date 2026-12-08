@@ -47,6 +47,7 @@ export default function CompareView({
   onEdit,
   onRename,
   onRemove,
+  onReorder,
   syncingId,
 }: {
   snapshots: readonly CompareSnapshot[];
@@ -55,6 +56,8 @@ export default function CompareView({
   onEdit: (snapshot: CompareSnapshot) => void;
   onRename: (id: string, label: string) => void;
   onRemove: (id: string) => void;
+  /** 快照栏拖动 / 键盘调整后的顺序（id 列表）。 */
+  onReorder: (order: readonly string[]) => void;
   /** 正在用当前工作区重算的快照 id。 */
   syncingId?: string | null;
 }) {
@@ -214,7 +217,7 @@ export default function CompareView({
     </section> : <div className="cmp-layout">
       <SnapshotRail snapshots={snapshots} colors={colors} names={names} hidden={validHidden} peakSeconds={peakSeconds}
         syncingId={syncingId}
-        onToggle={toggleHidden} onRename={onRename} onRemove={onRemove} onEdit={onEdit} />
+        onToggle={toggleHidden} onRename={onRename} onRemove={onRemove} onEdit={onEdit} onReorder={onReorder} />
 
       <div className="cmp-main">
         <div className="cmp-tabs" role="tablist" aria-label="比较视图">

@@ -14,7 +14,9 @@ export function logos({ index, effects: e, stage, moduleType, talents }: Operato
   const delta = moduleType === 'D';
   const y = moduleType === 'Y' && stage >= 2;
   const probability = delta && stage >= 2 ? (stage === 3 ? 0.6 : 0.5) : 0.4;
-  const procScale = y ? (stage === 3 ? 0.65 : 0.63) : 0.6;
+  // 天赋额外段倍率：非 Y 直接取天赋 atk_scale；Y2/Y3 在天赋值上再 +0.03/+0.05。
+  // 高潜 atk_scale=0.65 时即 0.68/0.70。
+  const procScale = (talents?.atk_scale ?? 0.6) + (y ? (stage === 3 ? 0.05 : 0.03) : 0);
   return {
     activeModifiers: () => e.atk ? [mod('atkPct', e.atk * 100)] : [],
     traitModifiers: ({ state, stacks }) => {

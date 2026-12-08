@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <link rel="icon" href="data:," />
+  <title>CV worker · recognize</title>
+  <style>body{font:13px/1.5 ui-monospace,Consolas,monospace;background:#111;color:#ddd;padding:20px}pre{white-space:pre-wrap}</style>
+</head>
+<body>
+<pre id="out">running…</pre>
+<script type="module">
+  import { getCvClient } from './src/cv/client.ts';
+
+  const out = document.getElementById('out');
+  (async () => {
+    const t0 = performance.now();
+    try {
+      const res = await fetch('/cv/samples/sample_report.jpg');
+      if (!res.ok) throw new Error('fetch ' + res.status);
+      const blob = await res.blob();
+      const response = await getCvClient().recognize(await blob.arrayBuffer(), blob.type || 'image/jpeg', { scene: 'auto' });
+      out.textContent = JSON.stringify({
+        ok: true,
+        ms: Math.round(performance.now() - t0),
+        scene: response.scene,
+        covenants: response.covenants.length,
+        cards: response.cards.length,
+        slots: response.cards.reduce((n, c) => n + c.slots.length, 0),
+        first: response.cards[0]?.operator_id ?? null,
+      }, null, 2);
+    } catch (error) {
+      out.textContent = JSON.stringify({ ok: false, ms: Math.round(performance.now() - t0), error: String(error?.stack || error) }, null, 2);
+    }
+  })();
+</script>
+</body>
+</html>

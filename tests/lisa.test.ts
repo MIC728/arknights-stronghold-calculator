@@ -5,6 +5,7 @@ import {
 } from '../src/index.ts';
 import { getOperatorKit } from '../src/data/kits.ts';
 import { kitMechanicsFor } from '../src/attack/builtin/operators/registry.ts';
+import { simulateBattle } from '../src/engine/battle.ts';
 import { buildTargetTimeline } from '../src/engine/target.ts';
 import { ALWAYS, type TargetModifierDraft } from '../src/domain/target.ts';
 import type { ScenarioProfile, TeamMember } from '../src/index.ts';
@@ -155,6 +156,28 @@ test('模拟层：S1/S2 的同一击吃到 20% 脆弱（先挂停顿再结算）
   assert.ok(Math.abs(m2.damage / m2.hits - atk2 * 1.2) < 1e-6);
   // S3 不产伤害。
   assert.equal(model(run(3), 'lisa.s3'), undefined);
+});
+
+test('铃兰带 S3 时，技能外普攻触发叙拉古并计入整场伤害', () => {
+  const subject = member(3);
+  const input = {
+    team: { members: [subject] }, scenario, covenantMode: 'manual' as const,
+    covenants: [{ id: 'siracusaShip', active: true, stacks: 999, contributors: 6 }],
+  };
+  const trace = simulateBattle(input, subject);
+  const [first] = trace.main.windows;
+  assert.ok(first?.complete);
+  const attacks = trace.events.filter((event) => event.modelId === 'attack.normal');
+  assert.ok(attacks.some((event) => event.t < first.start));
+  assert.ok(attacks.some((event) => event.t >= first.end));
+  assert.ok(attacks.every((event) => trace.main.windows.every(({ start, end }) => event.t < start || event.t >= end)));
+
+  const procs = trace.events.filter((event) => event.modelId === 'covenant:siracusaShip');
+  assert.deepEqual(procs.map(({ t, hitWeight }) => [t, hitWeight]), attacks.map(({ t }) => [t, 0.03]));
+  const report = calculate(input);
+  const procDamage = procs.reduce((sum, event) => sum + event.amount, 0);
+  assert.equal(model(report, 'covenant:siracusaShip')!.damage, procDamage);
+  assert.ok(procDamage > 0 && report.metrics.battleDamage > procDamage);
 });
 
 test('所有配装都能跑通，warning 覆盖停顿/脆弱/SP 光环', () => {

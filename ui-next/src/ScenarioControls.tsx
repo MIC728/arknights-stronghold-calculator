@@ -67,7 +67,7 @@ export type ScenarioRelevance = Record<ScenarioFieldKey, boolean> & {
 const DEFAULT_SCENARIO_VALUES: Record<ScenarioFieldKey, number | null> = {
   elementBurstCoverage: null, abnormalCoverage: null, paralysisCoverage: null, lethania6Aspd: null,
   ursusKills: 0, ursusStacksPerKill: null, steadfastUptime: null,
-  kazimierzExtraDeployments: 0,
+  kazimierzExtraDeployments: null,
 };
 
 /** 当前值是否偏离默认。可见性以此为准：恢复默认值后就自动收起（含载入的方案）。 */
@@ -243,10 +243,10 @@ export function ScenarioControls({ settings, update, showUrsus, showSteadfast, r
           value={settings.lethania6Aspd} change={(lethania6Aspd) => update({ lethania6Aspd })} />)}
 
       {field('kazimierzExtraDeployments',
-        <NumberField label="卡西米尔额外部署" unit="次" fallback="0" fieldKey="kazimierzExtraDeployments" integer
-          hint="在开场部署人数之外，假设额外完成的部署次数。每次为卡西米尔干员增加 20% 攻击力，总计仍受盟约层数上限约束。"
-          value={settings.kazimierzExtraDeployments ?? 0}
-          change={(kazimierzExtraDeployments) => update({ kazimierzExtraDeployments: kazimierzExtraDeployments ?? 0 })} />)}
+        <NumberField label="卡西米尔部署次数" unit="次" fallback="自动" fieldKey="kazimierzExtraDeployments" integer
+          hint="留空时按开场上场人数计算。填写数字后采用该次数，整场固定。每次提供 20% 攻击力，受盟约层数上限约束。"
+          value={settings.kazimierzExtraDeployments ?? null}
+          change={(kazimierzExtraDeployments) => update({ kazimierzExtraDeployments: kazimierzExtraDeployments ?? undefined })} />)}
 
       {showTerminalHammer && <div className="scenario-slot scenario-hammer-setting" data-relevant="true">
         <div className="scenario-field">

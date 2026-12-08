@@ -44,10 +44,12 @@ export interface Strike {
   readonly scale: number;
   readonly tag: HitTag;
   readonly additional?: boolean;
+  readonly precomputed?: boolean;
   readonly pen?: number;
   /** 本段额外的百分比穿透（0-100），按物/法分别给；见 `Hit.penPct`。 */
   readonly penPct?: { readonly phys?: number; readonly arts?: number };
   readonly flat?: number;
+  readonly damageBounds?: Hit['damageBounds'];
   readonly expectation?: HitExpectation;
   /** 覆盖默认的 modelId；用于把同一干员的积雪/天赋等拆成独立伤害来源。 */
   readonly modelId?: string;
@@ -81,6 +83,7 @@ export interface Strike {
 export interface BattleActions {
   readonly time: number;
   readonly frameStep: number;
+  readonly snapTime?: (time: number) => number;
   readonly targets: readonly number[];
   readonly allTargets?: () => readonly number[];
   readonly eliteTarget: boolean;
@@ -89,7 +92,6 @@ export interface BattleActions {
   readonly blockedTargets?: () => readonly number[];
   readonly teamBlocksTarget?: (target: number) => boolean;
   readonly targetStopped?: (target: number) => boolean;
-  readonly ownCovenantIds?: () => readonly string[];
   readonly attack: (target: number, strike: Strike) => number;
   readonly debuff: (target: number, k: TargetModifierKey, amount: number, seconds: number, name: string) => void;
   readonly element: (target: number, kind: Element, amount: number) => void;
@@ -100,8 +102,6 @@ export interface BattleActions {
    * 爆发伤害记在 `modelId` 名下，默认累积在 0 号目标；返回本次是否触发爆发。
    */
   readonly accumulateBurning: (selfDealt: number, footstepPerSecond: number, modelId: string, target?: number, castIndex?: number | null) => { fired: boolean };
-  /** 战斗内临时层数，只对已激活的盟约生效。 */
-  readonly addRoundCovenantStacks: (id: string, amount: number) => void;
   /**
    * 全场灼燃损伤爆发的最近一次时间（任意来源：队友、装备、塔露拉自己）。
    * PRTS「我即火焰」触发条件是「全场敌人灼燃损伤爆发」，不限定来源。
@@ -135,8 +135,8 @@ export interface BattleActions {
   readonly sp: number;
   readonly cost: number;
   readonly castIndex?: number;
-  /** 消耗一发技能弹药，最后一发发射时结束技能。 */
-  readonly spendSkillRound?: () => boolean;
+  /** 消耗一批技能弹药。缺省为一发，耗尽时结束技能。 */
+  readonly spendSkillRound?: (count?: number, deferFinish?: boolean) => boolean;
   /** 干员自补弹仍受技能弹药容量限制。 */
   readonly restoreSkillRounds: (amount: number) => void;
   readonly finishSpentSkill: () => void;
@@ -146,6 +146,7 @@ export interface BattleActions {
   readonly interval: number;
   /** 当前攻击间隔按模拟逻辑帧就近取整。 */
   readonly attackPeriod: number;
+  readonly attackSpeed?: number;
   /** 以干员站位和朝向为原点与前方的坐标。 */
   readonly targetOffset: (target: number) => { readonly row: number; readonly col: number } | undefined;
   /** 该干员这一场是否有显式 heal 事件（有则引擎走事件分支，干员不要自动回技） */
@@ -233,6 +234,8 @@ export interface AuraContext {
   readonly inRange: boolean;
   /** 光环来源是否就是受光环者本人。 */
   readonly self?: boolean;
+  readonly operatorId?: string;
+  readonly ammoSkill?: boolean;
   /** 场上（存活）指定职业的干员数量，含光环来源自己。 */
   readonly professionCount?: (profession: string) => number;
 }
@@ -241,6 +244,7 @@ export interface OperatorMechanics {
   /** Optional offline timing. A numbered segment is an emission, before projectile travel. */
   readonly frameAttack?: {
     readonly profile: import('../../../timing/attack-frame-schedule.ts').AttackFrameProfile;
+    readonly alternateProfile?: import('../../../timing/attack-frame-schedule.ts').AttackFrameProfile;
     readonly form: (inSkill: boolean) => string;
     /** Omit when fire consumes the form's steady rows and owns its queued emissions. */
     readonly emit?: (ctx: BattleActions, form: string, segment: number,
@@ -256,14 +260,13 @@ export interface OperatorMechanics {
   /**
    * 技能释放后的「阻回」秒数（`SP_RECOVER_STOPPED`）。
    *
-   * 瞬时技能（`instant`）在客户端仍会进入技能状态机并持有阻回：期间停止技力自然回复。
-   * 配置表没有给出这段时长；对无标注持续时间的技能按动态持续时间≈实际攻击间隔近似。
-   * 只影响 `up()` 的自然回技，不会把技能窗口设为「生效中」。
+   * 普通施法只延后回技。下次攻击类技能（`attackSkill`）用它设定本次动作的技能窗口，
+   * 缺省沿用到下一次攻击的间隔。
    */
   readonly recoveryBlock?: (ctx: BattleActions) => number;
   readonly attackSkill?: boolean;
   readonly rounds?: number;
-  /** 每次完成攻击消耗一发，最后一发的所有命中结算后结束技能。 */
+  /** 每次完成攻击消耗一发。 */
   readonly consumeRoundOnAttack?: boolean;
   /** 弹药用完后保留技能属性，直到在途的最后一发结算。 */
   readonly deferAmmoFinish?: boolean;
@@ -280,14 +283,6 @@ export interface OperatorMechanics {
     readonly firstSkillAspd: number;
     readonly source: string;
   };
-  readonly covenantOnKill?: {
-    readonly id: string;
-    readonly gain: number;
-    readonly cap: number;
-    readonly shared: boolean;
-  };
-  /** 通过卫戍能力或装备叠层时，身前一格干员的每次额外层数。 */
-  readonly frontCovenantStackBonus?: number;
   readonly activeModifiers?: (casts: number) => readonly Modifier[];
   /**
    * 干员常驻特质（卫戍「战斗中」/天赋/模组被动）。
@@ -348,6 +343,8 @@ export interface OperatorMechanics {
   /** 需要至少一个有效技能目标时，在消耗技力之前检查。 */
   readonly canStart?: (ctx: BattleActions) => boolean;
   readonly onTeamSkillStart?: (ctx: BattleActions, slotId: string) => void;
+  /** 每轮触发一次，传入请求消耗的发数，包含自身消耗。 */
+  readonly onTeamAmmoSpent?: (ctx: BattleActions, count: number) => void;
   readonly onTeamHitBy?: (ctx: BattleActions, slotId: string, target: number, type?: DamageType) => void;
   readonly onEnemyDefeated?: (ctx: BattleActions, target: number, sourceSlotId: string, hit: Hit) => void;
   /** 结算目标侧普通／溅射命中触发的效果，伤害权重含命中概率。 */

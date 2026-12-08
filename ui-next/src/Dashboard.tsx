@@ -11,7 +11,7 @@ import { TooltipProvider } from './components/Tooltip.tsx';
 import { AddToCompareDialog } from './components/compare/AddToCompareDialog.tsx';
 import { evaluateOnce } from './compare/evaluate.ts';
 import { rebuildSnapshot } from './compare/snapshot.ts';
-import { COMPARE_MAX_SNAPSHOTS, loadSnapshots, removeSnapshot, renameSnapshot, replaceSnapshot } from './compare/store.ts';
+import { COMPARE_MAX_SNAPSHOTS, loadSnapshots, removeSnapshot, renameSnapshot, reorderSnapshots, replaceSnapshot } from './compare/store.ts';
 import type { CompareSnapshot } from './compare/types.ts';
 import { confidenceTier } from './state/confidence.ts';
 import { defaultCultivationNum, emptyDraft, emptyMember, fromCv, makeCovenant, memberLabels, mergePartialCvDraft, reserveSlotIds } from './state/draft.ts';
@@ -589,6 +589,7 @@ export default function Dashboard() {
         <CompareView snapshots={snapshots} syncingId={syncingSnapshotId}
           onBack={() => goView('lineup')} onEdit={editSnapshot}
           onRename={(id, label) => setSnapshots(renameSnapshot(id, label))}
+          onReorder={(order) => setSnapshots(reorderSnapshots(order))}
           onRemove={(id) => {
             setSnapshots(removeSnapshot(id));
             setEditingSnapshotId((current) => (current === id ? null : current));
@@ -720,9 +721,14 @@ export default function Dashboard() {
           </div>
           <div className="panel-controls">
             <div className="switch" role="group" aria-label="时间显示"
-              title={`实际时间按 ${PLAYBACK_SPEED} 倍速换算，DPS 按当前模式的每秒伤害显示。`}>
+              title={`实际时间按 ${PLAYBACK_SPEED} 倍速换算时间轴；DPS 始终按帧时间显示，不随模式变化。`}>
               <button type="button" aria-pressed={timeDisplay === 'frame'} onClick={() => setTimeDisplay('frame')}>帧时间</button>
               <button type="button" aria-pressed={timeDisplay === 'real'} onClick={() => setTimeDisplay('real')}>实际时间</button>
+            </div>
+            <div className="switch" role="group" aria-label="限伤模式"
+              title="临时模式：单发伤害超过 30 万时整段清 0；期望命中按加权前的单发伤害判定（10% 概率造成 100 万按 0 计，而非期望 10 万）。">
+              <button type="button" aria-pressed={settings.damageCapZero === true}
+                onClick={() => setSettings((current) => ({ ...current, damageCapZero: current.damageCapZero !== true }))}>限伤清0</button>
             </div>
             <button type="button" className="action" aria-expanded={scenarioOpen}
               aria-controls="scenario" onClick={() => setScenarioOpen((open) => !open)}><SettingOutlined /> 场景设置</button>

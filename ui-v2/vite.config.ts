@@ -1,0 +1,175 @@
+import { defineConfig, loadEnv, type ConfigEnv, type Connect, type Plugin, type UserConfig } from 'vite';
+import react from '@vitejs/plugin-react';
+import { existsSync, readFileSync, statSync } from 'node:fs';
+import { readFile, rm } from 'node:fs/promises';
+import { isAbsolute, relative, resolve, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const host = '127.0.0.1';
+const projectDir = fileURLToPath(new URL('.', import.meta.url));
+const defaultRepositoryUrl = 'https://github.com/MIC728/arknights-stronghold-calculator';
+const cvProxy = {
+  '/api': {
+    target: process.env.CV_TARGET ?? 'http://127.0.0.1:8774',
+    timeout: 180_000,
+  },
+};
+
+// onnxruntime-web 多线程需要 SharedArrayBuffer；开发/预览服务器必须带这组头。
+const isolationHeaders = {
+  'Cross-Origin-Opener-Policy': 'same-origin',
+  'Cross-Origin-Embedder-Policy': 'require-corp',
+  'Cross-Origin-Resource-Policy': 'same-origin',
+};
+
+function missingPageMiddleware(root: string, base: string, loadPage: () => Promise<string>): Connect.NextHandleFunction {
+  return async (req, res, next) => {
+    if (req.method !== 'GET' && req.method !== 'HEAD') return next();
+    const destination = req.headers['sec-fetch-dest'];
+    if (destination && destination !== 'document' && destination !== 'iframe') return next();
+    const accept = req.headers.accept;
+    if (accept && !accept.includes('text/html') && !accept.includes('*/*')) return next();
+
+    try {
+      const { pathname, search } = new URL(req.url ?? '/', 'http://localhost');
+      if (pathname === '/about') {
+        res.writeHead(308, { Location: `${base}about/${search}` });
+        return res.end();
+      }
+
+      // Vite rewrites recognized routes to their HTML file before this hook.
+      const file = resolve(root, `.${decodeURIComponent(pathname)}`);
+      const name = relative(root, file);
+      if (name.endsWith('.html') && !isAbsolute(name) && !name.startsWith(`..${sep}`)
+          && statSync(file, { throwIfNoEntry: false })?.isFile()) return next();
+
+      const page = await loadPage();
+      res.writeHead(404, { ...isolationHeaders, 'Content-Type': 'text/html; charset=utf-8' });
+      res.end(req.method === 'HEAD' ? undefined : page);
+    } catch (error) {
+      next(error);
+    }
+  };
+}
+
+function missingPage(): Plugin {
+  return {
+    name: 'project-not-found',
+    configureServer(server) {
+      const { root, base } = server.config;
+      return () => {
+        server.middlewares.use(missingPageMiddleware(root, base, async () => {
+          const page = await readFile(resolve(root, '404.html'), 'utf8');
+          return server.transformIndexHtml('/404.html', page);
+        }));
+      };
+    },
+    configurePreviewServer(server) {
+      const { root, base, build } = server.config;
+      const dist = resolve(root, build.outDir);
+      return () => {
+        server.middlewares.use(missingPageMiddleware(dist, base, () => readFile(resolve(dist, '404.html'), 'utf8')));
+      };
+    },
+  };
+}
+
+/**
+ * Keep test screenshots, experiments, unused legacy detector, and the dropped
+ * SIFT bank out of the static build.
+ */
+function stripCvDevAssets(): Plugin {
+  let dist: string;
+  return {
+    name: 'strip-cv-dev-assets',
+    apply: 'build',
+    configResolved(config) {
+      dist = resolve(config.root, config.build.outDir);
+    },
+    async closeBundle() {
+      const manifest = await readFile(`${dist}/cv/manifest.json`, 'utf8').then(data => JSON.parse(data)).catch(() => null);
+      await Promise.all([
+        rm(`${dist}/cv/fixtures`, { recursive: true, force: true }),
+        rm(`${dist}/cv/samples`, { recursive: true, force: true }),
+        rm(`${dist}/cv/experiments`, { recursive: true, force: true }),
+        rm(`${dist}/cv/packs/sift`, { recursive: true, force: true }),
+        ...(manifest?.detector === 'portrait_int8' ? [rm(`${dist}/cv/model/report_int8.onnx`, { force: true })] : []),
+      ]);
+    },
+  };
+}
+
+const publicPath = (name: string) => fileURLToPath(new URL(`./public/${name}`, import.meta.url));
+
+function hasBrowserCvPack(): boolean {
+  try {
+    const { detector } = JSON.parse(readFileSync(publicPath('cv/manifest.json'), 'utf8'));
+    if (detector !== 'portrait_int8' && detector !== 'legacy_int8') return false;
+    const model = detector === 'portrait_int8' ? 'report_portrait_int8.onnx' : 'report_int8.onnx';
+    const names: unknown = JSON.parse(readFileSync(publicPath('cv/packs/covenants/index.json'), 'utf8'));
+    return Array.isArray(names) && names.length > 0 && [
+      `model/${model}`, 'opencv/opencv.js', 'ort/ort-wasm-simd-threaded.js', 'ort/ort-wasm-simd-threaded.wasm',
+      'packs/operators/meta.json', 'packs/operators/thumbs.webp', 'packs/operators/desc.i8.npy',
+      'packs/equipment/index.json', 'packs/equipment/icons.webp', 'packs/equipment/descriptors.npy',
+      'packs/digits.json', ...names.map(name => `packs/covenants/${name}.png`),
+    ].every(file => existsSync(publicPath(`cv/${file}`)));
+  } catch {
+    return false;
+  }
+}
+
+export default defineConfig(({ command, mode, isPreview }: ConfigEnv): UserConfig => {
+  const env = loadEnv(mode, projectDir);
+  const repositoryUrl = (env.VITE_GITHUB_URL?.trim() || defaultRepositoryUrl).replace(/\/+$/, '').replace(/\.git$/, '');
+  const repositoryHref = repositoryUrl.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');
+  const withLocalAssets = (command === 'serve' && !isPreview) || mode === 'local-assets';
+  const faviconHref = withLocalAssets && existsSync(publicPath('ui-art/favicon.svg')) ? '/ui-art/favicon.svg' : 'data:,';
+  const art = Object.fromEntries(['operators', 'equipment', 'covenants', 'modules', 'module-types', 'skills'].flatMap(kind => {
+    const file = `ui-art/${kind}.webp`;
+    const path = publicPath(file);
+    return withLocalAssets && existsSync(path) ? [[kind, `/${file}?v=${statSync(path).mtimeMs}`]] : [];
+  }));
+  return {
+    appType: 'mpa',
+    plugins: [
+      react(),
+      missingPage(),
+      {
+        name: 'project-page-links',
+        transformIndexHtml: {
+          order: 'pre',
+          handler: html => html.replaceAll('%PROJECT_REPOSITORY_URL%', () => repositoryHref)
+            .replaceAll('%PROJECT_FAVICON_URL%', faviconHref),
+        },
+      },
+      ...(withLocalAssets ? [stripCvDevAssets()] : []),
+    ],
+    publicDir: withLocalAssets ? 'public' : false,
+    build: {
+      rollupOptions: { input: ['index.html', 'about/index.html', '404.html'].map(file => resolve(projectDir, file)) },
+    },
+    define: {
+      __PROJECT_REPOSITORY_URL__: JSON.stringify(repositoryUrl),
+      __LOCAL_ASSETS__: JSON.stringify({ art, browserCv: withLocalAssets && hasBrowserCvPack(), backendCv: withLocalAssets }),
+    },
+    resolve: {
+      dedupe: ['react', 'react-dom', 'antd', 'echarts'],
+      alias: {
+        // ORT loader 使用 .js，wasm 仍从 /cv/ort/ 加载。
+        'onnxruntime-web/wasm': fileURLToPath(new URL('./src/cv/ort-wasm-api.mjs', import.meta.url)),
+      },
+    },
+    // opencv.js 是 12MB 单文件，不要让 Vite 预打包它。
+    optimizeDeps: { exclude: ['@techstark/opencv-js'] },
+    worker: { format: 'es' },
+    server: {
+      host,
+      port: 5189,
+      strictPort: true,
+      headers: isolationHeaders,
+      fs: { allow: ['./', '../src/', '../assets/'].map((dir) => fileURLToPath(new URL(dir, import.meta.url))) },
+      proxy: cvProxy,
+    },
+    preview: { host, port: 4175, strictPort: true, headers: isolationHeaders, proxy: cvProxy },
+  };
+});

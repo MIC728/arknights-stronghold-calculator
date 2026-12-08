@@ -17,6 +17,8 @@ export const OXI_PARAMS = [
 
 // 普通波次 Buff 在标准战斗中每 80 帧触发，技能表写的 2.67 是近似值。
 const NORMAL_WAVE_SECONDS = 8 / 3;
+// S1 的 Skill_1 剪辑长 36/30 秒，使用 FROM_ANIMATION。
+const S1_CAST_SECONDS = 36 / 30;
 
 /**
  * 塔露拉（char_4247_oxi，本源近卫，普通攻击造成法术伤害）。
@@ -38,7 +40,7 @@ const NORMAL_WAVE_SECONDS = 8 / 3;
  *   单格足迹持续 3 秒、每 `field_interval` 造成攻击力 `field_atk_scale` 的法术伤害。
  *   即：一次爆发 → 5 秒铺设期 + 末尾 3 秒租约 ≈ 8 秒足迹，期间可被后续爆发刷新。
  *
- * S1「照霎白夜」：AUTO / 8 SP，瞬时对目标地块造成 `atk_scale`（400%/490%）法术伤害。
+ * S1「照霎白夜」：AUTO / 8 SP，固定 1.2 秒技能动作，对目标地块造成 `atk_scale`（400%/490%）法术伤害。
  * S2「阂断骤雪」：**受击触发**、可充能 5 次。每次受击消耗 1 充能，对攻击来源造成
  *   `retaliate_atk_scale`（170%/230%）法术伤害，并获得 5 秒攻击/防御 +`atk`%（可叠 5 层）。
  * S3「日冕重烈」：停止攻击引导簇火。**每次开技**先走 18 秒普通阶段（`normal_interval`），
@@ -183,12 +185,12 @@ export function oxi({ index, effects: e, talents }: OperatorConfig): OperatorMec
     }
   };
 
-  const attacksInMode = (active: boolean) => !(index === 3 && active);
+  const attacksInMode = (active: boolean) => !(active && (index === 1 || index === 3));
   return {
     ...(index === 3 ? { params: OXI_PARAMS } : {}),
     activeModifiers: () => (index === 3 ? [mod('atkPct', (e.atk ?? 0) * 100)] : []),
-    // S1「照霎白夜」是「下次攻击」强化（客户端 `_waitForAttackEvent: 1`）；S2 受击触发（禁止自动施放）。
-    ...(index === 1 ? { attackSkill: true } : {}),
+    // S1 仍按当前模型等待下一次出手，之后按独立的技能动作时长阻回。
+    ...(index === 1 ? { attackSkill: true, recoveryBlock: () => S1_CAST_SECONDS } : {}),
     ...(index === 2 ? { canCast: false, chargeCount: maxStacks } : {}),
     /*
      * 怒火只加法术/元素伤害，走类型化 damageMult，避免物理附伤也吃到。
@@ -272,7 +274,7 @@ export function oxi({ index, effects: e, talents }: OperatorConfig): OperatorMec
     },
     warnings: () => [
       ...(index === 1
-        ? ['S1「照霎白夜」的「阻回」窗口按「强化攻击命中后 → 下一次攻击」近似（长度=实际攻击间隔）；客户端从满技力触发时起算，施法点可能有 <1 个攻击间隔的相位差']
+        ? ['S1「照霎白夜」按原始技能动作固定阻回 1.2 秒，攻速只改变普通攻击间隔；模型仍以强化攻击帧为阻回起点，实际施法、命中与挂止阻回的相位待复核']
         : []),
       ...(index === 2
         ? ['S2「阂断骤雪」为受击触发（可充能 5 次）：需要 scenario 提供 hit-by 事件才会反击；无受击事件时只普攻',

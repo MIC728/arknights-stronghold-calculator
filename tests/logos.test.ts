@@ -3,6 +3,7 @@ import test from 'node:test';
 import {
   calculate, createKitBuild, DEFAULT_FORMULA, DEFAULT_ROUNDING, getOperatorKit, resolveStats, store,
 } from '../src/index.ts';
+import { kitMechanicsFor } from '../src/attack/builtin/operators/registry.ts';
 import type { ScenarioProfile } from '../src/index.ts';
 
 const scenario: ScenarioProfile = {
@@ -61,6 +62,35 @@ test('多目标时每个被攻击目标各判一次 0.4，0.8 是单目标命中
   // 相对每次命中的比例仍是 0.4×2 = 0.8，不是 0.4
   assert.ok(Math.abs(extraHits - mainHits * 0.8) < 1e-6, `extraHits=${extraHits}`);
   assert.ok(Math.abs(extraHits - mainHits * 0.4) > 1e-6, '不能只按每个主命中 0.4 算');
+});
+
+test('天赋额外段倍率跟随潜能 atk_scale（非 Y 0.6/0.65，Y2 0.63/0.68，Y3 0.65/0.70）', () => {
+  const extraScale = (atkScale: number, moduleType?: 'Y', stage = 0) => {
+    const shots: { modelId?: string; scale: number }[] = [];
+    const mechanics = kitMechanicsFor('logos')({
+      index: 3, stage, moduleType,
+      effects: { atk: 2.2, 'attack@max_target': 3 },
+      talents: { prob: 0.4, atk_scale: atkScale, atk_addition: 150 },
+    });
+    mechanics.fire!({
+      time: 0, targets: [0], eliteTarget: false, castIndex: 0,
+      hp: () => 1e9, atk: () => 1000,
+      attack: (_target: number, strike: { modelId?: string; scale: number }) => {
+        shots.push(strike);
+        return 1;
+      },
+      debuff: () => {}, element: () => {}, bursting: () => false, recover: () => {},
+    } as never, true);
+    return shots.find((s) => s.modelId === 'talent:logos.extra')?.scale;
+  };
+  const near = (actual: number | undefined, expected: number) =>
+    assert.ok(Math.abs((actual ?? NaN) - expected) < 1e-9, `${actual} != ${expected}`);
+  near(extraScale(0.6), 0.6);
+  near(extraScale(0.65), 0.65);
+  near(extraScale(0.6, 'Y', 2), 0.63);
+  near(extraScale(0.65, 'Y', 2), 0.68);
+  near(extraScale(0.6, 'Y', 3), 0.65);
+  near(extraScale(0.65, 'Y', 3), 0.7);
 });
 
 test('Logos 模组攻击力只加一次，且先于自持有乘算', () => {

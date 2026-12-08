@@ -59,6 +59,30 @@ test('满潜 X1 艾雅法拉：潜能和模组先进面板，再乘 1.1', () => 
   assert.equal(aura.find((m) => m.k === 'atkPct')?.v, 16);
 });
 
+test('普通艾雅法拉在潜能 5 也套用精二炎息/乱火', () => {
+  const kit = getOperatorKit('char_180_amgoat')!;
+  const build = createKitBuild('char_180_amgoat', 'normal', 2);
+  const talents = resolveTalents({ ...build, potential: 5 }, kit, 'normal');
+  assert.equal(talents.atk, 0.16);
+  assert.equal(talents.sp_min, 10);
+  assert.equal(talents.sp_max, 20);
+  const mechanics = kitMechanicsFor('amgoat')({
+    index: 2, stage: 0, moduleType: undefined, effects: {}, talents,
+  });
+  const aura = mechanics.auraModifiers!({ active: false, profession: 'CASTER', inRange: true });
+  assert.equal(aura.find((m) => m.k === 'atkPct')?.v, 16);
+  assert.equal(mechanics.initialSp, 15);
+});
+
+test('普通逻各斯在潜能 2 起 atk_addition=165，潜能 4 起 atk_scale=0.65', () => {
+  const kit = getOperatorKit('char_4133_logos')!;
+  const build = createKitBuild('char_4133_logos', 'normal', 3);
+  assert.equal(resolveTalents({ ...build, potential: 2 }, kit, 'normal').atk_addition, 165);
+  const p4 = resolveTalents({ ...build, potential: 4 }, kit, 'normal');
+  assert.equal(p4.atk_scale, 0.65);
+  assert.equal(p4.atk_addition, 165);
+});
+
 test('自持有养成档 0 vs 最高档改变战前白值', () => {
   const base = createKitBuild('char_4211_snhunt', 'normal', 2);
   const none = resolveStats({ operatorId: base.operatorId, build: { ...base, cultivationTier: 0 }, scenario, covenants: [], at: 0 });

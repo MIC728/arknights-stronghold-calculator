@@ -27,7 +27,7 @@ export interface ResolveRequest {
   readonly covenants: readonly CovenantState[];
   readonly at: number;
   readonly goldenCount?: number;
-  /** 本场已部署的干员数，单独结算面板时默认仅部署自己。 */
+  /** 开场上场人数，单独结算面板时默认仅部署自己。 */
   readonly deployedCount?: number;
   /** 支援/钩子额外产出的修饰符 */
   readonly extraModifiers?: readonly Modifier[];
@@ -210,8 +210,9 @@ export function collectModifiers(req: ResolveRequest): Modifier[] {
       terminalHammer: req.scenario.battle?.terminalHammer,
     }),
     ...covenantModifiers(req.covenants, req.at, req.goldenCount ?? 0),
-    ...deploymentCovenantMods(req.covenants, req.at, req.deployedCount ?? 1, req.scenario.battle?.kazimierzExtraDeployments),
-    ...(stackAttackPct > 0 ? [{ k: 'atkPct' as const, v: stackAttackPct, src: 'trait:lemuen' }] : []),
+    ...deploymentCovenantMods(req.covenants, req.at, req.scenario.battle?.kazimierzExtraDeployments ?? req.deployedCount ?? 1),
+    ...(stackAttackPct > 0 ? [{ k: 'atkPct' as const, v: stackAttackPct,
+      src: `trait:${req.operatorId.split('_').at(-1)}` }] : []),
     ...(req.extraModifiers ?? []),
   ].map(scaleCoverage);
   const filtered = raw.filter((m) =>

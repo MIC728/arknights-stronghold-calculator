@@ -170,7 +170,15 @@ def resolve_ability(trace, override=None):
         tree = record.get("tree") or {}
         routes = record.get("timingRoutes") or {}
         anim = effective_anim(object_id, tree)
-        key = clip_key(anim) if anim else "Attack"
+        if anim:
+            key = clip_key(anim)
+        elif operator.get("skillSlot") == 0:
+            # Normal attacks without an explicit key use the default "Attack" clip.
+            key = "Attack"
+        else:
+            # Skill attacks with no key use their own animation (e.g. Skill_Loop),
+            # which may carry no OnAttack; do not borrow the normal "Attack" event.
+            key = ""
         if clips and key not in clips:
             key = ""  # unknown clip: allowed for attack-like abilities, resolved as no-event
         if "preDelay" not in routes or tree.get("_category") is not None:
@@ -206,8 +214,13 @@ def resolve_ability(trace, override=None):
         variants = set()
         for sub in parent["subAbilities"]:
             anim = sub["animationKeys"].get("_animKey") or ""
-            candidate = clip_key(anim) if anim else "Attack"
-            variants.add(candidate if candidate in clips else "")
+            if anim:
+                candidate = clip_key(anim)
+            elif operator.get("skillSlot") == 0:
+                candidate = "Attack"
+            else:
+                candidate = ""
+            variants.add(candidate if candidate and candidate in clips else "")
         if "" in variants:
             raise UnsupportedBranch(f"selector attack variants have no readable clip: {sorted(variants)}")
     return object_id, record, key
@@ -298,7 +311,8 @@ def resolve_branch(trace, client, record, anim_key, skin="defaultskin", facing=N
     if extra == "trigger_delta":
         if form == ("char_4182_oblvns", 0) and not tree["_additionalTimes"] and not tree["_triggerDelta"]:
             extra = None
-        elif form in {("char_332_archet", 3), ("char_4098_vvana", 2), ("char_4098_vvana", 3)} and anim_key:
+        elif form in {("char_332_archet", 3), ("char_4098_vvana", 2), ("char_4098_vvana", 3),
+                      ("char_1041_angel2", 3)} and anim_key:
             count = int(tree["_additionalTimes"]) + 1
             if form[0] == "char_332_archet":
                 board = operator["skills"][0]["blackboard"]
@@ -320,13 +334,12 @@ def resolve_branch(trace, client, record, anim_key, skin="defaultskin", facing=N
             raise UnsupportedBranch("no animation clip and not an attack ability")
         if (form == ("char_180_amgoat", 3) and tree.get("_waitForAttackEvent")
                 and not any(tree.get(key) for key in ("_animKey", "_downAnimKey", "_upAnimKey"))):
-            # The channel loop can dispatch an attack event even with a blank attack clip.
-            # The checked loop has no such event, so WaitForNextEvent expires at the cached duration.
-            skeletons = ((operator.get("animations") or {}).get("skeletons") or {}).values()
-            loops = [clips["Skill_Loop"] for clips in skeletons if "Skill_Loop" in clips]
-            if not loops or any(event["name"] == "OnAttack" for clip in loops for event in clip["events"]):
-                raise UnsupportedBranch("fire volcano requires a verified channel loop without OnAttack")
-            return "timeout_attack", 1, [], {"source": "channel_event_timeout"}
+            # S3 plays the Skill_Loop channel animation, which has no OnAttack
+            # (see docs/client-attack-timing-14016618.md). Model it as a no-event
+            # attack: hit at cast start, post delay covers the cooldown. This is what
+            # produces 4 frames at 400-428 ASPD instead of 3.
+            return "no_event", 0, [], {"source": "model",
+                                       "reason": "channel loop without OnAttack"}
         if (form in {("char_1045_svash2", 0), ("char_4244_tocka", 0)}
                 and not any(tree.get(key) for key in ("_animKey", "_downAnimKey", "_upAnimKey"))
                 and tree.get("_timeMode") == 0 and tree.get("_preDelay") == 0):

@@ -162,6 +162,20 @@ test('S3「博览者的狂语」：攻击间隔 +1.4，单体取 max_atk_scale',
   assert.deepEqual(p.shots.map((s) => [s.scale, s.modelId]), [[3.8, 'heyak.s3']]);
 });
 
+test('S3 首击按 Skill_3_Begin 0.2667s + 0.5s 前摇延迟，前摇内出手不丢失', () => {
+  const build = createKitBuild(id, 'golden', 3);
+  const trace = simulateTeamBattle({
+    team: { members: [{ slotId: 's', role: 'subject', build: { ...build, ownCultivation: 'none' } }] },
+    covenantMode: 'manual', covenants: [],
+    scenario: { ...scenario, target: { ...scenario.target, hp: Infinity },
+      phases: [{ kind: 'wave', tickRate: 20, duration: 40 }] },
+  }).members.get('s')!;
+  const cast = trace.main.casts[0]!;
+  const hits = trace.events.filter((e) => e.modelId === 'heyak.s3' && e.castIndex === 0);
+  assert.equal(Math.round((hits[0]!.t - cast) * 20), Math.ceil((0.26666666666666666 + 0.5) * 20));
+  assert.ok(hits.length >= 2);
+});
+
 test('Y 模组：普攻命中精英/领袖回 1 技力，技能内不回；X/A 带 10 法穿', () => {
   const y = factory({ index: 2, moduleType: 'Y' });
   const elite = probe([0], true);

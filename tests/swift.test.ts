@@ -41,7 +41,7 @@ test('只差 5 点时，先截断单次回技，再乘概率', () => {
   assert.equal(swiftExpectedRecovery(state(40), true, 0), 0);
 });
 
-test('圣聆初雪 S1 瞬发结束时按两层充能的剩余容量回技', () => {
+test('圣聆初雪 S1 阻回 2 秒内不回技，18 秒第二次按剩余容量回 12', () => {
   const build = createKitBuild('char_1046_sbell2', 'golden', 1);
   const run = (at: number) => {
     const member: TeamMember = {
@@ -56,17 +56,50 @@ test('圣聆初雪 S1 瞬发结束时按两层充能的剩余容量回技', () =
       },
     }, member).main;
   };
-  const p = 0.34;
+  // S1 的 2.0s 阻回会拦掉施法帧及之后的迅捷/自然回技。
   const firstCharge = run(5);
   assert.deepEqual(firstCharge.casts, [5]);
-  assert.ok(Math.abs(firstCharge.sp - (p * (1 - p) * 27 + p * p * 24 + 0.05)) < 1e-8);
+  assert.ok(Math.abs(firstCharge.sp) < 1e-8, `阻回内首次施法不应回技，got ${firstCharge.sp}`);
 
+  // 阻回结束后，第二次施法前只按剩余容量回一层 12。
   const bankedCharge = run(18);
   assert.deepEqual(bankedCharge.casts, [18]);
-  assert.ok(Math.abs(bankedCharge.sp - (12 + (1 - (1 - p) ** 2) * 12 + 0.05)) < 1e-8);
+  assert.ok(Math.abs(bankedCharge.sp - 12) < 1e-8, `阻回结束后应回 12，got ${bankedCharge.sp}`);
 });
 
 test('迅捷未激活或无回技来源时返回 0', () => {
   assert.equal(swiftExpectedRecovery(state(40, false), true, 100), 0);
   assert.equal(swiftExpectedRecovery(state(0), false, 100), 0);
+});
+
+test('卫戍方案手动技能至少隔 44 首领帧，满技停在技力槽上限', () => {
+  const snow = { slotId: 'snow', role: 'subject', build: createKitBuild('char_4211_snhunt', 'golden', 2, null) } as const;
+  const run = (duration: number) => simulateBattle({
+    team: { members: [snow] }, covenantMode: 'manual', covenants: [state(229)],
+    scenario: {
+      phases: [{ kind: 'boss', tickRate: 20, duration }],
+      target: { def: 0, res: 0, hp: 1e9 }, formula: DEFAULT_FORMULA, rounding: DEFAULT_ROUNDING,
+    },
+    customBuffs: [
+      { id: 'initial', kind: 'initialSp', value: 100, scope: { mode: 'all' } },
+      { id: 'sp', kind: 'spPerSecond', value: 100, scope: { mode: 'all' } },
+    ],
+  }, snow).main;
+  assert.deepEqual(run(2.2).casts, [0]);
+  assert.equal(run(2.2).sp, 28);
+  assert.deepEqual(run(4.5).casts.map((time) => Math.round(time * 20)), [0, 44, 88]);
+});
+
+test('冻河 S2 默认的代开可以在卫戍方案重开限制内触发', () => {
+  const snow = { slotId: 'snow', role: 'subject', build: createKitBuild('char_4211_snhunt', 'golden', 2, null) } as const;
+  const tocka = { slotId: 'tocka', role: 'support', build: createKitBuild('char_4244_tocka', 'golden', 2, null) } as const;
+  const casts = simulateBattle({
+    team: { members: [snow, tocka] }, covenantMode: 'manual', covenants: [state(229)],
+    scenario: {
+      phases: [{ kind: 'boss', tickRate: 20, duration: 1 }],
+      target: { def: 0, res: 0, hp: 1e9 }, formula: DEFAULT_FORMULA, rounding: DEFAULT_ROUNDING,
+    },
+    customBuffs: [{ id: 'initial', kind: 'initialSp', value: 100, scope: { mode: 'slots', slotIds: ['snow'] } }],
+  }, snow).main.casts;
+  assert.deepEqual(casts.map((time) => Math.round(time * 20)), [0, 4, 8, 12, 16]);
 });

@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { describeModel } from '../src/data/source-labels.ts';
+import { getOperatorKit, resolveTalents } from '../src/data/kits.ts';
+import { kitMechanicsFor } from '../src/attack/builtin/operators/registry.ts';
 import { simulateBattle } from '../src/engine/battle.ts';
 import type { CalculateInput } from '../src/engine/evaluate.ts';
 import { calculate, createKitBuild, DEFAULT_FORMULA, DEFAULT_ROUNDING } from '../src/index.ts';
@@ -77,6 +79,28 @@ test('普通狼逐只叠倍率，X 档首击 35%，20 秒后上限 121%，60 秒
     near(double[0]!.amount, atk * 0.75 * 1.21);
     near(double[1]!.amount, atk * 0.75 * initial);
   }
+});
+
+test('潜能 5：头狼成长 16s、+1 狼 48s、叙拉古初始技力 6', () => {
+  const kit = getOperatorKit('char_1038_whitw2')!;
+  const base = lap(3);
+  const build = { ...base.build, potential: 5 };
+  const talents = resolveTalents(build, kit, 'golden');
+  assert.equal(talents.interval, 16);
+  assert.equal(talents.sp, 6);
+  const mech = kitMechanicsFor('whitw2')({ index: 3, stage: 0, moduleType: undefined, effects: {}, talents });
+  assert.equal(mech.teamSkillTalent!.initialSp, 6);
+
+  const member: TeamMember = { ...base, build: { ...build,
+    skillScheme: { mode: 'auto', rules: [{ skillIndex: 3, trigger: 'manual' }] },
+  } };
+  const r = run(member);
+  const atk = r.panel.atStart.atk;
+  const wolves = r.events.filter((e) => e.modelId === 'whitw2.wolf');
+  near(wolves.find((e) => e.t > 14 && e.t < 16)!.amount, atk * 0.75 * 1.1);
+  near(wolves.find((e) => e.t > 18)!.amount, atk * 0.75 * 1.21);
+  const double = wolves.filter((e) => e.t === wolves.find((e) => e.t > 48.5)!.t);
+  assert.equal(double.length, 2);
 });
 
 test('S1 两只狼开局可用，切换后分别叠层并按 60 秒增加一只，稳态与逐击手算相符', () => {
@@ -199,7 +223,7 @@ test('叙拉古的荣幸按原生阵营授予，借用叙拉古盟约的干员�
   assert.equal(unrelated.panel.inSkill!.aspd, simulateBattle(input(borrowed), borrowed).panel.inSkill!.aspd);
 });
 
-test('精锐卫戍特质随叙拉古盟约成员击倒敌人逐次增长并封顶', () => {
+test('荒芜拉普兰德与队友击倒时沿用开战的叙拉古攻速', () => {
   const killer: TeamMember = {
     slotId: 'killer', role: 'subject', build: createKitBuild('char_332_archet', 'normal', 2), covenantIds: ['siracusaShip'],
   };
@@ -214,14 +238,12 @@ test('精锐卫戍特质随叙拉古盟约成员击倒敌人逐次增长并封�
   const ordinary = runVariant('normal');
   near(ordinary[10]! - ordinary[9]!, 0.8);
   const golden = runVariant('golden');
-  near(golden[5]! - golden[4]!, 0.75);
-  near(golden[11]! - golden[10]!, 0.65);
-  near(golden[13]! - golden[12]!, 0.65);
+  assert.deepEqual(golden, ordinary);
   const self = lap(3, 0, 'normal');
   const ownKills = simulateBattle({
     ...input(self, { ...profile, battle: { targetCount: 15 } }),
     covenants: [{ id: 'siracusaShip', stacks: 0, active: true, contributors: 3 }],
   }, self).events.filter((e) => e.primaryAttack);
   near(ownKills[1]!.t - ownKills[0]!.t, 1.05);
-  near(ownKills[13]!.t - ownKills[12]!.t, 1);
+  near(ownKills[13]!.t - ownKills[12]!.t, 1.05);
 });

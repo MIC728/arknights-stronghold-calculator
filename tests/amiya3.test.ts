@@ -104,7 +104,7 @@ test('重复编入医疗阿米娅时，同名天赋对全队只结算最高档',
   near(report.main.healing, damage * 0.6 + 32 * (2 * baseHp + 150 + 130) * 1.1 * 0.035);
 });
 
-test('身前一格的叠层者达到自身上限后，已附加的卫戍层数仍参与结算', () => {
+test('医疗阿米娅的位置和朝向不改变炎盟约开战层数', () => {
   const blaze: TeamMember = {
     slotId: 'blaze', role: 'subject', pos: { row: 0, col: 1 },
     build: createKitBuild('char_1040_blaze2', 'golden', 2, null),
@@ -123,7 +123,7 @@ test('身前一格的叠层者达到自身上限后，已附加的卫戍层数�
       .events.filter(({ modelId }) => modelId === 'blaze2.s2.attack').at(-1)!.amount;
   };
   const base = lastHit('golden', [0, -1]);
-  near(lastHit('normal', [0, 1]) - base, 689 * 12 * 0.009 * 0.75);
-  near(lastHit('golden', [0, 1]) - base, 689 * 24 * 0.009 * 0.75);
+  near(lastHit('normal', [0, 1]), base);
+  near(lastHit('golden', [0, 1]), base);
   near(lastHit('golden', [0, 1], true), lastHit('golden', [0, 1]));
 });

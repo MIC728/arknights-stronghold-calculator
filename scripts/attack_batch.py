@@ -51,7 +51,14 @@ ADDITIVE_INTERVAL_FORMS = {
     ("char_1040_blaze2", 3),
 }
 
-REFERENCE_FRAMES = {("char_180_amgoat", 3): {400: 3, 600: 3}}
+# 艾雅法拉 S3 用 Skill_Loop（无 OnAttack）。400-428 施法在第 2 帧结束后
+# 剩余 0.0168-0.025s，高于半帧清零线，下一帧状态机才起手，因此是 4 帧。
+REFERENCE_FRAMES = {
+    ("char_180_amgoat", 3): {400: 4, 600: 3},
+    # Normal attack uses the real Attack clip. 493/506/582 match the validated
+    # morphs S3 half-frame boundaries; 426/437 come from the same rounding rule.
+    ("char_180_amgoat", 0): {427: 9, 437: 7, 493: 8, 506: 6, 582: 7},
+}
 
 
 def slug_for(char, skill):

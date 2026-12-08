@@ -1442,6 +1442,15 @@
    "rarity": "TIER_6",
    "subProfessionId": "soulcaster",
    "position": "RANGED"
+  },
+  {
+   "id": "char_1041_angel2",
+   "name": "新约能天使",
+   "aliases": [],
+   "profession": "SPECIAL",
+   "rarity": "TIER_6",
+   "subProfessionId": "geek",
+   "position": "RANGED"
   }
  ]
 }

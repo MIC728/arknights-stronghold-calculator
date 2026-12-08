@@ -4,7 +4,7 @@
  */
 import { useState } from 'react';
 import type { CSSProperties } from 'react';
-import { DeleteOutlined, EditOutlined, EyeInvisibleOutlined, EyeOutlined, RollbackOutlined } from '@ant-design/icons';
+import { DeleteOutlined, EditOutlined, EyeInvisibleOutlined, EyeOutlined, HolderOutlined, RollbackOutlined } from '@ant-design/icons';
 import type { CompareSnapshot } from '../../compare/types.ts';
 import { Portrait } from '../../visuals.tsx';
 import { CLAMPED_PEAK_TAG, fmt, isClampedPeak } from './format.ts';
@@ -26,6 +26,7 @@ export function SnapshotRail({
   onRename,
   onRemove,
   onEdit,
+  onReorder,
 }: {
   snapshots: readonly CompareSnapshot[];
   colors: ReadonlyMap<string, string>;
@@ -37,9 +38,33 @@ export function SnapshotRail({
   onRename: (id: string, label: string) => void;
   onRemove: (id: string) => void;
   onEdit: (snapshot: CompareSnapshot) => void;
+  /** 新顺序的 id 列表（拖动或键盘调整后）。 */
+  onReorder: (order: readonly string[]) => void;
 }) {
   const [editing, setEditing] = useState<string | null>(null);
   const [draftLabel, setDraftLabel] = useState('');
+  const [dragId, setDragId] = useState<string | null>(null);
+  const [overId, setOverId] = useState<string | null>(null);
+
+  /** 把 id 挪到 targetIndex。拖动落点和键盘 ↑/↓ 共用同一套顺序计算。 */
+  function moveTo(id: string, targetIndex: number) {
+    const order = snapshots.map((item) => item.id);
+    const from = order.indexOf(id);
+    const to = Math.max(0, Math.min(order.length - 1, targetIndex));
+    if (from < 0 || from === to) return;
+    order.splice(from, 1);
+    order.splice(to, 0, id);
+    onReorder(order);
+  }
+
+  function dropOn(targetId: string) {
+    const id = dragId;
+    setDragId(null);
+    setOverId(null);
+    if (!id || id === targetId) return;
+    const targetIndex = snapshots.findIndex((item) => item.id === targetId);
+    if (targetIndex >= 0) moveTo(id, targetIndex);
+  }
 
   function startRename(snapshot: CompareSnapshot) {
     setEditing(snapshot.id);
@@ -63,7 +88,32 @@ export function SnapshotRail({
       const member = snapshot.draft.members.find((item) => item.slotId === snapshot.slotId);
       const peak = peakOf(snapshot, peakSeconds);
       return <article className="cmp-card" key={snapshot.id} data-hidden={isHidden}
+        data-dragging={dragId === snapshot.id} data-over={overId === snapshot.id && dragId !== snapshot.id}
+        draggable={editing !== snapshot.id}
+        onDragStart={(event) => {
+          setDragId(snapshot.id);
+          if (event.dataTransfer) {
+            event.dataTransfer.effectAllowed = 'move';
+            event.dataTransfer.setData('text/plain', snapshot.id);
+          }
+        }}
+        onDragOver={(event) => {
+          if (!dragId) return;
+          event.preventDefault();
+          if (event.dataTransfer) event.dataTransfer.dropEffect = 'move';
+          setOverId(snapshot.id);
+        }}
+        onDragLeave={() => setOverId((current) => (current === snapshot.id ? null : current))}
+        onDrop={(event) => { event.preventDefault(); dropOn(snapshot.id); }}
+        onDragEnd={() => { setDragId(null); setOverId(null); }}
         style={{ '--cmp-color': color } as CSSProperties}>
+        <button type="button" className="cmp-card-grip" title="拖动排序（聚焦后按 ↑ ↓ 也可移动）"
+          aria-label={`调整 ${spoken} 的顺序`}
+          onKeyDown={(event) => {
+            const index = snapshots.findIndex((item) => item.id === snapshot.id);
+            if (event.key === 'ArrowUp') { event.preventDefault(); moveTo(snapshot.id, index - 1); }
+            else if (event.key === 'ArrowDown') { event.preventDefault(); moveTo(snapshot.id, index + 1); }
+          }}><HolderOutlined /></button>
         <Portrait id={snapshot.operatorId} golden={member?.state === 'golden'} />
         <div className="cmp-card-body">
           {editing === snapshot.id

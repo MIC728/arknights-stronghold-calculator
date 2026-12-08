@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#101216" />
+    <link rel="icon" href="%PROJECT_FAVICON_URL%" />
+    <link rel="stylesheet" href="../src/base.css" />
+    <link rel="stylesheet" href="../src/styles.css" />
+    <link rel="stylesheet" href="./about.css" />
+    <title>关于本站 · 卫戍计算器</title>
+  </head>
+  <body>
+    <header class="about-header">
+      <div class="about-header-inner">
+        <a class="brand" href="%BASE_URL%">
+          <span class="insignia" aria-hidden="true"><i></i><i></i><i></i></span>
+          <strong>卫戍计算器</strong>
+        </a>
+        <a class="action" href="%BASE_URL%">返回计算器</a>
+      </div>
+    </header>
+
+    <main class="about-main">
+      <div class="about-lead">
+        <h1>关于本站</h1>
+        <p>卫戍计算器是为《明日方舟》卫戍协议·规程制作的玩家工具。可以先搭好编队，看看换个技能、装备或盟约后，伤害会怎么变。</p>
+      </div>
+
+      <section class="about-section" aria-labelledby="about-features">
+        <h2 id="about-features">配队与结果</h2>
+        <p>在工作台选好干员、技能、装备和盟约，再设置目标、难度和回合。报告展示伤害总量、各伤害来源和技能时间轴。也可以复制分享链接，让别人打开同一套配置。</p>
+      </section>
+
+      <section class="about-section" aria-labelledby="about-model">
+        <h2 id="about-model">计算口径</h2>
+        <p>普攻、技能和队伍增益在同一条逐帧时间轴上结算，伤害会随目标的防御和抗性变化。最小攻击间隔帧数、部分技能的触发时机等仍在核对，计算值仅供参考。</p>
+      </section>
+
+      <section class="about-section" aria-labelledby="about-sources">
+        <h2 id="about-sources">资料与版权</h2>
+        <div>
+          <p>数值以游戏配置为基础，机制参考 <a href="https://prts.wiki/" target="_blank" rel="noreferrer">PRTS Wiki</a> 的卫戍协议资料，并结合实战表现核对。</p>
+          <p class="about-credit">游戏素材及文本版权归原权利人所有。</p>
+        </div>
+      </section>
+
+      <section class="about-section" aria-labelledby="about-feedback">
+        <h2 id="about-feedback">问题反馈</h2>
+        <div>
+          <p>如果结果和实战对不上，欢迎附上编队分享链接、目标或回合，以及你观察到的差异。</p>
+          <div class="about-links">
+            <a href="%PROJECT_REPOSITORY_URL%/issues" target="_blank" rel="noreferrer">反馈问题</a>
+            <a href="%PROJECT_REPOSITORY_URL%" target="_blank" rel="noreferrer">GitHub</a>
+          </div>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

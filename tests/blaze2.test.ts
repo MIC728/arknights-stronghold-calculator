@@ -200,7 +200,7 @@ test('X 与 Y 的特性承认队友触发的侵蚀，Y 各档每秒多回 0.2 �
   }
 });
 
-test('卫戍特质对启用的盟约逐次加层，精锐单回合最多 24 层，同格地块只生效一次', () => {
+test('烛煌每格灼燃爆发一次，炎盟约加攻沿用开战层数', () => {
   const m = blaze(2);
   const profile: ScenarioProfile = { ...scenario, phases: [{ kind: 'boss', duration: 55, tickRate: 30 }],
     battle: { targetPositions: Array.from({ length: 13 }, () => ({ row: 0, col: 0 })) },
@@ -215,6 +215,6 @@ test('卫戍特质对启用的盟约逐次加层，精锐单回合最多 24 层�
   assert.equal(r.events.filter((e) => e.modelId === 'blaze2.burning').length, 13);
   const hits = r.events.filter((e) => e.modelId === 'blaze2.s2.attack');
   near(hits[0]!.amount, 689 * (1 + 1.2 + 0.23) * 0.75);
-  near(hits.at(-1)!.amount, 689 * (1 + 1.2 + 0.23 + 24 * 0.009) * 0.75);
+  near(hits.at(-1)!.amount, hits[0]!.amount);
   for (const event of r.events) assert.ok(!describeModel(event.modelId).includes('未知来源'));
 });

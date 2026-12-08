@@ -218,6 +218,8 @@ function battleReport(input: CalculateInput, operator: DpsReport['operator'], ba
     ...(scenario.target.defenses?.some((rule) => rule.trigger)
       ? ['实战稳态 DPS 和完整技能预演按设置的血量推进血线，预演击破后继续结算已触发的防御状态。'] : []),
     ...(scenario.target.modelNotes ?? []),
+    ...(scenario.battle?.damageCapZero
+      ? ['限伤清0（临时模式）：单发伤害 > 30 万时整段清 0；期望命中按加权前的单发伤害判定（10% 概率造成 100 万按 0 计，而不是期望 10 万）'] : []),
   ];
   return {
     operator, byType, byModel: [...byModel].map(([modelId, m]) => ({ modelId, ...m,

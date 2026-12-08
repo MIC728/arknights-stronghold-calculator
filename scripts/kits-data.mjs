@@ -10,6 +10,7 @@ const DETAILED_IDS = new Set([
   'char_4211_snhunt',
   'char_332_archet',
   'char_1035_wisdel',
+  'char_1041_angel2',
   'char_4152_morphs',
   'char_4027_heyak',
   'char_1045_svash2',
@@ -21,14 +22,22 @@ const DETAILED_IDS = new Set([
   'char_4244_tocka',
   'char_4064_mlynar',
   'char_4116_blkkgt', 'char_4082_qiubai', 'char_4098_vvana',
+  'char_4037_demetr', 'char_4065_judge', 'char_4010_etlchi',
 ]);
 
 // 「普通」默认取精英 0 档天赋；但雪猎(精英1解锁、普通档就是精英1)与
 // 空弦(普通档是精英2)天赋更早解锁，需要按实际精英档取，否则天赋会被静默丢掉。
 const NORMAL_TALENT_PHASE = {
   char_1037_amiya3: 2,
+  // 艾雅法拉/逻各斯普通档也是精二 Lv.1，天赋按 E2 取，否则普通潜能 4/5 会掉回 E0 空白。
+  char_180_amgoat: 2, char_4133_logos: 2,
   char_4211_snhunt: 1, char_332_archet: 2, char_4182_oblvns: 2,
   char_1035_wisdel: 2, char_4027_heyak: 2, char_1050_chen3: 2, char_4247_oxi: 2,
+  char_1041_angel2: 2,
+  // 克莱门莎普通档也是精二 Lv.1（天赋 1 在 E2 解锁，否则普通潜能 2+ 会退回 135%）。
+  char_4231_clemnt: 2,
+  // 圣聆初雪普通档也是精二（雪花/冰冻天赋按 E2 取，否则会掉到 E0）。
+  char_1046_sbell2: 2,
   // 凛御银灰普通档就是精英 2（天赋 2「雪境先驱」E2 解锁）。
   char_1045_svash2: 2,
   // 塞雷娅普通档就是精英 2（天赋 1「莱茵充能护服」E1 解锁，取已解锁最高档）。
@@ -43,20 +52,23 @@ const NORMAL_TALENT_PHASE = {
   char_4064_mlynar: 2,
   char_4152_morphs: 2,
   char_4116_blkkgt: 2, char_4082_qiubai: 2, char_4098_vvana: 2,
+  char_4037_demetr: 2, char_4065_judge: 2, char_4010_etlchi: 2,
 };
 
 const values = (entries) => Object.fromEntries((entries ?? []).map(({ key, value }) => [key, value]));
 
+export const SELF_SELECTED_OUTSIDERS = {
+  char_1035_wisdel: { defaultUniEquipId: 'uniequip_002_wisdel', bondIds: ['emptyShip'] },
+  char_1041_angel2: { defaultUniEquipId: 'uniequip_002_angel2', bondIds: ['emptyShip'] },
+  char_4152_morphs: { defaultUniEquipId: 'uniequip_002_morphs', bondIds: ['victoriaShip'] },
+};
+
 /** 自选外援不在商店名单中，养成状态取客户端的自选槽位。 */
 export function withSelfSelectedOutsiders(mode, chars) {
-  const outsiders = {
-    char_1035_wisdel: { defaultUniEquipId: 'uniequip_002_wisdel', bondIds: ['emptyShip'] },
-    char_4152_morphs: { defaultUniEquipId: 'uniequip_002_morphs', bondIds: ['victoriaShip'] },
-  };
   const charChessDataDict = { ...mode.charChessDataDict };
   const charShopChessDatas = { ...mode.charShopChessDatas };
   const shopIds = new Set(Object.values(charShopChessDatas).map((row) => row.tmplId || row.charId));
-  for (const [id, { defaultUniEquipId, bondIds }] of Object.entries(outsiders)) {
+  for (const [id, { defaultUniEquipId, bondIds }] of Object.entries(SELF_SELECTED_OUTSIDERS)) {
     if (!chars[id] || shopIds.has(id)) continue;
     const normal = charChessDataDict.chess_char_6_diy1_a;
     const golden = charChessDataDict[normal.upgradeChessId];
@@ -115,6 +127,7 @@ export function kitsData(mode, chars, skills, equipment, moduleNames, roster) {
       const bonds = board.find(({ key }) => key === 'bond_id').valueStr.split(',');
       return { bonds, divisor: divide_num, attackPct: atk * 100 };
     };
+    const usesStackAttack = ['char_4193_lemuen', 'char_4037_demetr', 'char_4065_judge'].includes(id);
     const garrison = (entry) => {
       if (id === 'char_1037_amiya3') {
         const front = mode.garrisonDataDict[entry.garrisonIds[0]].blackboard;
@@ -144,8 +157,11 @@ export function kitsData(mode, chars, skills, equipment, moduleNames, roster) {
       ...(id === 'char_4064_mlynar' && { teamTalentTargets: Object.entries(chars)
         .filter(([, row]) => [row.mainPower ?? row, ...(row.subPower ?? [])]
           .some((faction) => faction.nationId === 'kazimierz')).map(([key]) => key) }),
+      ...(id === 'char_1041_angel2' && { teamTalentTargets: Object.entries(chars)
+        .filter(([, row]) => [row.mainPower ?? row, ...(row.subPower ?? [])]
+          .some((faction) => faction.nationId === 'laterano')).map(([key]) => key) }),
       traits: [normal.desc, golden.desc].map((s) => s.replace(/<\/?@[^>]+>|<\/>/g, '')),
-      ...(id === 'char_4193_lemuen' && { stackAttack: {
+      ...(usesStackAttack && { stackAttack: {
         normal: stackAttack(normal), golden: stackAttack(golden),
       } }),
       ...(attack ? { basicAttack: attack } : { talents: {
@@ -175,6 +191,7 @@ export function kitSkillActivation(kit, skills) {
   return {
     automaticSkills: ids.filter((id) => skills[id]?.levels[3]?.skillType === 'AUTO'),
     passiveSkills: ids.filter((id) => skills[id]?.levels[3]?.skillType === 'PASSIVE'),
+    ammoSkills: ids.filter((id) => skills[id]?.levels[3]?.durationType === 'AMMO'),
   };
 }
 
@@ -194,7 +211,7 @@ export function publicKitSkills(kit) {
         spRate: skill.spType === 'INCREASE_WITH_TIME' ? 1 : 0,
         atkScale: short === 'blaze2' && index !== 0 ? 1 : atkScale,
         damageType: skill.basic?.damageType ?? basicAttack?.activeDamageType ?? basicAttack?.damageType ??
-          (['clemnt', 'acrbot', 'wisdel', 'svash2', 'demkni', 'tocka', 'mlynar', 'blkkgt'].includes(short) || short === 'qiubai' && index !== 2
+          (['clemnt', 'acrbot', 'wisdel', 'angel2', 'svash2', 'demkni', 'tocka', 'mlynar', 'blkkgt'].includes(short) || short === 'qiubai' && index !== 2
             ? 'physical' : short === 'monstr' ? 'true' : 'arts'),
         atkPct: skill.basic?.atkPct ?? (e.atk ?? 0) * 100,
         aspd: short === 'slbell' || short === 'tocka' && index === 1 ? 0 : skill.basic?.aspd ?? e.attack_speed ?? 0,

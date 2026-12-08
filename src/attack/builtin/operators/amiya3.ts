@@ -21,7 +21,6 @@ export function amiya3({ index, stage, moduleType, effects, talents = {} }: Oper
   return {
     get canCast() { return casts < castLimit; },
     canAttack: () => true,
-    frontCovenantStackBonus: talents.extra_cnt,
     auraModifiers: () => talentHp > 0
       ? [{ ...traitMod('hpPct', talentHp * 100, 'talent:amiya3'), group: 'talent:amiya3' }]
       : [],

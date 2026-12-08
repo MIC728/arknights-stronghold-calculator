@@ -26,7 +26,7 @@ export function paramValue(spec: ParamSpec, value: number | undefined): number {
   const def = typeof spec.default === 'number' ? spec.default : 0;
   if (value === undefined || !Number.isFinite(value)) return def;
   const rounded = spec.step === 1 ? Math.round(value) : value;
-  const max = typeof spec.max === 'number' ? spec.max : def;
+  const max = spec.max ?? (spec.input === 'number' ? Infinity : def);
   const min = typeof spec.min === 'number' ? spec.min : def;
   return Math.min(max, Math.max(min, rounded));
 }

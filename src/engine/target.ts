@@ -164,7 +164,7 @@ export const baseTargetState = (base: TargetProfile): TargetState =>
  *
  * PRTS：脆弱「时点为受到伤害时，其后于防御力计算、法术抗性计算处理」——即减伤之后再乘。
  */
-type DamageInput = Pick<Hit, 'type' | 'atkScale' | 'damageScale' | 'flat' | 'penFlat' | 'penPct' | 'weakness' | 'atkBase'>;
+type DamageInput = Pick<Hit, 'type' | 'atkScale' | 'damageScale' | 'damageBounds' | 'flat' | 'penFlat' | 'penPct' | 'weakness' | 'atkBase'>;
 type DamageStats = { atk: number; damageMult: number;
   damageMultByType?: Partial<Record<DamageType, number>>;
   ignoreDefPct: number; pen: { phys: number; arts: number };
@@ -232,10 +232,11 @@ function damageForType(hit: DamageInput, stats: DamageStats, target: TargetState
       dealt = base;
   }
 
-  return dealt * (hit.damageScale ?? 1) * stats.damageMult * (stats.damageMultByType?.[type] ?? 1) *
+  const amount = dealt * (hit.damageScale ?? 1) * stats.damageMult * (stats.damageMultByType?.[type] ?? 1) *
     (1 + (target.fragility[type] ?? 0) / 100) *
     (target.damageScale[type] ?? 1) *
     (target.defense?.damageScale[type] ?? 1);
+  return hit.damageBounds ? Math.min(hit.damageBounds.max, Math.max(hit.damageBounds.min, amount)) : amount;
 }
 
 /**
@@ -277,6 +278,29 @@ export interface SettledDamage {
   readonly byType: Readonly<Record<DamageType, number>>;
   readonly hitChance?: number;
 }
+
+/** 「限伤清0」临时模式阈值：单发伤害超过 30 万时整段清 0。 */
+export const DAMAGE_CAP_ZERO_LIMIT = 300_000;
+
+/**
+ * 临时模式「限伤清0」。
+ *
+ * `settleDamage` 返回的 `amount` 已按期望概率 `weight`（以及目标闪避 `hitChance`）
+ * 加权；这里先还原成**加权前的单发伤害**再比较阈值。因此「10% 概率造成 100 万」
+ * 会还原成 100 万 → 清 0，而不是保留期望 10 万。
+ *
+ * 只影响伤害数值，不改变命中、控制、元素累积等逻辑（清 0 后走 `amount <= 0` 分支）。
+ */
+export const zeroCappedDamage = (damage: SettledDamage, weight: number, enabled: boolean): SettledDamage => {
+  if (!enabled || !(weight > 0)) return damage;
+  const perHit = damage.amount / (weight * (damage.hitChance ?? 1));
+  if (!(perHit > DAMAGE_CAP_ZERO_LIMIT)) return damage;
+  return {
+    amount: 0,
+    byType: zeroByType(),
+    ...(damage.hitChance === undefined ? {} : { hitChance: damage.hitChance }),
+  };
+};
 
 /** 保留每个概率分支的实际伤害类型，同一次攻击仍只产生一条命中记录。 */
 export function settleDamage(

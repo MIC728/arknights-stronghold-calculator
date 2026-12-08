@@ -175,3 +175,23 @@ test('装备溅射段继承干员暴击期望（动能轰击弩）', () => {
   // 装备自身暴击 30%×1.3 → 1.09；干员暴击至少 25%×1.35 → 1.0875
   assert.ok(perWeight > atk * 1.09 * 1.08, `splash perWeight=${perWeight}, atk=${atk}`);
 });
+
+test('普通档精二天赋随潜能提升：S1 首段期望倍率 135%→150%', () => {
+  const firstHit = (potential: number) => {
+    const member: TeamMember = { slotId: 'clem', role: 'subject',
+      build: { ...createKitBuild('char_4231_clemnt', 'normal', 1), potential } };
+    const profile: ScenarioProfile = { ...scenario,
+      phases: [{ kind: 'wave', tickRate: 30, duration: 10 }],
+      target: { ...scenario.target, hp: 1e9, def: 0, res: 0 } };
+    const params = { team: { members: [member] }, scenario: profile,
+      covenantMode: 'manual' as const, covenants: [] };
+    const hit = simulateBattle(params, member).events
+      .find((e) => e.modelId === 'clemnt.s1.attack' && e.castIndex === 0)!;
+    return { hit, atk: calculate(params).panel.atStart.atk };
+  };
+  // 普通档也是精二：天赋 1 在潜能 2 由 135% 提升到 150%，未降防时按 25% 概率取期望。
+  for (const [potential, crit] of [[0, 1.35], [1, 1.35], [2, 1.5], [4, 1.5]] as const) {
+    const { hit, atk } = firstHit(potential);
+    near(hit.amount, atk * 2.05 * (1 + 0.25 * (crit - 1)));
+  }
+});
