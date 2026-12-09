@@ -26,6 +26,8 @@ export interface EquipmentHooks {
     readonly atkScale: number;
     readonly weight: number;
     readonly modelId: string;
+    /** 同一装备效果生成的备选目标共用一次触发和选敌判定。 */
+    readonly rollIndex: number;
   }[];
 }
 
@@ -79,12 +81,13 @@ export function equipmentHooks(effects: readonly EquipmentEffect[], sharedCovena
       if (hit.isAdditional || hit.tags.includes('env') || targets.length === 0) return [];
       return splashSpecs
         .filter((spec) => attacks >= spec.requiresAttacks)
-        .flatMap((spec) => targets.map((target) => ({
+        .flatMap((spec, rollIndex) => targets.map((target) => ({
           target,
           type: 'physical' as const,
           atkScale: spec.atkScale,
           weight: spec.probability / targets.length,
           modelId: spec.modelId,
+          rollIndex,
         })));
     },
   };

@@ -1,41 +1,43 @@
-import { genericKitMechanics } from '../attack/builtin/operators/generic.ts';
-import { kitMechanicsFor, hasKitMechanics } from '../attack/builtin/operators/registry.ts';
-import type { BattleActions, Element, ElementBurst, HitExpectation, OperatorMechanics, TeamActions } from '../attack/builtin/operators/types.ts';
+import type { BattleActions, Element, ElementBurst, HitExpectation, TeamActions } from '../attack/builtin/operators/types.ts';
 import { covenantAdditionalDamage, covenantTargetDrafts, unimplementedCovenants } from '../covenants/interpreter.ts';
 import { lookupAttackCadence } from '../data/attack-cadence.ts';
-import { kitLoadout, getOperatorKit, kitRestartsShorterAttack, kitSkillType, kitUsesAmmo } from '../data/kits.ts';
-import { getOperator, getPotentialStats, getStatFrameLoosely } from '../data/store.ts';
-import type { CovenantState } from '../domain/build.ts';
-import type { Hit } from '../domain/damage.ts';
-import type { Modifier, TimeWindow } from '../domain/modifier.ts';
+import { kitRestartsShorterAttack, kitUsesAmmo } from '../data/kits.ts';
+import { getOperator, getStatFrameLoosely } from '../data/store.ts';
+import type { DamageAtom, Hit } from '../domain/damage.ts';
+import type { Modifier } from '../domain/modifier.ts';
 import type { PanelSnapshot } from '../domain/report.ts';
-import type { EquipmentHooks } from '../middleware/equipment.ts';
 import { hpForRatio, phaseAt, totalDuration } from '../domain/scenario.ts';
 import type { BattleEvent } from '../domain/scenario.ts';
 import type { GridPos, TeamMember } from '../domain/team.ts';
 import { coversSupportRange } from '../domain/team.ts';
 import { ALWAYS, targetImmune } from '../domain/target.ts';
-import type { TargetFlagDraft, TargetModifierDraft } from '../domain/target.ts';
+import type { TargetModifierDraft } from '../domain/target.ts';
 import {
-  activeCovenants, additionalCovenantMods, arcaneShredCap, covenantSkillCost, effectiveContributors,
-  estimateUrsusStacks, membership, receivesCovenant, siracusaDeploymentDuration, steadfastFragility, swiftExpectedRecovery,
+  activeCovenants, additionalCovenantMods, arcaneShredCap, effectiveContributors,
+  estimateUrsusStacks, membership, receivesCovenant, steadfastFragility, swiftExpectedRecovery,
 } from '../resolve/covenant-state.ts';
-import { resolveEquipment } from '../resolve/equipment.ts';
 import { collectModifiers, fold } from '../resolve/pipeline.ts';
 import { createClock, phaseSpans } from '../time/clock.ts';
 import { clampAttackInterval, MIN_ATTACK_FRAMES } from '../time/quantize.ts';
 import { attackFrameRow, AttackFrameSchedule } from '../timing/attack-frame-schedule.ts';
 import type { EmitAttackFrame } from '../timing/attack-frame-schedule.ts';
 import type { TimedDamage } from './aggregate.ts';
+import type { Actor, Enemy } from './battle-setup.ts';
+import { buildBattleActors, buildBattleEnemies } from './battle-setup.ts';
 import type { CalculateInput } from './evaluate.ts';
+import type { SkillTrace, TracedBuff } from './panel-snapshot.ts';
+import { buildPanelSnapshot, recordSkillBuffSpan } from './panel-snapshot.ts';
 import type { SettledDamage } from './target.ts';
-import { buildTargetTimeline, isFloored, settleDamage, unattributedDamageStats, zeroCappedDamage } from './target.ts';
-import { trackTargetDefense } from './target-defense.ts';
-import { accumulateBurningSource, burningBurstShred, burningMeter } from './burning.ts';
+import { buildTargetTimeline, isFloored, settleDamage, settleDamageFromAtoms, unattributedDamageStats, zeroCappedDamage } from './target.ts';
+import { burningBurstShred } from './burning.ts';
 import {
-  customExtrasFor, customInitialSpFor, customModifiersFor, customSpPerSecondFor, customTargetDrafts,
-  customWeaknessFor,
-} from './custom-buff.ts';
+  applyIberiaDot, resolveAegirDevourChain, resolvePostHitCovenantHits, SargonTracker,
+} from './covenant-runtime.ts';
+import {
+  accumulateElemental, applyBurningBuildup as accumulateEnemyBurning,
+  isElementReady, pollNecrosisTick,
+} from './element-system.ts';
+import { customTargetDrafts } from './custom-buff.ts';
 
 const EPS = 1e-8;
 // 卫戍方案成功代开后跳过接下来的十次扫描，第十一次才能重试。
@@ -49,19 +51,8 @@ const relativePosition = (source: TeamMember, target?: GridPos) => {
   const col = target.col - source.pos.col;
   return { row: row * dc - col * dr, col: row * dr + col * dc };
 };
-type Loadout = ReturnType<typeof kitLoadout>;
+export type { SkillTrace } from './panel-snapshot.ts';
 type ActionFrame = Pick<BattleActions, 'time' | 'frameStep' | 'targets' | 'eliteTarget' | 'vortex' | 'sp'>;
-interface TracedBuff {
-  readonly src: string;
-  readonly k: string;
-  readonly v: number;
-  readonly spans: { start: number; end: number }[];
-}
-export interface SkillTrace {
-  readonly panel: PanelSnapshot;
-  readonly buffs: Map<string, TracedBuff>;
-}
-
 interface ActorTrace {
   readonly events: (TimedDamage & SettledDamage & { castIndex?: number })[];
   readonly skillTraces: Map<number, SkillTrace>;
@@ -69,80 +60,6 @@ interface ActorTrace {
   panelStart?: PanelSnapshot;
   panelSkill?: PanelSnapshot;
   panelMid?: number;
-}
-
-interface Actor {
-  readonly member: TeamMember;
-  readonly short: string;
-  readonly loadout: Loadout;
-  readonly kit: OperatorMechanics;
-  readonly frame: NonNullable<ReturnType<typeof getStatFrameLoosely>>;
-  readonly buffs: Modifier[];
-  readonly timedBuffs: Map<Actor, { mod: Modifier; start: number; end: number; decay: number }>;
-  readonly markers: Map<string, Map<Actor, number>>;
-  readonly inspiration: Modifier[];
-  readonly casts: number[];
-  readonly windows: (TimeWindow & { castIndex: number; complete: boolean })[];
-  readonly swiftSkillEnds: number[];
-  readonly cost: number;
-  readonly maxSp: number;
-  readonly skillType: ReturnType<typeof kitSkillType>;
-  readonly equipment: EquipmentHooks;
-  /** 自定义 buff 注入的弱点伤害开关。 */
-  readonly customWeakness: boolean;
-  readonly customModifiers: readonly Modifier[];
-  readonly customExtras: ReturnType<typeof customExtrasFor>;
-  readonly customSpPerSecond: number;
-  /** 累计攻击次数，用于「每次攻击攻速+N」类装备叠层 */
-  attacks: number;
-  /** 累计治疗次数（动能加速器：攻击或治疗都叠层） */
-  heals: number;
-  sp: number;
-  /** 阻回（SP_RECOVER_STOPPED）截止时刻；自然回技在 `now` 早于它时暂停。 */
-  spBlockedUntil: number;
-  pendingCast: number;
-  nextManualSchemeCast: number;
-  nextAttack: number;
-  earliestAttackFrame: number;
-  attackFrames?: AttackFrameSchedule;
-  since: number;
-  end: number;
-  ammo: number;
-  alive: boolean;
-  deadAt: number;
-  blocks: readonly number[];
-  vortex: readonly number[] | undefined;
-  talentUsed: boolean;
-  snow: Set<number>;
-  nextSnowTick: number;
-  dust: number;
-  dustReturns: number[];
-  healing: number;
-  selfLifeLoss: number;
-  nextLifeLoss: number;
-  /** 该干员自身的警告（不含全局）；最终报告 = 全局警告 + 本集合。 */
-  readonly ownWarnings: Set<string>;
-}
-
-type ElementState = { value: number; end: number; next: number; owner?: Actor };
-interface IberiaDot {
-  stacks: number;
-  next: number;
-  end: number;
-  applications: { end: number; weight: number }[];
-}
-interface Enemy {
-  hp: number;
-  /** 耐久预演时，血线按实际领袖生命推进。 */
-  defenseHp?: number;
-  readonly defense?: ReturnType<typeof trackTargetDefense>;
-  readonly modifiers: Map<string, TargetModifierDraft>;
-  readonly flags: Map<string, TargetFlagDraft>;
-  readonly element: Record<Element, ElementState>;
-  readonly iberiaDots: Map<Actor, IberiaDot>;
-  readonly burning: ReturnType<typeof burningMeter>;
-  arcaneShred: number;
-  erosionShred: number;
 }
 
 export function simulateBattle(input: CalculateInput, subject: TeamMember) {
@@ -155,8 +72,10 @@ export function simulateBattle(input: CalculateInput, subject: TeamMember) {
 export function simulateTeamBattle(input: CalculateInput, skillSubject?: TeamMember, skillTraceUntil = 0,
   previewDefenseHp?: number) {
   const { scenario } = input;
+  let nextCorrelationId = 1;
+  const allocateCorrelationId = () => nextCorrelationId++;
   if (!scenario.battle?.resetEachPhase || scenario.phases.length <= 1) {
-    return simulateRound(input, skillSubject, skillTraceUntil, previewDefenseHp);
+    return simulateRound(input, allocateCorrelationId, skillSubject, skillTraceUntil, previewDefenseHp);
   }
   const rounds: (ReturnType<typeof simulateRound> & { start: number })[] = [];
   for (const [i, phase] of phaseSpans(scenario).entries()) {
@@ -164,7 +83,7 @@ export function simulateTeamBattle(input: CalculateInput, skillSubject?: TeamMem
       .map((e) => ({ ...e, at: e.at - phase.start })) ?? [];
     const result = simulateRound({ ...input, scenario: { ...scenario,
       phases: [scenario.phases[i]!], battle: { ...scenario.battle, events },
-    } }, skillSubject, Math.max(0, skillTraceUntil - phase.start), previewDefenseHp);
+    } }, allocateCorrelationId, skillSubject, Math.max(0, skillTraceUntil - phase.start), previewDefenseHp);
     rounds.push({ ...result, start: phase.start });
   }
   const first = rounds[0]!, last = rounds.at(-1)!;
@@ -218,7 +137,8 @@ export function simulateTeamBattle(input: CalculateInput, skillSubject?: TeamMem
 }
 
 /** 在同一场战斗里按时间顺序运行队伍，先应用状态，再结算该次命中。 */
-function simulateRound(input: CalculateInput, skillSubject?: TeamMember, skillTraceUntil = 0, previewDefenseHp?: number) {
+function simulateRound(input: CalculateInput, allocateCorrelationId: () => number, skillSubject?: TeamMember,
+  skillTraceUntil = 0, previewDefenseHp?: number) {
   const { scenario } = input;
   const duration = totalDuration(scenario);
   const clock = createClock(scenario, scenario.rounding);
@@ -256,8 +176,7 @@ function simulateRound(input: CalculateInput, skillSubject?: TeamMember, skillTr
   const iberiaTickScale = (0.11 + 0.0006 * (iberia?.stacks ?? 0)) * (iberiaPower ? 2 : 1);
   if (iberiaPower) warnings.add('伊比利亚六人只计持续法伤翻倍，减速和弹射未建模');
   const sargon = covenants.get('sargonShip');
-  const sargonDuration = 5 + 0.22 * (sargon?.stacks ?? 0);
-  const sargonExpirations: number[] = [];
+  const sargonTracker = new SargonTracker(5 + 0.22 * (sargon?.stacks ?? 0));
   if (sargon?.active && effectiveContributors(sargon) >= 6) warnings.add('萨尔贡六人流沙未建模');
   const siracusa = covenants.get('siracusaShip');
   const siracusaPower = siracusa?.active && effectiveContributors(siracusa) >= 6 ? siracusa : undefined;
@@ -279,125 +198,35 @@ function simulateRound(input: CalculateInput, skillSubject?: TeamMember, skillTr
   const count = scenario.battle?.targetCount ?? scenario.battle?.targetPositions?.length ?? 1;
   if (!Number.isSafeInteger(count) || count < 0) throw new Error('目标数量必须是非负整数');
   const targetMaxHp = hpForRatio(scenario.target);
-  const enemies: Enemy[] = Array.from({ length: count }, () => ({
-    hp: targetMaxHp, modifiers: new Map(), flags: new Map(), iberiaDots: new Map(),
-    defenseHp: previewDefenseHp,
-    defense: scenario.target.defenses?.length ? trackTargetDefense(scenario.target, previewDefenseHp) : undefined,
-    element: { erosion: { value: 0, end: 0, next: Infinity }, necrosis: { value: 0, end: 0, next: Infinity } },
-    burning: burningMeter(),
-    arcaneShred: 0, erosionShred: 0,
-  }));
+  const enemies: Enemy[] = buildBattleEnemies(scenario, count, targetMaxHp, previewDefenseHp);
   const allTargets = enemies.map((_, i) => i);
   let targetsClearedAt: number | undefined;
   let now = 0;
   let frameStep = 1 / (scenario.phases[0]?.tickRate ?? 30);
   const eliteTarget = () => scenario.target.size === 'elite' || scenario.target.size === 'boss' ||
     (scenario.target.size === undefined && phaseAt(scenario, now).kind === 'boss');
-  const active = (actor: Actor) => now >= actor.since && (endingAttackActor === actor || !ready(now, actor.end));
+  const activeAt = (actor: Actor, t: number) => t >= actor.since && (endingAttackActor === actor || !ready(t, actor.end));
+  const active = (actor: Actor) => activeAt(actor, now);
   const targets = () => allTargets.filter((i) => enemies[i]!.hp > 0);
-  const elementReady = (enemy: Enemy) =>
-    ready(now, enemy.element.erosion.end) && ready(now, enemy.element.necrosis.end) && ready(now, enemy.burning.readyAt);
+  const primaryTargetId = () => targets()[0] ?? 0;
+  const elementReady = (enemy: Enemy) => isElementReady(enemy, now, EPS);
   const stack = (id: string) => Math.max(0, covenants.get(id)?.stacks ?? 0);
+  const activeStack = (id: string) => covenants.get(id)?.active ? stack(id) : 0;
   const liveBonds = [...covenants.values()].filter((c) => c.active);
-  const skillCost = (skill: Loadout['skill'], member: TeamMember) =>
-    covenantSkillCost(member, covenants.get('suntShip'), skill.spCost);
 
-  const actors = activeMembers.flatMap((member): Actor[] => {
-    const operator = getOperatorKit(member.build.operatorId);
-    const definition = getOperator(member.build.operatorId);
-    if (!definition && !operator) return [];
-    const short = member.build.operatorId.split('_').at(-1)!;
-    const loadout: Loadout = operator
-      ? kitLoadout(member.build, operator, member.slotId === skillSubject?.slotId ? input.activeSkill : undefined)
-      : {
-          index: 1, stage: 0, module: undefined, attributes: undefined, talents: {}, id: 'attack.normal',
-          skill: { skillId: '', name: '', rank: member.build.state === 'golden' ? 7 : 4, duration: 0,
-            spCost: 0, initSp: 0, spType: '', effects: {}, basic: { mode: 'unsupported' } },
-        };
-    // 干员可调建模参数（UI 编辑）覆盖技能黑板同名 key，模型按 key 读取。
-    const rawParams = member.build.params ?? {};
-    const numericParams = Object.fromEntries(
-      Object.entries(rawParams).filter(([, v]) => typeof v === 'number')) as Record<string, number>;
-    const paramChoices = Object.fromEntries(
-      Object.entries(rawParams).filter(([, v]) => typeof v === 'string')) as Record<string, string>;
-    const effects = { ...loadout.skill.effects, ...numericParams };
-    const name = definition?.name ?? member.build.operatorId;
-    // 这个干员自己的警告；全局警告在 `warnings` 里，最终会拼到每个成员上。
-    const ownWarnings = new Set<string>();
-    if (!operator) {
-      ownWarnings.add(`${name} 缺少棋子技能数据，按单体普攻估算`);
-    } else if (!hasKitMechanics(short)) {
-      const skillNote = loadout.skill.basic?.mode === 'unsupported' ? '；所选技能待建模，按常态估算' : '';
-      ownWarnings.add(`${name} 使用粗模（单目标单段；天赋、模组特效、卫戍特质和复杂技能效果待补）${skillNote}`);
-    }
-    const factory = operator ? kitMechanicsFor(short) : genericKitMechanics;
-    const kit = factory({ index: loadout.index, stage: loadout.stage, effects,
-      elite: member.build.elite, level: member.build.level,
-      golden: member.build.state === 'golden',
-      talents: loadout.talents,
-      ...(operator?.teamTalentTargets && { teamTalentTargets: operator.teamTalentTargets }),
-      ...(loadout.attributes ? { moduleAttributes: loadout.attributes } : {}),
-      ...(operator?.basicAttack ? { basicAttack: operator.basicAttack } : !operator ? {
-        basicAttack: { damageType: definition?.profession === 'CASTER' ? 'arts' : 'physical', attacksWhenInactive: true, attacksWhenActive: true },
-      } : {}),
-      ...(loadout.skill.basic && { basicSkill: loadout.skill.basic }),
-      ...(loadout.module ? { moduleType: loadout.module.type } : {}),
-      slotId: member.slotId,
-      ...(Object.keys(paramChoices).length ? { paramChoices } : {}),
-    });
-    const stats = getStatFrameLoosely(member.build.operatorId, member.build.elite, member.build.level);
-    if (!stats) throw new Error(`缺少干员面板：${member.build.operatorId}`);
-    const module = loadout.attributes;
-    const potential = getPotentialStats(member.build.operatorId, member.build.potential);
-    const frame = { ...stats, atk: stats.atk + (module?.atk ?? 0) + (potential?.atk ?? 0),
-      hp: stats.hp + (module?.max_hp ?? 0) + (potential?.hp ?? 0),
-      def: stats.def + (module?.def ?? 0) + (potential?.def ?? 0),
-      res: stats.res + (module?.magic_resistance ?? 0) + (potential?.res ?? 0) };
-    const equipment = resolveEquipment(member, activeMembers, scenario.battle?.terminalHammer);
-    equipment.warnings.forEach((warning) => ownWarnings.add(warning));
-    const baseCost = skillCost(loadout.skill, member);
-    // 可靠怀表：技能开启所需技力 -20%。与绝技的 -30% 同类，按乘法后再向上取整。
-    const cost = equipment.costPct > 0
-      ? Math.max(1, Math.ceil(baseCost * (1 - Math.min(0.9, equipment.costPct))))
-      : baseCost;
-    const maxSp = cost * (kit.chargeCount ?? 1);
-    const solo = covenants.get('soloShip');
-    const upgradedEyjaY = short === 'amgoat' && loadout.module?.type === 'Y' && loadout.stage >= 2;
-    const initial = loadout.skill.initSp + equipment.deploymentSp + (upgradedEyjaY && count > 0 && eliteTarget() ? 15 : kit.initialSp ?? 0) +
-      (solo?.contributors === 1 && receivesCovenant(member, solo) ? 15 : 0) +
-      customInitialSpFor(customBuffs, member.build.operatorId, member.slotId);
-    const buffs = upgradedEyjaY && loadout.stage === 3
-      ? [modifier('aspd', count > 0 && eliteTarget() ? 15 : (6 + 15) / 2, 'module:amgoat')]
-      : [];
-    return [{ member, short, loadout, kit, frame, buffs, timedBuffs: new Map(), markers: new Map(),
-      inspiration: [], casts: [], windows: [], swiftSkillEnds: [],
-      cost, maxSp, equipment, skillType: kitSkillType(loadout.skill.skillId),
-      customWeakness: customWeaknessFor(customBuffs, member.build.operatorId, member.slotId),
-      customModifiers: customModifiersFor(customBuffs, member.build.operatorId, member.slotId),
-      customExtras: customExtrasFor(customBuffs, member.build.operatorId, member.slotId),
-      customSpPerSecond: customSpPerSecondFor(customBuffs, member.build.operatorId, member.slotId),
-      attacks: 0,
-      heals: 0,
-      // 初始技力 Buff 只在这里加一次；不管是基础还是自定义，都不能超过技力槽。
-      sp: Math.min(maxSp, Math.max(0, initial)),
-      spBlockedUntil: -Infinity, pendingCast: Infinity, nextManualSchemeCast: -Infinity,
-      nextAttack: 0, earliestAttackFrame: 0,
-      since: Infinity, end: Infinity, ammo: 0, alive: true, deadAt: Infinity, blocks: [], vortex: undefined,
-      talentUsed: false,
-      nextSnowTick: Infinity, snow: new Set(), dust: 3, dustReturns: [],
-      healing: 0, selfLifeLoss: 0, nextLifeLoss: Infinity, ownWarnings,
-    }];
+  const { actors, firstSkillBuffs } = buildBattleActors({
+    activeMembers, activeSkill: input.activeSkill, skillSubjectSlotId: skillSubject?.slotId,
+    scenario, covenants, customBuffs,
+    hasEliteTarget: count > 0 && eliteTarget(),
+    covenantStacks: stack, activeCovenantStacks: activeStack,
   });
   const actorBySlot = new Map(actors.map((a) => [a.member.slotId, a]));
-  const firstSkillBuffs = new Map<Actor, Modifier>();
-  const skillTalents = actors.flatMap((a) => a.kit.teamSkillTalent ?? []);
-  for (const a of actors) {
-    const talents = skillTalents.filter((talent) => talent.recipients.includes(a.member.build.operatorId));
-    if (talents.length) {
-      a.sp = Math.min(a.maxSp, a.sp + Math.max(...talents.map((talent) => talent.initialSp)));
-      const best = talents.reduce((max, talent) => talent.firstSkillAspd > max.firstSkillAspd ? talent : max);
-      if (best.firstSkillAspd > 0) firstSkillBuffs.set(a, modifier('aspd', best.firstSkillAspd, best.source));
-    }
+  const slotEventKinds = new Map<string, Set<BattleEvent['kind']>>();
+  for (const ev of scheduled) {
+    if (!('slotId' in ev)) continue;
+    let kinds = slotEventKinds.get(ev.slotId);
+    if (!kinds) slotEventKinds.set(ev.slotId, kinds = new Set());
+    kinds.add(ev.kind);
   }
   const targetModifierActors = actors.filter((a) => a.kit.targetModifiers);
   const regenerationSources = actors.flatMap((actor) => actor.kit.auraRegeneration
@@ -411,55 +240,48 @@ function simulateRound(input: CalculateInput, skillSubject?: TeamMember, skillTr
   const traces = new Map<Actor, ActorTrace>(actors.map((actor) => [actor, {
     events: [], skillTraces: new Map(), lastFrameBuffs: [],
   }]));
-
-  /**
-   * 初雪 S2 的 20%/s 积雪伤害要求目标在积雪上。默认木桩场景不会提供
-   * snow-enter / snow-exit 事件；按「目标常驻积雪」估算，事件存在时完全交给事件控制。
-   * 只给 S2 的施法者加，避免 S1/S3 误吃 S2 的周期伤害。
-   */
-  const snowDotActors = actors.filter((a) => a.short === 'sbell2' && a.loadout.index === 2);
-  const snowEventSlots = new Set(scheduled.flatMap((e) => e.kind === 'snow-enter' || e.kind === 'snow-exit' ? [e.slotId] : []));
-  for (const a of snowDotActors) {
-    if (snowEventSlots.has(a.member.slotId)) continue;
-    for (const id of allTargets) a.snow.add(id);
-    a.ownWarnings.add('未提供 snow-enter/snow-exit 事件，按目标常驻积雪估算圣聆初雪 S2 的 20%/s 积雪伤害');
-  }
   const sourcesInRange = (giver: TeamMember, receiver: TeamMember) =>
     giver.slotId !== receiver.slotId && coversSupportRange(giver, receiver.slotId);
-  const auraFor = (source: Actor, recipient: Actor): readonly Modifier[] => {
+  const auraFor = (source: Actor, recipient: Actor, at = now): readonly Modifier[] => {
     const { operatorId } = recipient.member.build;
     const profession = getOperator(operatorId)?.profession ?? null;
     const inRange = coversSupportRange(source.member, recipient.member.slotId);
     const ammoSkill = kitUsesAmmo(recipient.loadout.skill.skillId);
-    return source.kit.auraModifiers?.({ active: active(source), profession, inRange, operatorId, ammoSkill }) ?? [];
+    return source.kit.auraModifiers?.({ active: activeAt(source, at), profession, inRange, operatorId, ammoSkill }) ?? [];
   };
   const canReceiveInspiration = (recipient: TeamMember) =>
     getOperator(recipient.build.operatorId)?.subProfessionId !== 'bard';
   const owned = (a: Actor) => liveBonds.filter((state) => receivesCovenant(a.member, state));
-  const targetAt = (id: number) => {
+  const targetAt = (id: number, at = now) => {
     const enemy = enemies[id];
-    if (!enemy) return buildTargetTimeline(scenario.target, []).at(now);
+    if (!enemy) return buildTargetTimeline(scenario.target, []).at(at);
     const states: TargetModifierDraft[] = [...enemy.modifiers.values(),
       ...covenantTargetDrafts(liveBonds, goldenCount),
       ...customTargetModifiers,
     ];
     const hpRatio = targetMaxHp > 0 ? enemy.hp / targetMaxHp : 0;
     for (const source of targetModifierActors) {
-      if (source.alive) states.push(...source.kit.targetModifiers!({ active: active(source), hpRatio, blocked: source.blocks.includes(id) }));
+      if (source.alive) states.push(...source.kit.targetModifiers!({ active: activeAt(source, at), hpRatio, blocked: source.blocks.includes(id) }));
     }
     if (steady.fallback) states.push(steady.fallback);
     states.push(...(steady.byTarget.get(id) ?? []));
     if (enemy.erosionShred) states.push({ k: 'defShredFlat', v: enemy.erosionShred, name: '侵蚀', src: '侵蚀', uptime: ALWAYS });
     if (enemy.arcaneShred) states.push({ k: 'resShredFlat', v: enemy.arcaneShred, name: '奥术', src: '奥术', uptime: ALWAYS });
     const flags = [...enemy.flags.values()];
-    if (!elementReady(enemy)) flags.push({ flag: 'elementBurst', src: '元素爆发', start: now });
+    if (!elementReady(enemy)) flags.push({ flag: 'elementBurst', src: '元素爆发', start: at });
     return buildTargetTimeline(scenario.target, states, flags, {
-      defense: enemy.defense?.at(enemy.defenseHp ?? enemy.hp, now),
-    }).at(now);
+      defense: enemy.defense?.at(enemy.defenseHp ?? enemy.hp, at),
+    }).at(at);
   };
 
   type BattleStats = ReturnType<typeof fold> & { readonly rawAttackInterval?: number };
-  const stats = (a: Actor, target: ReturnType<typeof targetAt>, inspire = true): BattleStats => {
+  const stats = (
+    a: Actor,
+    target: ReturnType<typeof targetAt>,
+    inspire = true,
+    override?: { at: number; inSkill: boolean },
+  ): BattleStats => {
+    const sampleAt = override?.at ?? now;
     const m = a.member;
     const extra: Modifier[] = [
       ...a.buffs,
@@ -467,13 +289,13 @@ function simulateRound(input: CalculateInput, skillSubject?: TeamMember, skillTr
       ...a.customModifiers,
     ];
     for (const { mod, start, end, decay } of a.timedBuffs.values()) {
-      if (!ready(now, start) || ready(now, end)) continue;
-      const value = Math.max(0, mod.v - decay * Math.floor(now - start + EPS));
+      if (!ready(sampleAt, start) || ready(sampleAt, end)) continue;
+      const value = Math.max(0, mod.v - decay * Math.floor(sampleAt - start + EPS));
       if (value > 0) extra.push({ ...mod, v: value });
     }
     const traitMods = a.kit.traitModifiers?.({
       state: m.build.state,
-        at: now,
+        at: sampleAt,
         alliesInRange: () => activeMembers.filter((x) => sourcesInRange(m, x) &&
           actorBySlot.get(x.slotId)?.alive !== false).length,
         stacks: (id) => stack(id),
@@ -485,34 +307,34 @@ function simulateRound(input: CalculateInput, skillSubject?: TeamMember, skillTr
     const receiveInspiration = canReceiveInspiration(m);
     for (const source of actors) {
       if (!source.alive) continue;
-      if (source.kit.auraModifiers) extra.push(...auraFor(source, a));
+      if (source.kit.auraModifiers) extra.push(...auraFor(source, a, sampleAt));
       if (inspire && receiveInspiration && source.inspiration.length && sourcesInRange(source.member, m)) {
         extra.push(...source.inspiration);
       }
     }
     // 魔王不接受其他鼓舞，他发出的鼓舞只在对应技能窗口内存在。
     const ownBuffs = receiveInspiration ? extra : extra.filter((buff) => !buff.group?.startsWith('inspire:'));
-    const inSkill = active(a);
+    const inSkill = override?.inSkill ?? active(a);
     if (inSkill) ownBuffs.push(...a.kit.activeModifiers?.(a.casts.length) ?? []);
     if (inSkill && a.equipment.skillAspd !== 0) {
       ownBuffs.push(modifier('aspd', a.equipment.skillAspd, 'equip:passive'));
     }
     const bonds = owned(a);
-    if (sargonExpirations.length > 0 && sargon && receivesCovenant(m, sargon)) {
-      ownBuffs.push(modifier('aspd', 12 * sargonExpirations.length, 'covenant:sargonShip'));
+    if (sargonTracker.activeStacks > 0 && sargon && receivesCovenant(m, sargon)) {
+      ownBuffs.push(modifier('aspd', 12 * sargonTracker.activeStacks, 'covenant:sargonShip'));
     }
     // emptyShip 精锐 ×1.4、soloShip 生命 +60%、victoriaShip 装备门控
     // 都已下沉到 collectModifiers，两条路径共用。
     const solo = bonds.find((c) => c.id === 'soloShip');
     const resolved = fold(a.frame, collectModifiers({
-      build: m.build, operatorId: m.build.operatorId, scenario, at: now, goldenCount,
+      build: m.build, operatorId: m.build.operatorId, scenario, at: sampleAt, goldenCount,
       deployedCount: activeMembers.length,
       covenants: bonds, extraModifiers: ownBuffs, target,
       equipmentState: { attacks: a.attacks, skillCasts: a.casts.length, inSkill, heals: a.heals },
       fieldEquipment,
     }), scenario.formula);
     const attackInterval = inSkill ? a.kit.fixedInterval ?? resolved.interval : resolved.interval;
-    const interval = clampAttackInterval(attackInterval, clock.tickRateAt(now));
+    const interval = clampAttackInterval(attackInterval, clock.tickRateAt(sampleAt));
     return interval === resolved.interval && interval === attackInterval
       ? resolved : { ...resolved, interval, rawAttackInterval: attackInterval };
   };
@@ -562,8 +384,7 @@ function simulateRound(input: CalculateInput, skillSubject?: TeamMember, skillTr
     const firstSkillBuff = firstSkillBuffs.get(a);
     if (a.casts.length === 1 && firstSkillBuff) a.buffs.push(firstSkillBuff);
     if (sargon && receivesCovenant(a.member, sargon)) {
-      sargonExpirations.push(now + sargonDuration);
-      if (sargonExpirations.length > 25) sargonExpirations.shift();
+      sargonTracker.recordCast(now);
     }
     if (deferNotification) skillStartNotifications.push(a);
     else notifyTeamSkillStart(a);
@@ -606,11 +427,18 @@ function simulateRound(input: CalculateInput, skillSubject?: TeamMember, skillTr
   };
   /** 全场最近一次灼燃损伤爆发的时间（任意来源），供「我即火焰」类天赋判定。 */
   let burningBurstAt = -Infinity;
-  const recordDamage = (a: Actor, hit: Hit, damage: SettledDamage, weight: number, castIndex?: number | null, primaryAttack = false) => {
-    traces.get(a)!.events.push({ t: now, ...damage, modelId: hit.modelId, hitWeight: weight * (damage.hitChance ?? 1),
+  const recordDamage = (a: Actor, hit: Hit, damage: SettledDamage, weight: number, castIndex?: number | null,
+    primaryAttack = false, correlationId?: number, exclusiveRoll?: number) => {
+    const entry: TimedDamage & SettledDamage & { castIndex?: number; correlationId?: number } = {
+      t: now, ...damage, modelId: hit.modelId, hitWeight: weight * (damage.hitChance ?? 1),
+      ...(correlationId === undefined ? {} : { correlationId }),
+      ...(exclusiveRoll === undefined ? {} : { exclusiveRoll }),
       castIndex: castIndex === null ? undefined : castIndex ?? (castingActor === a || active(a) ? a.casts.length - 1 : undefined),
       primaryAttack: primaryAttack || attackingActor === a && !hit.isAdditional &&
-        (hit.tags.includes('attack') || hit.tags.includes('skill')) });
+        (hit.tags.includes('attack') || hit.tags.includes('skill')),
+    };
+    traces.get(a)!.events.push(entry);
+    return entry;
   };
   const recordTargetsCleared = () => {
     if (enemies.every((target) => target.hp <= 0)) targetsClearedAt ??= now;
@@ -633,35 +461,21 @@ function simulateRound(input: CalculateInput, skillSubject?: TeamMember, skillTr
     }
   };
   const elementBuildupFactor = Math.max(0, 1 - (scenario.target.elementBuildupRes ?? 0) / 100);
-  const resetElementBuildup = (enemy: Enemy) => {
-    enemy.element.erosion.value = 0;
-    enemy.element.necrosis.value = 0;
-    enemy.burning.buildup = 0;
-  };
-  const applyBurningBuildup = (enemy: Enemy, amount: number, modelId?: string) => {
-    if (amount <= 0 || !elementReady(enemy)) return undefined;
-    const result = accumulateBurningSource(enemy.burning, now, amount * elementBuildupFactor, scenario, modelId);
-    if (result.fired) resetElementBuildup(enemy);
-    return result.hit;
-  };
+  const applyBurningBuildup = (enemy: Enemy, amount: number, modelId?: string) =>
+    accumulateEnemyBurning(enemy, now, amount, elementBuildupFactor, scenario, EPS, modelId);
   const applyIberia = (a: Actor, enemy: Enemy, landedWeight: number) => {
     if (!iberia || !a.alive || enemy.hp <= 0 || !receivesCovenant(a.member, iberia)) return;
-    let dot = enemy.iberiaDots.get(a);
-    if (!dot || ready(now, dot.end)) {
-      dot = { stacks: 0, next: now + 1, end: now + 10, applications: [] };
-      enemy.iberiaDots.set(a, dot);
-    }
-    dot.applications = dot.applications.filter((application) => !ready(now, application.end));
-    // 同一来源对同一目标在 0.2 秒内至多施加一次。期望命中按概率占用冷却。
-    const available = Math.max(0, 1 - dot.applications.reduce((sum, application) => sum + application.weight, 0));
-    const weight = Math.min(1, landedWeight) * available;
-    if (weight <= EPS) return;
-    dot.applications.push({ end: now + 0.2, weight });
-    dot.stacks = Math.min(10, dot.stacks + weight);
-    dot.end = now + 10;
+    applyIberiaDot(enemy.iberiaDots, a, now, landedWeight, EPS);
+  };
+  type CoFatedSpec = {
+    readonly parentAtoms: readonly DamageAtom[];
+    readonly scaleProb: number;
+    readonly correlationId: number;
+    readonly inheritCritical?: boolean;
+    readonly exclusiveRoll?: number;
   };
   const takeDamage = (a: Actor, id: number, hit: Hit, applyModifiers = true, expectation?: HitExpectation,
-    castIndex?: number | null, returnHpLoss = false, primaryAttack = false): number => {
+    castIndex?: number | null, returnHpLoss = false, primaryAttack = false, coFated?: CoFatedSpec): number => {
     const enemy = enemies[id];
     const weight = expectation?.weight ?? 1;
     if (!enemy || enemy.hp <= 0 || weight <= 0) return 0;
@@ -679,11 +493,25 @@ function simulateRound(input: CalculateInput, skillSubject?: TeamMember, skillTr
         !targetImmune(scenario.target, 'paralyzed') &&
         isFloored(damageHit, source, target, scenario.formula, direct)) flooredHit = true;
     const equipmentProcs = sourceEvents ? a.equipment.beforeDamage(hit) : [];
-    const procs = expectation?.critical ? [...equipmentProcs, expectation.critical] : equipmentProcs;
-    const damage = zeroCappedDamage(settleDamage(damageHit, source, target, scenario.formula, procs, weight, direct),
-      weight, damageCapZero);
+    const settled = coFated
+      ? settleDamageFromAtoms(damageHit, source, target, scenario.formula, coFated.parentAtoms, {
+          scaleProb: coFated.scaleProb, inherit: coFated.inheritCritical ? 'critical' : 'none',
+          procs: equipmentProcs, direct,
+        })
+      : settleDamage(damageHit, source, target, scenario.formula, equipmentProcs, weight, direct,
+          expectation?.branches, expectation?.critical);
+    const damage = zeroCappedDamage(settled, weight, damageCapZero);
     const { amount } = damage;
     const landedWeight = weight * (damage.hitChance ?? 1);
+    let eventCorrelationId = coFated?.correlationId;
+    let recordedEntry: (TimedDamage & SettledDamage & { castIndex?: number; correlationId?: number }) | undefined;
+    const ensureCorrelationId = () => {
+      if (eventCorrelationId === undefined) {
+        eventCorrelationId = allocateCorrelationId();
+        if (recordedEntry) recordedEntry.correlationId = eventCorrelationId;
+      }
+      return eventCorrelationId;
+    };
     const reportedDamage = returnHpLoss ? Math.min(amount, enemy.hp) : amount;
     if (amount > 0) {
       if (attackListeners.length && !hit.skipModifierEvents && !hit.isAdditional &&
@@ -695,7 +523,7 @@ function simulateRound(input: CalculateInput, skillSubject?: TeamMember, skillTr
         }
       }
       subtractHp(id, amount, a, hit);
-      recordDamage(a, hit, damage, weight, castIndex, primaryAttack);
+      recordedEntry = recordDamage(a, hit, damage, weight, castIndex, primaryAttack, eventCorrelationId, coFated?.exclusiveRoll);
     }
     // 原命中已选中有效目标，本次附伤全部结算。每段沿用原命中时的攻击方属性，
     // 读取结算该段时的目标状态，并作为独立伤害直接记账。
@@ -715,6 +543,9 @@ function simulateRound(input: CalculateInput, skillSubject?: TeamMember, skillTr
     if (arcaneCap > 0 && hit.type !== 'element') {
       enemy.arcaneShred = Math.min(enemy.arcaneShred + landedWeight, arcaneCap);
     }
+    // 附伤沿父数组的原始索引结算，只有造成伤害的分支能触发附伤。
+    const parentAtoms = damage.atoms ?? [];
+    const triggerWeight = parentAtoms.reduce((sum, atom) => sum + (atom.damage > 0 ? atom.prob : 0), 0);
     if (sourceEvents && enemy.hp > 0) {
       a.kit.onDamageDealt?.(actions(a), id, hit, damage.byType.arts, landedWeight,
         castIndex ?? (castIndex === null || (castingActor !== a && !active(a)) ? null : a.casts.length - 1));
@@ -722,16 +553,17 @@ function simulateRound(input: CalculateInput, skillSubject?: TeamMember, skillTr
       // 装备追加命中（骨刺刀/天马之耀）：各自带 modelId，便于 byModel 拆分。
       // 干员声明 `weaknessAll`（形意洞照）时，这些引擎自产的段同样是弱点伤害。
       // 干员的暴击期望（如克莱门莎天赋）同样作用于装备追加段与溅射段。
-      const criticalProcs = expectation?.critical ? [expectation.critical] : [];
       for (const spec of a.equipment.additional(hit)) {
         const extra: Hit = { t: now, type: spec.type, atkScale: spec.atkScale,
           isAdditional: true, tags: ['proc'], modelId: spec.modelId,
           ...((a.equipment.weakness || a.kit.weaknessAll || a.customWeakness) ? { weakness: true } : {}) };
-        const extraDamage = zeroCappedDamage(settleDamage(extra, source, enemy.defense ? targetAt(id) : target,
-          scenario.formula, criticalProcs, landedWeight), landedWeight, damageCapZero);
+        const extraTarget = enemy.defense ? targetAt(id) : target;
+        const settledExtra = settleDamageFromAtoms(extra, source, extraTarget, scenario.formula, parentAtoms,
+          { inherit: 'critical' });
+        const extraDamage = zeroCappedDamage(settledExtra, triggerWeight, damageCapZero);
         if (extraDamage.amount <= 0) continue;
         subtractHp(id, extraDamage.amount, a, extra);
-        recordDamage(a, extra, extraDamage, landedWeight, castIndex);
+        recordDamage(a, extra, extraDamage, triggerWeight, castIndex, false, ensureCorrelationId());
       }
       // 动能轰击弩：攻速叠满后按概率对范围内随机敌人追加一次物理伤害。
       // 随机目标按期望分摊到各目标；追加段 isAdditional 防止递归触发装备效果。
@@ -739,26 +571,38 @@ function simulateRound(input: CalculateInput, skillSubject?: TeamMember, skillTr
         takeDamage(a, spec.target, { t: now, type: spec.type, atkScale: spec.atkScale,
           isAdditional: true, tags: ['proc'], modelId: spec.modelId,
           ...((a.equipment.weakness || a.kit.weaknessAll || a.customWeakness) ? { weakness: true } : {}) }, true,
-          expectation?.critical ? { weight: spec.weight, critical: expectation.critical } : { weight: spec.weight }, castIndex);
+          { weight: spec.weight * triggerWeight }, castIndex, false, false, {
+            parentAtoms,
+            scaleProb: spec.weight,
+            correlationId: ensureCorrelationId(),
+            inheritCritical: true,
+            exclusiveRoll: spec.rollIndex,
+          });
       }
     }
     if (sourceEvents && !hit.isAdditional) {
       applyIberia(a, enemy, landedWeight);
-      if (arcane && arcaneDamage && receivesCovenant(a.member, arcane)) {
-        takeDamage(a, id, { t: now, ...arcaneDamage,
-          isAdditional: true, tags: ['proc'], modelId: 'covenant:arcaneShip',
-          ...((a.kit.weaknessAll || a.customWeakness) ? { weakness: true } : {}) }, true, { weight: landedWeight }, castIndex);
-      }
-      const siracusaStacks = siracusaPower ? stack(siracusaPower.id) : 0;
-      // 按普通伤害逐段判定，包含技能释放的浮游单元等独立命中。
-      if (siracusaPower && now < siracusaDeploymentDuration(siracusaStacks) + 10 && receivesCovenant(a.member, siracusaPower)) {
-        takeDamage(a, id, { t: now, type: 'true', atkScale: 0, flat: 5000 + 50 * siracusaStacks,
-          isAdditional: true, tags: ['proc'], modelId: 'covenant:siracusaShip' }, true, { weight: landedWeight * 0.03 }, castIndex);
-      }
-      if (kazimierzPower && now < (a.casts.at(-1) ?? 0) + 30 && receivesCovenant(a.member, kazimierzPower)) {
-        // AdvancedApplyDamage 取卡面攻击，且关闭攻击方 ON_CALCULATE_DAMAGE。
-        takeDamage(a, id, { t: now, type: 'true', atkScale: kazimierzDamageScale, atkBase: a.frame.atk,
-          isAdditional: true, tags: ['proc'], modelId: 'covenant:kazimierzShip' }, false, { weight: landedWeight }, castIndex);
+      const postHits = resolvePostHitCovenantHits({
+        now,
+        member: a.member,
+        landedWeight: triggerWeight,
+        weaknessAll: Boolean(a.kit.weaknessAll),
+        customWeakness: a.customWeakness,
+        cardAtk: a.frame.atk,
+        lastCastAt: a.casts.at(-1) ?? 0,
+        arcane,
+        arcaneDamage,
+        siracusaPower,
+        siracusaStacks: siracusaPower ? stack(siracusaPower.id) : 0,
+        kazimierzPower,
+        kazimierzDamageScale,
+      });
+      for (const procHit of postHits) {
+        if (procHit.weight <= 0) continue;
+        takeDamage(a, id, procHit.hit, procHit.applyModifiers, { weight: procHit.weight },
+          castIndex, false, false, {
+            parentAtoms, scaleProb: procHit.weight / triggerWeight, correlationId: ensureCorrelationId(),
+          });
       }
     }
     return reportedDamage;
@@ -802,26 +646,14 @@ function simulateRound(input: CalculateInput, skillSubject?: TeamMember, skillTr
     t: now, type: 'element', atkScale: 0, flat: amount, tags: ['env'],
     isAdditional: true, modelId: `element:${kind}`,
   }, false);
-  const erosionSpeed = () => actors.reduce((total, a) => a.short === 'clemnt' && a.alive ?
-    total + Math.floor(stack('egirShip') / (a.member.build.state === 'golden' ? 10 : 20)) * 0.01 : total, 1);
+  const erosionSpeed = () => actors.reduce((total, a) =>
+    a.alive && a.kit.erosionSpeedBonus ? total + a.kit.erosionSpeedBonus(stack) : total, 1);
   const burst = (a: Actor, id: number, kind: Element, amount: number) => {
     const enemy = enemies[id];
     if (!enemy || enemy.hp <= 0 || amount <= 0) return;
-    const element = enemy.element[kind];
-    if (!elementReady(enemy)) return;
-    element.value += amount * elementBuildupFactor;
-    const threshold = scenario.target.size === 'boss' ||
-      (scenario.target.size === undefined && phaseAt(scenario, now).kind === 'boss') ? 2000 : 1000;
-    if (element.value + EPS < threshold) return;
-    resetElementBuildup(enemy);
-    element.owner = a;
-    element.end = now + (kind === 'erosion' ? 8 / erosionSpeed() : 15);
-    if (kind === 'necrosis') {
-      element.next = now + 1;
-    } else {
-      enemy.erosionShred += 120;
-      elementalHit(a, id, kind, 5000);
-    }
+    const outcome = accumulateElemental(enemy, kind, now, amount, elementBuildupFactor, scenario, erosionSpeed(), a, EPS);
+    if (!outcome.fired) return;
+    if (outcome.burstDamage !== undefined) elementalHit(a, id, kind, outcome.burstDamage);
     notifyElementBurst(id, kind);
   };
   const spendAmmo = (a: Actor, count: number, deferFinish = false) => {
@@ -851,7 +683,7 @@ function simulateRound(input: CalculateInput, skillSubject?: TeamMember, skillTr
     accumulateBurning: (selfDealt, footstepPerSecond, modelId, target = 0, castIndex) => {
       // 足迹是持续法术伤害：按比例（这里传入的已是折算后的值）在两次命中之间线性累积，
       // 所以把这一帧的份额直接并入；selfDealt 为本次命中产生的一次性累积。
-      return applyBurning(a, target, selfDealt + footstepPerSecond / 60, modelId, castIndex);
+      return applyBurning(a, target, selfDealt + footstepPerSecond * frameStep, modelId, castIndex);
     },
     activeCovenantStacks: (id) => covenants.get(id)?.active ? stack(id) : 0,
     covenantStacks: (id) => stack(id),
@@ -930,7 +762,8 @@ function simulateRound(input: CalculateInput, skillSubject?: TeamMember, skillTr
           holders.set(a, now + seconds);
         },
         buff: (slotId, k, v, seconds, src, decay = 0) => {
-          actorBySlot.get(slotId)?.timedBuffs.set(a, { mod: { k, v, src }, start: now, end: now + seconds, decay });
+          actorBySlot.get(slotId)?.timedBuffs.set(`${a.member.slotId}:${k}:${src}`,
+            { mod: { k, v, src }, start: now, end: now + seconds, decay });
         },
       };
     },
@@ -944,34 +777,37 @@ function simulateRound(input: CalculateInput, skillSubject?: TeamMember, skillTr
       if (active(a) && a.ammo === 0) finish(a);
     },
     loseLife: (ratio) => { a.selfLifeLoss += ratio; },
-    get interval() { return stats(a, targetAt(0)).interval; },
-    get attackSpeed() { return stats(a, targetAt(0)).aspd; },
+    get interval() { return stats(a, targetAt(primaryTargetId())).interval; },
+    get attackSpeed() { return stats(a, targetAt(primaryTargetId())).aspd; },
     get attackPeriod() {
-      const timing = attackCadence(a, stats(a, targetAt(0)), now, active(a));
+      const timing = attackCadence(a, stats(a, targetAt(primaryTargetId())), now, active(a));
       return timing.frames / timing.tickRate;
     },
     targetOffset: (id) => relativePosition(a.member, scenario.battle?.targetPositions?.[id]),
     healEvents: healEventSlots.has(a.member.slotId),
     cast: () => castInstant(a),
+    finishSkill: () => finish(a),
+    delayNextAttack: (seconds) => { a.nextAttack = Math.max(a.nextAttack, now + seconds); },
+    hasEventKind: (kind) => slotEventKinds.get(a.member.slotId)?.has(kind) ?? false,
     heal: (amount) => { a.healing += amount; a.heals += 1; },
     get windowEnd() { return a.end; },
-    get selfAtk() { return stats(a, targetAt(0), false).atk; },
-    get selfMaxHp() { return stats(a, targetAt(0), false).maxHp; },
-    get selfDef() { return stats(a, targetAt(0), false).def; },
+    get selfAtk() { return stats(a, targetAt(primaryTargetId()), false).atk; },
+    get selfMaxHp() { return stats(a, targetAt(primaryTargetId()), false).maxHp; },
+    get selfDef() { return stats(a, targetAt(primaryTargetId()), false).def; },
     inspire: (mod) => {
       a.inspiration.push({ ...mod, window: { start: now, end: a.end } });
     },
-    setDust: (n) => { a.dust = n; },
+
     targetTile: (id) => {
       const pos = scenario.battle?.targetPositions?.[id];
       return pos ? `${Math.round(pos.row)},${Math.round(pos.col)}` : undefined;
     },
     auraAnchor: () => {
       let anchor = a;
-      let maxHp = stats(a, targetAt(0), false).maxHp;
+      let maxHp = stats(a, targetAt(primaryTargetId()), false).maxHp;
       for (const ally of actors) {
         if (!ally.alive || !sourcesInRange(a.member, ally.member)) continue;
-        const hp = stats(ally, targetAt(0), false).maxHp;
+        const hp = stats(ally, targetAt(primaryTargetId()), false).maxHp;
         if (hp > maxHp) {
           anchor = ally;
           maxHp = hp;
@@ -1045,11 +881,9 @@ function simulateRound(input: CalculateInput, skillSubject?: TeamMember, skillTr
     a.since = now;
     a.end = skill.duration > 0 ? clock.snapTime(now + skill.duration + skillExtend) : Infinity;
     a.ammo = a.kit.rounds ?? 0;
-    if (resetAttack === true || a.short === 'sbell2' || a.short === 'logos' && a.loadout.index === 2 || a.short === 'monstr') {
+    if (resetAttack === true) {
       a.nextAttack = now;
     }
-    if (a.short === 'sbell2' && a.loadout.index === 2) a.nextSnowTick = now + 1;
-    if (a.short === 'monstr' && a.loadout.index === 3) a.nextLifeLoss = now + 1;
     // 技能释放完成（a.end 已确定）：窗口型鼓舞等由干员自己的 cast 钩子处理。
     a.kit.cast?.(actions(a));
     const trace = traces.get(a)!;
@@ -1076,7 +910,7 @@ function simulateRound(input: CalculateInput, skillSubject?: TeamMember, skillTr
     const rule = a.member.build.skillScheme.rules.find((r) => r.skillIndex === a.loadout.index);
     return rule?.trigger === 'time' ? ready(now, rule.value ?? 0) :
       rule?.trigger === 'enemy-count' ? current.length >= (rule.value ?? 1) :
-      rule?.trigger === 'manual' ? false : a.short === 'sbell2' && a.loadout.index !== 2 ? current.length > 0 : true;
+      rule?.trigger === 'manual' ? false : a.kit.requiresTargetToCast ? current.length > 0 : true;
   };
 
   function handle(event: BattleEvent) {
@@ -1101,31 +935,16 @@ function simulateRound(input: CalculateInput, skillSubject?: TeamMember, skillTr
       case 'block': a.blocks = event.targets; return;
       case 'vortex': a.vortex = event.targets; return;
       case 'heal': {
-        a.heals += 1;
-        if (a.short !== 'monstr') return;
-        const enhanced = a.loadout.index === 1 && !event.reconstruction && ready(a.sp, a.cost);
-        if (enhanced) castInstant(a);
-        else if (!event.reconstruction) up(a, 1);
-        const max = enhanced ? 4 : 3;
-        const firstHeal = stats(a, targetAt(0)).atk * (enhanced ? a.loadout.skill.effects.heal_scale! : 1);
-        const decay = a.loadout.stage ? 0.85 : 0.75;
-        const chain = [...new Set(event.recipients)].slice(0, max);
-        if (!event.reconstruction) a.healing += chain.reduce((sum, _, i) => sum + firstHeal * decay ** i, 0);
+        const healsBefore = a.heals;
+        a.kit.onHealEvent?.(actions(a), event);
+        if (a.heals === healsBefore) a.heals += 1;
         return;
       }
-      case 'dust-hit':
-        if (a.short === 'cetsyr' && a.loadout.index === 2 && active(a) && a.dust > 0) {
-          a.dust--;
-          a.dustReturns.push(now + 6);
-          hit(a, event.target, { type: 'true', scale: a.loadout.skill.effects.atk_scale!, tag: 'skill' });
-        }
-        return;
       case 'hit-by':
         if (event.summon) {
           a.kit.onSummonHitBy?.(actions(a), event.target, event.damage, event.damageType);
           return;
         }
-        if (a.short === 'sbell2') cold(event.target, 1.5);
         a.kit.onHitBy?.(actions(a), event.target, event.damage, event.damageType);
         for (const listener of hitByListeners) {
           if (listener.alive || listener.kit.updateAfterDeath) {
@@ -1134,87 +953,38 @@ function simulateRound(input: CalculateInput, skillSubject?: TeamMember, skillTr
         }
         return;
       case 'lethal-hit':
-        if (a.short === 'sbell2' && !a.talentUsed) {
-          a.talentUsed = true;
-          a.nextAttack = Math.max(a.nextAttack, now + 4);
-          for (const i of targets()) cold(i, 8, true);
-        } else if (a.short === 'monstr' && a.loadout.index === 3) {
-          finish(a);
-        }
+        a.kit.onLethalHit?.(actions(a), active(a));
         return;
-      case 'snow-enter':
-        if (snowDotActors.includes(a)) a.snow.add(event.target);
-        return;
-      case 'snow-exit':
-        if (a.snow.delete(event.target) && active(a)) cold(event.target, a.loadout.skill.effects['talent@cold'] ?? 5);
+      default:
+        a.kit.onBattleEvent?.(actions(a), event, active(a));
         return;
     }
   }
 
-  const snapshotStats = (a: Actor, s: ReturnType<typeof stats>, t: number): PanelSnapshot => {
-    const inSkill = active(a);
+  const snapshotStats = (a: Actor, s: ReturnType<typeof stats>, t: number, inSkillOverride?: boolean): PanelSnapshot => {
+    const inSkill = inSkillOverride ?? active(a);
     const timing = a.kit.attacksInMode?.(inSkill) === false ? undefined : attackCadence(a, s, t, inSkill);
-    return {
-      at: t, atk: s.atk, def: s.def, maxHp: s.maxHp, interval: s.interval,
-      intervalFrames: timing?.frames ?? null, intervalSource: timing?.source ?? null,
-      tickRate: timing?.tickRate ?? clock.tickRateAt(t),
-      aspd: s.aspd, atkPctTotal: s.atkPctTotal, damageMult: s.damageMult,
-      penPhys: s.pen.phys, penArts: s.pen.arts, ignoreDefPct: s.ignoreDefPct,
-      critRate: s.critRate, critDmg: s.critDmg,
-      modifiers: s.live.map((m) => ({ k: String(m.k), v: m.v, src: m.src })),
-    };
+    return buildPanelSnapshot(t, s, timing, clock.tickRateAt(t));
   };
   const panelSnapshot = (main: Actor, t: number): PanelSnapshot => {
-    const savedNow = now;
-    const savedSince = main.since;
-    const savedEnd = main.end;
     const win = main.windows.find((w) => t + EPS >= w.start && t < w.end);
-    // 取早期窗口时临时改回该窗口；正常在帧内采集时 since/end 已是当前窗口。
-    if (win && !(t + EPS >= main.since && t < main.end)) {
-      main.since = win.start;
-      main.end = win.end;
-    }
-    now = t;
-    const s = stats(main, targetAt(0));
-    const panel = snapshotStats(main, s, t);
-    now = savedNow;
-    main.since = savedSince;
-    main.end = savedEnd;
-    return panel;
+    const inSkill = (win && !(t + EPS >= main.since && t < main.end))
+      ? t >= win.start && !ready(t, win.end)
+      : activeAt(main, t);
+    const s = stats(main, targetAt(primaryTargetId(), t), true, { at: t, inSkill });
+    return snapshotStats(main, s, t, inSkill);
   };
   const recordSkillBuffs = (actor: Actor, trace: ActorTrace, target: ReturnType<typeof targetAt>, end: number) => {
-    const index = actor.casts.length - 1;
     const resolved = stats(actor, target);
-    let skill = trace.skillTraces.get(index);
-    if (!skill) {
-      skill = { panel: snapshotStats(actor, resolved, now), buffs: new Map() };
-      trace.skillTraces.set(index, skill);
-      trace.lastFrameBuffs.length = 0;
-    }
-    const previous = trace.lastFrameBuffs;
-    // 常驻修饰符连续多帧相同，直接复用对应区间，无需每帧序列化来源和数值。
-    previous.length = resolved.live.length;
-    for (let i = 0; i < resolved.live.length; i++) {
-      const { src, k, v } = resolved.live[i]!;
-      let buff = previous[i];
-      if (buff?.src !== src || buff.k !== k || buff.v !== v) {
-        const key = JSON.stringify([src, k, v]);
-        buff = skill.buffs.get(key);
-        if (!buff) {
-          buff = { src, k, v, spans: [] };
-          skill.buffs.set(key, buff);
-        }
-        previous[i] = buff;
-      }
-      const last = buff.spans.at(-1);
-      if (last && now <= last.end + EPS) last.end = Math.max(last.end, end);
-      else buff.spans.push({ start: now, end });
-    }
+    recordSkillBuffSpan(
+      trace.skillTraces, trace.lastFrameBuffs, actor.casts.length - 1, now, end, EPS, resolved,
+      () => snapshotStats(actor, resolved, now),
+    );
   };
   // 常驻型支援在 t=0 生效。
   for (const a of actors) a.kit.battleStart?.(actions(a));
 
-  for (const a of actors.filter((unit) => unit.short === 'clemnt' || membership(unit.member).includes('maniShip'))
+  for (const a of actors.filter((unit) => unit.kit.canDevourEgir || membership(unit.member).includes('maniShip'))
     .sort((x, y) => (x.member.pos?.col ?? 0) - (y.member.pos?.col ?? 0) ||
       (x.member.pos?.row ?? 0) - (y.member.pos?.row ?? 0))) {
     const egir = covenants.get('egirShip');
@@ -1223,43 +993,25 @@ function simulateRound(input: CalculateInput, skillSubject?: TeamMember, skillTr
       a.ownWarnings.add('阿戈尔吞噬需要站位与朝向');
       continue;
     }
-    const seen = new Set([a.member.slotId]);
-    let source = a.member;
-    while (source.pos && source.facing) {
-      const { row, col } = source.pos;
-      const [dr, dc] = source.facing;
-      const victim = activeMembers.find((m) => m.pos?.row === row + dr && m.pos?.col === col + dc);
-      if (!victim || seen.has(victim.slotId)) break;
-      seen.add(victim.slotId);
+    for (const victim of resolveAegirDevourChain(a.member, activeMembers)) {
       const other = actorBySlot.get(victim.slotId);
       const frame = other?.frame ?? getStatFrameLoosely(victim.build.operatorId, victim.build.elite, victim.build.level);
       if (!frame) break;
       a.buffs.push(modifier('atkFinalAdd', frame.atk, 'covenant:egirShip'));
-      if (other && stats(other, targetAt(0)).maxHp <= 5000) {
+      if (other && stats(other, targetAt(primaryTargetId())).maxHp <= 5000) {
         other.alive = false;
         other.deadAt = now;
       }
-      if (!membership(victim).includes('egirShip')) break;
-      source = victim;
     }
   }
 
   for (const a of actors) {
-    for (const w of a.kit.warnings?.() ?? []) a.ownWarnings.add(w);
-    if (a.short === 'logos') a.ownWarnings.add('逻各斯的「获得时【奥术】+20、【远见】+10」未计入，层数请直接按含该加成的值填写');
-    if (a.short === 'cetsyr') a.ownWarnings.add('魔王的「休整期结束时核心盟约+20」未计入，层数请直接按含该加成的值填写');
-    if (a.short === 'acrbot') {
-      a.ownWarnings.add('暴躁铁皮的阻挡数/攻击距离与「同时攻击阻挡的所有敌人」在单木桩下等同单体普攻，未单独建模');
-      a.ownWarnings.add('暴躁铁皮的死亡爆炸（荒蛮之心）未计入 DPS');
-      if (a.loadout.index === 1) a.ownWarnings.add('暴躁铁皮 S1「同时攻击敌方与我方」只结算敌方目标');
-    }
-    if (a.short === 'cetsyr' && a.loadout.index === 2 &&
-      !scheduled.some((event) => event.kind === 'dust-hit' && event.slotId === a.member.slotId)) {
-      a.ownWarnings.add('魔王二技能微尘伤害需要 dust-hit 碰撞事件');
-    }
+    const ctx = { hasEventKind: (kind: BattleEvent['kind']) => slotEventKinds.get(a.member.slotId)?.has(kind) ?? false };
+    for (const w of a.kit.warnings?.(ctx) ?? []) a.ownWarnings.add(w);
   }
 
   const target0 = targetAt(0);
+  const initialPanels = new Map([...traces.keys()].map((actor) => [actor, panelSnapshot(actor, 0)]));
   const periodicSpSources = actors.filter((source) => source.kit.auraSpInterval);
   const supportUpdateActors = actors.filter((source) => source.kit.updateSupport);
   const periodicSpProgress = new Map<Actor, Map<Actor, number>>();
@@ -1275,15 +1027,12 @@ function simulateRound(input: CalculateInput, skillSubject?: TeamMember, skillTr
       now = phase.start + frame * frameStep;
       const elapsed = now - lastFrameTime;
       lastFrameTime = now;
-      while (sargonExpirations.length > 0 && ready(now, sargonExpirations[0]!)) sargonExpirations.shift();
+      sargonTracker.prune(now, EPS);
       while (scheduled[eventIndex] && ready(now, scheduled[eventIndex]!.at)) handle(scheduled[eventIndex++]!);
       for (const id of targets()) {
         const enemy = enemies[id]!;
-        const necrosis = enemy.element.necrosis;
-        if (necrosis.owner && ready(now, necrosis.next) && necrosis.next <= necrosis.end + EPS) {
-          elementalHit(necrosis.owner, id, 'necrosis', 800);
-          necrosis.next += 1;
-        }
+        const necrosisOwner = pollNecrosisTick(enemy, now, EPS);
+        if (necrosisOwner) elementalHit(necrosisOwner, id, 'necrosis', 800);
         for (const [source, dot] of enemy.iberiaDots) {
           if (ready(now, dot.next) && dot.next <= dot.end + EPS) {
             // 存活来源取卡面攻击，来源离场后走读取其攻击力的备用分支。
@@ -1359,23 +1108,6 @@ function simulateRound(input: CalculateInput, skillSubject?: TeamMember, skillTr
         const current = targetsInRange(a);
         const allowedTargets = a.kit.attackTargets?.(current, a.blocks) ?? current;
         let on = active(a);
-        if (on && ready(now, a.nextSnowTick)) {
-          a.nextSnowTick += 1;
-          for (const id of a.snow) hit(a, id, {
-            // S2 周期段固定按技能黑板的 20%/s；潜能只改面板/其他天赋，不切换这里。
-            type: 'arts', scale: skill.effects['talent@s2_magic_scale'] ?? 0.2, tag: 'dot',
-            modelId: 'snow.dot:sbell2',
-          });
-        } else if (a.short === 'cetsyr') {
-          a.dustReturns = a.dustReturns.filter((time) => {
-            if (!ready(now, time)) return true;
-            a.dust = Math.min(on && a.loadout.index === 2 ? 6 : 3, a.dust + 1);
-            return false;
-          });
-        } else if (a.short === 'monstr' && on && a.loadout.index === 3 && ready(now, a.nextLifeLoss)) {
-          a.selfLifeLoss += a.loadout.skill.effects.damage_per_second!;
-          a.nextLifeLoss += 1;
-        }
         a.kit.update?.(actions(a, current), on, frameStep);
         on = active(a);
         const frameAttack = a.kit.frameAttack;
@@ -1443,16 +1175,14 @@ function simulateRound(input: CalculateInput, skillSubject?: TeamMember, skillTr
             spendAmmo(a, 1, a.kit.deferAmmoFinish);
           }
           if (!ticket && !on && skill.spType === 'INCREASE_WHEN_ATTACK') up(a, 1);
-          if (a.loadout.module?.type === 'Y' && (a.short === 'logos' || a.short === 'amgoat') &&
-              eliteTarget() && !ticket) up(a, 1);
+          const extraSp = a.kit.spOnAttack?.(actions(a, attackTargets), ticket) ?? 0;
+          if (extraSp > 0) up(a, extraSp);
         }
         if (endAfterAttack.has(a)) {
           endingAttackActor = undefined;
           finish(a);
         }
         if (skill.spType === 'INCREASE_WITH_TIME') {
-          const step = a.member.build.state === 'golden' ? 1 : 2;
-          const bonus = a.short === 'amgoat' ? 0.02 * Math.floor((stack('arcaneShip') + stack('lethaniaShip')) / step) : 0;
           // 自然回技光环（铃兰「技力光环·辅助」）：同类取最高，多个同源不叠加。
           let auraSp = 0;
           for (const source of actors) {
@@ -1461,7 +1191,7 @@ function simulateRound(input: CalculateInput, skillSubject?: TeamMember, skillTr
             if (value > auraSp) auraSp = value;
           }
           const selfSp = a.kit.spRecoveryPerSecond?.(actions(a, current)) ?? 0;
-          up(a, frameStep * (1 + bonus + a.equipment.spRegen + auraSp + selfSp));
+          up(a, frameStep * (1 + a.equipment.spRegen + auraSp + selfSp));
         }
         // 自定义「每秒回技力」：与 spType 无关，按帧累加；up() 自身处理开局/技能期间不回技。
         if (a.customSpPerSecond > 0) up(a, a.customSpPerSecond * frameStep);
@@ -1487,7 +1217,7 @@ function simulateRound(input: CalculateInput, skillSubject?: TeamMember, skillTr
           if (source.ratio > (strongest.get(source.group)?.ratio ?? 0)) strongest.set(source.group, source);
         }
         if (strongest.size) {
-          const target = targetAt(0);
+          const target = targetAt(primaryTargetId());
           const teamMaxHp = actors.reduce((total, ally) => ally.alive ? total + stats(ally, target).maxHp : total, 0);
           for (const { actor, ratio } of strongest.values()) actor.healing += teamMaxHp * ratio * frameStep;
         }
@@ -1499,7 +1229,7 @@ function simulateRound(input: CalculateInput, skillSubject?: TeamMember, skillTr
         }
         if (now < skillTraceUntil && targetsClearedAt === undefined && actor.alive && active(actor) && !actor.kit.attackSkill) {
           const end = Math.min(now + frameStep, phase.end, actor.end, skillTraceUntil);
-          if (end > now + EPS) recordSkillBuffs(actor, trace, skillTarget ??= targetAt(0), end);
+          if (end > now + EPS) recordSkillBuffs(actor, trace, skillTarget ??= targetAt(primaryTargetId()), end);
         }
       }
     }
@@ -1516,7 +1246,7 @@ function simulateRound(input: CalculateInput, skillSubject?: TeamMember, skillTr
         atk: main.frame.atk, def: main.frame.def, maxHp: main.frame.hp,
         res: main.frame.res, interval: main.frame.baseAttackTime,
       },
-      atStart: trace.panelStart ?? panelSnapshot(main, 0),
+      atStart: trace.panelStart ?? initialPanels.get(main)!,
       inSkill: trace.panelSkill ?? null,
     };
     const support = canReceiveInspiration(main.member)

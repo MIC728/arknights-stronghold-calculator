@@ -1,4 +1,4 @@
-import type { DamageType, Hit } from '../domain/damage.ts';
+import type { DamageAtom, DamageType, Hit, HitBranch } from '../domain/damage.ts';
 import { DAMAGE_TYPES, zeroByType } from '../domain/damage.ts';
 import type { AttackPowerProc } from '../domain/equipment.ts';
 import type { TargetProfile } from '../domain/scenario.ts';
@@ -104,9 +104,17 @@ export function buildTargetTimeline(
       const fragilityFor = (key: TargetModifierKey): number => {
         const group = grouped.get(key);
         if (!group) return 0;
-        // 部分覆盖只按比例计入超出同类常驻脆弱的部分。
+        // 同类脆弱取最高：多源部分覆盖按数值降序独立计算联合覆盖期望（0/1 项时与旧公式恒等）。
         const full = group.full ?? 0;
-        return group.partial.reduce((max, { value, uptime }) => Math.max(max, full + (value - full) * uptime), full);
+        const partials = group.partial.filter((item) => item.value > full).sort((a, b) => b.value - a.value);
+        let expected = 0;
+        let uncovered = 1;
+        for (const { value, uptime } of partials) {
+          const p = clamp01(uptime);
+          expected += uncovered * p * value;
+          uncovered *= 1 - p;
+        }
+        return expected + uncovered * full;
       };
       const general = fragilityFor('fragility');
       const physical = fragilityFor('physicalFragility');
@@ -248,8 +256,8 @@ function damageForType(hit: DamageInput, stats: DamageStats, target: TargetState
  * 近似相等则不转换，否则取**更高**一方的类型。
  */
 export function weaknessType(
-  hit: { type: DamageType; atkScale: number; flat?: number; penFlat?: { phys?: number; arts?: number };
-    penPct?: { phys?: number; arts?: number } },
+  hit: { type: DamageType; atkScale: number; flat?: number; atkBase?: number;
+    penFlat?: { phys?: number; arts?: number }; penPct?: { phys?: number; arts?: number } },
   stats: DamageStats,
   target: TargetState,
   formula: { minDamageFloor: number },
@@ -258,7 +266,7 @@ export function weaknessType(
   // 目标自带固定弱点：不比较理论值，直接采用。
   const fixed = target.base.weakness;
   if (fixed) return fixed;
-  const base = stats.atk * hit.atkScale + (hit.flat ?? 0);
+  const base = (hit.atkBase ?? stats.atk) * hit.atkScale + (hit.flat ?? 0);
   const floor = formula.minDamageFloor * base;
   const phys = Math.max(floor, base - applyPierce(target.def,
     physicalIgnorePct(stats, hit), physPen(stats, hit)));
@@ -277,50 +285,61 @@ export interface SettledDamage {
   readonly amount: number;
   readonly byType: Readonly<Record<DamageType, number>>;
   readonly hitChance?: number;
+  /** 离散概率分支（每条记录真实单发伤害与实际发生概率）；sum(prob * damage) === amount。 */
+  readonly atoms?: readonly DamageAtom[];
 }
 
-/** 「限伤清0」临时模式阈值：单发伤害超过 30 万时整段清 0。 */
+/** 「限伤清0」临时模式阈值：单发伤害超过 30 万时该分支清 0。 */
 export const DAMAGE_CAP_ZERO_LIMIT = 300_000;
 
 /**
  * 临时模式「限伤清0」。
  *
- * `settleDamage` 返回的 `amount` 已按期望概率 `weight`（以及目标闪避 `hitChance`）
- * 加权；这里先还原成**加权前的单发伤害**再比较阈值。因此「10% 概率造成 100 万」
- * 会还原成 100 万 → 清 0，而不是保留期望 10 万。
- *
- * 只影响伤害数值，不改变命中、控制、元素累积等逻辑（清 0 后走 `amount <= 0` 分支）。
+ * 优先按 `damage.atoms` 逐分支判定：单发超过 30 万的分支清 0，未超限分支保留。
+ * 若输入未携带 `atoms`（兼容手工构造的测试输入），回退为按 `weight * hitChance` 还原均伤判定。
  */
 export const zeroCappedDamage = (damage: SettledDamage, weight: number, enabled: boolean): SettledDamage => {
   if (!enabled || !(weight > 0)) return damage;
+  if (damage.atoms) {
+    let anyCapped = false;
+    let amount = 0;
+    let survivingProb = 0;
+    const byType = zeroByType();
+    const atoms: DamageAtom[] = [];
+    for (const atom of damage.atoms) {
+      if (atom.damage > DAMAGE_CAP_ZERO_LIMIT) {
+        anyCapped = true;
+        atoms.push({ ...atom, damage: 0 });
+      } else {
+        atoms.push(atom);
+        const weighted = atom.prob * atom.damage;
+        amount += weighted;
+        byType[atom.type] += weighted;
+        if (atom.damage > 0 && atom.prob > 0) survivingProb += atom.prob;
+      }
+    }
+    if (!anyCapped) return damage;
+    const effectiveHitChance = clamp01(survivingProb / weight);
+    return {
+      amount,
+      byType,
+      atoms,
+      ...(effectiveHitChance < 1 - 1e-12 ? { hitChance: effectiveHitChance } : {}),
+    };
+  }
   const perHit = damage.amount / (weight * (damage.hitChance ?? 1));
   if (!(perHit > DAMAGE_CAP_ZERO_LIMIT)) return damage;
   return {
     amount: 0,
     byType: zeroByType(),
-    ...(damage.hitChance === undefined ? {} : { hitChance: damage.hitChance }),
+    hitChance: 0,
   };
 };
 
-/** 保留每个概率分支的实际伤害类型，同一次攻击仍只产生一条命中记录。 */
-export function settleDamage(
-  hit: Hit,
-  stats: DamageStats,
-  target: TargetState,
-  formula: DamageFormula,
-  procs: readonly AttackPowerProc[],
-  weight: number,
-  direct?: DirectAttackBonus,
-): SettledDamage {
-  const byType = zeroByType();
-  if (procs.length === 0) {
-    const type = damageTypeOf(hit, stats, target, formula);
-    const hitChance = target.defense?.hitChance[type] ?? 1;
-    const amount = damageForType(hit, stats, target, formula, type, direct) * weight * hitChance;
-    byType[type] = amount;
-    return { amount, byType, ...(hitChance === 1 ? {} : { hitChance }) };
-  }
-  let branches = new Map([[1, 1]]);
+const noAttackPowerProc = new Map([[1, 1]]);
+
+function attackPowerBranches(procs: readonly AttackPowerProc[]): ReadonlyMap<number, number> {
+  let branches = noAttackPowerProc;
   for (const proc of procs) {
     const next = new Map<number, number>();
     for (const [multiplier, probability] of branches) {
@@ -330,18 +349,142 @@ export function settleDamage(
     }
     branches = next;
   }
-  let total = 0, hitChance = 0;
-  for (const [multiplier, probability] of branches) {
-    const branchStats = { ...stats, atk: stats.atk * multiplier };
-    const type = damageTypeOf(hit, branchStats, target, formula);
-    const landed = probability * (target.defense?.hitChance[type] ?? 1);
-    const amount = landed * damageForType(hit, branchStats, target, formula, type, direct);
-    hitChance += landed;
-    total += amount;
-    byType[type] += amount;
+  return branches;
+}
+
+/** 保留每个概率分支的实际伤害与类型，供非线性算子与分布统计下游传播。 */
+export function settleDamage(
+  hit: Hit,
+  stats: DamageStats,
+  target: TargetState,
+  formula: DamageFormula,
+  procs: readonly AttackPowerProc[],
+  weight: number,
+  direct?: DirectAttackBonus,
+  hitBranches?: readonly HitBranch[],
+  critical?: AttackPowerProc,
+): SettledDamage {
+  const byType = zeroByType();
+  const baseBranches: readonly { readonly prob: number; readonly hit: Hit }[] = hitBranches?.length
+    ? hitBranches.map((branch) => ({
+        prob: branch.prob,
+        hit: {
+          ...hit,
+          ...(branch.type !== undefined ? { type: branch.type } : {}),
+          ...(branch.atkScale !== undefined ? { atkScale: branch.atkScale } : {}),
+          ...(branch.damageScale !== undefined ? { damageScale: branch.damageScale } : {}),
+          ...(branch.flat !== undefined ? { flat: branch.flat } : {}),
+        },
+      }))
+    : [{ prob: 1, hit }];
+
+  if (procs.length === 0 && !critical && baseBranches.length === 1) {
+    const branch = baseBranches[0]!;
+    const type = damageTypeOf(branch.hit, stats, target, formula);
+    const typeHitChance = target.defense?.hitChance[type] ?? 1;
+    const hitChance = branch.prob > 0 ? branch.prob * typeHitChance : 0;
+    const singleDamage = damageForType(branch.hit, stats, target, formula, type, direct);
+    const landedProb = weight * hitChance;
+    const amount = singleDamage * landedProb;
+    byType[type] = amount;
+    const atoms: DamageAtom[] = landedProb > 0 ? [{ prob: landedProb, damage: singleDamage, type }] : [];
+    return { amount, byType, atoms, ...(hitChance < 1 - 1e-12 ? { hitChance } : {}) };
   }
-  for (const type of DAMAGE_TYPES) byType[type] *= weight;
-  return { amount: total * weight, byType, ...(target.defense && hitChance < 1 ? { hitChance } : {}) };
+
+  const procBranches = attackPowerBranches(procs);
+  // 相同总倍率可能来自不同的干员暴击和装备触发组合，附伤必须能区分它们。
+  const criticalBranches = critical ? attackPowerBranches([critical]) : noAttackPowerProc;
+
+  let total = 0;
+  let hitChance = 0;
+  const atoms: DamageAtom[] = [];
+  for (const branch of baseBranches) {
+    if (!(branch.prob > 0)) continue;
+    for (const [procMultiplier, procProb] of procBranches) {
+      for (const [criticalMultiplier, criticalProb] of criticalBranches) {
+        const probability = branch.prob * procProb * criticalProb;
+        if (!(probability > 0)) continue;
+        const multiplier = procMultiplier * criticalMultiplier;
+        const branchStats = multiplier === 1 ? stats : { ...stats, atk: stats.atk * multiplier };
+        const type = damageTypeOf(branch.hit, branchStats, target, formula);
+        const landed = probability * (target.defense?.hitChance[type] ?? 1);
+        const singleDamage = damageForType(branch.hit, branchStats, target, formula, type, direct);
+        hitChance += landed;
+        const landedProb = landed * weight;
+        const weighted = landedProb * singleDamage;
+        total += weighted;
+        byType[type] += weighted;
+        if (landedProb > 0) {
+          atoms.push({
+            prob: landedProb,
+            damage: singleDamage,
+            type,
+            ...(multiplier !== 1 ? { atkMultiplier: multiplier } : {}),
+            ...(criticalMultiplier !== 1 ? { criticalMultiplier } : {}),
+          });
+        }
+      }
+    }
+  }
+  return { amount: total, byType, atoms, ...(hitChance < 1 - 1e-12 ? { hitChance } : {}) };
+}
+
+/** 从有伤害的父分支派生子段，保留原始索引，再独立结算子段装备触发、抗性和闪避。 */
+export function settleDamageFromAtoms(
+  hit: Hit,
+  stats: DamageStats,
+  target: TargetState,
+  formula: DamageFormula,
+  parentAtoms: readonly DamageAtom[],
+  { scaleProb = 1, inherit = 'attack', direct, procs = [] }: {
+    scaleProb?: number;
+    inherit?: 'attack' | 'critical' | 'none';
+    direct?: DirectAttackBonus;
+    procs?: readonly AttackPowerProc[];
+  } = {},
+): SettledDamage {
+  const byType = zeroByType();
+  const atoms: DamageAtom[] = [];
+  let total = 0;
+  let parentProbSum = 0;
+  let landedProbSum = 0;
+  const procBranches = attackPowerBranches(procs);
+  for (let parentIndex = 0; parentIndex < parentAtoms.length; parentIndex++) {
+    const parent = parentAtoms[parentIndex]!;
+    const baseProb = parent.prob * scaleProb;
+    if (!(baseProb > 0 && parent.damage > 0)) continue;
+    parentProbSum += baseProb;
+    const inheritedMultiplier = inherit === 'attack' ? parent.atkMultiplier ?? 1 :
+      inherit === 'critical' ? parent.criticalMultiplier ?? 1 : 1;
+    for (const [procMultiplier, procProb] of procBranches) {
+      const mult = inheritedMultiplier * procMultiplier;
+      const branchStats = mult === 1 ? stats : { ...stats, atk: stats.atk * mult };
+      const type = damageTypeOf(hit, branchStats, target, formula);
+      const landedProb = baseProb * procProb * (target.defense?.hitChance[type] ?? 1);
+      if (!(landedProb > 0)) continue;
+      const singleDamage = damageForType(hit, branchStats, target, formula, type, direct);
+      landedProbSum += landedProb;
+      const weighted = landedProb * singleDamage;
+      total += weighted;
+      byType[type] += weighted;
+      atoms.push({
+        prob: landedProb,
+        damage: singleDamage,
+        type,
+        parentIndex,
+        parentProb: parent.prob,
+        ...(mult !== 1 ? { atkMultiplier: mult } : {}),
+        ...(inherit !== 'none' && parent.criticalMultiplier !== undefined ? { criticalMultiplier: parent.criticalMultiplier } : {}),
+      });
+    }
+  }
+  const hitChance = parentProbSum > 0 ? landedProbSum / parentProbSum : 0;
+  return {
+    amount: total,
+    byType,
+    atoms,
+    ...(hitChance < 1 - 1e-12 ? { hitChance } : {}),
+  };
 }
 
 const applyPierce = (value: number, ignorePct: number, pen: number): number => {

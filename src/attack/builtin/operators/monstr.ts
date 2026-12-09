@@ -30,8 +30,9 @@ import { mod, strike } from './helpers.ts';
  * - S3 每秒 80 点自身流失生命不属于输出，未建模；技能结束返回初始位置同样未建模。
  * - 普攻（治疗）本身不产生伤害；S3 期间才攻击。攻击回复按「每个攻击间隔回 1 技力」模拟。
  */
-export function mon3tr({ index, effects: e, talents = {} }: OperatorConfig): OperatorMechanics {
+export function mon3tr({ index, stage, effects: e, talents = {} }: OperatorConfig): OperatorMechanics {
   let nextHeal = 0;
+  let nextLifeLoss = Infinity;
   // 天赋 1「自我修复」：重构体周围友方攻击力 +atk%（blackboard 是比例，atkPct 用百分点）。
   const atkAura = (talents.atk ?? 0.15) * 100;
   // 天赋 2「战术协同」：治疗时目标及自身 +attack_speed 攻速（E2 20），持续 buff_duration 10s。
@@ -40,6 +41,7 @@ export function mon3tr({ index, effects: e, talents = {} }: OperatorConfig): Ope
   const talentScale = e.talent_scale ?? 1;
 
   return {
+    resetAttackOnCast: true,
     ...(index === 1 ? { attackSkill: true } : {}),
     // S3：攻击力 +atk%（MULTIPLIER）、攻击间隔降低、生命上限提升。
     activeModifiers: () => index === 3 ? [
@@ -61,7 +63,28 @@ export function mon3tr({ index, effects: e, talents = {} }: OperatorConfig): Ope
       (blocks.length ? current.filter((i) => blocks.includes(i)) : current).slice(0, 3),
     // 攻回干员：每次治疗按攻击间隔回 1 技力；S1 强化治疗消耗技力。
     // 有显式 heal 事件时引擎走事件分支，这里不重复回技。
+    cast(ctx) {
+      if (index === 3) nextLifeLoss = ctx.time + 1;
+    },
+    onHealEvent(ctx, event) {
+      const enhanced = index === 1 && !event.reconstruction && ctx.sp + 1e-8 >= ctx.cost;
+      if (enhanced) ctx.cast();
+      else if (!event.reconstruction) ctx.recover(1);
+      const max = enhanced ? 4 : 3;
+      const targetId = ctx.targets[0] ?? 0;
+      const firstHeal = ctx.atk(targetId) * (enhanced ? e.heal_scale! : 1);
+      const decay = stage ? 0.85 : 0.75;
+      const chain = [...new Set(event.recipients)].slice(0, max);
+      if (!event.reconstruction) ctx.heal(chain.reduce((sum, _, i) => sum + firstHeal * decay ** i, 0));
+    },
+    onLethalHit(ctx) {
+      if (index === 3) ctx.finishSkill?.();
+    },
     update: (ctx, active) => {
+      if (index === 3 && active && ctx.time + 1e-8 >= nextLifeLoss) {
+        ctx.loseLife(e.damage_per_second!);
+        nextLifeLoss += 1;
+      }
       if (active || ctx.healEvents || ctx.time + 1e-8 < nextHeal) return;
       nextHeal = ctx.time + ctx.interval;
       if (index === 1 && ctx.sp >= ctx.cost) ctx.cast();

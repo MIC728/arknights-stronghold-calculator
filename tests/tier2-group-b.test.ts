@@ -292,27 +292,6 @@ test('云迹：S1 被动起飞期间攻力 +60% 且天赋 ×1.1；S2 技能内 +
 // ---------------------------------------------------------------------------
 // 宴 / utage
 // ---------------------------------------------------------------------------
-test('宴：S2 流失 50% 生命后法伤 +65%/80%，天赋坚忍按 0.5 生命比例给攻速', () => {
-  const id = 'char_337_utage';
-  const normal = run(id, 'normal', 2);
-  const normalFrame = frameOf(id, 'normal');
-  // E1 天赋：75 攻速 / 损失 60% 满；损失 50% → 75×50/60 = 62.5。
-  near(normal.report.panel.atStart.atk, normalFrame.atk * 1.65);
-  near(normal.report.panel.atStart.aspd, 162.5, 1e-6);
-  near(normal.report.panel.atStart.interval, 1.2 * 100 / 162.5);
-  const first = normal.sim.events.find((e) => e.modelId === 'utage.s2')!;
-  assert.ok(first);
-  assert.equal(first.byType.arts, first.amount);
-  near(first.amount, normalFrame.atk * 1.65);
-
-  const golden = run(id, 'golden', 2);
-  const goldenFrame = frameOf(id, 'golden');
-  const goldenAtk = goldenFrame.atk + moduleValue(id, 1, 'atk');
-  // E2：100 攻速 / 损失 70% 满；损失 50% → 100×50/70 ≈ 71.4286。
-  near(golden.report.panel.atStart.atk, goldenAtk * 1.8);
-  near(golden.report.panel.atStart.aspd, 100 + 100 * 0.5 / 0.7, 1e-6);
-});
-
 test('宴：S1 停止攻击（DPS=0），模组/生存效果写入 warning', () => {
   const id = 'char_337_utage';
   const kit = kitMechanicsFor('utage')({

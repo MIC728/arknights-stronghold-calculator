@@ -145,7 +145,15 @@ test('免疫拦截冻结和麻痹标记，寒冷保留；物法闪避按弱点�
     { atk: 500, damageMult: 1, ignoreDefPct: 0, ignoreResPct: 0, ignoreDefFlat: 0, ignoreResFlat: 0,
       pen: { phys: 0, arts: 0 } },
     state, DEFAULT_FORMULA, [{ multiplier: 2, probability: 0.5 }], 1);
-  assert.deepEqual(damage, { amount: 505, byType: { physical: 425, arts: 80, true: 0, element: 0 }, hitChance: 0.75 });
+  assert.deepEqual(damage, {
+    amount: 505,
+    byType: { physical: 425, arts: 80, true: 0, element: 0 },
+    hitChance: 0.75,
+    atoms: [
+      { prob: 0.25, damage: 320, type: 'arts' },
+      { prob: 0.5, damage: 850, type: 'physical', atkMultiplier: 2 },
+    ],
+  });
 });
 
 test('实战领袖防御作用于原有命中帧，命中与伤害均按期望记账', () => {

@@ -13,6 +13,11 @@ import { mod, strike, traitMod } from './helpers.ts';
 export function acrbot({ index, effects: e }: OperatorConfig): OperatorMechanics {
   return {
     attackOnSkillEndFrame: true,
+    warnings: () => [
+      '暴躁铁皮的阻挡数/攻击距离与「同时攻击阻挡的所有敌人」在单木桩下等同单体普攻，未单独建模',
+      '暴躁铁皮的死亡爆炸（荒蛮之心）未计入 DPS',
+      ...(index === 1 ? ['暴躁铁皮 S1「同时攻击敌方与我方」只结算敌方目标'] : []),
+    ],
     activeModifiers: () => index === 1 ? [
       mod('atkPct', e.atk! * 100),
       mod('intervalAdd', e.base_attack_time!),

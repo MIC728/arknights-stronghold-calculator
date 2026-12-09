@@ -23,7 +23,11 @@ export function logos({ index, effects: e, stage, moduleType, talents }: Operato
       const layers = Math.floor((stacks('visiShip') + stacks('arcaneShip')) / 3);
       return layers ? [traitMod('aspd', layers * (state === 'golden' ? 2 : 1), 'trait:logos')] : [];
     },
-    ...(index === 2 ? { fixedInterval: e['attack@cooldown']! } : {}),
+    ...(index === 2 ? { fixedInterval: e['attack@cooldown']!, resetAttackOnCast: true } : {}),
+    ...(moduleType === 'Y' ? {
+      spOnAttack: (ctx, ticket) => (!ticket && ctx.eliteTarget ? 1 : 0),
+    } : {}),
+    warnings: () => ['逻各斯的「获得时【奥术】+20、【远见】+10」未计入，层数请直接按含该加成的值填写'],
     canAttack: () => true,
     start() { previous = undefined; repeats = 0; },
     update(ctx, active) {

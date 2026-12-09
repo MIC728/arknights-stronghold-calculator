@@ -56,8 +56,7 @@ export function covenantModifiers(
 /**
  * 盟约的目标侧减益（脆弱 / 减防 / 减抗）。
  *
- * `name` 用盟约 id —— PRTS：脆弱的合并规则是「同名效果取最高」，
- * 所以每个盟约算一个"名"，不同盟约之间叠加。
+ * `name` 用盟约 id 标识来源；实际结算时同类脆弱在 `engine/target.ts` 中跨来源取最高。
  */
 export function covenantTargetDrafts(
   states: readonly CovenantState[],

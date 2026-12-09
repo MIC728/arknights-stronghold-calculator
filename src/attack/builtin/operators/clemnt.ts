@@ -38,7 +38,7 @@ const clemenciaHit = (ctx: BattleActions, target: number, scale: number, tag: Hi
     expectation: { critical: { probability: ctx.loweredDef(target) ? 0.5 : 0.25, multiplier: critical } },
   });
 
-export function clemencia({ index, effects: e, talents }: OperatorConfig): OperatorMechanics {
+export function clemencia({ index, effects: e, talents, golden }: OperatorConfig): OperatorMechanics {
   const critical = talents?.t1_atk_scale ?? 1.35;
   const requestedInterval = e[extraSalvoInterval.key] ?? 0;
   const extraInterval = Number.isFinite(requestedInterval) && requestedInterval > 0
@@ -112,6 +112,8 @@ export function clemencia({ index, effects: e, talents }: OperatorConfig): Opera
   };
 
   return {
+    canDevourEgir: true,
+    erosionSpeedBonus: (stacks) => Math.floor(stacks('egirShip') / (golden ? 10 : 20)) * 0.01,
     ...(index === 1 ? { attackSkill: true } : {}),
     ...(index === 2 ? { skillExtend: () => POD_RELEASE } : {}),
     ...(index === 3 ? {

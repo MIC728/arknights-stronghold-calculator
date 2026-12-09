@@ -39,5 +39,12 @@ test('同一次概率命中的不同分支可分别结算物理和法术', () =>
       pen: { phys: 0, arts: 0 } },
     target(300, 20), DEFAULT_FORMULA, [{ probability: 0.5, multiplier: 2 }], 0.5,
   );
-  assert.deepEqual(result, { amount: 625, byType: { physical: 425, arts: 200, true: 0, element: 0 } });
+  assert.deepEqual(result, {
+    amount: 625,
+    byType: { physical: 425, arts: 200, true: 0, element: 0 },
+    atoms: [
+      { prob: 0.25, damage: 800, type: 'arts' },
+      { prob: 0.25, damage: 1700, type: 'physical', atkMultiplier: 2 },
+    ],
+  });
 });

@@ -9,6 +9,30 @@ export type DamageType = 'physical' | 'arts' | 'true' | 'element';
 
 export type HitTag = 'attack' | 'skill' | 'dot' | 'proc' | 'env' | 'crit-able';
 
+/** 单次命中结果中的一个离散概率分支（damage 为该分支的真实单发伤害，未乘 prob）。 */
+export interface DamageAtom {
+  readonly prob: number;
+  readonly damage: number;
+  readonly type: DamageType;
+  /** 该分支的攻击力暴击/增幅倍率（如 1.0、1.5），供共命运子段沿用。 */
+  readonly atkMultiplier?: number;
+  /** 单独保留干员暴击，附伤可以继承它并独立结算装备触发。 */
+  readonly criticalMultiplier?: number;
+  /** 共命运子段对应的父分支索引，用于关联方差聚合。 */
+  readonly parentIndex?: number;
+  /** 父分支的无条件概率，供只对部分伤害来源做统计时重建条件分布。 */
+  readonly parentProb?: number;
+}
+
+/** 调用方显式传入的互斥攻击分支（可选，向下兼容 HitExpectation）。 */
+export interface HitBranch {
+  readonly prob: number;
+  readonly atkScale?: number;
+  readonly damageScale?: number;
+  readonly flat?: number;
+  readonly type?: DamageType;
+}
+
 export interface Hit {
   /** 相对战斗开始的秒数（已是帧量化后的值） */
   readonly t: number;

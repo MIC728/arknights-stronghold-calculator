@@ -1,4 +1,4 @@
-import type { DamageType, Hit, HitTag } from '../../../domain/damage.ts';
+import type { DamageType, Hit, HitBranch, HitTag } from '../../../domain/damage.ts';
 import type { BasicAttackProfile, BasicSkillProfile } from '../../../domain/build.ts';
 import type { Modifier } from '../../../domain/modifier.ts';
 import type { TargetImmunity, TargetModifierDraft, TargetModifierKey } from '../../../domain/target.ts';
@@ -37,6 +37,8 @@ export interface HitExpectation {
   /** 命中发生的期望次数。多目标随机选取按各目标的命中概率拆分。 */
   readonly weight?: number;
   readonly critical?: { readonly probability: number; readonly multiplier: number };
+  /** 显式互斥分支（如不同倍率/类型的概率结果）；缺省时按单分支 weight 结算。 */
+  readonly branches?: readonly HitBranch[];
 }
 
 export interface Strike {
@@ -153,6 +155,12 @@ export interface BattleActions {
   readonly healEvents: boolean;
   /** 释放并立即结束一次技能，供强化治疗、反击等逻辑使用。 */
   readonly cast: () => void;
+  /** 提前结束当前持续中的技能窗口。 */
+  readonly finishSkill?: () => void;
+  /** 延后下一次攻击至至少 `now + seconds`。 */
+  readonly delayNextAttack?: (seconds: number) => void;
+  /** 查询当前干员是否配置了指定类型的场景调度事件。 */
+  readonly hasEventKind?: (kind: import('../../../domain/scenario.ts').BattleEvent['kind']) => boolean;
   /** 累加治疗量（只影响报告，不影响伤害） */
   readonly heal: (amount: number) => void;
   /** 本次施法后的技能窗口结束时间（窗口型支援用） */
@@ -169,8 +177,8 @@ export interface BattleActions {
     readonly group?: string;
     readonly ratio?: number;
   }) => void;
-  /** 设置携带者的微尘层数（魔王 S2） */
-  readonly setDust: (n: number) => void;
+  /** 设置携带者的微尘层数（魔王 S2，已由干员闭包自持时可省） */
+  readonly setDust?: (n: number) => void;
   readonly team?: TeamActions;
   readonly stun?: (target: number, seconds: number) => void;
   readonly hasIncomingHits?: (operatorIds: readonly string[]) => boolean;
@@ -277,6 +285,12 @@ export interface OperatorMechanics {
   /** 开技指令与技能实际开始之间的入场动作。 */
   readonly castWindup?: number;
   readonly initialSp?: number;
+  readonly initialSpOverride?: (ctx: { readonly eliteTarget: boolean }) => number;
+  readonly initialModifiers?: (ctx: {
+    readonly eliteTarget: boolean;
+    readonly covenantStacks: (id: string) => number;
+    readonly activeCovenantStacks: (id: string) => number;
+  }) => readonly Modifier[];
   readonly teamSkillTalent?: {
     readonly recipients: readonly string[];
     readonly initialSp: number;
@@ -313,11 +327,19 @@ export interface OperatorMechanics {
    */
   readonly auraSpPerSecond?: (ctx: AuraContext) => number;
   readonly spRecoveryPerSecond?: (ctx: BattleActions) => number;
+  /** 完成一次攻击后额外回复的技力（如术师 Y 模组命中精英/领袖 +1 技力）。 */
+  readonly spOnAttack?: (ctx: BattleActions, ticket: boolean) => number;
+  /** 侵蚀爆发持续时间的流逝加速加成（如克莱门莎阿戈尔特质）。 */
+  readonly erosionSpeedBonus?: (stacks: (id: string) => number) => number;
+  /** 是否具备阿戈尔朝向吞噬资格（如克莱门莎或深海猎人）。 */
+  readonly canDevourEgir?: boolean;
+  /** 自动施法前是否要求攻击范围内至少存在 1 个存活目标。 */
+  readonly requiresTargetToCast?: boolean;
   /** 攻击目标过滤（如 Mon3tr S3 只打阻挡目标）。缺省用全部可用目标。 */
   readonly attackTargets?: (current: readonly number[], blocks: readonly number[]) => readonly number[];
   readonly targetInRange?: (offset: NonNullable<BattleUnit['offset']>) => boolean;
   /** 该干员未建模效果的提示，由引擎统一收集。 */
-  readonly warnings?: () => readonly string[];
+  readonly warnings?: (ctx?: { readonly hasEventKind: (kind: import('../../../domain/scenario.ts').BattleEvent['kind']) => boolean }) => readonly string[];
   /**
    * 该干员的**全部**伤害都是弱点伤害（形意洞照这类天赋）。
    *
@@ -353,6 +375,12 @@ export interface OperatorMechanics {
   /** 该干员受到攻击（scenario `hit-by` 事件）时触发，用于受击反击/叠层。 */
   readonly onHitBy?: (ctx: BattleActions, target: number, damage?: number, type?: DamageType) => void;
   readonly onSummonHitBy?: (ctx: BattleActions, target: number, damage?: number, type?: DamageType) => void;
+  /** 收到显式 heal 事件时触发的干员专属逻辑（如 Mon3tr 强化治疗/回技）。 */
+  readonly onHealEvent?: (ctx: BattleActions, event: { readonly recipients: readonly string[]; readonly reconstruction?: boolean }) => void;
+  /** 收到 lethal-hit 事件时触发的干员专属逻辑。 */
+  readonly onLethalHit?: (ctx: BattleActions, active: boolean) => void;
+  /** 干员专属场景事件分发（如 dust-hit、snow-enter、snow-exit）。 */
+  readonly onBattleEvent?: (ctx: BattleActions, event: import('../../../domain/scenario.ts').BattleEvent, active: boolean) => void;
   /** 灼燃进入冷却前的动作（客户端事件 81）。 */
   readonly beforeBurningBurst?: (ctx: BattleActions, active: boolean) => void;
   /** 一个存活目标开始元素爆发（客户端事件 69）。 */
