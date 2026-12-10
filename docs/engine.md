@@ -188,6 +188,8 @@ console.log(report.overall.sustained, report.series, report.warnings);
 
 通用、物理、法术和元素脆弱各自跨来源取最高。通用脆弱影响物理、法术和真实伤害，与物理或法术脆弱按倍率相乘。元素伤害只吃元素脆弱。目标快照中的 `fragility` 按伤害类型存储等效百分比。通用 39.1% 配合法术 40% 时，法术脆弱为 94.74%，伤害乘以 `1.391 × 1.4`。
 
+其余目标侧效果先按 `(k, name)` 做**同名仲裁**再结算：减防、减抗、固定附伤取更大值，`defScale` / `resScale` 取更小倍率，`*DamageScale` 取更大倍率。同名 buffKey 在客户端只保留一份，因此同干员多编位不会把同名减防/易伤连乘（`demkni_s_3`、`自然震慑` 等）。侵蚀这类明确可叠层的效果用 `stackable: true` 跳过仲裁；`TargetState.live` 只列仲裁后的胜出项。
+
 ### 4.5 `Clock` —— 帧量化必须过它
 
 游戏时钟以帧推进，且**相位不同帧率不同**（道中 30fps / 领袖轮 20fps）。

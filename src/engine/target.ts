@@ -29,6 +29,10 @@ export interface TargetTimelineOptions {
   readonly defense?: Pick<TargetState, 'def' | 'res' | 'defense'>;
 }
 
+/** 同名效果仲裁：减防/减抗/附伤取更大；降属性倍率取更小（1 以下越低越强）；增伤倍率取更大。 */
+const preferredDraft = (next: TargetModifierDraft, current: TargetModifierDraft): boolean =>
+  next.k === 'defScale' || next.k === 'resScale' ? next.v < current.v : next.v > current.v;
+
 /**
  * 构造目标时间轴。
  *
@@ -72,12 +76,32 @@ export function buildTargetTimeline(
         if (up <= 0) continue;
         const v = SCALE_KEYS.has(d.k) ? 1 + (d.v - 1) * up : d.v * up;
         live.push({ ...d, v });
+      }
 
+      // 2) 同名取最高：同一 (k, name) 先仲裁，再跨来源累加/连乘。
+      //    脆弱按 k 归并（见下），明确可叠层的效果用 stackable 跳过仲裁。
+      const chosen = new Map<string, TargetModifierDraft>();
+      const effective: TargetModifierDraft[] = [];
+      for (const d of live) {
+        const isFragility = d.k.endsWith('Fragility') || d.k === 'fragility';
+        if (isFragility || d.stackable === true) {
+          effective.push(d);
+          continue;
+        }
+        const key = `${d.k}|${d.name}`;
+        const current = chosen.get(key);
+        if (!current || preferredDraft(d, current)) chosen.set(key, d);
+      }
+      effective.push(...chosen.values());
+
+      for (const d of effective) {
+        const v = d.v;
         if (d.k.endsWith('Fragility') || d.k === 'fragility') {
           // 通用、物理、法术、元素脆弱各自跨来源取最高。
           const group = grouped.get(d.k) ?? { partial: [] };
+          const up = effectiveUptime(d.uptime);
           if (up === 1) group.full = Math.max(group.full ?? -Infinity, v);
-          else group.partial.push({ value: d.v, uptime: up });
+          else group.partial.push({ value: v / up, uptime: up });
           grouped.set(d.k, group);
           continue;
         }
@@ -148,7 +172,7 @@ export function buildTargetTimeline(
           ratioBase: hpForRatio(base),
           ambiguous: pooled !== base.hp,
         },
-        live,
+        live: effective,
         notes: [...new Set(notes)],
       };
     },

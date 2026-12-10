@@ -100,9 +100,14 @@ export interface TargetDefenseState {
 export interface TargetModifierDraft {
   readonly k: TargetModifierKey;
   readonly v: number;
-  /** 效果标识。脆弱的归并类别由 k 决定。 */
+  /**
+   * 效果标识：同 `(k, name)` 的草稿默认只保留最强的一条（同名取最高），
+   * 因此同名减防/减抗/易伤不会因同干员多编位而误叠加。
+   */
   readonly name: string;
   readonly src: string;
+  /** 允许同名叠加（默认 `false`）。侵蚀这类明确可无限叠层的效果显式打开。 */
+  readonly stackable?: boolean;
   /** 生效窗口（秒）。缺省 = 全程 */
   readonly start?: number;
   readonly end?: number;

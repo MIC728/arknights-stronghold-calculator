@@ -31,13 +31,14 @@ test('初雪 S2 在普通和金色技能窗口内降低法抗，金色 X1 攻速
   }
 });
 
-test('初雪 S2 的减防对队友生效，多份减防倍率分别相乘', () => {
+test('初雪 S2 的减防对队友生效；同干员双编位同名减防取最强一份', () => {
   const subject = member(createKitBuild('char_4211_snhunt', 'normal', 1));
   const support = [member(createKitBuild(id, 'normal'), 'a', 'support'), member(createKitBuild(id, 'golden'), 'b', 'support')];
   const without = run(subject);
   const withSupport = run(subject, scenario, support);
   const attack = (events: typeof without.events) => events.find((e) => e.t >= 28 && e.t < 40 && e.modelId === 'attack.normal')!;
-  near(attack(withSupport.events).amount, attack(without.events).amount + 200 * (1 - 0.60 * 0.55));
+  // 同名 buffKey 只保留一份：普通 0.60 / 精锐 0.55 取更强（0.55），不再 0.60 × 0.55 连乘。
+  near(attack(withSupport.events).amount, attack(without.events).amount + 200 * (1 - 0.55));
 });
 
 test('初雪低于 40% 才施加脆弱，同名天赋取最高', () => {
