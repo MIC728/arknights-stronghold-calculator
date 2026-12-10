@@ -54,7 +54,8 @@ export const pallas = (cfg: OperatorConfig): OperatorMechanics => {
   const s3Peak = cfg.golden === false ? 35 : 40;
   const isSelfPeak = index === 3 &&
     (!selectedSlot || selectedSlot === 'self' || selectedSlot === cfg.slotId);
-  const selfPeak = isSelfPeak ? Math.max(talentPeak, s3Peak) : talentPeak;
+  /** 「精力充沛」同类取最高分组：天赋与 S3 都挂同一组，由 `mergeModifiers` 保留较高者。 */
+  const VIGOROUS = 'vigorous';
 
   // Y 模组固定攻速（attributeBlackboard.attack_speed），frame 不处理 → 注入。
   const moduleAspd = moduleType === 'Y' && stageN > 0 ? [3, 4, 5][stageN - 1]! : 0;
@@ -66,13 +67,22 @@ export const pallas = (cfg: OperatorConfig): OperatorMechanics => {
     ...(index === 3 ? { params: PALLAS_PARAMS } : {}),
     traitModifiers: (ctx: TraitContext): readonly Modifier[] => [
       ...(base.traitModifiers?.(ctx) ?? []),
-      traitMod('atkPct', selfPeak, 'talent:pallas'),
+      // 天赋 1「英雄的诞生」常驻值；与 S3 自身精力充沛同组，窗口内由 mergeModifiers 取最高。
+      { ...traitMod('atkPct', talentPeak, 'talent:pallas'), group: VIGOROUS },
       ...(moduleAspd ? [traitMod('aspd', moduleAspd, 'module:pallas.y')] : []),
+    ],
+    // S3 自身精力充沛：只在技能窗口内出现，同组取最高（窗口外只剩天赋）。
+    activeModifiers: (casts): readonly Modifier[] => [
+      ...(base.activeModifiers?.(casts) ?? []),
+      ...(isSelfPeak
+        ? [{ ...traitMod('atkPct', s3Peak, 'skill:pallas.s3'), group: VIGOROUS }]
+        : []),
     ],
     // S3 选中队友时，把精力充沛（atkPct）作为窗口型鼓舞推给该成员（持续到技能结束）。
     cast(ctx: BattleActions) {
       if (index !== 3 || isSelfPeak || !selectedSlot) return;
-      ctx.team?.buff(selectedSlot, 'atkPct', s3Peak, Math.max(0, ctx.windowEnd - ctx.time), 'skill:pallas.s3');
+      ctx.team?.buff(selectedSlot, 'atkPct', s3Peak, Math.max(0, ctx.windowEnd - ctx.time),
+        'skill:pallas.s3', 0, VIGOROUS);
     },
     fire(ctx: BattleActions, active: boolean) {
       if (index === 1 && active) {
@@ -111,9 +121,9 @@ export const pallas = (cfg: OperatorConfig): OperatorMechanics => {
       index === 3
         ? `S3「英勇的祝福」精力充沛（+${s3Peak}）目标=${isSelfPeak ? '自己' : `队伍成员 ${selectedSlot}`}；`
           + (isSelfPeak
-            ? `与天赋 1 精力充沛同类取最高（取 ${selfPeak}，不相加）；`
+            ? '与天赋 1 精力充沛同类取最高：天赋 +' + talentPeak + ' 与 S3 +' + s3Peak + ' 同组（vigorous），窗口内只保留较高者；'
             : '帕拉斯自身只保留天赋 1 精力充沛；')
-          + '给队友按窗口型鼓舞写入；hp>80% 假设已满足；“同类取最高”无法用 team.buff 表达，按叠加写入；防御 +/阻挡 + 忽略'
+          + '给队友按窗口型鼓舞写入（同组取最高）；hp>80% 假设已满足；防御 +/阻挡 + 忽略'
         : '',
       `天赋 1「英雄的诞生」精力充沛按阈值恒满足结算（atkPct +${talentPeak}）；实际低于阈值时失效`,
       'X 模组固定 max_hp/atk、Y 模组固定 atk 由 frame 加，不重复',

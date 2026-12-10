@@ -761,9 +761,9 @@ function simulateRound(input: CalculateInput, allocateCorrelationId: () => numbe
           if (!holders) unit.markers.set(key, holders = new Map());
           holders.set(a, now + seconds);
         },
-        buff: (slotId, k, v, seconds, src, decay = 0) => {
+        buff: (slotId, k, v, seconds, src, decay = 0, group) => {
           actorBySlot.get(slotId)?.timedBuffs.set(`${a.member.slotId}:${k}:${src}`,
-            { mod: { k, v, src }, start: now, end: now + seconds, decay });
+            { mod: { k, v, src, ...(group ? { group } : {}) }, start: now, end: now + seconds, decay });
         },
       };
     },

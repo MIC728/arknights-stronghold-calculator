@@ -3,6 +3,7 @@ import test from 'node:test';
 import { pallas, PALLAS_PARAMS } from '../src/attack/builtin/operators/pallas.ts';
 import type { BattleActions, OperatorConfig, TraitContext } from '../src/attack/builtin/operators/types.ts';
 import { store } from '../src/index.ts';
+import { mergeModifiers } from '../src/domain/modifier.ts';
 
 const close = (a: number, b: number, tol = 1e-9) => Math.abs(a - b) < tol;
 const sum = (mods: readonly { k: string; v: number }[], k: string) =>
@@ -26,8 +27,14 @@ function fire(kit: ReturnType<typeof pallas>, active: boolean, targets: number[]
   return hits;
 }
 
-// traitModifiers 里含天赋 atkPct（可能已与 S3 peak 取 max 合并）与模组 aspd；只取 atkPct。
+// traitModifiers 里的天赋 atkPct 是常驻值（不再与 S3 peak 合并）。
 const talentAtk = (kit: ReturnType<typeof pallas>) => sum(kit.traitModifiers!(traitCtx as TraitContext), 'atkPct');
+// 窗口内实际生效的 atkPct：天赋 + generic 技能 + S3 精力充沛，经 mergeModifiers 同组取最高。
+const mergedAtk = (kit: ReturnType<typeof pallas>, casts = 1) =>
+  sum(mergeModifiers([
+    ...kit.traitModifiers!(traitCtx as TraitContext),
+    ...(kit.activeModifiers?.(casts) ?? []),
+  ]), 'atkPct');
 
 // ---- 教官特性 / 攻速 ----
 
@@ -97,7 +104,8 @@ test('pallas S2：窗口 atkPct 50（generic），单段 × 教官倍率', () =>
 });
 
 test('pallas S3：atkPct 70（generic），最多 max_target 3 个目标（单桩=1）', () => {
-  const kit = pallas(cfg({ index: 3, moduleType: 'Y', stage: 3, basicSkill: { mode: 'window', atkPct: 70, attacksWhenInactive: true, attacksWhenActive: true } }));
+  // 选队友目标以隔离 generic 的 70；自身目标会额外带 S3 自身精力充沛。
+  const kit = pallas(cfg({ index: 3, moduleType: 'Y', stage: 3, paramChoices: { s3Target: 'ally' }, basicSkill: { mode: 'window', atkPct: 70, attacksWhenInactive: true, attacksWhenActive: true } }));
   assert.ok(close(sum(kit.activeModifiers!(1), 'atkPct'), 70));
   assert.equal(fire(kit, true, [0]).length, 1);
   assert.equal(fire(kit, true, [0, 1, 2, 3, 4]).length, 3, 'max_target 3 上限');
@@ -110,36 +118,42 @@ test('pallas S3：atkPct 70（generic），最多 max_target 3 个目标（单�
 
 const r7Window = { mode: 'window' as const, atkPct: 70, attacksWhenInactive: true, attacksWhenActive: true };
 
-test('pallas S3：s3Target=self（默认自己）精力充沛取 max(天赋, S3 peak) 不相加', () => {
-  // X Stg3：天赋 30，S3 R7 peak 40 → max=40
+test('pallas S3：s3Target=self 时天赋 +25/30 常驻，窗口内精力充沛同组取最高（不拆账、不相加）', () => {
+  // X Stg3：天赋 30，S3 R7 peak 40，generic 70 → 合并后 40 + 70 = 110。
   const self = pallas(cfg({ index: 3, moduleType: 'X', stage: 3, paramChoices: { s3Target: 'self' }, basicSkill: r7Window }));
-  assert.ok(close(talentAtk(self), 40), `X3 self=${talentAtk(self)}`);
+  assert.equal(talentAtk(self), 30, `X3 talent=${talentAtk(self)}`);
+  assert.ok(close(mergedAtk(self), 110), `X3 merged=${mergedAtk(self)}`);
   // 未选 / 'self' 等价
   const unset = pallas(cfg({ index: 3, moduleType: 'X', stage: 3, basicSkill: r7Window }));
-  assert.ok(close(talentAtk(unset), 40));
-  // Y 模组：天赋 25，S3 R7 peak 40 → max=40
+  assert.ok(close(mergedAtk(unset), 110));
+  // Y 模组：天赋 25，S3 peak 40 → 仍取 40 + 70 = 110。
   const y = pallas(cfg({ index: 3, moduleType: 'Y', stage: 3, paramChoices: { s3Target: 'self' }, basicSkill: r7Window }));
-  assert.ok(close(talentAtk(y), 40), `Y self=${talentAtk(y)}`);
-  // X Stg3 R4：天赋 30，S3 R4 peak 35 → max=35
+  assert.equal(talentAtk(y), 25, `Y talent=${talentAtk(y)}`);
+  assert.ok(close(mergedAtk(y), 110), `Y merged=${mergedAtk(y)}`);
+  // X Stg3 R4：天赋 30，S3 peak 35，generic 55 → 35 + 55 = 90。
   const r4 = pallas(cfg({ index: 3, moduleType: 'X', stage: 3, golden: false, paramChoices: { s3Target: 'self' }, basicSkill: { mode: 'window', atkPct: 55 } }));
-  assert.ok(close(talentAtk(r4), 35), `X3 R4 self=${talentAtk(r4)}`);
+  assert.ok(close(mergedAtk(r4), 90), `X3 R4 merged=${mergedAtk(r4)}`);
+  // 窗口外不调用 activeModifiers：只剩天赋常驻值，不会被 S3 peak 污染。
+  assert.equal(talentAtk(self), 30);
 });
 
-test('pallas S3：目标为队友时自身只保留天赋 1，并向该队友推送精力充沛', () => {
+test('pallas S3：目标为队友时自身只保留天赋 1，并向该队友推送同组精力充沛', () => {
   const ally = pallas(cfg({ index: 3, moduleType: 'X', stage: 3, slotId: 'pallas', paramChoices: { s3Target: 'ally' }, basicSkill: r7Window }));
-  assert.ok(close(talentAtk(ally), 30), `ally=${talentAtk(ally)}`);
+  assert.equal(talentAtk(ally), 30, `ally=${talentAtk(ally)}`);
+  // 自身不拿 S3 peak：天赋 30 + generic 70 = 100。
+  assert.ok(close(mergedAtk(ally), 100), `ally merged=${mergedAtk(ally)}`);
   const y = pallas(cfg({ index: 3, moduleType: 'Y', stage: 3, paramChoices: { s3Target: 'ally' }, basicSkill: r7Window }));
-  assert.ok(close(talentAtk(y), 25), `Y ally=${talentAtk(y)}`);
+  assert.equal(talentAtk(y), 25, `Y ally=${talentAtk(y)}`);
 
-  // cast 推送给队友：atkPct 40（R7），时长为窗口剩余
-  const calls: Array<{ slot: string; k: string; v: number; seconds: number; src: string }> = [];
+  // cast 推送给队友：atkPct 40（R7），时长为窗口剩余，带 vigorous 组。
+  const calls: Array<{ slot: string; k: string; v: number; seconds: number; src: string; group?: string }> = [];
   const ctx = {
     time: 10, windowEnd: 40,
-    team: { buff: (slot: string, k: 'atkPct' | 'aspd', v: number, seconds: number, src: string) => { calls.push({ slot, k, v, seconds, src }); } },
+    team: { buff: (slot: string, k: 'atkPct' | 'aspd', v: number, seconds: number, src: string, _decay?: number, group?: string) => { calls.push({ slot, k, v, seconds, src, group }); } },
   };
   ally.cast!(ctx as never as BattleActions);
   assert.equal(calls.length, 1);
-  assert.deepEqual(calls[0], { slot: 'ally', k: 'atkPct', v: 40, seconds: 30, src: 'skill:pallas.s3' });
+  assert.deepEqual(calls[0], { slot: 'ally', k: 'atkPct', v: 40, seconds: 30, src: 'skill:pallas.s3', group: 'vigorous' });
   // 自身（self）不推送
   const calls2: unknown[] = [];
   const selfKit = pallas(cfg({ index: 3, paramChoices: { s3Target: 'self' }, basicSkill: r7Window }));

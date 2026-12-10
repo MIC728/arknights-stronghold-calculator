@@ -208,8 +208,8 @@ export interface TeamActions {
   readonly marked: (slotId: string, key: string, own?: boolean) => boolean;
   /** 默认持续到显式清除，0 秒用于清除本来源的标记。 */
   readonly mark: (slotId: string, key: string, seconds?: number) => void;
-  /** 同一来源重复施加时刷新。每满一秒扣除 decay，直至到期。 */
-  readonly buff: (slotId: string, k: 'atkPct' | 'aspd', value: number, seconds: number, src: string, decay?: number) => void;
+  /** 同一来源重复施加时刷新。每满一秒扣除 decay，直至到期。`group` 用于「同类取最高」。 */
+  readonly buff: (slotId: string, k: 'atkPct' | 'aspd', value: number, seconds: number, src: string, decay?: number, group?: string) => void;
 }
 
 export interface OperatorConfig {
