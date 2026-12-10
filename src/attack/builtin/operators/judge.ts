@@ -52,6 +52,9 @@ export function judge({ index, stage, moduleType, effects: e, talents: t = {}, s
     activeModifiers: () => index === 3 ? [mod('atkPct', e.atk! * 100), mod('intervalAdd', e.base_attack_time!)] : [],
     traitModifiers: () => y && !nearAlly
       ? [traitMod('atkPct', 8, 'module:judge'), traitMod('defPct', 8, 'module:judge')] : [],
+    // 卫戍特质「【叙拉古】【不屈】每 3 层 +1%/+2% 攻击」不在这里实现：
+    // kits.stackAttack 已在 resolve/pipeline.ts:185-216 统一结算（divisor 3 / attackPct 1/2），
+    // 在此再写一份会双算。tests/indom.test.ts 覆盖 2+1 跨盟约凑整与普通/精锐。
     attacksInMode: (active) => !(index === 2 && active),
     canAttack: (active) => !(index === 2 && active),
     battleStart(ctx) {

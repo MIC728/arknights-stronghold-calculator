@@ -83,6 +83,17 @@ test('敏感：不屈层数经 battle 管线进入斥罪特质', () => {
   assert.equal(traitAtk(6), 2, '6 层 +2%');
 });
 
+test('不屈 2 人档 warning 的再部署概率封顶 100%', () => {
+  const r = calculate({
+    team: { members: [subject] },
+    scenario,
+    covenants: [{ id: 'indomShip', stacks: 250, active: true, contributors: 2 }],
+    covenantMode: 'manual', bucketSeconds: 0,
+  });
+  assert.ok(r.warnings.some((w) => w.includes('不屈 2 人档') && w.includes('100%')),
+    `warning 应封顶 100%：${r.warnings.filter((w) => w.includes('不屈')).join(' | ')}`);
+});
+
 test('不屈 2 人档不回技力；3 人档显式 knockout 给全队 +5 SP', () => {
   const base = run()!;
   assert.equal(base, 29);

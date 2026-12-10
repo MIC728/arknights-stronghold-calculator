@@ -197,7 +197,9 @@ function simulateRound(input: CalculateInput, allocateCorrelationId: () => numbe
   // 不屈 3 人档：显式 knockout 事件优先；否则用固定周期近似「场上近战炮灰周期性倒地」。
   // 只在该参数 > 0 且场景没有显式 knockout 时启用，避免与用户事件重复叠加。
   const indomIntervalRaw = scenario.battle?.indomKnockoutInterval ?? 0;
-  const indomInterval = Number.isFinite(indomIntervalRaw) ? Math.max(0, indomIntervalRaw) : 0;
+  const indomInterval = Number.isFinite(indomIntervalRaw)
+    ? (indomIntervalRaw > 0 ? Math.max(0.05, indomIntervalRaw) : 0)
+    : 0;
   const hasExplicitKnockout = scheduled.some((ev) => ev.kind === 'knockout');
   let nextIndomPulse = indomInterval > 0 && !hasExplicitKnockout ? indomInterval : Number.POSITIVE_INFINITY;
   let eventIndex = 0;
@@ -1042,7 +1044,7 @@ function simulateRound(input: CalculateInput, allocateCorrelationId: () => numbe
       sargonTracker.prune(now, EPS);
       while (scheduled[eventIndex] && ready(now, scheduled[eventIndex]!.at)) handle(scheduled[eventIndex++]!);
       // 不屈 3 人档的周期近似：与 knockout 事件同语义，只给存活干员 +5 SP。
-      if (ready(now, nextIndomPulse)) {
+      while (nextIndomPulse !== Number.POSITIVE_INFINITY && ready(now, nextIndomPulse)) {
         nextIndomPulse += indomInterval;
         const indom = covenants.get('indomShip');
         if (indom?.active && effectiveContributors(indom) >= 3) indomRecover();

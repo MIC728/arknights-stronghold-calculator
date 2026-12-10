@@ -2,7 +2,7 @@ import generated from './json/attack-cadence.json' with { type: 'json' };
 import { aspdIndex, aspdStarts, clampAspd } from '../timing/aspd-breakpoints.ts';
 
 type Form = readonly [
-  baseInterval: number, tableIndex: number, matchesAttackForm: boolean, object?: string,
+  baseInterval: number, tableIndex: number, matchesAttackForm: boolean, object?: string, baseQ32?: number,
 ];
 interface CadenceTable {
   readonly starts: readonly number[];

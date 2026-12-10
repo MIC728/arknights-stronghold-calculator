@@ -8,10 +8,10 @@ const ONE = 4294967296n;
 const SCALE = 4294967296;
 
 /** Q32 from a double attribute (FP.FromDouble truncates). */
-export const q32FromDouble = (value: number): bigint => BigInt(Math.floor(value * SCALE));
+export const q32FromDouble = (value: number): bigint => BigInt(Math.trunc(value * SCALE));
 
 /** Q32 from a client float32 field (FP.FromFloat truncates). */
-export const q32FromFloat = (value: number): bigint => BigInt(Math.floor(Math.fround(value) * SCALE));
+export const q32FromFloat = (value: number): bigint => BigInt(Math.trunc(Math.fround(value) * SCALE));
 
 /** FP.Div: round(a / b) in Q32 (nearest; no tie occurs in the replayed tables). */
 const roundDiv = (a: bigint, b: bigint): bigint => (a * ONE + b / 2n) / b;

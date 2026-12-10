@@ -149,7 +149,8 @@ function indomWarning(scenario: CalculateInput['scenario'], covenants?: Calculat
   const indom = covenants?.find((c) => c.id === 'indomShip');
   const count = indom?.active ? indom.activationCount ?? indom.contributors : 0;
   if (count === 2) {
-    return `不屈 2 人档：地面干员被击倒时按 (18 + 0.4×${indom!.stacks})% 概率立即再部署；不回技力，木桩不模拟概率复活。`;
+    const chance = Math.min(100, 18 + 0.4 * indom!.stacks);
+    return `不屈 2 人档：地面干员被击倒时按 ${chance}% 概率立即再部署；不回技力，木桩不模拟概率复活。`;
   }
   if (count >= 3) {
     const interval = scenario.battle?.indomKnockoutInterval ?? 0;
