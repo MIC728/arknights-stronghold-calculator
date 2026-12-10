@@ -3,6 +3,7 @@ import test from 'node:test';
 import { aglina } from '../src/attack/builtin/operators/aglina.ts';
 import type { AuraContext, BattleActions, OperatorConfig, TraitContext } from '../src/attack/builtin/operators/types.ts';
 import { simulateBattle } from '../src/engine/battle.ts';
+import { mergeModifiers } from '../src/domain/modifier.ts';
 import {
   calculate, createKitBuild, DEFAULT_FORMULA, DEFAULT_ROUNDING, store,
 } from '../src/index.ts';
@@ -62,6 +63,14 @@ test('aglina：aura 对自身不生效，对友方 X Stg1=7（无改写）/Stg2=
   assert.equal(sum(x2.auraModifiers!({ self: false, inRange: true } as AuraContext), 'aspd'), 10);
   const x3 = aglina(cfg({ moduleType: 'X', stage: 3 }));
   assert.equal(sum(x3.auraModifiers!({ self: false, inRange: true } as AuraContext), 'aspd'), 12);
+});
+
+test('aglina：同干员多编位的同名攻速光环只生效一份', () => {
+  const ctx = { self: false, inRange: true } as AuraContext;
+  const one = aglina(cfg({ slotId: 'a' })).auraModifiers!(ctx);
+  const both = [...one, ...aglina(cfg({ slotId: 'b' })).auraModifiers!(ctx)];
+  assert.equal(sum(one, 'aspd'), 7);
+  assert.equal(sum(mergeModifiers(both), 'aspd'), 7, '两个安洁莉娜不叠加');
 });
 
 test('aglina：X 模组 SP+0.2/s，Y 默认无', () => {

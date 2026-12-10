@@ -60,9 +60,12 @@ export const aglina = (cfg: OperatorConfig): OperatorMechanics => {
       ...(moduleAspd ? [traitMod('aspd', moduleAspd, 'module:aglina')] : []),
     ],
     // 天赋 1 的光环：给其他友方攻速，X 模组范围内额外 +0/3/5；自身不享受（self 直接跳过）。
+    // 客户端 `aglina_t_1`（attributeType 7 / ASPD）：`maxStackCnt=1`、`independentCharacterSource=0`
+    // → 多个安洁莉娜的同名光环只保留一份（见 `_scratch/ark-il2cpp/aglina-charpack.json`）。
     auraModifiers: ({ self, inRange }: AuraContext): readonly Modifier[] => {
       if (self) return [];
-      return [traitMod('aspd', talentSelfAspd + (inRange ? xRangeAspdBonus : 0), 'aura:aglina')];
+      return [{ ...traitMod('aspd', talentSelfAspd + (inRange ? xRangeAspdBonus : 0), 'aura:aglina'),
+        group: 'talent:aglina' }];
     },
     activeModifiers: (casts: number): readonly Modifier[] => [
       ...(base.activeModifiers?.(casts) ?? []),
