@@ -120,6 +120,7 @@ export function buildBattleActors(params: {
   } = params;
   const solo = covenants.get('soloShip');
   const sunt = covenants.get('suntShip');
+  const activeSlotIds = new Set(activeMembers.map((member) => member.slotId));
 
   const actors: Actor[] = activeMembers.flatMap((member): Actor[] => {
     const operator = getOperatorKit(member.build.operatorId);
@@ -139,8 +140,13 @@ export function buildBattleActors(params: {
     const rawParams = member.build.params ?? {};
     const numericParams = Object.fromEntries(
       Object.entries(rawParams).filter(([, v]) => typeof v === 'number')) as Record<string, number>;
+    // 成员型参数（如帕拉斯 S3 精力充沛目标）只接受 `self` 或当前在场槽位。
+    // 队伍变动后残留的旧槽位必须回退为自己，否则模型会走「队友分支」：自身峰值不加，
+    // buff 又推给不存在的槽位，表现为单编位时精力充沛静默失效。
     const paramChoices = Object.fromEntries(
-      Object.entries(rawParams).filter(([, v]) => typeof v === 'string')) as Record<string, string>;
+      Object.entries(rawParams).filter(([, v]) =>
+        typeof v === 'string' && (v === 'self' || activeSlotIds.has(v))),
+    ) as Record<string, string>;
     const effects = { ...loadout.skill.effects, ...numericParams };
     const name = definition?.name ?? member.build.operatorId;
     const ownWarnings = new Set<string>();

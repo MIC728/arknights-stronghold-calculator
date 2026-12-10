@@ -122,8 +122,9 @@ export function MemberCard({ member: m, team, duplicateIndex, patch, pickOperato
       {params.map((spec) => {
         if (spec.kind === 'member') {
           const raw = m.params?.[spec.key];
-          const value = paramMemberValue(spec, typeof raw === 'string' ? raw : undefined, m.slotId);
           const options = memberParamOptions(team, m.slotId);
+          const value = paramMemberValue(spec, typeof raw === 'string' ? raw : undefined, m.slotId,
+            options.map((option) => option.slotId));
           return <label key={spec.key} title={spec.note ?? spec.label}>
             {spec.label}
             <select className="ctl" value={value}

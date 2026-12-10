@@ -3,6 +3,10 @@ import test from 'node:test';
 import { pallas, PALLAS_PARAMS } from '../src/attack/builtin/operators/pallas.ts';
 import type { BattleActions, OperatorConfig, TraitContext } from '../src/attack/builtin/operators/types.ts';
 import { store } from '../src/index.ts';
+import {
+  calculate, createKitBuild, DEFAULT_FORMULA, DEFAULT_ROUNDING,
+} from '../src/index.ts';
+import type { ScenarioProfile } from '../src/index.ts';
 import { mergeModifiers } from '../src/domain/modifier.ts';
 
 const close = (a: number, b: number, tol = 1e-9) => Math.abs(a - b) < tol;
@@ -159,6 +163,24 @@ test('pallas S3：目标为队友时自身只保留天赋 1，并向该队友推
   const selfKit = pallas(cfg({ index: 3, paramChoices: { s3Target: 'self' }, basicSkill: r7Window }));
   selfKit.cast!({ time: 10, windowEnd: 40, team: { buff: (..._args: unknown[]) => { calls2.push(1); } } } as never as BattleActions);
   assert.equal(calls2.length, 0);
+});
+
+test('pallas S3：失效的精力充沛目标槽位回退为自己（单编位仍生效）', () => {
+  const scenario = {
+    phases: [{ kind: 'wave', tickRate: 30, duration: 60 }],
+    formula: DEFAULT_FORMULA, rounding: DEFAULT_ROUNDING, target: { hp: 1e9, def: 0, res: 0 },
+  } as ScenarioProfile;
+  // 队伍变动后残留的旧队友槽位：必须归一到自己，不能静默走队友分支。
+  const build = { ...createKitBuild('char_485_pallas', 'golden', 3), params: { s3Target: 'removed' } };
+  const r = calculate({
+    team: { members: [{ slotId: 's', role: 'subject', build }] },
+    scenario, bucketSeconds: 0, includeSkillRounds: true,
+  });
+  const round = r.observedSkillRounds?.[0];
+  assert.ok(round, '应记录到 S3 技能轮');
+  const atkPct = round.panel!.modifiers.filter((m) => m.k === 'atkPct').reduce((a, m) => a + m.v, 0);
+  assert.equal(atkPct, 110, `天赋 30 被 S3 40 覆盖 + 技能 70，实际 ${atkPct}`);
+  assert.ok(r.warnings.some((w) => w.includes('目标=自己')), '精力充沛目标应回退为自己');
 });
 
 test('pallas：PALLAS_PARAMS 为 member 下拉（默认 self）', () => {

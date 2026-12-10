@@ -31,10 +31,17 @@ export function paramValue(spec: ParamSpec, value: number | undefined): number {
   return Math.min(max, Math.max(min, rounded));
 }
 
-/** 读取 member 参数：非空 string 且非 'self' 时使用，否则回落为自己槽位。 */
-export function paramMemberValue(spec: ParamSpec, value: number | string | undefined, selfSlotId: string): string {
+/** 读取 member 参数：只接受当前有效槽位；队伍变动后残留的旧槽位回退为自己。 */
+export function paramMemberValue(
+  spec: ParamSpec,
+  value: number | string | undefined,
+  selfSlotId: string,
+  validSlotIds: readonly string[] = [],
+): string {
   void spec;
-  return typeof value === 'string' && value && value !== 'self' ? value : selfSlotId;
+  return typeof value === 'string' && value && value !== 'self' && validSlotIds.includes(value)
+    ? value
+    : selfSlotId;
 }
 
 export interface MemberParamOption {
