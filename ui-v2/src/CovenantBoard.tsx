@@ -1,4 +1,6 @@
-import { CloseOutlined, PlusOutlined, SafetyCertificateOutlined, SwapOutlined, WarningOutlined } from '@ant-design/icons';
+import { CloseOutlined, SwapOutlined, WarningOutlined } from '@ant-design/icons';
+import { Segmented } from './components/Segmented.tsx';
+import { IconCovenant, IconPlus } from './components/TacticalIcons.tsx';
 import type { CovenantState } from '../../src/domain/build.ts';
 import { covenantTiers, store } from './api/engine.ts';
 import { Tip } from './components/Tooltip.tsx';
@@ -25,15 +27,15 @@ export function CovenantBoard({ draft, states, onMode, onPick, onEdit, onRemove,
     }
   }
   // 保持用户的添加顺序展示，不再按层数排序。
-  return <SubPanel id="covenants" title="盟约" icon={<SafetyCertificateOutlined />} empty={!rows.length}
+  return <SubPanel id="covenants" title="盟约" icon={<IconCovenant />} empty={!rows.length}
     count={<span className="count">{rows.length}</span>}
     controls={<>
-      <div className="switch" aria-label="盟约模式" role="group">
+      <Segmented aria-label="盟约模式" role="group">
         <button type="button" aria-pressed={!manual} title="同名干员对各盟约只计一人，绝技按每个精锐上阵位计数。" onClick={() => onMode('auto')}>自动推导</button>
         <button type="button" aria-pressed={manual} onClick={() => onMode('manual')}>手动指定</button>
-      </div><button type="button" className="action" disabled={!rows.length && !draft.covenants.length}
+      </Segmented><button type="button" className="action" disabled={!rows.length && !draft.covenants.length}
         title="清空当前盟约并进入手动指定" onClick={onClear}>清空盟约</button>
-        <button type="button" className="action" onClick={() => onPick()}><PlusOutlined /> 添加盟约</button>
+        <button type="button" className="action" onClick={() => onPick()}><IconPlus /> 添加盟约</button>
     </>}>
     {rows.length ? <div className="bond-grid">{rows.map(({ row, index }) => {
       const definition = store.getCovenant(row.id);
@@ -73,12 +75,12 @@ export function CovenantBoard({ draft, states, onMode, onPick, onEdit, onRemove,
         </div>
         {!definition && <button className="action" type="button" onClick={() => onPick(index)}>匹配盟约</button>}
         {definition && (manual || usesStacks) && <div className="bond-controls">
-          {manual && <div className="switch" aria-label={`${name}盟约${toggleOnly ? '状态' : '档位'}`} role="group">
+          {manual && <Segmented aria-label={`${name}盟约${toggleOnly ? '状态' : '档位'}`} role="group">
             {choices.map((label, rank) =>
               <button type="button" key={label} aria-pressed={(toggleOnly ? Number(active) : tier) === rank}
                 title={rank === 0 ? '不生效' : toggleOnly ? undefined : `${tiers[rank - 1]} 人档`}
                 onClick={() => onEdit({ ...row, active: rank > 0, level: rank === 2 ? 2 : rank === 1 ? 1 : null }, index)}>{label}</button>)}
-          </div>}
+          </Segmented>}
           {usesStacks && <label className="stack-field">层数 <input className="ctl mono" type="number" min={0} step={1}
             aria-label={`${name}盟约层数`} value={row.stacks || ''} placeholder="0" onFocus={(e) => e.currentTarget.select()}
             onChange={(e) => onEdit({ ...row, stacks: Math.max(0, Math.floor(e.target.valueAsNumber || 0)) }, index)} /></label>}

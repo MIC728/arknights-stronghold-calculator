@@ -27,8 +27,18 @@ function OperatorTile({ operator, grade, current, select }: {
   operator: OperatorDef; grade: 1 | 2; current: boolean; select: (id: string, grade: 1 | 2) => void;
 }) {
   const quality = grade === 2 ? '精锐' : '普通';
+  const [added, setAdded] = useState(false);
+  const timerRef = useRef<number | null>(null);
+  useEffect(() => () => { if (timerRef.current !== null) window.clearTimeout(timerRef.current); }, []);
+  const handleSelect = () => {
+    select(operator.id, grade);
+    setAdded(true);
+    if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+    timerRef.current = window.setTimeout(() => setAdded(false), 380);
+  };
   return <button className="operator-tile" type="button" data-current={current} data-grade={grade}
-    onClick={() => select(operator.id, grade)} title={`${operator.name} · ${quality}`} aria-label={`${operator.name} · ${quality}`}>
+    data-added={added || undefined}
+    onClick={handleSelect} title={`${operator.name} · ${quality}`} aria-label={`${operator.name} · ${quality}`}>
     <span className="operator-face"><Portrait id={operator.id} golden={grade === 2} />
       <span className="operator-quality" aria-hidden="true">{grade === 2 ? '精' : '普'}</span>
     </span>

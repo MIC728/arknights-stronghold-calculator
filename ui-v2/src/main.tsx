@@ -14,10 +14,14 @@ createRoot(document.getElementById('root')!).render(
     <ConfigProvider locale={zhCN} theme={{
       algorithm: theme.darkAlgorithm,
       token: {
-        colorPrimary: '#eda956',
-        colorBgElevated: '#1b1f26',
-        colorBorder: '#343a44',
-        borderRadius: 8,
+        colorPrimary: '#f0ae60',
+        colorBgElevated: '#171b22',
+        colorBgContainer: '#14171d',
+        colorBorder: 'rgba(255, 255, 255, 0.095)',
+        colorBorderSecondary: 'rgba(255, 255, 255, 0.05)',
+        borderRadius: 3,
+        borderRadiusSM: 2,
+        borderRadiusLG: 4,
         fontFamily: 'var(--font)',
       },
     }}>

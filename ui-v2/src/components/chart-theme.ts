@@ -2,7 +2,7 @@
  * 图表配色与画布墨色。
  *
  * 主时间轴（TimelineChart）和伤害比较（compare/charts.tsx）共用这一套，全部按深色画布
- * （#181b21）调。此前主时间轴是「浅色稿 + 画布外层 CSS invert 滤镜」，颜色经过反相后
+ * （#14171d）调。此前主时间轴是「浅色稿 + 画布外层 CSS invert 滤镜」，颜色经过反相后
  * 才上屏：合计线因此从蓝变成橙，轴线、网格、端点药丸也都不是设计值。现在直接写深色值。
  */
 
@@ -30,28 +30,28 @@ export const CHART = {
   marker: '#b197db',
   markerLabel: '#c9b8f5',
   /** 区域底色：领袖轮暖色、道中轮冷色。 */
-  bossBand: 'rgba(240, 174, 96, 0.10)',
-  waveBand: 'rgba(120, 160, 255, 0.08)',
+  bossBand: 'rgba(240, 174, 96, 0.085)',
+  waveBand: 'rgba(120, 160, 255, 0.065)',
   /** 区域标签（领袖轮 / 道中轮）。 */
   bandLabel: '#f0ae60',
   /** 画布上的端点标签盒与节点药丸。 */
-  pill: '#1d2129',
-  pillFill: 'rgba(29, 33, 41, 0.92)',
-  pillFillStrong: 'rgba(29, 33, 41, 0.96)',
+  pill: '#181c23',
+  pillFill: 'rgba(24, 28, 35, 0.94)',
+  pillFillStrong: 'rgba(24, 28, 35, 0.98)',
   pillText: '#f0f2f5',
-  /** 坐标轴、网格与指示线。 */
-  axisLine: '#3a4250',
-  splitLine: '#2e343e',
-  axisLabel: '#9aa4b2',
-  axisPointer: '#566272',
+  /** 坐标轴、网格与指示线：低饱和发丝线，避免网格抢占曲线注意力。 */
+  axisLine: 'rgba(255, 255, 255, 0.11)',
+  splitLine: 'rgba(255, 255, 255, 0.048)',
+  axisLabel: '#8d96a5',
+  axisPointer: 'rgba(240, 174, 96, 0.45)',
   /** dataZoom 滑块。 */
-  zoomBg: '#13161b',
-  zoomFiller: 'rgba(240, 174, 96, 0.16)',
-  zoomBorder: '#3a4250',
+  zoomBg: '#0f1217',
+  zoomFiller: 'rgba(240, 174, 96, 0.14)',
+  zoomBorder: 'rgba(255, 255, 255, 0.09)',
   zoomHandle: '#f0ae60',
-  zoomData: '#2e343e',
-  zoomDataSelected: '#566272',
-  zoomText: '#9aa4b2',
+  zoomData: 'rgba(255, 255, 255, 0.07)',
+  zoomDataSelected: 'rgba(240, 174, 96, 0.28)',
+  zoomText: '#8d96a5',
 } as const;
 
 /** 按索引取序列色（循环使用）。 */

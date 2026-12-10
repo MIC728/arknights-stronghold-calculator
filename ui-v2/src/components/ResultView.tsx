@@ -10,6 +10,7 @@ import { MemberDetailPanel, colorForIndex, sourceLabel } from './MemberDetail.ts
 import { CHART, seriesColor } from './chart-theme.ts';
 import { Tip } from './Tooltip.tsx';
 import { SectionLabel } from './SectionLabel.tsx';
+import { AnimatedNumber } from './AnimatedNumber.tsx';
 import { displayDps, displaySeconds, timeNumber } from '../time-display.ts';
 import type { TimeDisplay } from '../time-display.ts';
 
@@ -134,13 +135,13 @@ export function ResultView({
         <Metric
           primary
           label="稳态 DPS 合计"
-          value={fmtDps(totals.steadyDps)}
+          value={<AnimatedNumber value={displayDps(totals.steadyDps, timeDisplay)} format={fmt} />}
           hint="本场交战平均。全队整场伤害除以下方显示的交战时长。击破时取击破时刻，未击破时取完整相位时长。"
           detail={`交战 ${combatTimeLabel}s`}
         />
         <Metric
           label="全队峰值 DPS"
-          value={peak ? fmtDps(peak.dps) : '—'}
+          value={<AnimatedNumber value={peak ? displayDps(peak.dps, timeDisplay) : null} format={fmt} />}
           hint="在当前相位的耐久木桩预演中，找出全队伤害最高的一段窗口并除以窗口时长。预演沿用目标防御和法抗，击破后仍可继续统计爆发。"
           detail={peakWindowLabel && peak && peak.damage > 0 ? `木桩 · ${peakWindowLabel}` : '耐久木桩'}
           control={(
@@ -157,30 +158,18 @@ export function ResultView({
         />
         <Metric
           label="最强一击"
-          value={fmtFull(totals.maxHit)}
+          value={<AnimatedNumber value={totals.maxHit} format={fmtFull} />}
           hint="全队单次命中的最高伤害，按 1 hit 计算；同一事件的多段伤害不合并。"
         />
         <Metric
           label="整场伤害"
-          value={fmtBig(totals.battleDamage)}
+          value={<AnimatedNumber value={totals.battleDamage} format={fmtBig} />}
           hint={`本相位累计伤害，共 ${frameCount.toLocaleString()} 帧`}
         />
       </div>
 
       {/* 场景说明条 */}
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: 10,
-          flexWrap: 'wrap',
-          padding: '9px 16px',
-          borderBottom: '1px solid var(--c-line-soft)',
-          fontSize: 11.5,
-          color: 'var(--c-ink-3)',
-          background: 'var(--surface)',
-        }}
-      >
+      <div className="report-meta-bar">
         <span className="chip accent" style={{ height: 20 }}>
           {phaseLabel(phase)}
         </span>
@@ -239,32 +228,13 @@ export function ResultView({
                 <button
                   type="button"
                   className="series-chip"
+                  data-on={on}
                   onClick={() => onToggleSlot(m.slotId)}
                   title={on ? '点击隐藏该干员' : '点击显示该干员'}
-                  style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: 6,
-                    height: 24,
-                    padding: '0 9px',
-                    fontSize: 11.5,
-                    borderRadius: 12,
-                    cursor: 'pointer',
-                    border: '1px solid',
-                    borderColor: on ? 'var(--c-line)' : 'transparent',
-                    background: on ? 'var(--surface-raised)' : 'transparent',
-                    color: on ? 'var(--c-ink)' : 'var(--c-ink-3)',
-                    textDecoration: on ? 'none' : 'line-through',
-                    lineHeight: 1,
-                  }}
                 >
                   <span
-                    style={{
-                      width: 8,
-                      height: 8,
-                      borderRadius: '50%',
-                      background: on ? color : 'var(--c-line-strong)',
-                    }}
+                    className="series-dot"
+                    style={{ background: on ? color : 'var(--c-line-strong)' }}
                   />
                   {m.name}
                   {dup ? <DupBadge index={dup} /> : null}
@@ -274,14 +244,6 @@ export function ResultView({
                   className="series-only"
                   onClick={() => showOnly(m.slotId)}
                   title="只显示此人"
-                  style={{
-                    border: 0,
-                    background: 'transparent',
-                    cursor: 'pointer',
-                    color: 'var(--c-ink-3)',
-                    fontSize: 10.5,
-                    padding: '0 2px',
-                  }}
                 >
                   仅
                 </button>
@@ -632,7 +594,7 @@ function Metric({
   detail,
 }: {
   label: string;
-  value: string;
+  value: ReactNode;
   hint: string;
   primary?: boolean;
   control?: ReactNode;

@@ -1,4 +1,6 @@
-import { CloseOutlined, PlusOutlined, ProfileOutlined, ThunderboltOutlined } from '@ant-design/icons';
+import { CloseOutlined, ProfileOutlined } from '@ant-design/icons';
+import { Segmented } from './components/Segmented.tsx';
+import { IconBuff, IconPlus } from './components/TacticalIcons.tsx';
 import { useState } from 'react';
 import type { DamageType } from '../../src/domain/damage.ts';
 import { DAMAGE_TYPE_LABEL, DMG_UP_TYPE_OPTIONS, EXTRA_DAMAGE_TYPES, FRAGILITY_TYPE_OPTIONS, defaultValueFor, extraSummary, multiExtraDamageNote, presetOf, supportsFlat, unitText } from './buff-presets.ts';
@@ -41,10 +43,10 @@ export function ValueModeSwitch({ preset, valueMode, onChange }: {
   if (!supportsFlat(preset)) return null;
   return <div className="buff-mode">
     <span className="buff-field-label">单位</span>
-    <div className="switch" role="group" aria-label="数值单位">
+    <Segmented role="group" aria-label="数值单位">
       <button type="button" aria-pressed={valueMode === 'percent'} onClick={() => onChange('percent')}>百分比</button>
       <button type="button" aria-pressed={valueMode === 'flat'} onClick={() => onChange('flat')}>固定值</button>
-    </div>
+    </Segmented>
   </div>;
 }
 
@@ -70,10 +72,10 @@ export function ExtraConfigEditor({ damageType, extraMode, onChangeDamageType, o
     </label>
     <div className="buff-mode">
       <span className="buff-field-label">形态</span>
-      <div className="switch" role="group" aria-label="额外伤害形态">
+      <Segmented role="group" aria-label="额外伤害形态">
         <button type="button" aria-pressed={extraMode === 'direct'} onClick={() => onChangeMode('direct')}>直伤</button>
         <button type="button" aria-pressed={extraMode === 'hit'} onClick={() => onChangeMode('hit')}>独立命中</button>
-      </div>
+      </Segmented>
     </div>
     {damageType && <span className="buff-scope-badge buff-extra-summary">
       {DAMAGE_TYPE_LABEL[damageType]} · {extraMode === 'hit' ? '独立命中' : '直伤'}
@@ -94,7 +96,7 @@ export function DamageMultTypeEditor({ damageType, onChange, options = DMG_UP_TY
 }) {
   return <div className="buff-mode buff-dmg-type">
     <span className="buff-field-label">伤害类型</span>
-    <div className="switch" role="group" aria-label={ariaLabel}>
+    <Segmented role="group" aria-label={ariaLabel}>
       {options.map((opt) => (
         <button key={opt.value} type="button"
           aria-pressed={(opt.value === 'general' ? !damageType : damageType === opt.value)}
@@ -102,7 +104,7 @@ export function DamageMultTypeEditor({ damageType, onChange, options = DMG_UP_TY
           {opt.label}
         </button>
       ))}
-    </div>
+    </Segmented>
   </div>;
 }
 
@@ -244,15 +246,15 @@ export function BuffBoard({ draft, onAdd, onOpenTemplates, onEdit, onRemove, onC
   const enabledCount = buffs.filter((buff) => buff.enabled).length;
   // 多个生效中的额外伤害 Buff：提示「不互相触发，只从原始命中各结算一次」。
   const multiExtraNote = multiExtraDamageNote(buffs);
-  return <SubPanel id="buffs" title="自定义 Buff" icon={<ThunderboltOutlined />} empty={!buffs.length}
+  return <SubPanel id="buffs" title="自定义 Buff" icon={<IconBuff />} empty={!buffs.length}
     count={buffs.length > 0 ? <span className="count">{enabledCount}/{buffs.length}</span> : null}
     controls={<>
       {buffs.length > 0 && <button type="button" className="action" onClick={onClear}>清空 Buff</button>}
       <button type="button" className="action" onClick={onOpenTemplates}><ProfileOutlined /> 常用模板</button>
-      <button type="button" className="action" onClick={onAdd}><PlusOutlined /> 添加 Buff</button>
+      <button type="button" className="action" onClick={onAdd}><IconPlus /> 添加 Buff</button>
     </>}>
     {multiExtraNote && <p className="buff-notice" role="status">
-      <ThunderboltOutlined aria-hidden="true" /> {multiExtraNote}
+      <IconBuff /> {multiExtraNote}
     </p>}
     {buffs.length
       ? <div className="buff-list">{buffs.map((buff, index) => <BuffCard key={buff.id} draft={draft} buff={buff}

@@ -1,31 +1,35 @@
 :root {
   color-scheme: dark;
-  --c-bg: #101216;
-  --c-panel: #181b21;
-  --c-ink: #f0f2f5;
-  --c-ink-2: #bdc3cc;
-  --c-ink-3: #9aa4b2;
-  --c-line: #3a4250;
-  --c-line-soft: #2e343e;
-  --c-line-strong: #566272;
+  --c-bg: #0d0f13;
+  --c-panel: #14171d;
+  --c-ink: #eef1f5;
+  --c-ink-2: #b8c0cc;
+  --c-ink-3: #8792a2;
+  --c-line: rgba(255, 255, 255, 0.088);
+  --c-line-soft: rgba(255, 255, 255, 0.048);
+  --c-line-strong: rgba(255, 255, 255, 0.19);
   --c-accent: #f0ae60;
   --c-accent-strong: #ffbf76;
-  --c-accent-line: #5c4532;
-  --c-accent-soft: #33281f;
+  --c-accent-line: rgba(240, 174, 96, 0.44);
+  --c-accent-soft: rgba(240, 174, 96, 0.115);
   --c-warn: #ff9d5c;
-  --c-warn-soft: #3b261c;
+  --c-warn-soft: rgba(255, 157, 92, 0.13);
   --c-danger: #ffa0a0;
-  --c-danger-soft: #39262b;
-  --c-ok: #94d9bc;
-  --c-ok-soft: #1f322f;
-  --surface: #1d2129;
-  --surface-raised: #252b34;
-  --surface-inset: #13161b;
-  --font: 'Inter', 'Segoe UI', 'Microsoft YaHei UI', 'PingFang SC', sans-serif;
+  --c-danger-soft: rgba(255, 128, 128, 0.13);
+  --c-ok: #8cd9b8;
+  --c-ok-soft: rgba(140, 217, 184, 0.12);
+  --surface: #1a1e26;
+  --surface-raised: #222833;
+  --surface-inset: #0f1217;
+  --elev-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.045);
+  --elev-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.2, 0.9, 0.25, 1.05);
+  --font: 'Space Grotesk', 'Inter', 'Segoe UI', 'Microsoft YaHei UI', 'PingFang SC', sans-serif;
   --mono: 'IBM Plex Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
-  --radius-sm: 4px;
-  --radius: 6px;
-  --radius-lg: 11px;
+  --radius-sm: 2px;
+  --radius: 3px;
+  --radius-lg: 4px;
 }
 
 /* ── 基础 ── */
@@ -1286,4 +1290,578 @@ body.is-resizing { cursor: col-resize; user-select: none; }
 @media (max-width: 420px) {
   .compare-page { width: calc(100% - 20px); }
   .cmp-head h1 { font-size: 28px; }
+}
+
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   Tactical HUD Craft & Motion System（卫戍协议 · 战术终端视觉与动效体系）
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── 1. 延续启动屏的战术微网格与顶光氛围 ── */
+.shell-main,
+.pane-compare {
+  background-image:
+    radial-gradient(88% 36% at 50% 0%, rgba(240, 174, 96, 0.042) 0%, transparent 66%),
+    linear-gradient(rgba(255, 255, 255, 0.017) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.017) 1px, transparent 1px);
+  background-size: auto, 28px 28px, 28px 28px;
+}
+.topbar {
+  background: rgba(13, 15, 19, 0.88);
+  backdrop-filter: blur(14px);
+  box-shadow: inset 0 -1px 0 var(--c-line-soft), 0 4px 16px rgba(0, 0, 0, 0.22);
+}
+.side-rail {
+  background: #0f1217;
+}
+.side-left {
+  background: rgba(20, 23, 29, 0.72);
+}
+
+/* ── 2. 自定义战术图标对齐与节奏 ── */
+.tac-icon {
+  display: inline-block;
+  flex-shrink: 0;
+  vertical-align: -0.14em;
+}
+.brand .insignia {
+  transition: transform 0.22s var(--ease-out), filter 0.22s ease;
+}
+.brand:hover .insignia {
+  transform: scale(1.06);
+  filter: drop-shadow(0 0 6px rgba(240, 174, 96, 0.45));
+}
+
+/* ── 3. 表面层级 + 战术微切角刻度（去“盒子套盒子”线框感） ── */
+.panel,
+.quick-report {
+  position: relative;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--elev-highlight), var(--elev-shadow);
+}
+/* 面板左上角 6px 战术刻度线，克制呼应方舟 HUD */
+.panel::after,
+.quick-report::after {
+  content: '';
+  position: absolute;
+  top: -1px;
+  left: -1px;
+  width: 9px;
+  height: 9px;
+  border-top: 2px solid var(--c-accent);
+  border-left: 2px solid var(--c-accent);
+  border-top-left-radius: var(--radius-lg);
+  opacity: 0.65;
+  pointer-events: none;
+  z-index: 2;
+}
+.panel-heading {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.022), transparent);
+}
+.report {
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+}
+.chip,
+.analysis-enemy,
+.analysis-enemy-tag,
+.import-block,
+.empty-lineup,
+.member-card,
+.bond-card,
+.cmp-card,
+.gear-slot-box,
+.equipped,
+.expanded-gear-add,
+.operator-tile,
+.gear-tile,
+.bond-picker-tile,
+.scenario-duel,
+.boss-profile,
+.scenario-hammer-setting,
+.buff-template-card,
+.potential-row,
+.cmp-add-row {
+  border-radius: var(--radius);
+}
+.member-card,
+.bond-card,
+.cmp-card,
+.buff-template-card {
+  box-shadow: var(--elev-highlight);
+}
+
+/* 收束强调色：次级标题图标降为中性灰，悬停或展开再微亮 */
+.panel-heading h2 > .anticon,
+.panel-heading h2 > .tac-icon,
+.sub-panel-toggle > .anticon:not(.sub-panel-chevron),
+.sub-panel-toggle > .tac-icon {
+  color: var(--c-ink-3);
+  font-size: 15px;
+  transition: color 0.16s ease;
+}
+.sub-panel[data-open='true'] .sub-panel-toggle > .tac-icon,
+.sub-panel[data-open='true'] .sub-panel-toggle > .anticon:not(.sub-panel-chevron),
+.sub-panel-toggle:hover > .tac-icon,
+.sub-panel-toggle:hover > .anticon:not(.sub-panel-chevron) {
+  color: var(--c-accent);
+}
+.panel-heading h2 {
+  letter-spacing: 0.02em;
+}
+.workspace-head h1,
+.cmp-head h1 {
+  letter-spacing: 0.03em;
+}
+
+/* ── 4. 顶栏导航 & 伤害比较页签：滑动琥珀指示条 ── */
+.topbar nav.has-nav-slider {
+  position: relative;
+}
+#root .topbar nav.has-nav-slider a[aria-current='page']::after {
+  content: none;
+}
+.nav-slider {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--c-accent);
+  box-shadow: 0 0 8px rgba(240, 174, 96, 0.55);
+  pointer-events: none;
+  z-index: 2;
+}
+.nav-slider[data-animated='true'] {
+  transition: transform 0.24s var(--ease-out), width 0.24s var(--ease-out);
+}
+
+.cmp-tabs.has-tab-slider {
+  position: sticky;
+  background: rgba(13, 15, 19, 0.90);
+}
+.cmp-tabs.has-tab-slider .cmp-tab[aria-selected='true']::after {
+  content: none;
+}
+.cmp-tab-slider {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--c-accent);
+  box-shadow: 0 0 8px rgba(240, 174, 96, 0.55);
+  pointer-events: none;
+  z-index: 2;
+}
+.cmp-tab-slider[data-animated='true'] {
+  transition: transform 0.24s var(--ease-out), width 0.24s var(--ease-out);
+}
+
+/* ── 5. 分段控件：滑动胶囊指示器（Segmented） ── */
+.switch.has-slider {
+  position: relative;
+  isolation: isolate;
+}
+.switch.has-slider > button {
+  position: relative;
+  z-index: 1;
+  transition: color 0.16s ease, transform 0.12s var(--ease-out);
+}
+.switch.has-slider > button[aria-pressed='true'] {
+  background: transparent;
+  color: var(--c-ink);
+}
+.switch-thumb {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  border-radius: var(--radius-sm);
+  background: var(--surface-raised);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 1px 4px rgba(0, 0, 0, 0.36);
+  pointer-events: none;
+}
+.switch-thumb[data-animated='true'] {
+  transition:
+    transform 0.2s var(--ease-out),
+    width 0.2s var(--ease-out),
+    height 0.2s var(--ease-out);
+}
+
+/* ── 6. 战术 HUD 分区标题（SectionLabel） ── */
+.hud-section-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 11px;
+}
+.hud-section-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex-shrink: 0;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.10em;
+  color: var(--c-ink-2);
+  text-transform: uppercase;
+}
+.hud-section-pip {
+  width: 6px;
+  height: 10px;
+  display: inline-block;
+  background: var(--c-accent);
+  transform: skewX(-22deg);
+  opacity: 0.9;
+}
+.hud-section-rule {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, var(--c-line), transparent 95%);
+}
+
+/* ── 7. 触觉按压反馈（:active）与悬停微抬升 ── */
+.action,
+.icon-control,
+.rail-btn,
+.operator-tile,
+.gear-tile,
+.bond-picker-tile,
+.gear-slot,
+.gear-add,
+.loadout-tile,
+.plan-load,
+.series-chip,
+.series-only {
+  transition:
+    background-color 0.14s ease,
+    border-color 0.15s ease,
+    color 0.14s ease,
+    transform 0.13s var(--ease-out),
+    box-shadow 0.16s ease,
+    opacity 0.16s ease;
+}
+.action:active:not(:disabled),
+.icon-control:active:not(:disabled),
+.rail-btn:active:not(:disabled),
+.loadout-tile:active:not(:disabled),
+.series-chip:active:not(:disabled) {
+  transform: scale(0.96);
+}
+.action.primary {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 2px 10px rgba(240, 174, 96, 0.20);
+}
+.action.primary:hover:not(:disabled) {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.42), 0 4px 14px rgba(240, 174, 96, 0.30);
+}
+.operator-tile:hover:not(:disabled),
+.gear-tile:hover,
+.bond-picker-tile:hover:not(:disabled) {
+  transform: translateY(-1.5px);
+  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.34);
+}
+.operator-tile:active:not(:disabled),
+.gear-tile:active:not(:disabled),
+.gear-slot:active:not(:disabled),
+.gear-add:active:not(:disabled) {
+  transform: translateY(0.5px) scale(0.96);
+}
+
+/* 干员库点击加入后的即时确认脉冲（视线停留在左栏也能确认已加入） */
+@keyframes tileAddedPulse {
+  0%   { box-shadow: 0 0 0 0 rgba(240, 174, 96, 0.72); border-color: var(--c-accent-strong); }
+  100% { box-shadow: 0 0 0 7px rgba(240, 174, 96, 0); border-color: var(--c-accent); }
+}
+.operator-tile[data-added='true'] {
+  animation: tileAddedPulse 0.38s var(--ease-out);
+}
+
+/* ── 8. CSS Grid 平滑手风琴（SubPanel / #scenario / 本地方案） ── */
+.accordion-wrap {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    grid-template-rows 0.24s var(--ease-out),
+    opacity 0.18s ease,
+    visibility 0.24s;
+}
+.accordion-wrap[data-open='true'] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  visibility: visible;
+}
+.accordion-inner {
+  overflow: hidden;
+  min-height: 0;
+}
+.sub-panel {
+  transition: background-color 0.2s ease;
+}
+.sub-panel[data-open='true'] > .sub-panel-head {
+  background: rgba(255, 255, 255, 0.015);
+}
+
+/* ── 9. 空编队战术部署台 ── */
+@keyframes floatIdle {
+  0%, 100% { transform: skewX(-8deg) translateY(0); }
+  50%      { transform: skewX(-8deg) translateY(-3px); }
+}
+.empty-lineup {
+  border-color: var(--c-line);
+  background:
+    radial-gradient(60% 70% at 50% 35%, rgba(240, 174, 96, 0.075) 0%, transparent 72%),
+    linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+    var(--surface-inset);
+  background-size: auto, 20px 20px, 20px 20px, auto;
+}
+.empty-lineup-art span {
+  border-color: var(--c-line);
+  background: var(--surface);
+  transition: border-color 0.2s ease, transform 0.2s var(--ease-out);
+}
+.empty-lineup-art span:nth-child(2) {
+  border-color: var(--c-accent-line);
+  background: linear-gradient(145deg, rgba(240, 174, 96, 0.18), rgba(240, 174, 96, 0.06));
+  box-shadow: 0 6px 20px rgba(240, 174, 96, 0.14);
+  animation: floatIdle 3.2s ease-in-out infinite;
+}
+
+/* ── 10. 干员卡、精锐/金色镀层扫光、暂离平滑渐变 ── */
+@keyframes cardIn {
+  from { opacity: 0; transform: translateY(5px) scale(0.975); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes goldenSheen {
+  0%   { transform: translateX(-140%) skewX(-24deg); opacity: 0; }
+  25%  { opacity: 0.8; }
+  100% { transform: translateX(250%) skewX(-24deg); opacity: 0; }
+}
+.member-card {
+  position: relative;
+  overflow: hidden;
+  border-left-width: 2.5px;
+  animation: cardIn 0.22s var(--ease-out) both;
+  transition: border-color 0.18s ease, background 0.2s ease, box-shadow 0.2s ease;
+}
+.member-card:hover {
+  border-color: var(--c-line-strong);
+  box-shadow: var(--elev-highlight), 0 6px 18px rgba(0, 0, 0, 0.26);
+}
+.member-card[data-golden='true'] {
+  background: linear-gradient(115deg, rgba(240, 174, 96, 0.085) 0%, var(--surface) 48%);
+  border-left-color: var(--c-accent);
+}
+.member-card[data-golden='true']::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 36%;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(240, 174, 96, 0.18), transparent);
+  animation: goldenSheen 0.56s var(--ease-out) both;
+}
+.gear-slot-box {
+  overflow: hidden;
+  transition: border-color 0.15s ease, background 0.18s ease, transform 0.14s var(--ease-out), box-shadow 0.16s ease;
+}
+.gear-slot:hover .gear-slot-box {
+  box-shadow: 0 0 0 1px rgba(240, 174, 96, 0.28);
+}
+.gear-slot[data-grade='2'] .gear-slot-box::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 55%;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(255, 203, 141, 0.28), transparent);
+  animation: goldenSheen 0.52s var(--ease-out) both;
+}
+.member-card .member-identity .portrait,
+.member-card .member-name > strong,
+.member-card .card-skill,
+.member-card .member-gear,
+.member-card .card-grade,
+.member-card .build-fields,
+.member-card .expanded-gear {
+  transition: filter 0.24s ease, opacity 0.24s ease;
+}
+
+/* 盟约卡激活平滑高亮 */
+.bond-card {
+  transition: border-color 0.2s ease, background 0.22s ease, box-shadow 0.2s ease;
+}
+.bond-card[data-active='true'] {
+  border-color: var(--c-accent-line);
+  background: linear-gradient(110deg, rgba(240, 174, 96, 0.10), var(--surface) 64%);
+}
+.bond-card .bond-head > .bond-art {
+  transition: filter 0.22s ease, opacity 0.22s ease;
+}
+
+/* ── 11. KPI 指标条、计算流光条 & 数值滚动微光 ── */
+.metric {
+  position: relative;
+  transition: background-color 0.2s ease;
+}
+.metric.is-primary {
+  background: linear-gradient(135deg, rgba(240, 174, 96, 0.085) 0%, transparent 70%);
+}
+.metric.is-primary::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--c-accent), rgba(240, 174, 96, 0.12));
+}
+.metric-value {
+  letter-spacing: -0.015em;
+}
+.report-meta-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--c-line-soft);
+  font-size: 11.5px;
+  color: var(--c-ink-3);
+  background: rgba(15, 18, 23, 0.6);
+}
+.series-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 9px;
+  font-size: 11.5px;
+  border-radius: var(--radius);
+  cursor: pointer;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--c-ink-3);
+  text-decoration: line-through;
+  line-height: 1;
+}
+.series-chip[data-on='true'] {
+  border-color: var(--c-line);
+  background: var(--surface-raised);
+  color: var(--c-ink);
+  text-decoration: none;
+}
+.series-chip:hover {
+  border-color: var(--c-line-strong);
+  color: var(--c-ink);
+}
+.series-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 1px;
+  transform: rotate(45deg);
+  transition: background-color 0.16s ease, transform 0.16s var(--ease-out);
+}
+.series-chip:hover .series-dot {
+  transform: rotate(45deg) scale(1.18);
+}
+.series-only {
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  color: var(--c-ink-3);
+  font-size: 10.5px;
+  padding: 0 3px;
+  border-radius: var(--radius-sm);
+}
+.series-only:hover {
+  color: var(--c-accent);
+  background: var(--c-accent-soft);
+}
+
+/* 计算进行中顶部 2px 琥珀扫描流光条（呼应启动屏 .boot-track） */
+@keyframes calcSweep {
+  0%   { transform: translate3d(-100%, 0, 0); }
+  100% { transform: translate3d(300%, 0, 0); }
+}
+.quick-report,
+.analysis-panel {
+  overflow: hidden;
+}
+.quick-report[aria-busy='true']::before,
+.analysis-panel[data-busy='true']::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 2px;
+  width: 34%;
+  z-index: 4;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgba(240, 174, 96, 0), var(--c-accent) 55%, var(--c-accent-strong));
+  box-shadow: 0 0 10px rgba(240, 174, 96, 0.7);
+  animation: calcSweep 1.05s linear infinite;
+}
+
+.anim-num {
+  display: inline-block;
+  font-variant-numeric: tabular-nums;
+  transition: text-shadow 0.28s ease, color 0.28s ease;
+}
+.anim-num[data-delta='up'] {
+  text-shadow: 0 0 14px rgba(240, 174, 96, 0.48);
+}
+.anim-num[data-delta='down'] {
+  text-shadow: 0 0 12px rgba(255, 160, 160, 0.34);
+}
+
+/* ── 12. 截图拖放区 & 比较快照卡片微交互 ── */
+.import-block {
+  border-color: var(--c-line);
+  background: rgba(15, 18, 23, 0.65);
+  transition: border-color 0.16s ease, background-color 0.16s ease, transform 0.16s var(--ease-out), box-shadow 0.16s ease;
+}
+.import-block:hover {
+  border-color: var(--c-line-strong);
+}
+.import-block[data-drag='true'] {
+  transform: scale(1.018);
+  box-shadow: 0 0 0 2px rgba(240, 174, 96, 0.24), 0 8px 20px rgba(0, 0, 0, 0.3);
+}
+.cmp-card {
+  transition: border-color 0.16s ease, background-color 0.16s ease, transform 0.16s var(--ease-out), opacity 0.18s ease;
+}
+.cmp-card:hover {
+  border-color: var(--c-line-strong);
+}
+
+/* ── 13. Ant Design 弹窗与浮层视觉统一 ── */
+.workspace-modal .ant-modal-content {
+  background: var(--c-panel);
+  border: 1px solid var(--c-line);
+  box-shadow: var(--elev-highlight), 0 24px 64px rgba(0, 0, 0, 0.62);
+}
+.ant-popover .ant-popover-inner {
+  border: 1px solid var(--c-line);
+  box-shadow: var(--elev-highlight), 0 14px 36px rgba(0, 0, 0, 0.5);
+}
+
+/* ── 14. 完整无障碍减弱动态偏好兜底 ── */
+@media (prefers-reduced-motion: reduce) {
+  .member-card,
+  .member-card[data-golden='true']::after,
+  .gear-slot[data-grade='2'] .gear-slot-box::after,
+  .operator-tile[data-added='true'],
+  .empty-lineup-art span:nth-child(2),
+  .quick-report[aria-busy='true']::before,
+  .analysis-panel[data-busy='true']::before {
+    animation: none !important;
+  }
+  .accordion-wrap,
+  .switch-thumb,
+  .nav-slider,
+  .cmp-tab-slider {
+    transition: none !important;
+  }
 }

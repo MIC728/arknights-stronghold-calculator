@@ -22,7 +22,7 @@ function skillShortLabel(label: string): string {
 /** 卡片上的配装摘要：只显示当前技能和当前模组，单独一行；点击直接切下一个。 */
 export function LoadoutSummary({ member, skills, modules, size = 'sm', onSkillChange, onModuleChange }: {
   member: DraftMember;
-  skills: readonly { id: string; label: string }[];
+  skills: readonly { id: string; label: string; icon?: string }[];
   modules: readonly ModulePick[];
   size?: 'sm' | 'md';
   onSkillChange?: (id: string) => void;
@@ -58,7 +58,7 @@ export function LoadoutSummary({ member, skills, modules, size = 'sm', onSkillCh
     <button type="button" className="loadout-summary-item" disabled={!onSkillChange || !skills.length}
       title={`${skillTitle} · 点击切换技能`} aria-label={`${skillTitle} · 点击切换技能`} onClick={nextSkill}>
       {selectedSkill
-        ? <LoadoutIcon kind="skill" id={skillIconId(selectedSkill.id)} />
+        ? <LoadoutIcon kind="skill" id={selectedSkill.icon ?? skillIconId(selectedSkill.id)} />
         : <span className="loadout-mini-empty" aria-hidden="true" />}
       <span className="loadout-summary-text">{selectedSkill ? `S${skillIndex}` : '无技'}</span>
     </button>
@@ -74,7 +74,7 @@ export function LoadoutSummary({ member, skills, modules, size = 'sm', onSkillCh
 }
 
 export function SkillPicker({ options, value, onChange, size = 'md', showLabels = false }: {
-  options: readonly { id: string; label: string }[];
+  options: readonly { id: string; label: string; icon?: string }[];
   value: string | null;
   onChange: (id: string) => void;
   size?: 'sm' | 'md' | 'lg';
@@ -84,7 +84,7 @@ export function SkillPicker({ options, value, onChange, size = 'md', showLabels 
     {options.map((skill) => <button type="button" className="loadout-tile skill-tile"
       key={skill.id} aria-pressed={value === skill.id} title={skill.label} aria-label={skill.label}
       onClick={() => onChange(skill.id)}>
-      <LoadoutIcon kind="skill" id={skillIconId(skill.id)} />
+      <LoadoutIcon kind="skill" id={skill.icon ?? skillIconId(skill.id)} />
       {showLabels && <span className="loadout-tile-label">{skillShortLabel(skill.label)}</span>}
     </button>)}
   </div>;

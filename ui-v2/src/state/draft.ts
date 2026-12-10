@@ -241,7 +241,7 @@ export function defaultProgress(state: 'normal' | 'golden', operatorId?: string 
 export function availableSkills(
   operatorId: string | null,
   state: 'normal' | 'golden',
-): { id: string; label: string }[] {
+): { id: string; label: string; icon?: string }[] {
   if (!operatorId) return [];
   // 棋子配装与模拟使用同一份技能顺序。
   const kit = getOperatorKit(operatorId);
@@ -249,10 +249,15 @@ export function availableSkills(
     const short = operatorId.split('_').at(-1)!;
     const rank = state === 'golden' ? 7 : 4;
     const idx = state === 'golden' ? 1 : 0;
-    const out: { id: string; label: string }[] = [];
+    const out: { id: string; label: string; icon?: string }[] = [];
     kit.skills.forEach((pair, i) => {
       const skill = pair[idx];
-      if (skill) out.push({ id: `${short}.s${i + 1}.r${rank}`, label: `${skill.name}（Rank${rank}）` });
+      if (skill) out.push({
+        id: `${short}.s${i + 1}.r${rank}`,
+        label: `${skill.name}（Rank${rank}）`,
+        // 客户端图标名不一定等于 `skchr_<短id>_<sN>`：通用技能是 skcom_*，个别干员的编号也不同。
+        icon: skill.skillId,
+      });
     });
     return out;
   }

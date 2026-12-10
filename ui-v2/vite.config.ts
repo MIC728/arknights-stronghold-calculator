@@ -1,9 +1,10 @@
 import { defineConfig, loadEnv, type ConfigEnv, type Connect, type Plugin, type UserConfig } from 'vite';
 import react from '@vitejs/plugin-react';
-import { existsSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { readFile, rm } from 'node:fs/promises';
 import { isAbsolute, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createHash } from 'node:crypto';
 
 const host = '127.0.0.1';
 const projectDir = fileURLToPath(new URL('.', import.meta.url));
@@ -101,6 +102,38 @@ function stripCvDevAssets(): Plugin {
 
 const publicPath = (name: string) => fileURLToPath(new URL(`./public/${name}`, import.meta.url));
 
+/** CV 包内容指纹：包文件一更新，URL 版本号就变，绕过用户浏览器里的旧缓存。 */
+function cvPackVersion(): string {
+  const root = publicPath('cv/packs');
+  if (!existsSync(root)) return '';
+  const hash = createHash('sha1');
+  const walk = (dir: string) => {
+    for (const entry of readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
+      const full = resolve(dir, entry.name);
+      if (entry.isDirectory()) walk(full);
+      else {
+        hash.update(relative(root, full));
+        hash.update(readFileSync(full));
+      }
+    }
+  };
+  walk(root);
+  return hash.digest('hex').slice(0, 12);
+}
+
+/** 检测模型 / manifest 的指纹；与识别包分开，避免换干员时让用户重下模型。 */
+function cvModelVersion(): string {
+  const files = ['cv/manifest.json', 'cv/model/report_int8.onnx', 'cv/model/report_portrait_int8.onnx'];
+  const hash = createHash('sha1');
+  for (const file of files) {
+    const full = publicPath(file);
+    if (!existsSync(full)) continue;
+    hash.update(file);
+    hash.update(readFileSync(full));
+  }
+  return hash.digest('hex').slice(0, 12);
+}
+
 function hasBrowserCvPack(): boolean {
   try {
     const { detector } = JSON.parse(readFileSync(publicPath('cv/manifest.json'), 'utf8'));
@@ -150,6 +183,8 @@ export default defineConfig(({ command, mode, isPreview }: ConfigEnv): UserConfi
     },
     define: {
       __PROJECT_REPOSITORY_URL__: JSON.stringify(repositoryUrl),
+      __CV_PACK_VERSION__: JSON.stringify(cvPackVersion()),
+      __CV_MODEL_VERSION__: JSON.stringify(cvModelVersion()),
       __LOCAL_ASSETS__: JSON.stringify({ art, browserCv: withLocalAssets && hasBrowserCvPack(), backendCv: withLocalAssets }),
     },
     resolve: {

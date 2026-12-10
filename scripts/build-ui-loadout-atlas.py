@@ -214,9 +214,10 @@ def main() -> int:
     module_atlas, module_names = build_atlas(module_textures, MODULE_COLUMNS)
     module_type_atlas, module_type_names = build_atlas(type_textures, MODULE_COLUMNS)
     skill_atlas, skill_names = build_atlas(skill_textures, SKILL_COLUMNS)
-    module_atlas.save(OUT_ART / "modules.webp", "WEBP", lossless=True, method=6)
+    # 有损 q82：卡片按 34-64px 显示，体积约为无损的 1/3，肉眼几乎无差。
+    module_atlas.save(OUT_ART / "modules.webp", "WEBP", quality=82, method=6)
     module_type_atlas.save(OUT_ART / "module-types.webp", "WEBP", lossless=True, method=6)
-    skill_atlas.save(OUT_ART / "skills.webp", "WEBP", lossless=True, method=6)
+    skill_atlas.save(OUT_ART / "skills.webp", "WEBP", quality=82, method=6)
 
     document = {
         "modules": {

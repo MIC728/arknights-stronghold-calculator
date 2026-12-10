@@ -8,6 +8,7 @@
 // WASM-only entry: the default bundle selects the JSEP/WebGPU wasm variant.
 import * as ort from 'onnxruntime-web/wasm';
 import { logTiming, now } from './perf.ts';
+import { cvModelUrl } from './version.ts';
 
 export type DetectionKind = 'covenant' | 'card' | 'equip' | 'portrait' | 'covenant_level' | 'covenant_stacks';
 
@@ -56,11 +57,11 @@ function loadModel(): Promise<{ session: ort.InferenceSession; portrait: boolean
   configureOrt();
   if (!modelPromise) {
     modelPromise = (async () => {
-      const manifest = await fetch('/cv/manifest.json')
+      const manifest = await fetch(cvModelUrl('/cv/manifest.json'))
         .then(response => response.ok ? response.json() : null).catch(() => null);
       const portrait = manifest?.detector === 'portrait_int8';
       const file = portrait ? 'report_portrait_int8.onnx' : 'report_int8.onnx';
-      const session = await ort.InferenceSession.create(`/cv/model/${file}`, {
+      const session = await ort.InferenceSession.create(cvModelUrl(`/cv/model/${file}`), {
         executionProviders: ['wasm'],
         graphOptimizationLevel: 'all',
       });

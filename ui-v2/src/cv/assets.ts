@@ -16,6 +16,7 @@ import equipmentJson from '../../../src/data/json/equipment.json' with { type: '
 import { cheap, cheapInt8, innerEquipment } from './descriptor.ts';
 import { int8ToNormalizedFloat32, normalizeRows, parseNpy } from './npy.ts';
 import type { Cv } from './opencv.ts';
+import { cvPackUrl } from './version.ts';
 
 const PACK_ROOT = '/cv/packs';
 
@@ -24,21 +25,21 @@ const PACK_ROOT = '/cv/packs';
 function fetchJson<T>(path: string): Promise<T>;
 function fetchJson<T>(path: string, optional: true): Promise<T | null>;
 async function fetchJson<T>(path: string, optional = false): Promise<T | null> {
-  const res = await fetch(path);
+  const res = await fetch(cvPackUrl(path));
   if (optional && res.status === 404) return null;
   if (!res.ok) throw new Error(`fetch ${path}: ${res.status}`);
   return (await res.json()) as T;
 }
 
 async function fetchNpy(path: string) {
-  const res = await fetch(path);
+  const res = await fetch(cvPackUrl(path));
   if (!res.ok) throw new Error(`fetch ${path}: ${res.status}`);
   return parseNpy(await res.arrayBuffer());
 }
 
 /** Decode a webp/http image to RGBA pixels (no Worker required). */
 async function decodeImageData(url: string): Promise<ImageData> {
-  const res = await fetch(url);
+  const res = await fetch(cvPackUrl(url));
   if (!res.ok) throw new Error(`fetch ${url}: ${res.status}`);
   const bitmap = await createImageBitmap(await res.blob());
   try {

@@ -17,6 +17,7 @@ import type { ChartPoint, ChartView, DamageWindow, PhaseBand } from '../api/engi
 import { displayDps, timeNumber } from '../time-display.ts';
 import type { TimeDisplay } from '../time-display.ts';
 import { CHART } from './chart-theme.ts';
+import { Segmented } from './Segmented.tsx';
 
 use([BarChart, CustomChart, LineChart, DataZoomComponent, GridComponent, Legend, MarkAreaComponent, TooltipComponent, CanvasRenderer]);
 
@@ -759,7 +760,7 @@ export function TimelineChart({
           flexWrap: 'wrap',
         }}
       >
-        <div className="switch" role="group" aria-label="图表视图">
+        <Segmented role="group" aria-label="图表视图">
           {VIEWS.map((v) => (
             <button
               key={v.key}
@@ -770,7 +771,7 @@ export function TimelineChart({
               {v.label}
             </button>
           ))}
-        </div>
+        </Segmented>
         {isWindowDamage && (
           <label className="timeline-window" style={{ display: 'flex', alignItems: 'center', gap: 6, color: 'var(--c-ink-3)', fontSize: 11.5 }}>
             柱宽

@@ -22,6 +22,7 @@ import type { CompareTab, FirstMetric } from './prefs.ts';
 import { CompareBarChart, CompareLineChart, useCompact } from './charts.tsx';
 import type { CompareBarRow, CompareLineSeries } from './charts.tsx';
 import { SnapshotRail } from './SnapshotRail.tsx';
+import { Segmented, useSlidingIndicator } from '../Segmented.tsx';
 import { MetricTable } from './MetricTable.tsx';
 
 const TABS: readonly { key: CompareTab; label: string }[] = [
@@ -69,6 +70,8 @@ export default function CompareView({
   const [firstMetric, setFirstMetric] = useState<FirstMetric>(initialPrefs.firstMetric);
   const [peakSeconds, setPeakSeconds] = useState<ComparePeakSeconds>(initialPrefs.peakSeconds);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const tabsBarRef = useRef<HTMLDivElement>(null);
+  const tabSlider = useSlidingIndicator(tabsBarRef, 'button[aria-selected="true"]', 10);
 
   useEffect(() => {
     // 快照被移除后，不把它的 id 留在偏好里。
@@ -220,7 +223,10 @@ export default function CompareView({
         onToggle={toggleHidden} onRename={onRename} onRemove={onRemove} onEdit={onEdit} onReorder={onReorder} />
 
       <div className="cmp-main">
-        <div className="cmp-tabs" role="tablist" aria-label="比较视图">
+        <div className="cmp-tabs has-tab-slider" role="tablist" aria-label="比较视图" ref={tabsBarRef}>
+          {tabSlider.style && <span className="cmp-tab-slider" aria-hidden="true"
+            data-animated={tabSlider.animated || undefined}
+            style={{ width: tabSlider.style.width, transform: tabSlider.style.transform }} />}
           {TABS.map((item, index) => <button key={item.key} type="button" role="tab" id={`cmp-tab-${item.key}`}
             ref={(node) => { tabRefs.current[index] = node; }}
             aria-selected={tab === item.key} aria-controls={`cmp-panel-${item.key}`} tabIndex={tab === item.key ? 0 : -1}
@@ -231,16 +237,16 @@ export default function CompareView({
 
         {hiddenAll && <p className="cmp-hidden-note" role="status">全部快照都已隐藏</p>}
 
-        {!hiddenAll && tab === 'first' && <section className="panel" role="tabpanel" id="cmp-panel-first" aria-labelledby="cmp-tab-first">
+        {!hiddenAll && tab === 'first' && <section className="panel rise" role="tabpanel" id="cmp-panel-first" aria-labelledby="cmp-tab-first">
           <header className="panel-heading">
             <h2><ThunderboltOutlined /> 首轮输出 <small className="cmp-head-hint">取第一个技能窗口</small></h2>
             <div className="panel-controls">
-              <div className="switch" role="group" aria-label="首轮输出口径">
+              <Segmented role="group" aria-label="首轮输出口径">
                 <button type="button" aria-pressed={firstMetric === 'damage'}
                   onClick={() => setFirstMetric('damage')}>伤害</button>
                 <button type="button" aria-pressed={firstMetric === 'dps'}
                   onClick={() => setFirstMetric('dps')}>DPS</button>
-              </div>
+              </Segmented>
             </div>
           </header>
           <div className="cmp-chart">
@@ -248,14 +254,14 @@ export default function CompareView({
           </div>
         </section>}
 
-        {!hiddenAll && tab === 'peak' && <section className="panel" role="tabpanel" id="cmp-panel-peak" aria-labelledby="cmp-tab-peak">
+        {!hiddenAll && tab === 'peak' && <section className="panel rise" role="tabpanel" id="cmp-panel-peak" aria-labelledby="cmp-tab-peak">
           <header className="panel-heading">
             <h2><BarChartOutlined /> 峰值 DPS（{peakSeconds} 秒窗口）</h2>
             <div className="panel-controls">
-              <div className="switch" role="group" aria-label="峰值窗口">
+              <Segmented role="group" aria-label="峰值窗口">
                 {COMPARE_PEAK_SECONDS.map((seconds) => <button key={seconds} type="button"
                   aria-pressed={peakSeconds === seconds} onClick={() => setPeakSeconds(seconds)}>{seconds}s</button>)}
-              </div>
+              </Segmented>
             </div>
           </header>
           <div className="cmp-chart">
@@ -263,7 +269,7 @@ export default function CompareView({
           </div>
         </section>}
 
-        {!hiddenAll && tab === 'curve' && <section className="panel" role="tabpanel" id="cmp-panel-curve" aria-labelledby="cmp-tab-curve">
+        {!hiddenAll && tab === 'curve' && <section className="panel rise" role="tabpanel" id="cmp-panel-curve" aria-labelledby="cmp-tab-curve">
           <header className="panel-heading">
             <h2><LineChartOutlined /> DPS 曲线</h2>
           </header>
@@ -280,7 +286,7 @@ export default function CompareView({
           </div>
         </section>}
 
-        {!hiddenAll && tab === 'table' && <section className="panel" role="tabpanel" id="cmp-panel-table" aria-labelledby="cmp-tab-table">
+        {!hiddenAll && tab === 'table' && <section className="panel rise" role="tabpanel" id="cmp-panel-table" aria-labelledby="cmp-tab-table">
           <header className="panel-heading">
             <h2><TableOutlined /> 指标对比</h2>
           </header>

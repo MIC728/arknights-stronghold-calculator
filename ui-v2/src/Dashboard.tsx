@@ -1,14 +1,20 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties, PointerEvent as ReactPointerEvent } from 'react';
 import { App as AntApp, Modal } from 'antd';
-import { AppstoreOutlined, AreaChartOutlined, BarChartOutlined, CloseOutlined, CopyOutlined, DeleteOutlined, FolderOpenOutlined, ImportOutlined, MenuFoldOutlined, MenuUnfoldOutlined, PictureOutlined,
-  PlusOutlined, RightOutlined, SaveOutlined, SettingOutlined, ShareAltOutlined, TeamOutlined, UploadOutlined } from '@ant-design/icons';
+import { CloseOutlined, CopyOutlined, DeleteOutlined, ImportOutlined, MenuUnfoldOutlined,
+  RightOutlined, SettingOutlined, UploadOutlined } from '@ant-design/icons';
 import { phaseBands, phaseLabel, selectedBoss, store, tickOf, toCovenants } from './api/engine.ts';
 import type { PeakWindow, ScenarioSettings } from './api/engine.ts';
 import { canImportScreenshot, MISSING_CV_ASSETS, prewarmBrowserCv, readClipboardImage, recognizeImage } from './api/cv.ts';
 import { waitForBootAssets } from './boot.ts';
 import type { BboxMark } from './components/ImageBoxes.tsx';
 import { TooltipProvider } from './components/Tooltip.tsx';
+import { AnimatedNumber } from './components/AnimatedNumber.tsx';
+import { Segmented, useSlidingIndicator } from './components/Segmented.tsx';
+import {
+  IconArchive, IconCompareBars, IconPlus, IconRoster, IconSave,
+  IconScan, IconShare, IconSidebar, IconSliders, IconSquad, IconWaveform,
+} from './components/TacticalIcons.tsx';
 import { AddToCompareDialog } from './components/compare/AddToCompareDialog.tsx';
 import { evaluateOnce } from './compare/evaluate.ts';
 import { rebuildSnapshot } from './compare/snapshot.ts';
@@ -622,6 +628,11 @@ export default function Dashboard() {
   const [sideWidth, setSideWidth] = useState(() => Math.min(sideMaxWidth(), Math.max(SIDE_MIN_W, readUiPref('sideWidth', SIDE_DEFAULT_W))));
   const [sideCollapsed, setSideCollapsed] = useState(() => readUiPref('sideCollapsed', false));
   const [plansOpen, setPlansOpen] = useState(() => readUiPref('plansOpen', false));
+  const syncInert = (inert: boolean) => (el: HTMLDivElement | null) => {
+    if (!el) return;
+    if (inert) el.setAttribute('inert', '');
+    else el.removeAttribute('inert');
+  };
   // 手机端左栏是侧滑抽屉，桌面端不生效（按钮由 CSS 隐藏）。
   const [sideDrawerOpen, setSideDrawerOpen] = useState(false);
   useEffect(() => { writeUiPref('sideWidth', sideWidth); }, [sideWidth]);
@@ -684,6 +695,8 @@ export default function Dashboard() {
     window.addEventListener('pointerup', stop);
   };
   const resetSideWidth = () => { setSideCollapsed(false); setSideWidth(SIDE_DEFAULT_W); };
+  const topNavRef = useRef<HTMLElement>(null);
+  const topNavSlider = useSlidingIndicator(topNavRef, 'a[aria-current="page"]', 14);
   const compareLocked = compareBusy && popup?.kind === 'compare';
   return <TooltipProvider>
     <div className="app-shell">
@@ -693,15 +706,18 @@ export default function Dashboard() {
         if (view === 'lineup') scrollMainTop();
         else goView('lineup');
       }}><Insignia /><strong>卫戍计算器</strong></a>
-      <nav aria-label="顶部导航">
+      <nav aria-label="顶部导航" ref={topNavRef} className="has-nav-slider">
+        {topNavSlider.style && <span className="nav-slider" aria-hidden="true"
+          data-animated={topNavSlider.animated || undefined}
+          style={{ width: topNavSlider.style.width, transform: topNavSlider.style.transform }} />}
         <a href="#workspace" className="nav-main" aria-current={view === 'lineup' ? 'page' : undefined}
           onClick={(event) => {
             event.preventDefault();
             if (view === 'lineup') scrollMainTop();
             else goView('lineup');
-          }}><TeamOutlined /> 编队配置</a>
+          }}><IconSquad /> 编队配置</a>
         <a href="#compare" className="nav-compare" aria-current={view === 'compare' ? 'page' : undefined}
-          onClick={(event) => { event.preventDefault(); goView('compare'); }}><AreaChartOutlined /> 伤害比较
+          onClick={(event) => { event.preventDefault(); goView('compare'); }}><IconCompareBars /> 伤害比较
           {snapshots.length > 0 && <span className="count nav-count">{snapshots.length}</span>}</a>
       </nav>
       <div className="topbar-actions">
@@ -710,7 +726,7 @@ export default function Dashboard() {
           onClick={() => setSideDrawerOpen(true)}><MenuUnfoldOutlined /></button>}
         <button type="button" className="icon-control round" title="复制包含全部干员、装备与场景配置的链接" aria-label="分享链接"
           disabled={!draft.members.length && !draft.covenants.length && !(draft.buffs ?? []).length} onClick={() => void sharePlan()}>
-          <ShareAltOutlined /></button>
+          <IconShare /></button>
       </div>
     </div></header>
 
@@ -734,12 +750,12 @@ export default function Dashboard() {
         <button type="button" className="rail-btn" aria-label={sideCollapsed ? '展开左栏' : '收起左栏'}
           title={sideCollapsed ? '展开左栏' : '收起左栏'} aria-pressed={!sideCollapsed}
           onClick={toggleSide}>
-          {sideCollapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
+          <IconSidebar collapsed={sideCollapsed} />
         </button>
         <span className="rail-sep" aria-hidden="true" />
-        <button type="button" className="rail-btn" aria-label="导入截图" title="导入截图" onClick={() => jumpSide('side-import')}><PictureOutlined /></button>
-        <button type="button" className="rail-btn" aria-label="本地方案" title="本地方案" onClick={() => jumpSide('side-plans')}><FolderOpenOutlined /></button>
-        <button type="button" className="rail-btn" aria-label="干员库" title="干员库" onClick={() => jumpSide('side-catalog')}><AppstoreOutlined /></button>
+        <button type="button" className="rail-btn" aria-label="导入截图" title="导入截图" onClick={() => jumpSide('side-import')}><IconScan /></button>
+        <button type="button" className="rail-btn" aria-label="本地方案" title="本地方案" onClick={() => jumpSide('side-plans')}><IconArchive /></button>
+        <button type="button" className="rail-btn" aria-label="干员库" title="干员库" onClick={() => jumpSide('side-catalog')}><IconRoster /></button>
       </nav>
 
       <div className="side-resizer" role="separator" aria-orientation="vertical" aria-label="调整左栏宽度" title="拖动调整宽度，双击复位"
@@ -773,7 +789,7 @@ export default function Dashboard() {
             }} />
             <button type="button" className="import-thumb" aria-label={screenshot ? '预览识别截图' : '选择截图文件'} disabled={!screenshotEnabled && !screenshot}
               onClick={() => screenshot ? setPopup({ kind: 'screenshot' }) : input.current?.click()}>
-              {screenshotUrl ? <img src={screenshotUrl} alt="" /> : <PictureOutlined />}
+              {screenshotUrl ? <img src={screenshotUrl} alt="" /> : <IconScan />}
             </button>
             <div className="import-label"><strong>战报截图</strong><span role="status" title={screenshotEnabled ? screenshot?.error : MISSING_CV_ASSETS}
               data-error={screenshot?.status === 'error'}>{!screenshotEnabled ? '识别资源缺失' : !screenshot ? '拖入图片或 Ctrl+V' : screenshot.status === 'ready' ? '已识别 · 点击缩略图查看'
@@ -792,23 +808,27 @@ export default function Dashboard() {
               {plans.length > 0 && <span className="count">{plans.length}</span>}
             </button>
             <button type="button" className="text-action" disabled={!draft.members.length && !draft.covenants.length}
-              onClick={() => { setPlanName(`编队 ${plans.length + 1}`); setPopup({ kind: 'save' }); }}><SaveOutlined /> 保存当前</button>
+              onClick={() => { setPlanName(`编队 ${plans.length + 1}`); setPopup({ kind: 'save' }); }}><IconSave /> 保存当前</button>
           </div>
-          {plansOpen && <div className="plan-list">
-            {!plans.length && <p className="side-empty">还没有保存的方案。</p>}
-            {plans.map((plan) => <div className="plan-item" key={plan.id}>
-              <button type="button" className="plan-load" title="载入这个方案" onClick={() => {
-                replaceWorkspace(detachScreenshot(plan.draft), withBossPreference({ ...defaultScenarioSettings(), ...plan.settings }));
-                setSideDrawerOpen(false);
-                message.success('已载入方案');
-              }}>
-                <strong>{plan.name}</strong>
-              </button>
-              <button type="button" className="icon-control remove-control" aria-label={`删除方案 ${plan.name}`} onClick={() => modal.confirm({
-                title: `删除方案「${plan.name}」？`, okText: '删除', cancelText: '取消', onOk: () => deletePlan(plan.id),
-              })}><DeleteOutlined /></button>
-            </div>)}
-          </div>}
+          <div ref={syncInert(!plansOpen)} className="accordion-wrap" data-open={plansOpen} aria-hidden={!plansOpen}>
+            <div className="accordion-inner">
+              <div className="plan-list">
+                {!plans.length && <p className="side-empty">还没有保存的方案。</p>}
+                {plans.map((plan) => <div className="plan-item" key={plan.id}>
+                  <button type="button" className="plan-load" title="载入这个方案" onClick={() => {
+                    replaceWorkspace(detachScreenshot(plan.draft), withBossPreference({ ...defaultScenarioSettings(), ...plan.settings }));
+                    setSideDrawerOpen(false);
+                    message.success('已载入方案');
+                  }}>
+                    <strong>{plan.name}</strong>
+                  </button>
+                  <button type="button" className="icon-control remove-control" aria-label={`删除方案 ${plan.name}`} onClick={() => modal.confirm({
+                    title: `删除方案「${plan.name}」？`, okText: '删除', cancelText: '取消', onOk: () => deletePlan(plan.id),
+                  })}><DeleteOutlined /></button>
+                </div>)}
+              </div>
+            </div>
+          </div>
         </section>
 
         <section className="side-section side-catalog" id="side-catalog" aria-labelledby="library-title">
@@ -823,11 +843,11 @@ export default function Dashboard() {
       </div>
 
       {selectedCount > 0 && <div className="quick-report" aria-busy={live.pending}>
-        <AreaChartOutlined className="quick-report-icon" aria-hidden="true" />
-        <div><span>稳态 DPS 合计</span><strong>{result ? summaryNumber.format(displayDps(result.totals.steadyDps, timeDisplay)) : '—'}</strong></div>
+        <IconWaveform className="quick-report-icon" />
+        <div><span>稳态 DPS 合计</span><strong><AnimatedNumber value={result ? displayDps(result.totals.steadyDps, timeDisplay) : null} format={(n) => summaryNumber.format(n)} /></strong></div>
         <div className="quick-report-peak">
           <span>全队峰值 DPS（{timeNumber(peakWindow, timeDisplay)}s）</span>
-          <strong>{peak ? summaryNumber.format(displayDps(peak.dps, timeDisplay)) : '—'}</strong>
+          <strong><AnimatedNumber value={peak ? displayDps(peak.dps, timeDisplay) : null} format={(n) => summaryNumber.format(n)} /></strong>
         </div>
         <div className="quick-report-boss">
           <span>目标</span>
@@ -843,19 +863,19 @@ export default function Dashboard() {
         <a href="#analysis" className="action sm" aria-label="查看伤害分析">查看伤害分析</a>
       </div>}
       <section className="panel lineup-panel" aria-labelledby="lineup-title">
-            <header className="panel-heading"><h2 id="lineup-title"><TeamOutlined /> 当前编队 <span className="count">{selectedCount}</span></h2>
+            <header className="panel-heading"><h2 id="lineup-title"><IconSquad /> 当前编队 <span className="count">{selectedCount}</span></h2>
               <div className="panel-controls">
-                <div className="switch card-density" role="group" aria-label="干员卡片显示">
+                <Segmented className="card-density" role="group" aria-label="干员卡片显示">
                   <button type="button" aria-pressed={!cardsExpanded} title="简版：头像、技能和装备"
                     onClick={() => setCardsExpanded(false)}>简版</button>
                   <button type="button" aria-pressed={cardsExpanded} title="展开：完整配装"
                     onClick={() => setCardsExpanded(true)}>展开</button>
-                </div>
+                </Segmented>
                 <button type="button" className="action" disabled={!selectedCount} title={selectedCount ? '把当前编队的主C加入伤害比较' : '先添加干员'}
-                  onClick={() => setPopup({ kind: 'compare' })}><BarChartOutlined /> 加入伤害比较</button>
+                  onClick={() => setPopup({ kind: 'compare' })}><IconCompareBars /> 加入伤害比较</button>
                 <button type="button" className="action" disabled={!draft.members.length && !draft.covenants.length}
-                  onClick={() => { setPlanName(`编队 ${plans.length + 1}`); setPopup({ kind: 'save' }); }}><SaveOutlined /> 保存方案</button>
-                <button type="button" className="action" onClick={showCatalog}><PlusOutlined /> 添加干员</button>
+                  onClick={() => { setPlanName(`编队 ${plans.length + 1}`); setPopup({ kind: 'save' }); }}><IconSave /> 保存方案</button>
+                <button type="button" className="action primary" onClick={showCatalog}><IconPlus /> 添加干员</button>
               </div>
             </header>
             <div className="lineup-body">
@@ -931,8 +951,8 @@ export default function Dashboard() {
               onEdit={editBuff} onRemove={removeBuff} onClear={clearBuffs} />
           </section>
 
-      <section className="panel analysis-panel" id="analysis" aria-labelledby="analysis-title">
-        <header className="panel-heading"><h2 id="analysis-title"><AreaChartOutlined /> 伤害分析</h2>
+      <section className="panel analysis-panel" id="analysis" aria-labelledby="analysis-title" data-busy={live.pending || undefined}>
+        <header className="panel-heading"><h2 id="analysis-title"><IconWaveform /> 伤害分析</h2>
           <div className="analysis-meta"><span>{phaseLabel(settings.phase)} · {timeNumber(settings.duration, timeDisplay)}s · 模拟 {tickOf(settings.phase)} fps</span>
             {settings.phase === 'boss' && <span className="analysis-enemy">
               {bossSelection ? (
@@ -945,22 +965,24 @@ export default function Dashboard() {
             {live.pending && <span className="analysis-pending" role="status">正在更新…</span>}
           </div>
           <div className="panel-controls">
-            <div className="switch" role="group" aria-label="时间显示"
+            <Segmented role="group" aria-label="时间显示"
               title={`实际时间按 ${PLAYBACK_SPEED} 倍速换算时间轴；DPS 始终按帧时间显示，不随模式变化。`}>
               <button type="button" aria-pressed={timeDisplay === 'frame'} onClick={() => setTimeDisplay('frame')}>帧时间</button>
               <button type="button" aria-pressed={timeDisplay === 'real'} onClick={() => setTimeDisplay('real')}>实际时间</button>
-            </div>
+            </Segmented>
             <button type="button" className="action sm" aria-pressed={settings.damageCapZero === true}
               title="临时模式：单发伤害超过 30 万时整段清 0；期望命中按加权前的单发伤害判定（10% 概率造成 100 万按 0 计，而非期望 10 万）。"
               onClick={() => setSettings((current) => ({ ...current, damageCapZero: current.damageCapZero !== true }))}>限伤清0</button>
-            <button type="button" className="action" aria-expanded={scenarioOpen}
-              aria-controls="scenario" onClick={() => setScenarioOpen((open) => !open)}><SettingOutlined /> 场景设置</button>
+            <button type="button" className="action" aria-expanded={scenarioOpen} aria-pressed={scenarioOpen}
+              aria-controls="scenario" onClick={() => setScenarioOpen((open) => !open)}><IconSliders /> 场景设置</button>
           </div>
         </header>
-        <div id="scenario" hidden={!scenarioOpen}>
-          <ScenarioControls key={scenarioVersion} settings={settings} showUrsus={showUrsus} showSteadfast={showSteadfast}
-            relevance={scenarioRelevance} showAll={scenarioShowAll} onShowAll={setScenarioShowAll}
-            update={(patch) => setSettings((current) => ({ ...current, ...patch }))} />
+        <div ref={syncInert(!scenarioOpen)} id="scenario" className="accordion-wrap" data-open={scenarioOpen} aria-hidden={!scenarioOpen}>
+          <div className="accordion-inner">
+            <ScenarioControls key={scenarioVersion} settings={settings} showUrsus={showUrsus} showSteadfast={showSteadfast}
+              relevance={scenarioRelevance} showAll={scenarioShowAll} onShowAll={setScenarioShowAll}
+              update={(patch) => setSettings((current) => ({ ...current, ...patch }))} />
+          </div>
         </div>
         {!live.pending && live.snapshot?.error && <p className="error-line" role="alert">{live.snapshot.error}</p>}
         {result && live.snapshot ? <div className="report" aria-busy={live.pending}>
@@ -1047,7 +1069,7 @@ export default function Dashboard() {
         <label>方案名称<input className="ctl" autoFocus value={planName} onFocus={(event) => event.currentTarget.select()}
           onChange={(event) => setPlanName(event.target.value)} maxLength={60} required /></label>
         <p>保存到此浏览器，包含干员、装备、盟约和场景设置。</p>
-        <button className="action primary" type="submit" disabled={!planName.trim()}><SaveOutlined /> 保存</button>
+        <button className="action primary" type="submit" disabled={!planName.trim()}><IconSave /> 保存</button>
       </form>}
       {popup?.kind === 'screenshot' && screenshot && <div className="screenshot-preview">
         <div className="preview-label"><span>{screenshot.file.name}</span><span>{screenshot.status === 'ready' ? draft.imageSize?.join(' × ') : ''}</span></div>
