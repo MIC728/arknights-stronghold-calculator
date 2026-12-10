@@ -107,6 +107,22 @@ python -X utf8 scripts/build_attack_frame_profile.py --client-root $client `
   --form s2 1 --out src/data/json/heyak-s2-attack-frames.json
 ```
 
+### 0.1 攻速与精确断点
+
+生成器支持 `--aspd-step 0.1 --breakpoints`。`--out` 仍写 5,801 行审计表（20.0–600.0）；`--breakpoints-out` 写运行时表。运行时表不逐行存 `cooldown`/`duration`，而是存 `uniqueRows`（起手间隔、收招、出手偏移、清冷却）和 `runs`（真实攻速断点 + 行号），并记录 `baseQ32`、`clipSeconds`、`maxAnimScale`、`affectedBySlowDown`。客户端把角色基础间隔和技能黑板值都按 C# `float` 处理，再经 `FP.FromFloat` 转 FP；加法形态是 `FP.FromFloat(char) + FP.FromFloat(delta)`，不是 Python double 求和。`cooldown` 用这个 `baseQ32` 走原生 Q32 除法，`duration` 用 float32 链在运行时重算；9 个形态表共 52,209 行已用同版 DLL 的 `interval`/`from_float`/`to_float` 逐点重算，与审计表逐 bit 一致（0 差异）。TS 侧的 `BigInt + Math.fround` 复刻由 `tests/attack-timing-math.test.ts` 覆盖。
+
+运行时查表是**对 `runs` 的二分**，不做定长数组懒展开：`runs` 以 `ceil(Decimal(str(aspd)) × 1e6)` 的整数微单位存首项和相邻差，查表时还原 `starts` 后用 `aspd >= start` 命中。用 `Decimal(str(...))` 而不是 `Fraction`，避免 `100.2` 的 double 尾差被 `ceil` 成 `100.200001`；当前 8,991 个断点两种写法结果完全相同，导入文件逐字节不变。导入后由 `check_attack_imported_tables.py` 对量化后的表复跑 2,436,420 个 0.1 格点、262,920 个叙拉古 `100 + 0.8k` 点、232,218 个 profile 点（20–60 按 0.002）和 16,603 个单技能点，均 0 差异。
+
+最终 cadence 去重后 94 张表（253 条组合，含斥罪 S1 复用普攻表的别名），`attack-cadence.json` 239.6 KB（gzip 58.9 KB）。5 份 profile 59.5 KB，3 份单技能 4.3 KB；9 份 JSON 合计 303.3 KB（gzip 72.9 KB）。精确 double 的断点表是 429 KB（gzip 142 KB），微单位 + 差分把原始体积压到约 200 KB；最小断点间距 0.0124，1e-6 量化有约 12,000 倍余量。作为对比，0.1 稠密帧数组 1.2 MB（gzip 30 KB），但在 100–600 有约 1% 格内误差、20–100 有约 23%，不采用。
+
+攻速超出 20–600 时按客户端夹取查表（`600.5 → 600`、`19.9 → 20`）；`interval` 必须与被夹取后的攻速一致，否则仍退回公式。`aglina` S2 因 ×0.15 间隔倍率、`tocka` S1 因 `matches=false` 是死数据，不进入 cadence 表；`judge` S1 的稳态周期复用普攻表，已在导入时别名。`jesca2` S3 这类选择器兄弟节点只在整数档一致、小数档分叉，导入表记录实际导出的 `object`，门禁只校验该节点。基础值 `baseQ32` 挂在组合项和 profile form 上，不挂在去重后的 `tables` 上；`interval` 校验仍用 double 的 `baseInterval`，与调用方的 JS double 一致。
+
+断点按冷却斜率自适应扫描（低攻速时步长压到约 0.005），因此不会漏掉窄于 0.05 攻速的 `A→B→A` 脉冲。门禁 `scripts/check_attack_aspd_tables.py --full` 对全部断点的左右贴边点（`bp`、`nextafter(bp,-inf)`、`bp−1e-6`）做 159,603 次比对，并对 232 条组合的 20–60 段按 0.01、9 个 profile 按 0.002 全格点比对 1,108,241 次，均 0 差异。当前各表段数：莫菲丝 191、陈 151/154、霍尔海雅 288、新约能天使 155/151（30 帧为 229/229）。
+
+单技能动作表（`demetr-s1`、`blkkgt-s1`、`judge-s1`）由 `scripts/build_attack_action_tables.py` 生成。`judge-s1` 的动作时长按 `min(1.6, 160/攻速)` 截断，`cooldown_cap` 是该路径的唯一特例，只用于生成，不进入运行时。新约能天使的 S1 与 S3 属于不同模式，需分别生成再合并。
+
+莫菲丝的 trace 没有内嵌烘焙事件，重跑时使用冻结索引 `_scratch/client-index/050137925e2c636f.json`（`_scratch/run_with_old_index.py`）；客户端的 `hot_update_list.json` 已漂移，但 DLL/metadata 未变。
+
 ## 逐帧核对口径
 
 固定目标、朝向和版本，分别在前摇、两段连击之间、后摇、冷却就绪前一帧应用或移除攻速。技能切换以实际新模式生效帧为准，分别核对旧攻击事件之前与之后的切换。每条样本记录模式、出手与命中帧、施法结束帧、新旧冷却余量、下轮起手帧。原版计时器和静态路径能确定进度处理方式，完整战斗里同帧事件的先后及首击仍需单独采集。

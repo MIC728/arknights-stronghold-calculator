@@ -1,20 +1,24 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { AttackFrameSchedule } from '../src/timing/attack-frame-schedule.ts';
+import heyak from '../src/data/json/heyak-s2-attack-frames.json' with { type: 'json' };
+import { AttackFrameSchedule, attackFrameRow } from '../src/timing/attack-frame-schedule.ts';
 import type { AttackFrameForm, AttackFrameProfile, AttackFrameRow, EmitAttackFrame } from '../src/timing/attack-frame-schedule.ts';
 
 test('共享组件保留同一轮连击，替换组件取消剩余段并独立保留冷却', () => {
   const multi: AttackFrameRow = [6, 4, 50, 40, [1, 2, 2, 3], false];
   const single: AttackFrameRow = [6, 4, 50, 40, [2], false];
   const form: AttackFrameForm = {
-    component: 'basic', baseInterval: 1, attachCooldown: 'keepElapsed', finishResetTolerance: null, rows: [multi],
+    component: 'basic', baseInterval: 1, attachCooldown: 'keepElapsed', finishResetTolerance: null,
+    durationMode: 'cooldown', clipSeconds: null, maxAnimScale: null, affectedBySlowDown: false,
+    uniqueRows: [[6, 4, [1, 2, 2, 3], false]], starts: [1_000_000],
   };
   const profile: AttackFrameProfile = {
-    tickRate: 20, minimumAspd: 100, step: 10, readyTolerance: 0, durationTolerance: 0,
+    tickRate: 20, minimumAspd: 20, maximumAspd: 600, aspdScale: 1_000_000, step: 10,
+    readyTolerance: 0, durationTolerance: 0,
     forms: {
       normal: form,
-      boost: { ...form, rows: [single] },
-      replacement: { ...form, component: 'skill', rows: [single] },
+      boost: { ...form, uniqueRows: [[6, 4, [2], false]] },
+      replacement: { ...form, component: 'skill', uniqueRows: [[6, 4, [2], false]] },
     },
   };
   const schedule = new AttackFrameSchedule(profile);
@@ -32,4 +36,13 @@ test('共享组件保留同一轮连击，替换组件取消剩余段并独立�
   assert.equal(schedule.nextStart, 3);
   schedule.sync(20, 'normal', multi);
   assert.equal(schedule.nextStart, 23);
+});
+
+test('�������� S2 �� 20.0627�C20.0837 խ���尴��ȷ�ϵ�����', () => {
+  const profile = heyak as unknown as AttackFrameProfile;
+  const cycle = (aspd: number) => attackFrameRow(profile, 's2', aspd, 1.6 * 100 / aspd)![0];
+  assert.equal(cycle(20.0626), 160);
+  assert.equal(cycle(20.0627), 161);
+  assert.equal(cycle(20.0836), 161);
+  assert.equal(cycle(20.0838), 159);
 });

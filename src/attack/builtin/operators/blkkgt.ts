@@ -1,4 +1,5 @@
 import s1Timing from '../../../data/json/blkkgt-s1-timing.json' with { type: 'json' };
+import { attackActionRow } from '../../../timing/attack-action-table.ts';
 import { traitMod } from './helpers.ts';
 import type { BattleActions, OperatorConfig, OperatorMechanics } from './types.ts';
 
@@ -106,9 +107,8 @@ export function blkkgt({ index, stage, moduleType, effects: e, talents: t = {} }
     fire(ctx, powered) {
       if (index === 1 && powered) {
         const speed = ctx.attackSpeed ?? 100;
-        const row = ctx.frameStep === 1 / s1Timing.tickRate && Number.isInteger(speed) &&
-          speed >= s1Timing.minimumAspd && speed <= s1Timing.maximumAspd
-          ? s1Timing.rows[speed - s1Timing.minimumAspd] : undefined;
+        const row = ctx.frameStep === 1 / s1Timing.tickRate
+          ? attackActionRow(s1Timing, speed) : undefined;
         const offsets = row
           ? row.slice(0, 2).map((frame) => frame * ctx.frameStep)
           : s1Timing.eventSeconds.map((seconds) => seconds * 100 / speed);

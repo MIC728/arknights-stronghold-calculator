@@ -1,4 +1,5 @@
 import s1Timing from '../../../data/json/demetr-s1-timing.json' with { type: 'json' };
+import { attackActionRow } from '../../../timing/attack-action-table.ts';
 import { mod, traitMod } from './helpers.ts';
 import type { BattleActions, OperatorConfig, OperatorMechanics, ParamSpec } from './types.ts';
 
@@ -64,8 +65,8 @@ export function demetr({ index, stage, moduleType, effects: e, talents: t = {} }
       if (target === undefined) return;
       if (index === 1 && powered) {
         const speed = ctx.attackSpeed ?? 100;
-        const row = ctx.frameStep === 1 / s1Timing.tickRate && Number.isInteger(speed)
-          ? s1Timing.rows[speed - s1Timing.minimumAspd] : undefined;
+        const row = ctx.frameStep === 1 / s1Timing.tickRate
+          ? attackActionRow(s1Timing, speed) : undefined;
         const action = 0.78 * 100 / speed;
         const [first, second, end] = row?.map((frame) => frame * ctx.frameStep) ??
           [action * 7 / 24, action * 13 / 24, action];

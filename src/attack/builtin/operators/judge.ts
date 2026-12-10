@@ -1,4 +1,5 @@
 import s1Timing from '../../../data/json/judge-s1-timing.json' with { type: 'json' };
+import { attackActionRow } from '../../../timing/attack-action-table.ts';
 import { mod, traitMod } from './helpers.ts';
 import type { BattleActions, OperatorConfig, OperatorMechanics, ParamSpec } from './types.ts';
 
@@ -98,8 +99,8 @@ export function judge({ index, stage, moduleType, effects: e, talents: t = {}, s
         const charged = ctx.sp >= ctx.cost - 1e-8;
         if (charged) ctx.recover(-ctx.sp);
         const speed = ctx.attackSpeed ?? 100;
-        const row = ctx.frameStep === 1 / s1Timing.tickRate && Number.isInteger(speed)
-          ? s1Timing.rows[speed - s1Timing.minimumAspd] : undefined;
+        const row = ctx.frameStep === 1 / s1Timing.tickRate
+          ? attackActionRow(s1Timing, speed) : undefined;
         const duration = Math.min(1.6, 160 / speed);
         const hitAt = row ? row[0]! * ctx.frameStep : duration * 11 / 32;
         lockedUntil = ctx.time + (row ? row[1]! * ctx.frameStep : duration);

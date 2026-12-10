@@ -1,0 +1,112 @@
+{
+  "forms": [
+    {
+      "name": "chen3-attack-frames-0.1:normal",
+      "baseInterval": 1.25,
+      "baseQ32": 5368709120,
+      "clipSeconds": 1.2333333492279053,
+      "maxAnimScale": 1.0,
+      "affectedBySlowDown": false,
+      "minimumAspd": 20,
+      "aspdScale": 100,
+      "offset": 0,
+      "count": 5801
+    },
+    {
+      "name": "chen3-attack-frames-0.1:s3",
+      "baseInterval": 1.25,
+      "baseQ32": 5368709120,
+      "clipSeconds": 1.2333333492279053,
+      "maxAnimScale": 1.0,
+      "affectedBySlowDown": false,
+      "minimumAspd": 20,
+      "aspdScale": 100,
+      "offset": 5801,
+      "count": 5801
+    },
+    {
+      "name": "morphs-attack-frames-0.1:normal",
+      "baseInterval": 1.6,
+      "baseQ32": 6871947776,
+      "clipSeconds": 1.600000023841858,
+      "maxAnimScale": 1.0,
+      "affectedBySlowDown": true,
+      "minimumAspd": 20,
+      "aspdScale": 100,
+      "offset": 11602,
+      "count": 5801
+    },
+    {
+      "name": "morphs-attack-frames-0.1:s3",
+      "baseInterval": 1.6,
+      "baseQ32": 6871947776,
+      "clipSeconds": 1.600000023841858,
+      "maxAnimScale": 1.0,
+      "affectedBySlowDown": true,
+      "minimumAspd": 20,
+      "aspdScale": 100,
+      "offset": 17403,
+      "count": 5801
+    },
+    {
+      "name": "heyak-s2-attack-frames-0.1:s2",
+      "baseInterval": 1.6,
+      "baseQ32": 6871947776,
+      "clipSeconds": null,
+      "maxAnimScale": -1.0,
+      "affectedBySlowDown": false,
+      "minimumAspd": 20,
+      "aspdScale": 100,
+      "offset": 23204,
+      "count": 5801
+    },
+    {
+      "name": "angel2-s1-0.1:s1",
+      "baseInterval": 1.3,
+      "baseQ32": 5583457280,
+      "clipSeconds": 1.3333333730697632,
+      "maxAnimScale": 1.0,
+      "affectedBySlowDown": false,
+      "minimumAspd": 20,
+      "aspdScale": 100,
+      "offset": 29005,
+      "count": 5801
+    },
+    {
+      "name": "angel2-s3-0.1:s3",
+      "baseInterval": 1.3,
+      "baseQ32": 5583457280,
+      "clipSeconds": 1.3333333730697632,
+      "maxAnimScale": 1.0,
+      "affectedBySlowDown": false,
+      "minimumAspd": 20,
+      "aspdScale": 100,
+      "offset": 34806,
+      "count": 5801
+    },
+    {
+      "name": "angel2-wave-s1-0.1:s1",
+      "baseInterval": 1.3,
+      "baseQ32": 5583457280,
+      "clipSeconds": 1.3333333730697632,
+      "maxAnimScale": 1.0,
+      "affectedBySlowDown": false,
+      "minimumAspd": 20,
+      "aspdScale": 100,
+      "offset": 40607,
+      "count": 5801
+    },
+    {
+      "name": "angel2-wave-s3-0.1:s3",
+      "baseInterval": 1.3,
+      "baseQ32": 5583457280,
+      "clipSeconds": 1.3333333730697632,
+      "maxAnimScale": 1.0,
+      "affectedBySlowDown": false,
+      "minimumAspd": 20,
+      "aspdScale": 100,
+      "offset": 46408,
+      "count": 5801
+    }
+  ]
+}

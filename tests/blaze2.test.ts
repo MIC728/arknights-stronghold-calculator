@@ -152,7 +152,7 @@ test('S3 无灼燃时只结算主击，18／21 发与单领袖理论周期 DPS �
 test('S3 首领战按技能帧表发射，并在末发落地时结束', () => {
   const profile: ScenarioProfile = { ...scenario, phases: [{ kind: 'boss', duration: 40, tickRate: 20 }] };
   for (const [state, aspd, frames, count] of [
-    ['normal', 100, 6, 18], ['golden', 240, 4, 21], ['golden', 258, 3, 21], ['golden', 600, 3, 21],
+    ['normal', 100, 6, 18], ['golden', 240, 3, 21], ['golden', 258, 3, 21], ['golden', 600, 3, 21],
   ] as const) {
     const member = blaze(3, state);
     const r = simulateBattle({ ...input(member, profile), customBuffs: [

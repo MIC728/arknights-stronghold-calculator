@@ -1,14 +1,15 @@
-"""Batch export of attack-frame tables (100-600 ASPD) for a roster.
+"""Batch export of attack-frame tables (20-600 ASPD in 0.1 steps) for a roster.
 
 For each operator and each of normal attack + S1..S3:
   1. reduced trace (`--no-native`) -> prefab components, timing routes, baked events
   2. classify: single-event or opt-in per-hit attacks without independent sources
-  3. replay 100-600 ASPD and write `frames.csv`
+  3. replay 20.0-600.0 ASPD and write `frames.csv` plus exact ASPD breakpoints
 
 Outputs (default out/attack-cycle/batch):
-    frames/<slug>.csv        aspd,frames per exported combo
+    frames/<slug>.csv        aspd,frames per exported combo (5,801 rows)
+    breakpoints/<slug>.json  exact ASPD breakpoints (runtime lookup source)
     events/<slug>.csv        segment and finish frames for per-hit attacks
-    frames-all.csv           wide table: aspd rows, combo columns
+    frames-all.csv           wide table: 100-600 integer ASPD rows, combo columns
     manifest.json            status/reason/branch per combo
     batch-summary.csv        one row per combo
     traces/<slug>.json       cached reduced trace
@@ -31,6 +32,16 @@ import attack_replay  # noqa: E402
 
 DEFAULT_TABLES = ROOT / "_scratch/client-preload-2026-12-02/live/decoded"
 DEFAULT_ROSTER = ROOT / "data/roster/operators.txt"
+# Tables cover the engine's ASPD clamp so low-ASPD debuffs stay on the exact table.
+MIN_ASPD = 20
+MAX_ASPD = 600
+ASPD_SCALE = 10
+ASPD_STEP = 1.0 / ASPD_SCALE
+STEP10 = ASPD_SCALE
+
+
+def fmt_aspd(value):
+    return format(float(value), ".10g")
 # Check both the ranged attack and the combat selector for this normal form.
 NORMAL_MODE_VARIANTS = {"char_4082_qiubai": {"Attack", "Combat_A", "Combat_B"}}
 # These forms use all the attack variants in the given mode, in trace order.
@@ -200,6 +211,11 @@ def run_combo(job):
         interval_delta = next(entry["value"] for entry in blackboard if entry["key"] == "base_attack_time")
     run_options = {"facing": job.get("facing"), "skin": job.get("skin", "defaultskin"),
                    "base_interval": operator["characterBaseAttackSeconds"] + interval_delta}
+    # The client stores the character base and the blackboard offset as float32 and
+    # adds them in FP; FP.FromFloat(1.6f)+FP.FromFloat(-1.3f) != FP.FromDouble(0.3).
+    base_q32 = attack_replay.q32_from_float(operator["characterBaseAttackSeconds"])
+    if interval_delta:
+        base_q32 += attack_replay.q32_from_float(interval_delta)
     variants = set(variants) | set(selector_siblings(operator, object_id))
     if skill == 0 and char in NORMAL_MODE_VARIANTS:
         normal_attacks = [entry for mode in operator["modes"] if mode["modeIndex"] == 0
@@ -212,12 +228,17 @@ def run_combo(job):
     # The probabilistic double strike has different hit offsets but shares the next start.
     cadence_only = form == ("char_4098_vvana", 2)
     try:
-        rows, summary = attack_replay.replay_trace(trace, client, (100, 601), object_override=override, **run_options)
+        rows, summary = attack_replay.replay_trace(trace, client, (MIN_ASPD, MAX_ASPD + ASPD_STEP),
+                                                   object_override=override, aspd_step=ASPD_STEP,
+                                                   light=not per_hit, breakpoints=True,
+                                                   base_q32=base_q32, **run_options)
         if siblings:
-            signature = frame_signature(rows, cadence_only)
+            integer_rows = [row for row in rows if isinstance(row["total_aspd"], int)]
+            signature = frame_signature(integer_rows, cadence_only)
             for sibling in siblings:
                 alternative, _ = attack_replay.replay_trace(
-                    trace, client, (100, 601), object_override=sibling, **run_options)
+                    trace, client, (MIN_ASPD, MAX_ASPD + ASPD_STEP), object_override=sibling,
+                    aspd_step=1.0, base_q32=base_q32, **run_options)
                 if frame_signature(alternative, cadence_only) != signature:
                     raise attack_replay.UnsupportedBranch("selector attack variants use different frame schedules")
     except attack_replay.UnsupportedBranch as exc:
@@ -232,7 +253,7 @@ def run_combo(job):
         writer = csv.writer(stream)
         writer.writerow(["aspd", "frames"])
         for row in rows:
-            writer.writerow([row["total_aspd"], row["attack_interval_frames"]])
+            writer.writerow([fmt_aspd(row["total_aspd"]), row["attack_interval_frames"]])
     details = {}
     if host_only:
         details["hostOnly"] = True
@@ -249,19 +270,33 @@ def run_combo(job):
             writer = csv.writer(stream)
             writer.writerow(["aspd", "frames", "event_consume_frames", "cast_end_frame"])
             for row in rows:
-                writer.writerow([row["total_aspd"], row["attack_interval_frames"],
+                writer.writerow([fmt_aspd(row["total_aspd"]), row["attack_interval_frames"],
                                  row["event_consume_frames"], row["cast_end_frame"]])
         details["eventsFile"] = event_file.as_posix()
     if evidence.get("differingFaces"):
         details["facing"] = evidence["primaryFace"]
-    mismatches = [f"{aspd} ASPD: replay {frames[aspd - 100]}, reference {expected}"
+    by_aspd = {float(row["total_aspd"]): row["attack_interval_frames"] for row in rows}
+    mismatches = [f"{aspd} ASPD: replay {by_aspd.get(float(aspd))}, reference {expected}"
                   for aspd, expected in REFERENCE_FRAMES.get(form, {}).items()
-                  if frames[aspd - 100] != expected]
+                  if by_aspd.get(float(aspd)) != expected]
     outcome = ({"status": "reference_conflict", "reason": "; ".join(mismatches)}
                if mismatches else {"status": "ok"})
+    runs = summary.pop("breakpoints", None)
+    if runs is not None:
+        bp_dir = target.parent.parent / "breakpoints"
+        bp_dir.mkdir(parents=True, exist_ok=True)
+        bp_path = bp_dir / f"{slug}.json"
+        bp_path.write_text(json.dumps({
+            "char": char, "skill": skill, "branch": kind,
+            "baseAttackSeconds": summary["baseAttackSeconds"], "animKey": summary["animKey"],
+            "minimumAspd": MIN_ASPD, "maximumAspd": MAX_ASPD, "aspdScale": STEP10,
+            "runs": runs,
+        }, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+        details["breakpointsFile"] = bp_path.as_posix()
     return {**base, **outcome, "branch": kind, "animKey": summary["animKey"],
             "rawAnimKey": summary["rawAnimKey"], "eventCount": summary["eventCount"],
             "clipSeconds": summary["clipSeconds"], "baseAttackSeconds": summary["baseAttackSeconds"],
+            "baseQ32": base_q32,
             "baselineFrames": summary["baselineFrames"], "frames": frames,
             "framesFile": target.as_posix(), "object": object_id,
             "model": kind == "no_event",
@@ -363,13 +398,15 @@ def write_results(out, client, results):
     with (out / "frames-all.csv").open("w", newline="", encoding="utf-8") as stream:
         writer = csv.writer(stream)
         writer.writerow(["aspd", *columns])
-        for index, aspd in enumerate(range(100, 601)):
+        for aspd in range(100, 601):
+            index = (aspd - MIN_ASPD) * STEP10
             writer.writerow([aspd, *(result["frames"][index] for result in ok)])
 
     summary = [{key: value for key, value in result.items() if key != "frames"} for result in results]
     (out / "manifest.json").write_text(
         json.dumps({"generated": time.strftime("%Y-%m-%d %H:%M:%S"),
-                    "client": str(client), "combos": summary}, indent=2, ensure_ascii=False) + "\n",
+                    "client": str(client), "aspdScale": STEP10, "minimumAspd": MIN_ASPD,
+                    "maximumAspd": MAX_ASPD, "combos": summary}, indent=2, ensure_ascii=False) + "\n",
         encoding="utf-8")
     with (out / "batch-summary.csv").open("w", newline="", encoding="utf-8") as stream:
         fields = []

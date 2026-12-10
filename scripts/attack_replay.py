@@ -17,6 +17,8 @@ import argparse
 import ctypes as ct
 import csv
 import json
+import math
+import struct
 import subprocess
 import sys
 from hashlib import sha256
@@ -26,6 +28,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 import baked_events  # noqa: E402
 import client_index  # noqa: E402
+import attack_breakpoints  # noqa: E402
 from native_probe import FP_ONE, NativeProbe  # noqa: E402
 
 CORE = ROOT / "scripts/attack_replay_core.c"
@@ -84,6 +87,11 @@ class Cycle(ct.Structure):
 
 def f32(value):
     return ct.c_float(value).value
+
+
+def q32_from_float(value):
+    """FP.FromFloat: truncate the float32 value after scaling by 2^32."""
+    return int(math.floor(f32(value) * FP_ONE))
 
 
 def largest_accepted(predicate):
@@ -352,8 +360,16 @@ def resolve_branch(trace, client, record, anim_key, skin="defaultskin", facing=N
 
 
 def build_timing(probe, tree, base, clip, events, step, max_reset, max_ready, aspd, timed_count=0,
-                 event_timeout=False):
-    cooldown = probe.interval(probe.from_double(base, None), aspd * FP_ONE, None)
+                 event_timeout=False, cooldown_cap=None, base_q32=None):
+    # The client stores the character base and blackboard modifiers as float32 and
+    # converts them with FP.FromFloat; callers pass the resulting Q32 when they
+    # need an additive sum (And 1.6f + (-1.3f) != FP.FromDouble(0.3)).
+    if base_q32 is None:
+        base_q32 = q32_from_float(base)
+    cooldown = probe.interval(base_q32, probe.from_double(float(aspd), None), None)
+    if cooldown_cap is not None:
+        # A fixed-length action (e.g. 斥罪 S1) caps the action duration while the cooldown keeps running.
+        cooldown = min(cooldown, q32_from_float(cooldown_cap))
     strategy = tree.get("_resetCdStrategy")
     if strategy == 1:
         threshold = max_reset
@@ -482,10 +498,10 @@ def python_replay(timing, round_wait, count=6):
 
 
 def replay_one(probe, replay, tree, events, base, clip, step, limits, aspd, timed_count=0,
-               event_timeout=False):
+               event_timeout=False, cooldown_cap=None, base_q32=None):
     max_reset, max_ready = limits
     timing, meta = build_timing(probe, tree, base, clip, events, step, max_reset, max_ready, aspd, timed_count,
-                                event_timeout)
+                                event_timeout, cooldown_cap, base_q32)
 
     @ROUND_WAIT
     def wait_frames(seconds):
@@ -514,9 +530,10 @@ def replay_one(probe, replay, tree, events, base, clip, step, limits, aspd, time
 
     first = cycles[0]
     has_events = timing.event_count > 0
+    total = int(aspd) if float(aspd).is_integer() else aspd
     return {
         "fps": 20 if step == probe.from_double(DEFAULT_STEP, None) else 30,
-        "total_aspd": aspd,
+        "total_aspd": total,
         "attack_interval_frames": period,
         "attack_interval_seconds": f"{period * timing.step / FP_ONE:.9f}",
         "raw_interval_seconds": f"{timing.cooldown / FP_ONE:.9f}",
@@ -535,10 +552,12 @@ def replay_one(probe, replay, tree, events, base, clip, step, limits, aspd, time
     }
 
 
-def replay_trace(trace, client, aspd_range, fps=20, object_override=None, skin="defaultskin",
-                 clip_override=None, anchors=None, facing=None, base_interval=None):
+def build_plan(trace, client, fps=20, object_override=None, skin="defaultskin", clip_override=None,
+               facing=None, base_interval=None, cooldown_cap=None, base_q32=None):
     operator = trace["operators"][0]
     base = operator.get("characterBaseAttackSeconds") if base_interval is None else base_interval
+    if base_q32 is None:
+        base_q32 = q32_from_float(base)
     object_id, record, anim_key = resolve_ability(trace, object_override)
     tree = record["tree"]
     kind, count, events, evidence = resolve_branch(trace, client, record, anim_key, skin, facing)
@@ -547,13 +566,108 @@ def replay_trace(trace, client, aspd_range, fps=20, object_override=None, skin="
     if kind == "fixed_timed_volley":
         anim_key = ""
     clip = clip_seconds(trace, anim_key, clip_override) if count and anim_key else None
-    clock = (trace.get("native") or {}).get("bossStepClock") or {}
     probe = NativeProbe(client)
     step = probe.from_double(DEFAULT_STEP, None) if fps == 20 else probe.from_float(probe.default_step, None)
-    limits = probe_limits(probe)
+    return {
+        "operator": operator, "object": object_id, "record": record, "tree": tree,
+        "base": base, "base_q32": base_q32, "clip": clip, "events": events, "kind": kind, "count": count,
+        "evidence": evidence, "timed_count": timed_count, "event_timeout": event_timeout,
+        "anim": anim_key, "probe": probe, "step": step, "limits": probe_limits(probe),
+        "fps": fps, "cooldown_cap": cooldown_cap,
+    }
+
+
+def timing_at(plan, aspd):
+    return build_timing(plan["probe"], plan["tree"], plan["base"], plan["clip"], plan["events"],
+                        plan["step"], plan["limits"][0], plan["limits"][1], aspd,
+                        plan["timed_count"], plan["event_timeout"], plan["cooldown_cap"],
+                        plan["base_q32"])[0]
+
+
+def cycle_at(plan, aspd, count=1):
+    timing = timing_at(plan, aspd)
+    cycles = python_replay(timing, lambda delay: plan["probe"].rounded_wait(delay, timing.step), count)
+    if cycles is None:
+        raise RuntimeError(f"reference replay stalled at {aspd} ASPD")
+    return cycles[0]
+
+
+def frames_at(plan, aspd):
+    cast = cycle_at(plan, aspd, 1)
+    return cast["next_start"] - cast["start"]
+
+
+def cycle_c(plan, aspd, count=1):
+    """One cycle from the compiled C automaton (fast path for breakpoint scans)."""
+    timing = timing_at(plan, aspd)
+    replay = plan.get("replay")
+    if replay is None:
+        replay = plan["replay"] = compile_core()
+
+    @ROUND_WAIT
+    def wait_frames(seconds):
+        return plan["probe"].rounded_wait(seconds, timing.step)
+
+    cycles = (Cycle * count)()
+    for cast in cycles:
+        for slot in range(MAX_EVENTS):
+            cast.event_dispatch[slot] = -1
+            cast.event_consume[slot] = -1
+    if not replay(ct.byref(timing), wait_frames, cycles, count):
+        raise RuntimeError(f"replay stalled at {aspd} ASPD")
+    return cycles[0]
+
+
+def frames_at_c(plan, aspd):
+    cast = cycle_c(plan, aspd, 1)
+    return cast.next_start - cast.start
+
+
+def row_at(plan, aspd):
+    cast = cycle_at(plan, aspd, 1)
+    return (cast["next_start"] - cast["start"], cast["finish"], tuple(cast["consume"]), cast["reset"])
+
+
+def row_at_c(plan, aspd):
+    cast = cycle_c(plan, aspd, 1)
+    return (cast.next_start - cast.start, cast.finish,
+            tuple(cast.event_consume[index] for index in range(plan["count"])),
+            bool(cast.reset_cooldown))
+
+
+def replay_trace(trace, client, aspd_range, fps=20, object_override=None, skin="defaultskin",
+                 clip_override=None, anchors=None, facing=None, base_interval=None, aspd_step=1.0,
+                 cooldown_cap=None, breakpoints=None, light=False, base_q32=None):
+    plan = build_plan(trace, client, fps, object_override, skin, clip_override, facing, base_interval,
+                      cooldown_cap, base_q32)
+    operator, probe, step, limits = plan["operator"], plan["probe"], plan["step"], plan["limits"]
+    clock = (trace.get("native") or {}).get("bossStepClock") or {}
     replay = compile_core()
-    rows = [replay_one(probe, replay, tree, events, base, clip, step, limits, aspd, timed_count, event_timeout)
-            for aspd in range(*aspd_range)]
+    fps_value = 20 if step == probe.from_double(DEFAULT_STEP, None) else 30
+    # Iterate tenths (or whole units) as integers to avoid 0.1 accumulation drift.
+    step10 = max(1, int(round(aspd_step * 10)))
+    start10 = int(round(aspd_range[0] * 10))
+    stop10 = int(round(aspd_range[1] * 10))
+    speeds = [speed10 / 10 for speed10 in range(start10, stop10, step10)]
+    if light:
+        # Full C+Python validation on every whole ASPD point; the fractional
+        # points come from the same compiled automaton (cross-checked by gates).
+        rows = []
+        for speed in speeds:
+            if float(speed).is_integer():
+                rows.append(replay_one(probe, replay, plan["tree"], plan["events"], plan["base"],
+                                       plan["clip"], step, limits, speed, plan["timed_count"],
+                                       plan["event_timeout"], cooldown_cap, plan["base_q32"]))
+            else:
+                rows.append({"fps": fps_value, "total_aspd": speed,
+                             "attack_interval_frames": frames_at_c(plan, speed),
+                             "event_consume_frames": "", "cast_end_frame": -1,
+                             "reset_at_cast_end": False})
+    else:
+        rows = [replay_one(probe, replay, plan["tree"], plan["events"], plan["base"], plan["clip"], step,
+                           limits, speed, plan["timed_count"], plan["event_timeout"], cooldown_cap,
+                           plan["base_q32"])
+                for speed in speeds]
     baseline = next((row for row in rows if row["total_aspd"] == 100), rows[0])
     for row in rows:
         row["relative_damage_percent"] = f"{100 * baseline['attack_interval_frames'] / row['attack_interval_frames']:.6f}"
@@ -564,16 +678,26 @@ def replay_trace(trace, client, aspd_range, fps=20, object_override=None, skin="
         checked[speed] = {"expected": expected, "actual": actual, "ok": actual == expected}
     summary = {
         "operator": operator["operator"], "skillSlot": operator.get("skillSlot"), "rank": (operator.get("skills") or [{}])[0].get("rank"),
-        "object": object_id, "animKey": anim_key, "rawAnimKey": tree.get("_animKey"),
-        "animKeyRemapped": tree.get("_animKey") != anim_key, "branch": kind, "eventCount": count,
-        "baseAttackSeconds": base, "clipSeconds": clip, "fps": fps,
+        "object": plan["object"], "animKey": plan["anim"], "rawAnimKey": plan["tree"].get("_animKey"),
+        "animKeyRemapped": plan["tree"].get("_animKey") != plan["anim"], "branch": plan["kind"],
+        "eventCount": plan["count"],
+        "baseAttackSeconds": plan["base"], "clipSeconds": plan["clip"], "fps": fps,
         "stepSeconds": step / FP_ONE, "bossStepClock": clock,
-        "resetStrategy": tree.get("_resetCdStrategy"), "maxAnimScale": tree.get("_maxAnimScale"),
-        "animatedField": tree.get("_animKey"), "baked": evidence,
+        "resetStrategy": plan["tree"].get("_resetCdStrategy"), "maxAnimScale": plan["tree"].get("_maxAnimScale"),
+        "animatedField": plan["tree"].get("_animKey"), "baked": plan["evidence"],
         "baselineAspd": baseline["total_aspd"], "baselineFrames": baseline["attack_interval_frames"],
         "aspd": [rows[0]["total_aspd"], rows[-1]["total_aspd"]],
         "anchors": checked, "warnings": operator.get("warnings") or [],
     }
+    if breakpoints:
+        tolerance = (limits[0] / FP_ONE) if breakpoints is True else float(breakpoints)
+        low = aspd_range[0]
+        high = aspd_range[1] - aspd_step
+        step_at = lambda value: attack_breakpoints.adaptive_step(value, tolerance, plan["base"])
+        runs = attack_breakpoints.find_runs(lambda value: frames_at_c(plan, value), low, high, step_at)
+        # The scan runs on the C automaton; re-check every edge with the Python model.
+        attack_breakpoints.verify_runs(lambda value: frames_at(plan, value), runs, low, high)
+        summary["breakpoints"] = [{"aspd": start, "frames": frames} for start, frames in runs]
     return rows, summary
 
 
@@ -588,6 +712,17 @@ def write_csv(rows, path):
 def parse_range(text):
     low, _, high = text.partition(":")
     return int(low), int(high) + 1
+
+
+def parse_aspd_range(text):
+    """Accept ``20:600`` (whole units) or ``100.8`` / ``100.8:101.2`` (0.1 steps)."""
+    if ":" in text:
+        low, _, high = text.partition(":")
+        if "." not in low and "." not in high:
+            return parse_range(text), 1.0
+        return (float(low), float(high) + 0.1), 0.1
+    value = float(text)
+    return (value, value + 0.1), 0.1
 
 
 def parse_anchors(text):
@@ -614,8 +749,9 @@ def main():
 
     trace = json.loads(args.trace.read_text(encoding="utf-8"))
     client = args.client_root.resolve(strict=True)
-    rows, summary = replay_trace(trace, client, parse_range(args.aspd), args.fps, args.object,
-                                 args.skin, args.clip, parse_anchors(args.anchor))
+    aspd_range, aspd_step = parse_aspd_range(args.aspd)
+    rows, summary = replay_trace(trace, client, aspd_range, args.fps, args.object,
+                                 args.skin, args.clip, parse_anchors(args.anchor), aspd_step=aspd_step)
     write_csv(rows, args.out)
     if args.summary:
         args.summary.write_text(json.dumps(summary, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")

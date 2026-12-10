@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { lookupAttackCadence } from '../src/data/attack-cadence.ts';
 import { simulateTeamBattle } from '../src/engine/battle.ts';
 import { createKitBuild, DEFAULT_FORMULA, DEFAULT_ROUNDING } from '../src/index.ts';
 import type { BattleSetup } from '../src/index.ts';
@@ -83,8 +84,8 @@ test('凛御银灰、冻河、维什戴尔和丰川祥子普攻命中各自的�
   }
 });
 
-test('艾雅法拉 S3 到 400 攻速进入 3 帧周期', () => {
-  for (const [aspd, frames] of [[100, 11], [399, 4], [400, 3], [600, 3]] as const) {
+test('艾雅法拉 S3 在 400–428 攻速为 4 帧，429 起回到 3 帧', () => {
+  for (const [aspd, frames] of [[100, 10], [399, 3], [400, 4], [428, 4], [429, 3], [600, 3]] as const) {
     const result = run('char_180_amgoat', 3, aspd);
     assert.equal(result.panel.atStart.intervalSource, 'table');
     assert.equal(result.panel.inSkill?.intervalSource, 'table');
@@ -93,12 +94,32 @@ test('艾雅法拉 S3 到 400 攻速进入 3 帧周期', () => {
   }
 });
 
-test('帧率或攻速档位不匹配时使用理论间隔', () => {
-  for (const [aspd, tickRate, expected] of [[600, 30, 8], [99, 20, 32], [581.5, 20, 6]] as const) {
-    const result = run('char_4133_logos', 3, aspd, tickRate);
-    assert.equal(result.panel.inSkill?.intervalSource, 'formula');
-    assertSkillCadence(result, tickRate, expected);
+test('帧率不匹配时使用理论间隔，表内小数攻速精确查表', () => {
+  const mismatch = run('char_4133_logos', 3, 600, 30);
+  assert.equal(mismatch.panel.inSkill?.intervalSource, 'formula');
+  assertSkillCadence(mismatch, 30, 8);
+  for (const [aspd, expected] of [[99, 34], [581.5, 6]] as const) {
+    const result = run('char_4133_logos', 3, aspd, 20);
+    assert.equal(result.panel.inSkill?.intervalSource, 'table', String(aspd));
+    assert.equal(result.panel.inSkill?.intervalFrames, expected, String(aspd));
+    assertSkillCadence(result, 20, expected);
   }
+});
+
+test('超出表范围的攻速按客户端夹取查表', () => {
+  const base = 1.6;
+  assert.equal(lookupAttackCadence('char_4133_logos', 3, 20, 19.9, base * 100 / 20), 161);
+  assert.equal(lookupAttackCadence('char_4133_logos', 3, 20, 600.5, base * 100 / 600), 7);
+  // An interval that belongs to the unclamped ASPD is not a table hit.
+  assert.equal(lookupAttackCadence('char_4133_logos', 3, 20, 600.5, base * 100 / 600.5), undefined);
+});
+
+test('FP.FromFloat 基础值：烛煌 S3 与 Mon3tr S3 的 .5 端点', () => {
+  const blaze = 1.6 - 1.3;
+  assert.equal(lookupAttackCadence('char_1040_blaze2', 3, 20, 48, blaze * 100 / 48), 13);
+  assert.equal(lookupAttackCadence('char_1040_blaze2', 3, 20, 240, blaze * 100 / 240), 3);
+  const monstr = 2.85 - 1.5;
+  assert.equal(lookupAttackCadence('char_4179_monstr', 3, 20, 200, monstr * 100 / 200), 15);
 });
 
 test('莫菲丝的完整时序表继续用于普攻和 S3', () => {

@@ -1,21 +1,38 @@
+import { aspdIndex, aspdStarts, clampAspd } from './aspd-breakpoints.ts';
+import { durationQ32, intervalQ32, q32FromFloat } from './attack-timing-math.ts';
+
 /** Offsets are logical frames. Cooldown and duration values are raw Q32 seconds. */
 export type AttackFrameRow = readonly [
   cycle: number, finish: number, cooldown: number, duration: number, emissions: readonly number[], clearOnFinish: boolean,
 ];
 
+/** A steady-state row without the ASPD-dependent Q32 quantities. */
+export type AttackFramePlan = readonly (number | readonly number[] | boolean)[];
+
 export interface AttackFrameForm {
   /** Forms with the same component can change mid-attack without interrupting its emissions. */
   readonly component: string;
   readonly baseInterval: number;
-  readonly attachCooldown: 'keepElapsed' | 'ready';
+  /** Client FP.FromFloat base, precomputed because additive forms are not a double sum. */
+  readonly baseQ32?: number;
+  readonly attachCooldown: string;
   /** If present, a matching action duration can clear up to this much remaining cooldown. */
   readonly finishResetTolerance: number | null;
-  readonly rows: readonly AttackFrameRow[];
+  /** 'cooldown' means duration equals cooldown; otherwise use clipSeconds. */
+  readonly durationMode: string;
+  readonly clipSeconds: number | null;
+  readonly maxAnimScale: number | null;
+  readonly affectedBySlowDown: boolean;
+  readonly uniqueRows: readonly AttackFramePlan[];
+  /** Delta-encoded ceil(aspd * 1e6) breakpoints. */
+  readonly starts: readonly number[];
 }
 
 export interface AttackFrameProfile {
   readonly tickRate: number;
   readonly minimumAspd: number;
+  readonly maximumAspd: number;
+  readonly aspdScale: number;
   readonly step: number;
   readonly readyTolerance: number;
   readonly durationTolerance: number;
@@ -24,9 +41,19 @@ export interface AttackFrameProfile {
 
 export function attackFrameRow(profile: AttackFrameProfile, key: string, aspd: number, interval: number) {
   const form = profile.forms[key];
-  if (!form || !Number.isInteger(aspd) || !Number.isFinite(interval) ||
-      Math.abs(interval - form.baseInterval * 100 / aspd) > 1e-8) return;
-  return form.rows[aspd - profile.minimumAspd];
+  if (!form || !Number.isFinite(aspd) || !Number.isFinite(interval)) return;
+  const clamped = clampAspd(aspd, profile.minimumAspd, profile.maximumAspd);
+  if (Math.abs(interval - form.baseInterval * 100 / clamped) > 1e-8) return;
+  const starts = aspdStarts(form, form.starts, profile.aspdScale);
+  const index = aspdIndex(starts, clamped);
+  const plan = index < 0 ? undefined : form.uniqueRows[index];
+  if (!plan) return;
+  const cooldown = intervalQ32(form.baseQ32 ?? Number(q32FromFloat(form.baseInterval)), clamped);
+  const duration = form.durationMode === 'cooldown'
+    ? cooldown
+    : durationQ32(cooldown, form.clipSeconds, form.maxAnimScale, form.affectedBySlowDown);
+  return [plan[0] as number, plan[1] as number, cooldown, duration,
+    plan[2] as unknown as readonly number[], Boolean(plan[3])] as const;
 }
 
 interface Timer {

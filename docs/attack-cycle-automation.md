@@ -180,7 +180,7 @@ python -X utf8 scripts/attack_batch.py `
 ok 232 / skipped 57 / replay_error 0
 ```
 
-- 冷启动（含 289 条轻量 trace）约 5.7 分钟（`--jobs 4`）；trace 缓存后重跑约 0.3 分钟。
+- 冷启动（含 289 条轻量 trace）约 5.7 分钟（`--jobs 4`）；trace 缓存后 0.1 档全量约 2 分钟。
 - 交叉校验：逻各斯 S3 在 100/581/600 为 32/6/7；凛御银灰 S3 为 24/4；贝洛内 S2 为 16/3。
 - 原先过滤掉的 7 条逐段连击均已导出。攻击节点筛选更新后，奥尔佳 S1、怒潮凛冬 S3、赫拉格 S1 也导出逐段表，共 10 张。玛恩纳 S2 按技能黑板的 0.3 秒基础间隔加算生成，清单保留调整值。
 - 焰尾 S1/S3、维伊 S1/S2、贝洛内 S3 补齐攻击剪辑。焰尾与贝洛内的 S3 候选剪辑均通过 501 档对照。维娜·维多利亚 S2、归溟幽灵鲨 S3 使用正面烘焙事件，清单标记 `conflict`。
@@ -190,7 +190,19 @@ ok 232 / skipped 57 / replay_error 0
 - 艾雅法拉 S3 用 `Skill_Loop`（无 `OnAttack`），基础间隔 `1.6 − 1.1 = 0.5` 秒。400–428 攻速为 4 帧，429 起回到 3 帧；其余档位与"借用普通 Attack 事件"的算法一致。原因是 400–428 时第 2 帧结束还剩 `0.0168–0.025s`，高于 `0.01665665` 的半帧清零线，要多等一帧。
 - 艾雅法拉普攻走真实 `Attack` 事件（1.2 秒，`OnAttack` 0.6667 秒），不需要按无事件处理。437、493、506、582 的半帧边界与莫菲丝 S3 的已验证锚点一致；427 的 8→9 是剪辑/事件差异带来的额外边界。区间为 427–436=9、437–492=7、493–505=8、506–581=6、582–600=7。
 - 上一批基础上补入仇白普攻。远程和两个近战候选在 501 档上的出手、收招和起手间隔均一致。100 和 600 攻速分别为 26、6 帧。
-- `frames-all.csv` 共 502 行（表头 + 501 档），234 列（`aspd` + 233 个组合）。
+- `frames-all.csv` 共 502 行（表头 + 501 档），233 列（`aspd` + 232 个组合）。
+
+### 0.1 攻速与精确断点
+
+- `frames/<slug>.csv` 覆盖 **20.0–600.0** 共 5,801 行；`frames-all.csv` 仍是 100–600 的 501 行整数宽表。小数档由编译后的 C 自动机计算，整数档再跑一遍 C + Python 双实现校验。
+- 每组合另写 `breakpoints/<slug>.json`：按真实断点分段存储稳态帧数。主批次 232 条组合平均 222 段；任意小数攻速（含 105.60000000000001）直接二分命中，不做就近取整。
+- 阶段 1 基线（`scripts/check_attack_aspd_tables.py --full`）是 double 基础的历史快照；改成 `FP.FromFloat` 后，加法形态的 `.5` 端点（烛煌 S3、Mon3tr S3 等）按导入后门禁和客户端反汇编为准，不再以旧基线做 0 差异。
+- 导入：`python -X utf8 scripts/import_attack_cadence.py --batch out/attack-cycle/extras --batch out/attack-cycle/priority-frames --batch out/attack-cycle/batch-expanded --batch out/attack-cycle/batch`。导入 253 条组合、94 张去重表；`attack-cadence.json` 239.6 KB（gzip 58.9 KB）。
+- 导入后门禁：`python -X utf8 scripts/check_attack_imported_tables.py --client-root "<客户端>"`。量化后的表复跑 2,436,420 个 0.1 格点、262,920 个叙拉古 `100 + 0.8k` 点、232,218 个 profile 点（20–60 按 0.002）、16,603 个单技能点，0 差异。
+- TS 侧 `BigInt + Math.fround` 对拍：`tests/attack-timing-math.test.ts` 直接校验 9 个形态 × 5,801 行 = 52,209 组 Q32 冷却/时长，逐 bit 一致；冷却用组合/形态上的 `baseQ32`（`FP.FromFloat` 或加法形态的 FP 和），不取整攻速时才压到 Q32 除法与 float32 舍入边界。
+- 攻速超出 20–600 时按客户端夹取（`600.5 → 600`、`19.9 → 20`），`interval` 也必须对应夹取后的值，否则退回公式；单测在 `tests/attack-cadence.test.ts`。
+- 运行时表不逐行存 `cooldown`/`duration`，只存离散行和 `clipSeconds`/`maxAnimScale`/`affectedBySlowDown`；Q32 冷却和动作时长在运行时重算，`tests/attack-timing-math.test.ts` 已对 52,209 行做逐 bit 对拍。
+- 客户端 `hot_update_list.json` 已从 14016618 漂到 85827892，但 DLL 与 metadata 的 SHA-256 未变。批量与 profile 仍使用 14016618 的缓存 trace 与烘焙索引（`_scratch/client-index/050137925e2c636f.json`）；重跑资源提取前先确认版本。
 
 `scripts/attack_cycle.py --batch pairs.txt` 仍保留，用于"已知干员:技能 列表"的定点导出。
 
