@@ -55,7 +55,8 @@ function describeDefense(rule: TargetDefense): string {
 /** 可被自动隐藏 / 记住「改过」的假设参数。相位、时长、目标防御、目标法抗是核心字段，不在此列。 */
 export type ScenarioFieldKey =
   | 'elementBurstCoverage' | 'abnormalCoverage' | 'paralysisCoverage' | 'lethania6Aspd'
-  | 'ursusKills' | 'ursusStacksPerKill' | 'steadfastUptime' | 'kazimierzExtraDeployments';
+  | 'ursusKills' | 'ursusStacksPerKill' | 'steadfastUptime' | 'kazimierzExtraDeployments'
+  | 'indomKnockoutInterval';
 
 /** 当前编队里哪些假设参数会参与结算，由 Dashboard 按编队即时计算后传入。 */
 export type ScenarioRelevance = Record<ScenarioFieldKey, boolean> & {
@@ -68,6 +69,7 @@ const DEFAULT_SCENARIO_VALUES: Record<ScenarioFieldKey, number | null> = {
   elementBurstCoverage: null, abnormalCoverage: null, paralysisCoverage: null, lethania6Aspd: null,
   ursusKills: 0, ursusStacksPerKill: null, steadfastUptime: null,
   kazimierzExtraDeployments: null,
+  indomKnockoutInterval: null,
 };
 
 /** 当前值是否偏离默认。可见性以此为准：恢复默认值后就自动收起（含载入的方案）。 */
@@ -95,7 +97,7 @@ export function ScenarioControls({ settings, update, showUrsus, showSteadfast, r
   const field = (key: ScenarioFieldKey, node: ReactNode) =>
     visible(key) ? <div className="scenario-slot" data-relevant={relevant(key)}>{node}</div> : null;
   const optionalKeys: ScenarioFieldKey[] = ['elementBurstCoverage', 'abnormalCoverage', 'paralysisCoverage', 'lethania6Aspd',
-    'ursusKills', 'ursusStacksPerKill', 'steadfastUptime', 'kazimierzExtraDeployments'];
+    'ursusKills', 'ursusStacksPerKill', 'steadfastUptime', 'kazimierzExtraDeployments', 'indomKnockoutInterval'];
   const hiddenCount = optionalKeys.filter((key) => !visible(key)).length;
   const selection = selectedBoss(settings);
   const boss = settings.boss;
@@ -280,6 +282,10 @@ export function ScenarioControls({ settings, update, showUrsus, showSteadfast, r
         <NumberField label="三坚守脆弱覆盖率" unit="%" fallback="100" fieldKey="steadfastUptime" max={100}
           hint="没有受击事件时，三坚守的 40% 脆弱按此覆盖率折算计入。空 = 100%。"
           value={settings.steadfastUptime} change={(steadfastUptime) => update({ steadfastUptime })} />)}
+      {field('indomKnockoutInterval',
+        <NumberField label="不屈地面击倒间隔" unit="秒" fallback="关闭" fieldKey="indomKnockoutInterval" max={60}
+          hint="仅不屈 3 人档：按该周期近似「地面干员被击倒」，给全队 +5 技力（阵亡者不吃、开技中不回）。默认关闭；场景已有 knockout 事件时以事件为准。"
+          value={settings.indomKnockoutInterval} change={(indomKnockoutInterval) => update({ indomKnockoutInterval })} />)}
     </div>
     {onShowAll && <div className="scenario-assumptions">
       <span className="scenario-assumptions-text">{hiddenCount > 0
