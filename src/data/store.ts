@@ -52,7 +52,7 @@ export const getCovenant = (id: string): CovenantDef | undefined => covenantInde
 /** 真正吃层数的盟约；调和/独行等开关型盟约没有层数，不应报「层数未识别」。 */
 const STACK_COVENANTS = new Set([
   'ursusShip', 'arcaneShip', 'lethaniaShip', 'egirShip',
-  'siracusaShip', 'kazimierzShip', 'iberiaShip', 'sargonShip',
+  'siracusaShip', 'kazimierzShip', 'iberiaShip', 'sargonShip', 'indomShip',
   'swiftShip', 'skillfulShip', 'raidShip', 'investShip', 'miraShip', 'visiShip',
 ]);
 export function covenantUsesStacks(id: string): boolean {

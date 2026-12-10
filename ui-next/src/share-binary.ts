@@ -79,6 +79,8 @@ export interface BinSettings {
   paralysisCoverage: number | null;
   lethania6Aspd: number | null;
   kazimierzExtraDeployments?: number;
+  /** v12：不屈 3 人档的「地面击倒间隔」（秒）；缺省 null = 关闭。 */
+  indomKnockoutInterval?: number | null;
   /** v11：0=自动识别，1=手动默认组合；缺省自动。 */
   terminalHammerMode?: 0 | 1;
   /** v11：SPECIAL_HEAVY_HAMMERS 的位掩码；缺省按全选处理。 */
@@ -112,7 +114,9 @@ export interface ShareBinary {
  */
 const COMPACT_FORMAT_VERSION = 9;
 const KAZIMIERZ_FORMAT_VERSION = 10;
-const FORMAT_VERSION = 11;
+const HAMMER_FORMAT_VERSION = 11;
+const INDOM_FORMAT_VERSION = 12;
+const FORMAT_VERSION = 12;
 const MIN_FORMAT_VERSION = 2;
 const MAX_COUNT = 255;
 export const REF8_MAX_INDEX = 253; // 下标 0..253 → u8 1..254
@@ -161,6 +165,8 @@ const SCENARIO_NUMBER_FIELDS = [
 const WAVE_PHASE = 1 << 0;
 const CUSTOM_DURATION = 1 << 1;
 const FIRST_SCENARIO_NUMBER_BIT = 2;
+/** v12：不屈地面击倒间隔。 */
+const INDOM_INTERVAL_BIT = 1 << 13;
 
 const enc = new TextEncoder();
 const dec = new TextDecoder();
@@ -564,6 +570,7 @@ function scenarioOverrideMask(settings: BinSettings): number {
     const value = settings[key] === undefined ? V9_SCENARIO_DEFAULTS[key] : settings[key];
     if (value !== V9_SCENARIO_DEFAULTS[key]) mask |= 1 << (FIRST_SCENARIO_NUMBER_BIT + index);
   }
+  if (settings.indomKnockoutInterval != null) mask |= INDOM_INTERVAL_BIT;
   return mask;
 }
 
@@ -574,6 +581,7 @@ function writeScenarioOverrides(w: Writer, settings: BinSettings, mask: number):
     const value = settings[key];
     if (value != null && (mask & (1 << (FIRST_SCENARIO_NUMBER_BIT + index)))) w.number(value);
   }
+  if (mask & INDOM_INTERVAL_BIT) w.number(settings.indomKnockoutInterval!);
 }
 
 function readCompactSettings(r: Reader, flags: number, format: number): BinSettings {
@@ -585,6 +593,9 @@ function readCompactSettings(r: Reader, flags: number, format: number): BinSetti
     if (mask & CUSTOM_DURATION) settings.duration = r.u16le();
     for (const [index, key] of SCENARIO_NUMBER_FIELDS.entries()) {
       if (mask & (1 << (FIRST_SCENARIO_NUMBER_BIT + index))) settings[key] = r.number();
+    }
+    if (format >= INDOM_FORMAT_VERSION && (mask & INDOM_INTERVAL_BIT)) {
+      settings.indomKnockoutInterval = r.number();
     }
   }
   if (format >= 11) {
@@ -616,8 +627,9 @@ function readLegacySettings(r: Reader): BinSettings {
 
 export function encodeShareBinary(payload: ShareBinary, tableVersion: number): Uint8Array {
   const terminalManual = payload.settings.terminalHammerMode === 1;
-  const format = terminalManual ? FORMAT_VERSION
-    : payload.settings.kazimierzExtraDeployments !== undefined ? KAZIMIERZ_FORMAT_VERSION : COMPACT_FORMAT_VERSION;
+  const format = payload.settings.indomKnockoutInterval != null ? INDOM_FORMAT_VERSION
+    : terminalManual ? HAMMER_FORMAT_VERSION
+      : payload.settings.kazimierzExtraDeployments !== undefined ? KAZIMIERZ_FORMAT_VERSION : COMPACT_FORMAT_VERSION;
   const w = new Writer();
   w.u8(format);
   w.u8(tableVersion);
@@ -655,8 +667,9 @@ export function encodeShareBinary(payload: ShareBinary, tableVersion: number): U
 
   if (payload.settings.boss) writeCompactBoss(w, payload.settings.boss);
   if (scenarioMask) writeScenarioOverrides(w, payload.settings, scenarioMask);
-  if (format === FORMAT_VERSION) {
-    w.u8(1);
+  if (format >= HAMMER_FORMAT_VERSION) {
+    // v11 只在 manual 时使用，固定写 1；v12 可能因其他字段升级，必须写真实模式。
+    w.u8(payload.settings.terminalHammerMode === 1 ? 1 : 0);
     w.varint(payload.settings.terminalHammerMask ?? 0);
   }
 

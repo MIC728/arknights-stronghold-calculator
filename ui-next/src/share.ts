@@ -49,6 +49,7 @@ type SettingsWire = [
   phaseIdx: 0 | 1, duration: number, targetDef: number, targetRes: number, targetHp: number, boss: BossWire | null,
   ursusKills: number, ursusStacksPerKill: number | null, steadfastUptime: number | null, elementBurstCoverage: number | null,
   abnormalCoverage: number | null, paralysisCoverage: number | null, lethania6Aspd: number | null,
+  indomKnockoutInterval?: number | null,
 ];
 
 function fromEquipWire([itemId, grade, src]: EquipWire): DraftEquipment {
@@ -106,6 +107,8 @@ function fromPayloadV1(raw: unknown): ShareSnapshot {
   const [phaseIdx, duration, targetDef, targetRes, targetHp, boss, ursusKills, ursusStacksPerKill,
     steadfastUptime, elementBurstCoverage, abnormalCoverage, paralysisCoverage, lethania6Aspd] =
     s as unknown as SettingsWire;
+  // v1 追加字段：旧链接没有第 14 项，按关闭处理。
+  const indomKnockoutInterval = typeof s[13] === 'number' ? s[13] : null;
 
   const base = defaultScenarioSettings();
   const settings: ScenarioSettings = {
@@ -130,6 +133,7 @@ function fromPayloadV1(raw: unknown): ShareSnapshot {
     abnormalCoverage,
     paralysisCoverage,
     lethania6Aspd,
+    indomKnockoutInterval,
   };
 
   return { draft, settings };
@@ -284,6 +288,7 @@ function toBinary({ draft, settings }: ShareSnapshot): ShareBinary {
       abnormalCoverage: settings.abnormalCoverage,
       paralysisCoverage: settings.paralysisCoverage,
       lethania6Aspd: settings.lethania6Aspd,
+      indomKnockoutInterval: settings.indomKnockoutInterval,
       kazimierzExtraDeployments: settings.kazimierzExtraDeployments,
       terminalHammerMode: settings.terminalHammerMode === 'manual' ? 1 : 0,
       terminalHammerMask: SPECIAL_HEAVY_HAMMERS.reduce((mask, itemId, index) =>
@@ -409,6 +414,7 @@ function fromBinary(result: { payload: ShareBinary; tableVersion: number }): Sha
     abnormalCoverage: s.abnormalCoverage,
     paralysisCoverage: s.paralysisCoverage,
     lethania6Aspd: s.lethania6Aspd,
+    indomKnockoutInterval: s.indomKnockoutInterval ?? null,
     ...(s.kazimierzExtraDeployments !== undefined ? { kazimierzExtraDeployments: s.kazimierzExtraDeployments } : {}),
     terminalHammerMode: s.terminalHammerMode === 1 ? 'manual' : 'auto',
     terminalHammers: s.terminalHammerMode === 1

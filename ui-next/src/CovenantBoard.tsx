@@ -80,6 +80,10 @@ export function CovenantBoard({ draft, states, onMode, onPick, onEdit, onRemove,
           {usesStacks && <label className="stack-field">层数 <input className="ctl mono" type="number" min={0} step={1}
             aria-label={`${name}盟约层数`} value={row.stacks || ''} placeholder="0" onFocus={(e) => e.currentTarget.select()}
             onChange={(e) => onEdit({ ...row, stacks: Math.max(0, Math.floor(e.target.valueAsNumber || 0)) }, index)} /></label>}
+          {usesStacks && row.id === 'indomShip' && <span style={{ fontSize: 11, color: 'var(--c-ink-3)' }}
+            title="不屈 2 人档：地面干员被击倒时的立即再部署参考概率">
+            立即再部署 {Math.min(100, 18 + 0.4 * row.stacks).toFixed(1)}%
+          </span>}
         </div>}
       </article>;
     })}</div> : <p className="bond-empty">{manual ? '选择盟约后可指定档位和层数。' : '当前队伍没有激活盟约。'}</p>}

@@ -140,6 +140,13 @@ export interface BattleSetup {
   readonly lethania6Aspd?: number;
   /** 手动指定卡西米尔的开战部署次数，缺省按开场上场人数。 */
   readonly kazimierzExtraDeployments?: number;
+  /**
+   * 不屈 3 人档「地面干员被击倒时全队回复 5 技力」的周期性近似（秒）。
+   *
+   * 木桩场景没有真实阵亡，按该周期把「场上近战炮灰周期性倒地」折算成一次全队 +5 SP。
+   * 0 / 缺省 = 关闭；场景已配置显式 `knockout` 事件时以事件为准，本参数不生效。
+   */
+  readonly indomKnockoutInterval?: number;
   /** 终极维式重锤：自动读取场上其他锤，或使用固定的特殊锤组合。 */
   readonly terminalHammer?: TerminalHammerSetup;
   /** @deprecated 首批干员已改用期望结算，随机种子不影响结果。 */

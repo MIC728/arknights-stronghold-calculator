@@ -65,6 +65,8 @@ export interface ScenarioSettings {
   lethania6Aspd: number | null;
   /** 手动指定卡西米尔的开战部署次数，缺省自动。 */
   kazimierzExtraDeployments?: number;
+  /** 不屈 3 人档：按该周期近似「地面干员被击倒」，给全队 +5 SP（秒）。null = 关闭。 */
+  indomKnockoutInterval: number | null;
   /** 终极维式重锤：自动识别场上其他锤，或使用默认特殊锤组合。 */
   terminalHammerMode: TerminalHammerMode;
   /** manual 模式下勾选吃的特殊锤 itemId。 */
@@ -87,6 +89,7 @@ export const defaultSettings = (): ScenarioSettings => ({
   abnormalCoverage: null,
   paralysisCoverage: null,
   lethania6Aspd: null,
+  indomKnockoutInterval: null,
   terminalHammerMode: 'auto',
   terminalHammers: [...SPECIAL_HEAVY_HAMMERS],
   damageCapZero: false,
@@ -263,6 +266,7 @@ function buildInput(
         },
         lethania6Aspd: settings.lethania6Aspd == null ? undefined : settings.lethania6Aspd,
         kazimierzExtraDeployments: settings.kazimierzExtraDeployments,
+        indomKnockoutInterval: settings.indomKnockoutInterval ?? undefined,
         terminalHammer: {
           mode: settings.terminalHammerMode ?? 'auto',
           hammers: settings.terminalHammers ?? [],

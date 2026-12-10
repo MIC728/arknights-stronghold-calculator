@@ -144,6 +144,23 @@ function skillBuffCoverage(trace: SkillTrace, start: number, end: number): Skill
   });
 }
 
+/** 不屈 2/3 人档的口径说明；木桩没有真实阵亡，必须显式告诉用户假设。 */
+function indomWarning(scenario: CalculateInput['scenario'], covenants?: CalculateInput['covenants']): string | null {
+  const indom = covenants?.find((c) => c.id === 'indomShip');
+  const count = indom?.active ? indom.activationCount ?? indom.contributors : 0;
+  if (count === 2) {
+    return `不屈 2 人档：地面干员被击倒时按 (18 + 0.4×${indom!.stacks})% 概率立即再部署；不回技力，木桩不模拟概率复活。`;
+  }
+  if (count >= 3) {
+    const interval = scenario.battle?.indomKnockoutInterval ?? 0;
+    const explicit = scenario.battle?.events?.some((event) => event.kind === 'knockout');
+    if (!(interval > 0)) return '不屈 3 人档：需显式 knockout 事件或设置「地面击倒间隔」才会触发全队 +5 技力。';
+    if (explicit) return '不屈 3 人档：场景已有显式 knockout 事件，地面击倒间隔参数不生效。';
+    return `不屈 3 人档：按「地面击倒间隔 ${interval}s」周期性给全队 +5 技力（近似场上近战炮灰倒地）。`;
+  }
+  return null;
+}
+
 function battleReport(input: CalculateInput, operator: DpsReport['operator'], battle: Battle,
   member: BattleMember, reference: BattleMember, skillRounds?: readonly SkillRoundSample[]): DpsReport {
   const { scenario } = input;
@@ -212,9 +229,11 @@ function battleReport(input: CalculateInput, operator: DpsReport['operator'], ba
     start: firstCast, end: firstCast, kind: 'complete',
   });
 
+  const indomNote = indomWarning(scenario, input.covenants);
   const warnings = [
     ...member.warnings,
     ...(hasHpAmbiguity(scenario.target) ? [`斩杀按 ${scenario.target.hpRatioBasis ?? 'local'} 血量口径估算`] : []),
+    ...(indomNote ? [indomNote] : []),
     ...(scenario.target.defenses?.some((rule) => rule.trigger)
       ? ['实战稳态 DPS 和完整技能预演按设置的血量推进血线，预演击破后继续结算已触发的防御状态。'] : []),
     ...(scenario.target.modelNotes ?? []),

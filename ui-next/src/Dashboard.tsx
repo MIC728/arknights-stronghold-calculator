@@ -223,6 +223,8 @@ export default function Dashboard() {
       ursusKills: showUrsus,
       ursusStacksPerKill: showUrsus,
       steadfastUptime: showSteadfast,
+      indomKnockoutInterval: covenantStates.some((c) =>
+        c.id === 'indomShip' && c.active && effectiveCount(c) >= 3),
     } as ScenarioRelevance;
   }, [draft.members, covenantStates, showUrsus, showSteadfast]);
   const result = live.snapshot?.result;

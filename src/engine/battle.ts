@@ -194,6 +194,12 @@ function simulateRound(input: CalculateInput, allocateCorrelationId: () => numbe
   // 显式给了 heal 事件就用事件，否则 Mon3tr 按攻回干员的攻击间隔自动回技。
   const healEventSlots = new Set(scheduled.filter((ev) => ev.kind === 'heal').map((ev) => ev.slotId));
   const hitEventSlots = new Set(scheduled.filter((ev) => ev.kind === 'hit-by').map((ev) => ev.slotId));
+  // 不屈 3 人档：显式 knockout 事件优先；否则用固定周期近似「场上近战炮灰周期性倒地」。
+  // 只在该参数 > 0 且场景没有显式 knockout 时启用，避免与用户事件重复叠加。
+  const indomIntervalRaw = scenario.battle?.indomKnockoutInterval ?? 0;
+  const indomInterval = Number.isFinite(indomIntervalRaw) ? Math.max(0, indomIntervalRaw) : 0;
+  const hasExplicitKnockout = scheduled.some((ev) => ev.kind === 'knockout');
+  let nextIndomPulse = indomInterval > 0 && !hasExplicitKnockout ? indomInterval : Number.POSITIVE_INFINITY;
   let eventIndex = 0;
   const count = scenario.battle?.targetCount ?? scenario.battle?.targetPositions?.length ?? 1;
   if (!Number.isSafeInteger(count) || count < 0) throw new Error('目标数量必须是非负整数');
@@ -365,6 +371,10 @@ function simulateRound(input: CalculateInput, allocateCorrelationId: () => numbe
     if (a.alive && (!active(a) || a.kit.lingeringEffect) && ready(now, a.spBlockedUntil)) {
       a.sp = Math.min(a.maxSp, a.sp + sp);
     }
+  };
+  /** 不屈 3 人档：地面干员倒地时全队回复 5 SP；`up()` 自带存活 / 开技 / 阻回判定，阵亡者不会吃到。 */
+  const indomRecover = () => {
+    for (const unit of actors) up(unit, 5);
   };
   const swift = covenants.get('swiftShip');
   const recoverSwift = (a: Actor) => {
@@ -926,9 +936,11 @@ function simulateRound(input: CalculateInput, allocateCorrelationId: () => numbe
         finish(a, false);
         a.alive = false;
         a.deadAt = now;
+        // 不屈 3 人档：地面干员被击倒 → 全队 +5 SP。
+        // `position === 'ALL'`（可地面可高台）保守按非地面处理：落地规则未核实时不触发。
         if (getOperator(a.member.build.operatorId)?.position === 'MELEE' &&
             covenants.get('indomShip')?.active && effectiveContributors(covenants.get('indomShip')!) >= 3) {
-          for (const unit of actors) up(unit, 5);
+          indomRecover();
         }
         return;
       }
@@ -1029,6 +1041,12 @@ function simulateRound(input: CalculateInput, allocateCorrelationId: () => numbe
       lastFrameTime = now;
       sargonTracker.prune(now, EPS);
       while (scheduled[eventIndex] && ready(now, scheduled[eventIndex]!.at)) handle(scheduled[eventIndex++]!);
+      // 不屈 3 人档的周期近似：与 knockout 事件同语义，只给存活干员 +5 SP。
+      if (ready(now, nextIndomPulse)) {
+        nextIndomPulse += indomInterval;
+        const indom = covenants.get('indomShip');
+        if (indom?.active && effectiveContributors(indom) >= 3) indomRecover();
+      }
       for (const id of targets()) {
         const enemy = enemies[id]!;
         const necrosisOwner = pollNecrosisTick(enemy, now, EPS);
