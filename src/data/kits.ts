@@ -65,6 +65,15 @@ export interface KitOperator {
 
 const operators = new Map(Object.entries(data.operators as unknown as Record<string, KitOperator>));
 export const getOperatorKit = (id: string) => operators.get(id);
+
+/** 干员 id 的 short（`char_485_pallas` → `pallas`），与 buff `src` 的 `talent:pallas` 一致。 */
+export const operatorShort = (id: string): string => id.split('_').at(-1) ?? id;
+
+/** short → kits。供来源名称解析（`module:pallas`、`skill:pallas.s3`）使用。 */
+const kitsByShort = new Map<string, KitOperator>(
+  [...operators].map(([id, kit]) => [operatorShort(id), kit]),
+);
+export const getKitByShort = (short: string): KitOperator | undefined => kitsByShort.get(short);
 const automaticSkills = new Set(data.automaticSkills);
 const passiveSkills = new Set(data.passiveSkills);
 const ammoSkills = new Set(data.ammoSkills);

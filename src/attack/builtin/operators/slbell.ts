@@ -8,12 +8,12 @@ export function pramanix({ index, stage, effects, talents = {}, moduleAttributes
   const moduleAspd = moduleAttributes?.attack_speed ?? 0;
   const fragility: TargetModifierDraft = {
     k: 'fragility', v: ((talents.damage_scale ?? 1) - 1) * 100,
-    name: FRAGILITY_OVERRIDE_KEY, src: '天赋 · 虚弱化', uptime: ALWAYS,
+    name: FRAGILITY_OVERRIDE_KEY, src: 'talent:虚弱化', uptime: ALWAYS,
   };
   // 客户端 slbell_s_2 对敌方 DEF/MAGIC_RESISTANCE 写 FINAL_SCALER。
   const shred: readonly TargetModifierDraft[] = [
-    { k: 'defScale', v: 1 + (effects.def ?? 0), name: '自然震慑', src: '技能 · 自然震慑', uptime: ALWAYS },
-    { k: 'resScale', v: 1 + (effects.magic_resistance ?? 0), name: '自然震慑', src: '技能 · 自然震慑', uptime: ALWAYS },
+    { k: 'defScale', v: 1 + (effects.def ?? 0), name: '自然震慑', src: 'skill:自然震慑', uptime: ALWAYS },
+    { k: 'resScale', v: 1 + (effects.magic_resistance ?? 0), name: '自然震慑', src: 'skill:自然震慑', uptime: ALWAYS },
   ];
   return {
     traitModifiers: () => moduleAspd ? [traitMod('aspd', moduleAspd, 'module:slbell')] : [],

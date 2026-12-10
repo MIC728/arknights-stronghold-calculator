@@ -47,10 +47,10 @@ export function eyjafjalla({ index, effects: e, moduleType, stage, talents, gold
       const primary = ctx.targets[0];
       if (primary === undefined) return;
       if (active && index === 2) {
-        ctx.debuff(primary, 'resShred', -100 * e.magic_resistance!, e.duration!, '点燃');
+        ctx.debuff(primary, 'resShred', -100 * e.magic_resistance!, e.duration!, 'skill:amgoat.s2');
         for (const target of ctx.splash(primary, 1.5)) {
           strike(ctx, target, 'arts', e.atk_scale!, 'skill', false, penetration);
-          if (target !== primary) ctx.debuff(target, 'resShred', -100 * e.magic_resistance!, e.duration!, '点燃');
+          if (target !== primary) ctx.debuff(target, 'resShred', -100 * e.magic_resistance!, e.duration!, 'skill:amgoat.s2');
         }
         strike(ctx, primary, 'arts', e.atk_scale_2!, 'skill', false, penetration);
       } else if (active && index === 3) {

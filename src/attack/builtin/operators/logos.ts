@@ -51,8 +51,8 @@ export function logos({ index, effects: e, stage, moduleType, talents }: Operato
           previous = target;
           scale = e['attack@atk_scale_base']! + repeats * e['attack@atk_scale_delta']!;
         }
-        ctx.debuff(target, 'resShredFlat', 10, 5, '剜魂具辞');
-        ctx.debuff(target, 'artsFlatDamage', talents?.atk_addition ?? 150, 5, '剜魂具辞');
+        ctx.debuff(target, 'resShredFlat', 10, 5, 'talent:剜魂具辞');
+        ctx.debuff(target, 'artsFlatDamage', talents?.atk_addition ?? 150, 5, 'talent:剜魂具辞');
         const amount = strike(ctx, target, 'arts', scale, active ? 'skill' : 'attack');
         if (delta) ctx.element(target, 'necrosis', amount * 0.08);
         // 天赋是「一次 40% 掷骰」；Y 模组命中时额外选择两个随机目标（emit_count=2）。

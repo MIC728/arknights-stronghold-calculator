@@ -1,32 +1,41 @@
-import { getCovenant, getEquipment } from './store.ts';
+import { getCovenant, getEquipment, operatorIndex } from './store.ts';
+import { getKitByShort, operatorShort } from './kits.ts';
 
-/** 卫戍特质 short id → 中文。 */
-const TRAIT_LABELS: Record<string, string> = {
-  amiya3: '医疗阿米娅',
-  acrbot: '暴躁铁皮',
-  amgoat: '艾雅法拉',
-  logos: '逻各斯',
-  cetsyr: '魔王',
-  snhunt: '雪猎',
-  oxi: '塔露拉',
-  whitw2: '荒芜拉普兰德',
-  mlynar: '玛恩纳',
-  lemuen: '蕾缪安',
-};
+/** 去掉客户端名称外层的引号/书名号：`“暴躁铁皮”` → `暴躁铁皮`。 */
+const cleanName = (name: string): string =>
+  name.replace(/^[“”「」『』《》]+|[“”「」『』《》]+$/g, '').trim();
 
-/** 模组 short id → 中文。 */
-const MODULE_LABELS: Record<string, string> = {
-  blkkgt: '锏',
-  qiubai: '仇白',
-  vvana: '薇薇安娜',
-  mlynar: '玛恩纳',
-  blaze2: '烛煌',
-  sbell2: '圣聆初雪',
-  slbell: '初雪',
-  amgoat: '艾雅法拉',
-  cetsyr: '魔王',
-  wisdel: '祖宗发射器',
-};
+/** short id（`pallas`）→ 干员中文名；覆盖 operators.json 全表，不再维护干员白名单。 */
+const OPERATOR_NAMES: ReadonlyMap<string, string> = new Map(
+  [...operatorIndex.values()].map((operator) => [operatorShort(operator.id), cleanName(operator.name)]),
+);
+
+const operatorLabel = (short: string): string | undefined => OPERATOR_NAMES.get(short);
+
+/**
+ * 模组名解析。
+ *
+ * - `module:pallas.y`：后缀命中模组类型时精确定位（不区分大小写）；
+ * - 该干员只有 1 个模组：直接用模组真名；
+ * - 多模组且 `src` 未指明槽位：**不猜**，退回干员名——否则会把 Y 模组错误标成 X 模组名。
+ */
+function moduleLabel(short: string, suffix: string | undefined): string | undefined {
+  const kit = getKitByShort(short);
+  const modules = kit ? Object.entries(kit.modules) : [];
+  const byType = suffix
+    ? modules.find(([, module]) => module.type.toLowerCase() === suffix.toLowerCase())
+    : undefined;
+  if (byType) return cleanName(byType[1].name);
+  if (modules.length === 1) return cleanName(modules[0]![1].name);
+  return operatorLabel(short);
+}
+
+/** `skill:pallas.s3` → 技能真名；无编号或查不到时退回干员名。 */
+function skillLabel(short: string, index: number | undefined): string | undefined {
+  const kit = getKitByShort(short);
+  const name = index ? kit?.skills[index - 1]?.[0]?.name : undefined;
+  return name ? cleanName(name) : operatorLabel(short);
+}
 
 const DAMAGE_MODEL_LABELS = new Map([
   ['equipment:burning', '灼燃爆发'],
@@ -143,14 +152,26 @@ const ELEMENT_LABELS: Record<string, string> = {
   tremble: '战栗',
 };
 
+/**
+ * 装备虚拟来源：并非真实装备 id，`getEquipment()` 查不到，必须显式命名。
+ * 对应 `middleware/equipment.ts` 的附加/溅射段、`battle.ts` 的技能攻速段、灼燃爆发。
+ */
+const VIRTUAL_EQUIP_LABELS: Readonly<Record<string, string>> = {
+  'equip:additional': '装备 · 附加伤害',
+  'equip:splash': '装备 · 溅射伤害',
+  'equip:passive': '装备 · 被动效果',
+  'equipment:burning': '装备 · 灼燃爆发',
+};
+
 const named = (value: string | null | undefined, fallback: string): string =>
   value && value.trim() ? value : fallback;
 
 /**
  * 所有 buff / 伤害来源的唯一中文描述入口。
  *
- * 规则：具名实体直接返回名字（奥术、可靠怀表），技能/天赋/模组/特质/支援
- * 用「分类 · 名称」；未知来源显式标成「未知来源」，不再退回「盟约/装备」。
+ * 规则：具名实体直接返回名字（奥术、可靠怀表），技能/天赋/模组/特质/支援/光环
+ * 用「分类 · 名称」；名称由数据表动态解析（`operators.json` + `operator-kits.json`），
+ * 不再维护干员白名单。未知来源显式标成「未知来源」，不再退回裸英文 id。
  */
 export function describeSource(src: string): string {
   if (!src) return '未知来源';
@@ -158,9 +179,15 @@ export function describeSource(src: string): string {
   if (src.startsWith('snow.enter:')) return '积雪进入';
   if (src.startsWith('snow.dot:')) return '积雪 DoT';
   if (src === 'snow' || src.startsWith('snow.')) return '积雪';
+  if (src === 'potential') return '潜能';
 
   if (src === 'skill') return '技能';
-  if (src.startsWith('skill:')) return `技能 · ${named(src.slice(6), '技能')}`;
+  if (src.startsWith('skill:')) {
+    const rest = src.slice('skill:'.length);
+    const [short = rest, slot] = rest.split('.');
+    const index = Number(/^s([123])$/.exec(slot ?? '')?.[1] ?? Number.NaN);
+    return `技能 · ${named(skillLabel(short, Number.isFinite(index) ? index : undefined), rest)}`;
+  }
   if (src.startsWith('support:')) return `支援 · ${named(src.slice(8), '支援')}`;
   if (src === 'mode:simBonus') return '自持有养成';
   if (src.startsWith('user.extra:')) {
@@ -180,23 +207,32 @@ export function describeSource(src: string): string {
     const id = src.slice('covenant:'.length);
     return named(getCovenant(id)?.name, id);
   }
+  if (VIRTUAL_EQUIP_LABELS[src]) return VIRTUAL_EQUIP_LABELS[src]!;
   if (src.startsWith('equip:') || src.startsWith('equipment:')) {
     const id = src.slice(src.indexOf(':') + 1);
     return named(getEquipment(id)?.name, id);
   }
   if (src.startsWith('trait:')) {
     const short = src.slice('trait:'.length);
-    return `卫戍特质 · ${TRAIT_LABELS[short] ?? short}`;
+    return `卫戍特质 · ${named(operatorLabel(short), short)}`;
   }
   if (src.startsWith('module:')) {
-    const short = src.slice('module:'.length);
-    return `模组 · ${MODULE_LABELS[short] ?? short}`;
+    const rest = src.slice('module:'.length);
+    const dot = rest.indexOf('.');
+    const short = dot >= 0 ? rest.slice(0, dot) : rest;
+    const suffix = dot >= 0 ? rest.slice(dot + 1) : undefined;
+    return `模组 · ${named(moduleLabel(short, suffix), rest)}`;
   }
   if (src.startsWith('talent:')) {
     const rest = src.slice('talent:'.length);
+    // 允许 `天赋:战术协同:x` 这类「名称:备注」写法。
     const name = rest.split(':')[0] ?? rest;
     const short = name.split('.')[0] ?? name;
-    return `天赋 · ${TRAIT_LABELS[short] ?? name}`;
+    return `天赋 · ${named(operatorLabel(short), name)}`;
+  }
+  if (src.startsWith('aura:')) {
+    const short = src.slice('aura:'.length);
+    return `光环 · ${named(operatorLabel(short), short)}`;
   }
   if (src.startsWith('element:')) {
     const kind = src.slice('element:'.length);

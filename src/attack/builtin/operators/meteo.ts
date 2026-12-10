@@ -32,7 +32,7 @@ export const meteo = (cfg: OperatorConfig): OperatorMechanics => {
       modelId: 'talent:meteo', expectation: { weight: talentProb } });
   };
   const main = (ctx: BattleActions, target: number, scale: number, tag: 'attack' | 'skill', modelId?: string) => {
-    if (ignoreDef > 0) ctx.debuff(target, 'defShredFlat', ignoreDef, ctx.frameStep, 'meteo.module');
+    if (ignoreDef > 0) ctx.debuff(target, 'defShredFlat', ignoreDef, ctx.frameStep, 'module:meteo');
     strike(ctx, target, 'physical', scale, tag, false, 0, modelId);
     bonus(ctx, target, tag);
   };
@@ -78,7 +78,7 @@ export const meteo = (cfg: OperatorConfig): OperatorMechanics => {
         for (const target of ctx.targets) {
           // 火焰弹对范围内所有敌人造成物理伤害，并附带防御力下降。
           main(ctx, target, scale, 'skill');
-          ctx.debuff(target, 'defShredFlat', -(e.def ?? 0), seconds, 'meteo.s2');
+          ctx.debuff(target, 'defShredFlat', -(e.def ?? 0), seconds, 'skill:meteo.s2');
         }
       },
       warnings: () => [

@@ -67,7 +67,7 @@ export const pallas = (cfg: OperatorConfig): OperatorMechanics => {
     traitModifiers: (ctx: TraitContext): readonly Modifier[] => [
       ...(base.traitModifiers?.(ctx) ?? []),
       traitMod('atkPct', selfPeak, 'talent:pallas'),
-      ...(moduleAspd ? [traitMod('aspd', moduleAspd, 'module:pallas')] : []),
+      ...(moduleAspd ? [traitMod('aspd', moduleAspd, 'module:pallas.y')] : []),
     ],
     // S3 选中队友时，把精力充沛（atkPct）作为窗口型鼓舞推给该成员（持续到技能结束）。
     cast(ctx: BattleActions) {

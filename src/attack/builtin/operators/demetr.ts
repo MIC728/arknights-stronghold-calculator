@@ -40,7 +40,7 @@ export function demetr({ index, stage, moduleType, effects: e, talents: t = {} }
     const count = Math.min(powered && index === 2 ? skillCap : normalCap,
       1 + (previous && ctx.time < previous.expires ? previous.count : 0));
     stacks.set(target, { count, expires: ctx.time + duration });
-    ctx.debuff(target, 'defShred', shred * count, duration, 'demetr.talent.shred');
+    ctx.debuff(target, 'defShred', shred * count, duration, 'talent:demetr.shred');
     if (powered && index === 2 && count === skillCap) {
       ctx.stop?.(target, Math.min(duration, ctx.windowEnd - ctx.time));
     }
@@ -87,7 +87,7 @@ export function demetr({ index, stage, moduleType, effects: e, talents: t = {} }
       for (const [target, record] of stacks) {
         if (record.expires > ctx.time && record.count > normalCap) {
           record.count = normalCap;
-          ctx.debuff(target, 'defShred', shred * normalCap, record.expires - ctx.time, 'demetr.talent.shred');
+          ctx.debuff(target, 'defShred', shred * normalCap, record.expires - ctx.time, 'talent:demetr.shred');
         }
       }
     },

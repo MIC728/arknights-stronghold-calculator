@@ -1,7 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { describeModel, describeSource } from '../src/data/source-labels.ts';
 import { allCovenants, allEquipment } from '../src/data/store.ts';
+
+const SRC_ROOT = fileURLToPath(new URL('../src/', import.meta.url));
+/** 门禁只认「分类:名称」形式；`skill.combo`、`inspire:atk` 这类内部字段/分组不是来源。 */
+const SOURCE_LITERAL =
+  /(['"`])((?:talent|trait|module|skill|aura|equip|equipment|support|covenant|element|mode|env):[A-Za-z0-9_\u4e00-\u9fff.:-]+)\1/g;
 
 test('所有盟约用具体名称，不再显示“盟约”', () => {
   for (const covenant of allCovenants()) {
@@ -29,9 +37,65 @@ test('技能/天赋/模组/特质/支援用统一的「分类 · 名称」格式
   assert.equal(describeSource('talent:logos.extra'), '天赋 · 逻各斯');
   assert.equal(describeSource('talent:snhunt'), '天赋 · 雪猎');
   assert.equal(describeSource('trait:acrbot'), '卫戍特质 · 暴躁铁皮');
-  assert.equal(describeSource('module:sbell2'), '模组 · 圣聆初雪');
-  assert.equal(describeSource('module:slbell'), '模组 · 初雪');
+  // 模组：单模组取模组真名；多模组且未指明槽位时退回干员名（不猜槽位）。
+  assert.equal(describeSource('module:sbell2'), '模组 · 千分之一的心');
+  assert.equal(describeSource('module:slbell'), '模组 · 续针');
   assert.equal(describeSource('module:wisdel'), '模组 · 祖宗发射器');
+  assert.equal(describeSource('module:pallas'), '模组 · 帕拉斯');
+  assert.equal(describeSource('module:pallas.y'), '模组 · 赫里亚之辉');
+  // 技能：解析 kits 里的技能真名；无编号时退回干员名。
+  assert.equal(describeSource('skill:pallas.s3'), '技能 · 英勇的祝福');
+  assert.equal(describeSource('skill:svash2'), '技能 · 凛御银灰');
+});
+
+test('光环/潜能/装备虚拟来源都有中文名，不落回裸英文 id', () => {
+  assert.equal(describeSource('aura:aglina'), '光环 · 安洁莉娜');
+  assert.equal(describeSource('potential'), '潜能');
+  assert.equal(describeSource('equip:additional'), '装备 · 附加伤害');
+  assert.equal(describeSource('equip:splash'), '装备 · 溅射伤害');
+  assert.equal(describeSource('equip:passive'), '装备 · 被动效果');
+  assert.equal(describeSource('equipment:burning'), '装备 · 灼燃爆发');
+});
+
+test('门禁：src/ 内所有带前缀的来源都能解析成中文，不泄漏裸英文 id', () => {
+  const files: string[] = [];
+  const walk = (dir: string) => {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const full = join(dir, entry.name);
+      if (entry.isDirectory()) walk(full);
+      else if (full.endsWith('.ts')) files.push(full);
+    }
+  };
+  walk(SRC_ROOT);
+
+  const expectedPrefix: Record<string, string> = {
+    talent: '天赋 · ', trait: '卫戍特质 · ', module: '模组 · ', skill: '技能 · ',
+    aura: '光环 · ', equip: '装备 · ', equipment: '装备 · ', support: '支援 · ', element: '元素 · ',
+  };
+  const bad: string[] = [];
+  for (const file of files) {
+    const lines = readFileSync(file, 'utf8').split(/\r?\n/);
+    lines.forEach((line, index) => {
+      const trimmed = line.trim();
+      if (trimmed.startsWith('//') || trimmed.startsWith('*') || trimmed.startsWith('/*')) return;
+      for (const match of line.matchAll(SOURCE_LITERAL)) {
+        const src = match[2]!;
+        const label = describeSource(src);
+        const category = src.slice(0, src.indexOf(':'));
+        const raw = src.slice(src.indexOf(':') + 1);
+        const asciiId = /^[A-Za-z0-9._-]+$/.test(raw);
+        if (label.startsWith('未知来源') || (asciiId && label.includes(raw))) {
+          bad.push(`${file}:${index + 1} ${src} -> ${label}`);
+          continue;
+        }
+        const expected = expectedPrefix[category];
+        if (expected && !label.startsWith(expected)) {
+          bad.push(`${file}:${index + 1} ${src} -> ${label}（缺少「${expected.trim()}」分类）`);
+        }
+      }
+    });
+  }
+  assert.deepEqual(bad, [], `存在无法追溯到中文名的来源：\n${bad.join('\n')}`);
 });
 
 test('元素/环境/中文直写来源有稳定描述', () => {
