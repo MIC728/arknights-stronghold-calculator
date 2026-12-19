@@ -54,13 +54,22 @@ export interface SkillBuffCoverage {
   readonly spans: readonly { readonly start: number; readonly end: number; readonly v: number }[];
 }
 
-/** 一次施放的伤害、首帧面板和攻击方修饰覆盖。 */
+export interface PeakHitSummary {
+  readonly amount: number;
+  readonly t: number;
+  readonly modelId: string;
+  readonly damageType: DamageType;
+}
+
+/** 一次施放的伤害、首帧面板、攻击方修饰覆盖和目标减益覆盖。 */
 export interface SkillRoundSample extends SkillDamageSample {
   readonly castIndex: number;
   readonly endedByClear?: boolean;
   readonly dps: number | null;
   readonly tailDamage: number;
   readonly buffs: readonly SkillBuffCoverage[];
+  /** 本轮技能窗口内目标生效的减益覆盖（减防、减法抗、脆弱、易伤等）。 */
+  readonly targetDebuffs?: readonly SkillBuffCoverage[];
   readonly panel: PanelSnapshot | null;
 }
 
@@ -101,12 +110,55 @@ export interface SupportBuff {
   readonly end: number;
 }
 
+export interface SampleDamage {
+  readonly battleDamage: number;
+  readonly steadyDps: number;
+  readonly battleDps: number;
+}
+
+export interface SamplingReport {
+  readonly method: 'exact' | 'mc';
+  readonly samples: number;
+  readonly budget: number;
+  readonly effectiveDraws: number;
+  readonly representativeIndex: number;
+  readonly representativeCleared: boolean;
+  /** 代表战斗每轮的绝对时间。未击破则 clearedAt 缺省。 */
+  readonly representativeRanges: readonly { start: number; end: number; clearedAt?: number }[];
+  readonly combatDuration: number;
+  /** 所有独立轮次都清场的概率。 */
+  readonly clearProbability: number;
+  /** 仅成功样本的平均交战时长。 */
+  readonly meanClearDuration: number | null;
+  readonly team: SampleDamage;
+  readonly member: SampleDamage & {
+    readonly byType: Record<DamageType, number>;
+    readonly byModel: readonly ModelBreakdown[];
+    readonly share: number;
+  };
+}
+
+/** 单人精确峰值窗口（按逐帧伤害事件滑窗计算，非降采样曲线）。 */
+export interface MemberPeak {
+  readonly seconds: number;
+  readonly start: number;
+  readonly end: number;
+  readonly damage: number;
+  readonly dps: number;
+}
+
 export interface DpsReport {
+  /** 仅概率统计。其余实战字段始终来自同一场战斗。 */
+  readonly sampling?: SamplingReport;
   readonly operator: { readonly id: string; readonly name: string };
   readonly byType: Record<DamageType, number>;
   readonly byModel: readonly ModelBreakdown[];
   /** 本场单次命中的最高伤害（按 1 hit 计算，不含同一事件的多段合计） */
   readonly maxHit: number;
+  /** 本场最高单次命中的来源、伤害类型与发生时刻。 */
+  readonly maxHitDetail?: PeakHitSummary;
+  /** 与全队峰值同口径的单人精确峰值窗口（仅在传入 peakWindows 时计算）。 */
+  readonly peaks?: readonly MemberPeak[];
   /** 首次完整施放的伤害，或仅观察到的技能片段。 */
   readonly skillDamage?: SkillDamageSample;
   /** 耐久目标预演的逐轮技能。 */

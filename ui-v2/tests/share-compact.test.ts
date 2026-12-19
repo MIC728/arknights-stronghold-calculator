@@ -33,6 +33,8 @@ test('默认木桩和 Boss 模板使用短链接，解码结果与已生成的 v
 test('场景覆盖值和 Boss 机制开关能完整往返，包括零、负数和小数', async () => {
   const snapshot = singleMemberExample();
   snapshot.settings = {
+    ...snapshot.settings,
+    damageCapZero: true,
     phase: 'wave',
     duration: 777,
     targetDef: 1200,

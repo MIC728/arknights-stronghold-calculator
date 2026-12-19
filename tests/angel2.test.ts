@@ -4,6 +4,19 @@ import { calculate, createKitBuild, DEFAULT_FORMULA, DEFAULT_ROUNDING, kitVarian
 import type { CalculateInput, TeamMember } from '../src/index.ts';
 import { getOperatorKit, seasonCovenantIds } from '../src/data/kits.ts';
 import { simulateBattle, simulateTeamBattle } from '../src/engine/battle.ts';
+import boss from '../src/data/json/angel2-timing.json' with { type: 'json' };
+import wave from '../src/data/json/angel2-wave-timing.json' with { type: 'json' };
+import { attackFrameRow, type AttackFrameProfile } from '../src/timing/attack-frame-schedule.ts';
+
+test('新约能天使技能组收招不提前清冷却，首领轮和道中均保留连发段数', () => {
+  for (const [data, speed, finish] of [[boss, 103, 25], [wave, 125, 31]] as const) {
+    for (const form of ['s1', 's3'] as const) {
+      const row = attackFrameRow(data as unknown as AttackFrameProfile, form, speed, 130 / speed)!;
+      assert.equal(data.forms[form].finishResetTolerance, null);
+      assert.deepEqual([row[0], row[1], row[4].length, row[5]], [finish + 2, finish, form === 's1' ? 1 : 5, false]);
+    }
+  }
+});
 
 const id = 'char_1041_angel2';
 const member = (skill: 1 | 2 | 3, operatorId = id, slotId = 'angel') => ({
@@ -103,7 +116,8 @@ test('队友耗弹触发火力电台，铳弹协约只加成弹药技能并对�
   assert.equal(modifier('control'), undefined);
   close(paired.get('control')!.panel.atStart.atk, baseline.get('control')!.panel.atStart.atk);
   const procs = paired.get('angel')!.events.filter(({ modelId }) => modelId === 'angel2.bomb');
-  const ammoSpent = paired.get('wisdel')!.events.filter(({ modelId }) => modelId === 'wisdel.s3').length;
+  const ammoSpent = paired.get('wisdel')!.events.filter(({ modelId }) => modelId === 'wisdel.s3').length +
+    paired.get('lemuen')!.events.filter(({ modelId }) => modelId === 'lemuen.s1').length;
   assert.ok(ammoSpent > 0);
   close(procs.reduce((n, hit) => n + hit.hitWeight!, 0), ammoSpent * 0.35);
 });

@@ -2,7 +2,7 @@
 /**
  * Build the offline SIFT bank with the exact custom OpenCV.js SIFT build used
  * by the browser. Input: out/sift-bank/{raw.bin,raw-meta.json} from
- * scripts/build-sift-bank.py. Output: ui-next/public/cv/packs/sift/{meta.json,bank.bin}.
+ * scripts/build-sift-bank.py. Output: ui-v2/public/cv/packs/sift/{meta.json,bank.bin}.
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -12,8 +12,8 @@ import { fileURLToPath } from "node:url";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const require = createRequire(import.meta.url);
 const OUT = path.join(ROOT, "out", "sift-bank");
-const PACK_OUT = path.join(ROOT, "ui-next", "public", "cv", "packs", "sift");
-const OPENCV = path.join(ROOT, "ui-next", "public", "cv", "opencv", "opencv.js");
+const PACK_OUT = path.join(ROOT, "ui-v2", "public", "cv", "packs", "sift");
+const OPENCV = path.join(ROOT, "ui-v2", "public", "cv", "opencv", "opencv.js");
 const OPENCV_CJS = path.join(OUT, "opencv.cjs");
 const SIDE = 160;
 const DIM = 128;

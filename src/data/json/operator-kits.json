@@ -7918,10 +7918,15 @@
     "<战斗中>造成的伤害变为弱点伤害（根据敌人的防御力与法术抗性变换伤害类型） ",
     "<战斗中>造成的伤害变为弱点伤害（根据敌人的防御力与法术抗性变换伤害类型） "
    ],
-   "basicAttack": {
-    "damageType": "physical",
-    "attacksWhenInactive": true,
-    "attacksWhenActive": true
+   "talents": {
+    "normal": {
+     "prob": 0.35,
+     "trigger_damage_count": 20
+    },
+    "golden": {
+     "prob": 0.35,
+     "trigger_damage_count": 20
+    }
    },
    "modules": {
     "uniequip_002_brigid": {
@@ -7953,11 +7958,9 @@
       "spCost": 4,
       "initSp": 0,
       "spType": "INCREASE_WHEN_ATTACK",
-      "effects": {},
-      "basic": {
-       "mode": "nextAttack",
-       "atkScale": 1.1,
-       "damageType": "physical"
+      "effects": {
+       "atk_scale": 1.1,
+       "times": 2
       }
      },
      {
@@ -7968,11 +7971,9 @@
       "spCost": 3,
       "initSp": 0,
       "spType": "INCREASE_WHEN_ATTACK",
-      "effects": {},
-      "basic": {
-       "mode": "nextAttack",
-       "atkScale": 1.15,
-       "damageType": "physical"
+      "effects": {
+       "atk_scale": 1.15,
+       "times": 3
       }
      }
     ],
@@ -7985,12 +7986,13 @@
       "spCost": 31,
       "initSp": 10,
       "spType": "INCREASE_WHEN_ATTACK",
-      "effects": {},
-      "basic": {
-       "mode": "window",
-       "atkPct": 20,
-       "attacksWhenInactive": true,
-       "attacksWhenActive": true
+      "effects": {
+       "atk": 0.2,
+       "attack@interval": 0.25,
+       "attack@cut_duration": 1,
+       "attack@sluggish": 1,
+       "attack@projectile_delay_time": 1,
+       "attack@cut_scale": 1
       }
      },
      {
@@ -8001,12 +8003,13 @@
       "spCost": 28,
       "initSp": 15,
       "spType": "INCREASE_WHEN_ATTACK",
-      "effects": {},
-      "basic": {
-       "mode": "window",
-       "atkPct": 35,
-       "attacksWhenInactive": true,
-       "attacksWhenActive": true
+      "effects": {
+       "atk": 0.35,
+       "attack@interval": 0.25,
+       "attack@cut_duration": 1,
+       "attack@sluggish": 1,
+       "attack@projectile_delay_time": 1,
+       "attack@cut_scale": 1
       }
      }
     ]
@@ -9121,10 +9124,15 @@
     "购买价格为1",
     "购买价格为1"
    ],
-   "basicAttack": {
-    "damageType": "arts",
-    "attacksWhenInactive": true,
-    "attacksWhenActive": true
+   "talents": {
+    "normal": {
+     "prob": 0.25,
+     "atk_scale": 1.5
+    },
+    "golden": {
+     "prob": 0.25,
+     "atk_scale": 1.5
+    }
    },
    "modules": {
     "uniequip_002_malist": {
@@ -9156,13 +9164,9 @@
       "spCost": 42,
       "initSp": 5,
       "spType": "INCREASE_WITH_TIME",
-      "effects": {},
-      "basic": {
-       "mode": "window",
-       "atkPct": 27,
-       "aspd": 25,
-       "attacksWhenInactive": true,
-       "attacksWhenActive": true
+      "effects": {
+       "atk": 0.27,
+       "attack_speed": 25
       }
      },
      {
@@ -9173,13 +9177,9 @@
       "spCost": 39,
       "initSp": 10,
       "spType": "INCREASE_WITH_TIME",
-      "effects": {},
-      "basic": {
-       "mode": "window",
-       "atkPct": 34,
-       "aspd": 35,
-       "attacksWhenInactive": true,
-       "attacksWhenActive": true
+      "effects": {
+       "atk": 0.34,
+       "attack_speed": 35
       }
      }
     ],
@@ -9192,12 +9192,9 @@
       "spCost": 7,
       "initSp": 1,
       "spType": "INCREASE_WITH_TIME",
-      "effects": {},
-      "basic": {
-       "mode": "nextAttack",
-       "atkScale": 1.3,
-       "damageType": "arts",
-       "chargeCount": 2
+      "effects": {
+       "atk_scale": 1.3,
+       "ct": 2
       }
      },
      {
@@ -9208,12 +9205,9 @@
       "spCost": 6,
       "initSp": 2,
       "spType": "INCREASE_WITH_TIME",
-      "effects": {},
-      "basic": {
-       "mode": "nextAttack",
-       "atkScale": 1.6,
-       "damageType": "arts",
-       "chargeCount": 3
+      "effects": {
+       "atk_scale": 1.6,
+       "ct": 3
       }
      }
     ]
@@ -13485,10 +13479,19 @@
     "<进入休整期时>获得1件“盟约之币”或“萨尔贡浓茶”，有小概率发现“拟态物质”",
     "<进入休整期时>获得2件“盟约之币”或“萨尔贡浓茶”，有小概率发现“拟态物质”"
    ],
-   "basicAttack": {
-    "damageType": "arts",
-    "attacksWhenInactive": true,
-    "attacksWhenActive": true
+   "talents": {
+    "normal": {
+     "hp_ratio": 0.8,
+     "pasngr_t_1[enhance].damage_scale": 1.2,
+     "pasngr_t_1[enhance].duration": 3,
+     "atk": 0.08
+    },
+    "golden": {
+     "hp_ratio": 0.8,
+     "pasngr_t_1[enhance].damage_scale": 1.2,
+     "pasngr_t_1[enhance].duration": 3,
+     "atk": 0.08
+    }
    },
    "modules": {
     "uniequip_002_pasngr": {
@@ -13556,10 +13559,10 @@
       "spCost": 6,
       "initSp": 0,
       "spType": "INCREASE_WITH_TIME",
-      "effects": {},
-      "basic": {
-       "mode": "unsupported",
-       "attacksWhenInactive": true
+      "effects": {
+       "pasngr_s_1.atk_scale": 1.8,
+       "pasngr_s_1.sluggish": 1.5,
+       "pasngr_s_1.max_target": 4
       }
      },
      {
@@ -13570,10 +13573,10 @@
       "spCost": 6,
       "initSp": 0,
       "spType": "INCREASE_WITH_TIME",
-      "effects": {},
-      "basic": {
-       "mode": "unsupported",
-       "attacksWhenInactive": true
+      "effects": {
+       "pasngr_s_1.atk_scale": 2.1,
+       "pasngr_s_1.sluggish": 1.5,
+       "pasngr_s_1.max_target": 4
       }
      }
     ],
@@ -13586,13 +13589,11 @@
       "spCost": 47,
       "initSp": 13,
       "spType": "INCREASE_WITH_TIME",
-      "effects": {},
-      "basic": {
-       "mode": "window",
-       "atkPct": 15,
-       "intervalAdd": -0.3,
-       "attacksWhenInactive": true,
-       "attacksWhenActive": true
+      "effects": {
+       "base_attack_time": -0.3,
+       "ability_range_forward_extend": 1,
+       "atk": 0.15,
+       "attack@max_target": 5
       }
      },
      {
@@ -13603,13 +13604,11 @@
       "spCost": 44,
       "initSp": 16,
       "spType": "INCREASE_WITH_TIME",
-      "effects": {},
-      "basic": {
-       "mode": "window",
-       "atkPct": 20,
-       "intervalAdd": -0.4,
-       "attacksWhenInactive": true,
-       "attacksWhenActive": true
+      "effects": {
+       "base_attack_time": -0.4,
+       "ability_range_forward_extend": 1,
+       "atk": 0.2,
+       "attack@max_target": 5
       }
      }
     ],
@@ -13622,10 +13621,14 @@
       "spCost": 35,
       "initSp": 0,
       "spType": "INCREASE_WITH_TIME",
-      "effects": {},
-      "basic": {
-       "mode": "unsupported",
-       "attacksWhenInactive": true
+      "effects": {
+       "atk_scale": 1.15,
+       "duration": 4,
+       "ct": 2,
+       "projectile_delay_time": 4,
+       "interval": 0.5,
+       "chain.max_target": 4,
+       "sluggish": 0.5
       }
      },
      {
@@ -13636,10 +13639,14 @@
       "spCost": 34,
       "initSp": 0,
       "spType": "INCREASE_WITH_TIME",
-      "effects": {},
-      "basic": {
-       "mode": "unsupported",
-       "attacksWhenInactive": true
+      "effects": {
+       "atk_scale": 1.3,
+       "duration": 4,
+       "ct": 2,
+       "projectile_delay_time": 4,
+       "interval": 0.5,
+       "chain.max_target": 4,
+       "sluggish": 0.5
       }
      }
     ]
@@ -14406,13 +14413,38 @@
     "soloShip"
    ],
    "traits": [
-    "<战斗中>周围12格每有一名敌人被击倒自身回复3点技力",
-    "<战斗中>周围12格每有一名敌人被击倒自身回复6点技力"
+    "<战斗中>【伊比利亚】每叠加2层，本干员攻击力+1%",
+    "<战斗中>【伊比利亚】每叠加1层，本干员攻击力+1%"
    ],
-   "basicAttack": {
-    "damageType": "physical",
-    "attacksWhenInactive": true,
-    "attacksWhenActive": true
+   "stackAttack": {
+    "normal": {
+     "bonds": [
+      "iberiaShip"
+     ],
+     "divisor": 2,
+     "attackPct": 1
+    },
+    "golden": {
+     "bonds": [
+      "iberiaShip"
+     ],
+     "divisor": 1,
+     "attackPct": 1
+    }
+   },
+   "talents": {
+    "normal": {
+     "prob": 0.5,
+     "def_penetrate": 0.5,
+     "attack_speed": 18,
+     "atk": 0
+    },
+    "golden": {
+     "prob": 0.5,
+     "def_penetrate": 0.5,
+     "attack_speed": 18,
+     "atk": 0
+    }
    },
    "modules": {
     "uniequip_002_irene": {
@@ -14480,10 +14512,9 @@
       "spCost": 6,
       "initSp": 0,
       "spType": "INCREASE_WHEN_ATTACK",
-      "effects": {},
-      "basic": {
-       "mode": "unsupported",
-       "attacksWhenInactive": true
+      "effects": {
+       "atk_scale": 1.3,
+       "levitate": 1
       }
      },
      {
@@ -14494,10 +14525,9 @@
       "spCost": 5,
       "initSp": 0,
       "spType": "INCREASE_WHEN_ATTACK",
-      "effects": {},
-      "basic": {
-       "mode": "unsupported",
-       "attacksWhenInactive": true
+      "effects": {
+       "atk_scale": 1.6,
+       "levitate": 1
       }
      }
     ],
@@ -14510,10 +14540,11 @@
       "spCost": 11,
       "initSp": 0,
       "spType": "INCREASE_WHEN_ATTACK",
-      "effects": {},
-      "basic": {
-       "mode": "unsupported",
-       "attacksWhenInactive": true
+      "effects": {
+       "atk_scale": 3.1,
+       "levitate": 2,
+       "max_target": 5,
+       "value": 3
       }
      },
      {
@@ -14524,10 +14555,11 @@
       "spCost": 10,
       "initSp": 0,
       "spType": "INCREASE_WHEN_ATTACK",
-      "effects": {},
-      "basic": {
-       "mode": "unsupported",
-       "attacksWhenInactive": true
+      "effects": {
+       "atk_scale": 3.4,
+       "levitate": 3,
+       "max_target": 6,
+       "value": 3
       }
      }
     ],
@@ -14536,28 +14568,32 @@
       "skillId": "skchr_irene_3",
       "name": "判决",
       "rank": 4,
-      "duration": 0,
+      "duration": 4.1,
       "spCost": 32,
       "initSp": 8,
       "spType": "INCREASE_WHEN_ATTACK",
-      "effects": {},
-      "basic": {
-       "mode": "unsupported",
-       "attacksWhenInactive": true
+      "effects": {
+       "atk_scale": 2.5,
+       "levitate": 2,
+       "multi_atk_scale": 2,
+       "multi_times": 10,
+       "multi_hit_interval": 0.3
       }
      },
      {
       "skillId": "skchr_irene_3",
       "name": "判决",
       "rank": 7,
-      "duration": 0,
+      "duration": 4.1,
       "spCost": 30,
       "initSp": 16,
       "spType": "INCREASE_WHEN_ATTACK",
-      "effects": {},
-      "basic": {
-       "mode": "unsupported",
-       "attacksWhenInactive": true
+      "effects": {
+       "atk_scale": 2.5,
+       "levitate": 3,
+       "multi_atk_scale": 2.3,
+       "multi_times": 10,
+       "multi_hit_interval": 0.3
       }
      }
     ]
@@ -18643,14 +18679,29 @@
     "egirShip",
     "docShip"
    ],
+   "teamTalentTargets": [
+    "char_1023_ghost2",
+    "char_143_ghost",
+    "char_218_cuttle",
+    "char_263_skadi",
+    "char_4145_ulpia",
+    "char_474_glady"
+   ],
    "traits": [
     "<战斗中>攻击范围内每有一名我方干员部署使已激活的【阿戈尔】层数+2（每场战斗至多叠加20层）",
     "<战斗中>攻击范围内每有一名我方干员部署使已激活的【阿戈尔】层数+4（每场战斗至多叠加40层）"
    ],
-   "basicAttack": {
-    "damageType": "physical",
-    "attacksWhenInactive": false,
-    "attacksWhenActive": false
+   "talents": {
+    "normal": {
+     "cnt": 1,
+     "skadi2_t_2[atk][1].atk": 0.06,
+     "skadi2_t_2[atk][2].atk": 0.15
+    },
+    "golden": {
+     "cnt": 1,
+     "skadi2_t_2[atk][1].atk": 0.06,
+     "skadi2_t_2[atk][2].atk": 0.15
+    }
    },
    "modules": {
     "uniequip_002_skadi2": {
@@ -18703,10 +18754,10 @@
       "spCost": 57,
       "initSp": 30,
       "spType": "INCREASE_WITH_TIME",
-      "effects": {},
-      "basic": {
-       "mode": "unsupported",
-       "attacksWhenInactive": false
+      "effects": {
+       "max_hp": 1.1,
+       "attack@atk_to_hp_recovery_ratio": 0.5,
+       "damage_resistance": 0.5
       }
      },
      {
@@ -18717,10 +18768,10 @@
       "spCost": 54,
       "initSp": 30,
       "spType": "INCREASE_WITH_TIME",
-      "effects": {},
-      "basic": {
-       "mode": "unsupported",
-       "attacksWhenInactive": false
+      "effects": {
+       "max_hp": 1.4,
+       "attack@atk_to_hp_recovery_ratio": 0.6,
+       "damage_resistance": 0.5
       }
      }
     ],
@@ -18733,10 +18784,10 @@
       "spCost": 66,
       "initSp": 0,
       "spType": "INCREASE_WITH_TIME",
-      "effects": {},
-      "basic": {
-       "mode": "unsupported",
-       "attacksWhenInactive": false
+      "effects": {
+       "atk": 0.3,
+       "def": 0.3,
+       "attack@atk_to_hp_recovery_ratio": 0.16
       }
      },
      {
@@ -18747,10 +18798,10 @@
       "spCost": 64,
       "initSp": 0,
       "spType": "INCREASE_WITH_TIME",
-      "effects": {},
-      "basic": {
-       "mode": "unsupported",
-       "attacksWhenInactive": false
+      "effects": {
+       "atk": 0.45,
+       "def": 0.45,
+       "attack@atk_to_hp_recovery_ratio": 0.17
       }
      }
     ],
@@ -18763,10 +18814,10 @@
       "spCost": 39,
       "initSp": 15,
       "spType": "INCREASE_WITH_TIME",
-      "effects": {},
-      "basic": {
-       "mode": "unsupported",
-       "attacksWhenInactive": false
+      "effects": {
+       "atk_scale": 0.4,
+       "atk": 0.65,
+       "hp_ratio": 0.05
       }
      },
      {
@@ -18777,10 +18828,10 @@
       "spCost": 38,
       "initSp": 15,
       "spType": "INCREASE_WITH_TIME",
-      "effects": {},
-      "basic": {
-       "mode": "unsupported",
-       "attacksWhenInactive": false
+      "effects": {
+       "atk_scale": 0.55,
+       "atk": 0.8,
+       "hp_ratio": 0.05
       }
      }
     ]
@@ -20287,13 +20338,18 @@
     "indomShip"
    ],
    "traits": [
-    "<战斗中>每击倒一名敌人使已激活的【突袭】【不屈】层数+4（每回合至多叠加16层）",
-    "<战斗中>每击倒一名敌人使已激活的【突袭】【不屈】层数+8（每回合至多叠加32层）"
+    "<战斗中>部署时使已激活的【突袭】【不屈】层数+4（每回合至多叠加16层）",
+    "<战斗中>部署时使已激活的【突袭】【不屈】层数+8（每回合至多叠加32层）"
    ],
-   "basicAttack": {
-    "damageType": "arts",
-    "attacksWhenInactive": true,
-    "attacksWhenActive": true
+   "talents": {
+    "normal": {
+     "magic_resist_penetrate_fixed": 20,
+     "surtr_t_2[withdraw].interval": 8
+    },
+    "golden": {
+     "magic_resist_penetrate_fixed": 20,
+     "surtr_t_2[withdraw].interval": 8
+    }
    },
    "modules": {
     "uniequip_002_surtr": {
@@ -20343,10 +20399,8 @@
       "spCost": 3,
       "initSp": 0,
       "spType": "INCREASE_WHEN_ATTACK",
-      "effects": {},
-      "basic": {
-       "mode": "nextAttack",
-       "atkScale": 2.2
+      "effects": {
+       "atk_scale": 2.2
       }
      },
      {
@@ -20357,10 +20411,8 @@
       "spCost": 3,
       "initSp": 0,
       "spType": "INCREASE_WHEN_ATTACK",
-      "effects": {},
-      "basic": {
-       "mode": "nextAttack",
-       "atkScale": 2.4
+      "effects": {
+       "atk_scale": 2.4
       }
      }
     ],
@@ -20373,12 +20425,11 @@
       "spCost": 25,
       "initSp": 8,
       "spType": "INCREASE_WITH_TIME",
-      "effects": {},
-      "basic": {
-       "mode": "window",
-       "atkPct": 65,
-       "attacksWhenInactive": true,
-       "attacksWhenActive": true
+      "effects": {
+       "atk": 0.65,
+       "ability_range_forward_extend": 1,
+       "attack@max_target": 2,
+       "attack@surtr_s_2[critical].atk_scale": 1.4
       }
      },
      {
@@ -20389,12 +20440,11 @@
       "spCost": 22,
       "initSp": 9,
       "spType": "INCREASE_WITH_TIME",
-      "effects": {},
-      "basic": {
-       "mode": "window",
-       "atkPct": 80,
-       "attacksWhenInactive": true,
-       "attacksWhenActive": true
+      "effects": {
+       "atk": 0.8,
+       "ability_range_forward_extend": 1,
+       "attack@max_target": 2,
+       "attack@surtr_s_2[critical].atk_scale": 1.5
       }
      }
     ],
@@ -20407,13 +20457,14 @@
       "spCost": 9,
       "initSp": 0,
       "spType": "INCREASE_WITH_TIME",
-      "effects": {},
-      "basic": {
-       "mode": "window",
-       "atkPct": 210,
-       "attacksWhenInactive": true,
-       "attacksWhenActive": true,
-       "sustained": true
+      "effects": {
+       "atk": 2.1,
+       "ability_range_forward_extend": 2,
+       "max_hp": 5000,
+       "interval": 0.2,
+       "hp_ratio": 0.2,
+       "duration": 60,
+       "attack@max_target": 3
       }
      },
      {
@@ -20424,13 +20475,14 @@
       "spCost": 8,
       "initSp": 0,
       "spType": "INCREASE_WITH_TIME",
-      "effects": {},
-      "basic": {
-       "mode": "window",
-       "atkPct": 240,
-       "attacksWhenInactive": true,
-       "attacksWhenActive": true,
-       "sustained": true
+      "effects": {
+       "atk": 2.4,
+       "ability_range_forward_extend": 2,
+       "max_hp": 5000,
+       "interval": 0.2,
+       "hp_ratio": 0.2,
+       "duration": 60,
+       "attack@max_target": 3
       }
      }
     ]
@@ -21154,14 +21206,71 @@
     "preciShip",
     "swiftShip"
    ],
+   "teamTalentTargets": [
+    "char_4220_kormr",
+    "char_4188_confes",
+    "char_192_falco",
+    "char_211_adnach",
+    "char_302_glaze",
+    "char_271_spikes",
+    "char_4187_graceb",
+    "char_498_inside",
+    "char_279_excu",
+    "char_4218_aigis",
+    "char_4015_spuria",
+    "char_4219_yukari",
+    "char_4036_forcer",
+    "char_103_angel",
+    "char_332_archet",
+    "char_4193_lemuen",
+    "char_300_phenxi",
+    "char_213_mostma",
+    "char_245_cello",
+    "char_1041_angel2",
+    "char_4217_makoto",
+    "char_4194_rmixer",
+    "char_1032_excu2",
+    "trap_235_hlnpcm",
+    "trap_236_hlnpcs",
+    "trap_237_hlnpcb"
+   ],
    "traits": [
     "<战斗中>【精准】【迅捷】每叠加5层，本干员攻击力+1%",
     "<战斗中>【精准】【迅捷】每叠加5层，本干员攻击力+2%"
    ],
-   "basicAttack": {
-    "damageType": "physical",
-    "attacksWhenInactive": true,
-    "attacksWhenActive": true
+   "stackAttack": {
+    "normal": {
+     "bonds": [
+      "preciShip",
+      "swiftShip"
+     ],
+     "divisor": 5,
+     "attackPct": 1
+    },
+    "golden": {
+     "bonds": [
+      "preciShip",
+      "swiftShip"
+     ],
+     "divisor": 5,
+     "attackPct": 2
+    }
+   },
+   "talents": {
+    "normal": {
+     "interval": 20,
+     "damage_scale": 1.15,
+     "atk": 0.1,
+     "add_count": 1,
+     "ex_add_count": 0
+    },
+    "golden": {
+     "interval": 20,
+     "damage_scale": 1.15,
+     "atk": 0.1,
+     "add_count": 1,
+     "ex_add_count": 0
+    }
    },
    "modules": {
     "uniequip_002_lemuen": {
@@ -21181,6 +21290,24 @@
        "atk": 120
       }
      ]
+    },
+    "uniequip_003_lemuen": {
+     "name": "胜算",
+     "type": "X",
+     "stages": [
+      {
+       "atk": 80,
+       "def": 15
+      },
+      {
+       "atk": 100,
+       "def": 18
+      },
+      {
+       "atk": 120,
+       "def": 20
+      }
+     ]
     }
    },
    "skills": [
@@ -21193,10 +21320,9 @@
       "spCost": 11,
       "initSp": 0,
       "spType": "INCREASE_WHEN_ATTACK",
-      "effects": {},
-      "basic": {
-       "mode": "unsupported",
-       "attacksWhenInactive": true
+      "effects": {
+       "attack@atk_scale": 1.65,
+       "attack@trigger_time": 5
       }
      },
      {
@@ -21207,10 +21333,9 @@
       "spCost": 10,
       "initSp": 0,
       "spType": "INCREASE_WHEN_ATTACK",
-      "effects": {},
-      "basic": {
-       "mode": "unsupported",
-       "attacksWhenInactive": true
+      "effects": {
+       "attack@atk_scale": 1.8,
+       "attack@trigger_time": 5
       }
      }
     ],
@@ -21223,10 +21348,16 @@
       "spCost": 37,
       "initSp": 8,
       "spType": "INCREASE_WITH_TIME",
-      "effects": {},
-      "basic": {
-       "mode": "unsupported",
-       "attacksWhenInactive": true
+      "effects": {
+       "attack_speed": 50,
+       "atk": 0.4,
+       "attack@trigger_time": 6,
+       "attack@aim_duration": 2.5,
+       "attack@trig_cnt": 10,
+       "attack@interval": 0.25,
+       "attack@ex_atk_scale": 0.175,
+       "attack@main_atk_scale": 1.8,
+       "attack@fin_atk_scale": 3.55
       }
      },
      {
@@ -21237,10 +21368,16 @@
       "spCost": 34,
       "initSp": 12,
       "spType": "INCREASE_WITH_TIME",
-      "effects": {},
-      "basic": {
-       "mode": "unsupported",
-       "attacksWhenInactive": true
+      "effects": {
+       "attack_speed": 65,
+       "atk": 0.5,
+       "attack@trigger_time": 6,
+       "attack@aim_duration": 3,
+       "attack@trig_cnt": 12,
+       "attack@interval": 0.25,
+       "attack@ex_atk_scale": 0.175,
+       "attack@main_atk_scale": 1.8,
+       "attack@fin_atk_scale": 3.9
       }
      }
     ],
@@ -21253,10 +21390,16 @@
       "spCost": 45,
       "initSp": 26,
       "spType": "INCREASE_WITH_TIME",
-      "effects": {},
-      "basic": {
-       "mode": "unsupported",
-       "attacksWhenInactive": true
+      "effects": {
+       "attack@trigger_time": 5,
+       "attack@projectile_range": 1.5,
+       "attack@aim_interval": 0.5,
+       "attack@emit_offset": 0.2,
+       "attack@proj_atk_scale_1": 3.6,
+       "attack@dist_1": 0.8,
+       "attack@proj_atk_scale_2": 2.4,
+       "attack@dist_2": 1.5,
+       "attack@limited_hit_time": 1
       }
      },
      {
@@ -21267,32 +21410,20 @@
       "spCost": 42,
       "initSp": 29,
       "spType": "INCREASE_WITH_TIME",
-      "effects": {},
-      "basic": {
-       "mode": "unsupported",
-       "attacksWhenInactive": true
+      "effects": {
+       "attack@trigger_time": 5,
+       "attack@projectile_range": 1.5,
+       "attack@aim_interval": 0.5,
+       "attack@emit_offset": 0.2,
+       "attack@proj_atk_scale_1": 3.9,
+       "attack@dist_1": 0.8,
+       "attack@proj_atk_scale_2": 2.7,
+       "attack@dist_2": 1.5,
+       "attack@limited_hit_time": 1
       }
      }
     ]
-   ],
-   "stackAttack": {
-    "normal": {
-     "bonds": [
-      "preciShip",
-      "swiftShip"
-     ],
-     "divisor": 5,
-     "attackPct": 1
-    },
-    "golden": {
-     "bonds": [
-      "preciShip",
-      "swiftShip"
-     ],
-     "divisor": 5,
-     "attackPct": 2
-    }
-   }
+   ]
   },
   "char_249_mlyss": {
    "tier": 6,

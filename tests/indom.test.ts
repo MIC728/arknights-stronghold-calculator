@@ -1,4 +1,4 @@
-﻿import assert from 'node:assert/strict';
+import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createKitBuild, DEFAULT_FORMULA, DEFAULT_ROUNDING, calculate } from '../src/index.ts';
 import type { CalculateInput, CovenantState, TeamMember } from '../src/index.ts';
@@ -114,4 +114,11 @@ test('场景已有显式 knockout 时，击倒间隔参数不重复叠加', () =
   const explicit = run({ contributors: 3, events: knockout });
   const both = run({ contributors: 3, events: knockout, interval: 5 });
   assert.equal(both, explicit);
+});
+
+test('自动模式的不屈提示使用实际参战成员和层数', () => {
+  const members = [subject, ally].map(m => ({ ...m, covenantIds: ['indomShip'] }));
+  const report = calculate({ team: { members }, scenario, covenants: indom(3), covenantMode: 'auto' });
+  assert.ok(report.warnings.some(w => w.includes('不屈 2 人档') && w.includes('30%')));
+  assert.ok(!report.warnings.some(w => w.includes('不屈 3 人档')));
 });

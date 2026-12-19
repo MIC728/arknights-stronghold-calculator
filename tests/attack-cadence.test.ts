@@ -27,6 +27,58 @@ function assertSkillCadence(result: ReturnType<typeof run>, tickRate: number, ex
   assert.deepEqual(frames.slice(1).map((frame, i) => frame - frames[i]!), Array(4).fill(expected));
 }
 
+test('贝洛内普攻与 S3 按外层组就绪断点切换，S1 和 S2 保留直接攻击周期', () => {
+  const lookup = (speed: number, slot = 0, rate = 20) =>
+    lookupAttackCadence('char_4037_demetr', slot, rate, speed, 78 / speed);
+  for (const [speed, frames] of [[445, 4], [446, 5], [468, 5], [469, 5], [500, 5],
+    [519, 5], [519.965318, 5], [519.965319, 3], [520, 3], [600, 3]] as const) {
+    assert.equal(lookup(speed), frames, String(speed));
+  }
+  assert.equal(lookup(500, 0, 30), undefined);
+  for (const slot of [1, 2]) assert.equal(lookup(500, slot), 3);
+  assert.equal(lookup(500, 3), 5);
+  assert.equal(lookup(300), 7);
+});
+
+test('三类能力组按父组自然就绪安排下一次起手', () => {
+  for (const [id, slots, base, speed, frames] of [
+    ['char_1045_svash2', [0], 1.2, 125, 21],
+    ['char_1035_wisdel', [0], 2.1, 375, 13],
+    ['char_4098_vvana', [2], 1.25, 600, 6],
+    ['char_4010_etlchi', [3], 1.3, 500, 7],
+    ['char_4247_oxi', [0, 1, 2], 1.2, 125, 21],
+    ['char_1034_jesca2', [3], 1.2, 125, 21],
+    ['char_420_flamtl', [0, 1, 2, 3], 1.05, 500, 6],
+    ['char_4226_veen', [0, 1, 2], 3, 229, 28],
+    ['char_4244_tocka', [0], 2.1, 375, 13],
+  ] as const) {
+    for (const slot of slots) {
+      assert.equal(lookupAttackCadence(id, slot, 20, speed, base * 100 / speed), frames, id);
+    }
+  }
+  for (const slot of [0, 1, 2]) {
+    assert.equal(lookupAttackCadence('char_4082_qiubai', slot, 20, 500, 0.26), 5);
+    assert.equal(lookupAttackCadence('char_4082_qiubai', slot, 20, 500, 0.26, true), 7);
+  }
+  assert.equal(lookupAttackCadence('char_4182_oblvns', 0, 20, 500, 0.26), 7);
+  assert.equal(lookupAttackCadence('char_4182_oblvns', 0, 20, 500, 0.26, true), 5);
+});
+
+test('贝洛内 S1 首领轮四次普攻接强力击，5 帧普攻、3 帧阻回、23 帧循环', () => {
+  for (const speed of [487.4, 497.4]) {
+    const result = run('char_4037_demetr', 1, speed);
+    assert.equal(result.panel.atStart.intervalFrames, 5);
+    const [start, next] = result.main.casts;
+    const offset = (t: number) => Math.round((t - start!) * 20);
+    assert.equal(offset(result.main.windows[0]!.end), 3);
+    assert.equal(offset(next!), 23);
+    assert.deepEqual(result.events.filter(e => e.modelId === 'demetr.s1' && e.castIndex === 0)
+      .map(e => offset(e.t)), [1, 2]);
+    assert.deepEqual(result.events.filter(e => e.modelId === 'attack.normal' && e.t >= start! && e.t < next!)
+      .map(e => offset(e.t)), [3, 8, 13, 18]);
+  }
+});
+
 test('逻各斯普攻与 S3 均查各自的表，满速 7 帧用于面板和伤害时间线', () => {
   for (const [aspd, expected] of [[100, 32], [581, 6], [600, 7]] as const) {
     const result = run('char_4133_logos', 3, aspd);
@@ -42,8 +94,8 @@ test('逻各斯普攻与 S3 均查各自的表，满速 7 帧用于面板和伤�
   }
 });
 
-test('仇白的远程和近战普攻共用经过对照的攻速表', () => {
-  for (const [aspd, interval] of [[100, 26], [600, 6]] as const) {
+test('仇白远程与近战分表，阻挡时按近战组周期起手', () => {
+  for (const [aspd, distant, close] of [[100, 26, 26], [500, 5, 7], [600, 6, 6]] as const) {
     const ranged = run('char_4082_qiubai', 3, aspd);
     const melee = run('char_4082_qiubai', 3, aspd, 20, {
       events: [{ at: 0, slotId: 'subject', kind: 'block', targets: [0] }],
@@ -51,7 +103,7 @@ test('仇白的远程和近战普攻共用经过对照的攻速表', () => {
     const attacks = (result: ReturnType<typeof run>) => result.events
       .filter(({ modelId }) => modelId === 'qiubai.attack').slice(0, 5);
     assert.ok(attacks(melee)[0]!.amount > attacks(ranged)[0]!.amount);
-    for (const result of [ranged, melee]) {
+    for (const [result, interval] of [[ranged, distant], [melee, close]] as const) {
       assert.equal(result.panel.atStart.intervalSource, 'table');
       assert.equal(result.panel.atStart.intervalFrames, interval);
       assert.deepEqual(attacks(result).map(({ t }) => Math.round(t * 20)),

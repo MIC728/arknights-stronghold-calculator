@@ -43,7 +43,7 @@ python -X utf8 scripts/probe_attack_transitions.py --client-root 'D:/Program Fil
 
 - 资源模板 `switch_mode_restart_fsm` 的挂载事件切到技能配置指定模式，移除事件恢复默认模式，两个动作的 `_restartFSM` 都为真。本版莫菲丝 S3、赤刃明霄陈 S3、荒芜拉普兰德 S2、霍尔海雅 S2 都引用该模板。以模式真正生效的帧为基准。陈 S3 还有前置技能能力序列，点击技能和模式切换需要分别记时。
 - `SwitchMode.Execute`（`0x111a940`）转交给 `Unit.SwitchMode`，后者先停用旧模式再启用新模式。`Unit.OnSwitchMode`（`0xb47130`）在 `restartFSM` 分支执行状态机停止和启动，之后状态机按新模式重新判断攻击。`AttackState.OnEnter` 可以在确认目标后直接调用 `_StartAttack`。首个新攻击取决于模式变化事件在帧内的位置和新能力的就绪状态。
-- 模式停用会卸载旧组件。`Ability.DoDetach`（`0x60adf0`）在拥有者仍有效且 `_interruptAbilityOnDetach` 为真时调用 `InterruptIfNot`。莫菲丝 S3 和陈 S3 的普通、技能攻击组件均设了该字段。对这条分支，若切换先于待处理的攻击事件，旧动作会中断，剩余攻击段随之取消。霍尔海雅 S2 的对应配置为 0，需要继续查状态退出及动画收尾。
+- 模式停用会卸载旧组件。`Ability.DoDetach`（`0x60adf0`）在拥有者仍有效且 `_interruptAbilityOnDetach` 为真时调用 `InterruptIfNot`。两条分支随后都会调用 `CleanupForNextCast`。在[已核对的组件](attack-transition-audit.md)中，霍尔海雅 S2 的标志为 0，旧协程的待发段同样取消。
 - 新模式的攻击组件可能持有自己的冷却状态。`AbstractAnimatedAbility.DoAttach`（`0xfc0130`）在挂载时读取该组件当前周期，再调用 `ResetButKeepPastTime`。开关技能的帧模型需要保留各组件的计时器并跟踪是否确实挂载、取消或由技能额外重置。关技帧的旧攻击段、特殊收尾和普通攻击首帧需要各按对应技能路径核实。
 
 ## 计算器接入
@@ -70,8 +70,8 @@ python -X utf8 scripts/probe_attack_transitions.py --client-root 'D:/Program Fil
 | S3 总攻速 506、581、582 | 每轮依次 6、6、7 帧 |
 | S3 在 F140 起手，F149 加速 112→124，F240 退到 112，F249 退到 100 | 零飞行时间下首五发为 F150、178、204、230、260。全部 21 发逐帧与原版 `PeriodicTimer` 和烘焙事件的独立回放一致。 |
 | 100 攻速，F132 开技 | 取消原定 F139 的普攻出弹，S3 首发是 F143。 |
-| 107 攻速，F772 关技 | 同帧待发的一发被取消，报表计 21 发。 |
-| 102 攻速，目标在两格外 | F770 出弹，F772 关技，F774 命中仍归本次 S3。 |
+| 107 攻速，F773 关技 | F772 出弹，报表计 22 发。 |
+| 102 攻速，目标在两格外 | F132 待机重入，F133 起手。F771 出弹，F773 关技，F775 命中仍归本次 S3。 |
 
 ### 重新生成与测试
 
@@ -94,17 +94,26 @@ node --test tests/attack-frame-schedule.test.ts tests/morphs.test.ts
 
 赤刃明霄陈属于外援，常规批量名单没有枚举她。计算器单独加载她的普攻和 S3 帧表，并在三个动画事件对应的逻辑帧分别结算伤害。以 S3 攻击起手为零点，540 总攻速为第 3、4、5 帧出手，每轮 6 帧。541 总攻速为第 2、3、4 帧出手，每轮 5 帧。开技剑气仍由单独的技能事件结算。
 
-霍尔海雅 S2 使用无攻击剪辑的定时连发。原版播放倍率在无剪辑时保留 1，前摇取 `_preDelay` 和本轮时长的较小值，后八发各等一次 `_triggerDelta`。100 总攻速时，第 10–18 帧发射，每轮 32 帧。581 总攻速时为第 6–14 帧，每轮 15 帧。582–600 总攻速时为第 5–13 帧，每轮 14 帧。计算器读取稳态行安排发射和下一轮起手，关技后的待发段沿用原施放编号。跨形态的冷却交接和飞行时间仍按现有干员模型处理。
+霍尔海雅 S2 使用无攻击剪辑的定时连发。原版播放倍率在无剪辑时保留 1，前摇取 `_preDelay` 和本轮时长的较小值，后八发各等一次 `_triggerDelta`。100 总攻速时，第 10–18 帧发射，每轮 32 帧。581 总攻速时为第 6–14 帧，每轮 15 帧。582–600 总攻速时为第 5–13 帧，每轮 14 帧。以上为 20 帧首领战。30 帧道中 100 攻速时，第 15、17、…、31 帧发射，每轮 48 帧。两种帧率的普攻与 S2 都接入分段调度。切换时取消原动作未发段，重新挂载按各自组件已走过的冷却恢复。按出手结算，未模拟飞行时间。非标准基础间隔走原近似路径。连续场景改变帧率时按通用逻辑保留绝对起手门槛，但旧帧表的在途动作不跨帧率迁移。
 
 两张表当前用于 20 逻辑帧战斗，生成命令如下。火陈 trace 的生成参数为角色 `char_1050_chen3`、`--skill 3 --rank 7`，资源和客户端版本同上。
 
 ```powershell
 python -X utf8 scripts/build_attack_frame_profile.py --client-root $client `
   --trace out/attack-cycle/chen3-s3-integration/trace.json `
-  --form normal 0 --form s3 3 --out src/data/json/chen3-attack-frames.json
-python -X utf8 scripts/build_attack_frame_profile.py --client-root $client `
-  --trace out/attack-cycle/batch-expanded/traces/heyak-s2.json `
-  --form s2 1 --out src/data/json/heyak-s2-attack-frames.json
+  --form normal 0 --form s3 3 --aspd-step 0.1 --breakpoints `
+  --out out/attack-cycle/profiles/chen3-attack-frames-0.1.json `
+  --breakpoints-out out/attack-cycle/profiles/chen3-attack-frames.json
+# 霍尔海雅两种帧率。导入脚本还需要 profiles 中其他已生成的专用表。
+foreach ($fps in 20,30) {
+  python -X utf8 scripts/build_attack_frame_profile.py --client-root $client `
+    --trace out/attack-cycle/batch-expanded/traces/heyak-s2.json `
+    --form normal 0 --form s2 1 --fps $fps --aspd-step 0.1 --breakpoints `
+    --out out/attack-cycle/profiles/heyak-$fps-0.1.json `
+    --breakpoints-out out/attack-cycle/profiles/heyak-$fps.json
+}
+python -X utf8 scripts/import_attack_profiles.py
+python -X utf8 scripts/check_attack_imported_tables.py --client-root $client
 ```
 
 ### 0.1 攻速与精确断点
@@ -113,13 +122,13 @@ python -X utf8 scripts/build_attack_frame_profile.py --client-root $client `
 
 运行时查表是**对 `runs` 的二分**，不做定长数组懒展开：`runs` 以 `ceil(Decimal(str(aspd)) × 1e6)` 的整数微单位存首项和相邻差，查表时还原 `starts` 后用 `aspd >= start` 命中。用 `Decimal(str(...))` 而不是 `Fraction`，避免 `100.2` 的 double 尾差被 `ceil` 成 `100.200001`；当前 8,991 个断点两种写法结果完全相同，导入文件逐字节不变。导入后由 `check_attack_imported_tables.py` 对量化后的表复跑 2,436,420 个 0.1 格点、262,920 个叙拉古 `100 + 0.8k` 点、232,218 个 profile 点（20–60 按 0.002）和 16,603 个单技能点，均 0 差异。
 
-最终 cadence 去重后 94 张表（253 条组合，含斥罪 S1 复用普攻表的别名），`attack-cadence.json` 239.6 KB（gzip 58.9 KB）。5 份 profile 59.5 KB，3 份单技能 4.3 KB；9 份 JSON 合计 303.3 KB（gzip 72.9 KB）。精确 double 的断点表是 429 KB（gzip 142 KB），微单位 + 差分把原始体积压到约 200 KB；最小断点间距 0.0124，1e-6 量化有约 12,000 倍余量。作为对比，0.1 稠密帧数组 1.2 MB（gzip 30 KB），但在 100–600 有约 1% 格内误差、20–100 有约 23%，不采用。
+能力组修正后共 101 张周期表，详见[能力组复核](attack-group-audit.md)。修正前 cadence 去重后 94 张表（253 条组合，含斥罪 S1 复用普攻表的别名），`attack-cadence.json` 239.6 KB（gzip 58.9 KB）。5 份 profile 59.5 KB，3 份单技能 4.3 KB；9 份 JSON 合计 303.3 KB（gzip 72.9 KB）。精确 double 的断点表是 429 KB（gzip 142 KB），微单位 + 差分把原始体积压到约 200 KB；最小断点间距 0.0124，1e-6 量化有约 12,000 倍余量。作为对比，0.1 稠密帧数组 1.2 MB（gzip 30 KB），但在 100–600 有约 1% 格内误差、20–100 有约 23%，不采用。
 
 攻速超出 20–600 时按客户端夹取查表（`600.5 → 600`、`19.9 → 20`）；`interval` 必须与被夹取后的攻速一致，否则仍退回公式。`aglina` S2 因 ×0.15 间隔倍率、`tocka` S1 因 `matches=false` 是死数据，不进入 cadence 表；`judge` S1 的稳态周期复用普攻表，已在导入时别名。`jesca2` S3 这类选择器兄弟节点只在整数档一致、小数档分叉，导入表记录实际导出的 `object`，门禁只校验该节点。基础值 `baseQ32` 挂在组合项和 profile form 上，不挂在去重后的 `tables` 上；`interval` 校验仍用 double 的 `baseInterval`，与调用方的 JS double 一致。
 
-断点按冷却斜率自适应扫描（低攻速时步长压到约 0.005），因此不会漏掉窄于 0.05 攻速的 `A→B→A` 脉冲。门禁 `scripts/check_attack_aspd_tables.py --full` 对全部断点的左右贴边点（`bp`、`nextafter(bp,-inf)`、`bp−1e-6`）做 159,603 次比对，并对 232 条组合的 20–60 段按 0.01、9 个 profile 按 0.002 全格点比对 1,108,241 次，均 0 差异。当前各表段数：莫菲丝 191、陈 151/154、霍尔海雅 288、新约能天使 155/151（30 帧为 229/229）。
+断点按冷却斜率自适应扫描（低攻速时步长压到约 0.005），因此不会漏掉窄于 0.05 攻速的 `A→B→A` 脉冲。门禁 `scripts/check_attack_aspd_tables.py --full` 对全部断点的左右贴边点（`bp`、`nextafter(bp,-inf)`、`bp−1e-6`）做 159,603 次比对，并对 232 条组合的 20–60 段按 0.01、9 个 profile 按 0.002 全格点比对 1,108,241 次，均 0 差异。修正前各表段数：莫菲丝 191、陈 151/154、霍尔海雅 288、新约能天使 155/151（30 帧为 229/229）。能力组修正后新约能天使首领轮改为 154/150 段，道中仍为 229/229 段。
 
-单技能动作表（`demetr-s1`、`blkkgt-s1`、`judge-s1`）由 `scripts/build_attack_action_tables.py` 生成。`judge-s1` 的动作时长按 `min(1.6, 160/攻速)` 截断，`cooldown_cap` 是该路径的唯一特例，只用于生成，不进入运行时。新约能天使的 S1 与 S3 属于不同模式，需分别生成再合并。
+单技能动作表（`demetr-s1`、`blkkgt-s1`、`judge-s1`）由 `scripts/build_attack_action_tables.py` 生成。三张表都记录 `baseQ32`（`FP.FromFloat(base)`）和客户端剪辑的 `eventSeconds`；`baseQ32` 派生自 `characterBaseAttackSeconds` 的 float32 存储，`demetr-s1` 的 65/80/169/455 档正是由它决定换帧（double 基础会各差一帧）。`judge-s1` 的动作时长按 `min(1.6, 160/攻速)` 截断，`cooldown_cap` 是该路径的唯一特例，只用于生成，不进入运行时。新约能天使的 S1 与 S3 属于不同模式，需分别生成再合并。
 
 莫菲丝的 trace 没有内嵌烘焙事件，重跑时使用冻结索引 `_scratch/client-index/050137925e2c636f.json`（`_scratch/run_with_old_index.py`）；客户端的 `hot_update_list.json` 已漂移，但 DLL/metadata 未变。
 

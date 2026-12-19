@@ -21,6 +21,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 import attack_replay  # noqa: E402
+from attack_breakpoints import quantize_micros  # noqa: E402
 import build_attack_action_tables as actions  # noqa: E402
 import client_index  # noqa: E402
 from check_attack_aspd_tables import PROFILE_TRACES  # noqa: E402
@@ -28,12 +29,15 @@ from check_attack_aspd_tables import PROFILE_TRACES  # noqa: E402
 DATA = ROOT / "src/data/json"
 BATCHES = ("out/attack-cycle/extras", "out/attack-cycle/priority-frames",
            "out/attack-cycle/batch-expanded", "out/attack-cycle/batch")
-PROFILES = ("chen3-attack-frames.json", "heyak-s2-attack-frames.json", "morphs-attack-frames.json",
+PROFILES = ("chen3-attack-frames.json", "heyak-s2-attack-frames.json", "heyak-s2-wave-frames.json", "morphs-attack-frames.json",
             "angel2-timing.json", "angel2-wave-timing.json")
 PROFILE_DENSE = {
     ("chen3-attack-frames.json", "normal"): "chen3-attack-frames-0.1.json",
     ("chen3-attack-frames.json", "s3"): "chen3-attack-frames-0.1.json",
-    ("heyak-s2-attack-frames.json", "s2"): "heyak-s2-attack-frames-0.1.json",
+    ("heyak-s2-attack-frames.json", "normal"): "heyak-20-0.1.json",
+    ("heyak-s2-attack-frames.json", "s2"): "heyak-20-0.1.json",
+    ("heyak-s2-wave-frames.json", "normal"): "heyak-30-0.1.json",
+    ("heyak-s2-wave-frames.json", "s2"): "heyak-30-0.1.json",
     ("morphs-attack-frames.json", "normal"): "morphs-attack-frames-0.1.json",
     ("morphs-attack-frames.json", "s3"): "morphs-attack-frames-0.1.json",
     ("angel2-timing.json", "s1"): "angel2-s1-0.1.json",
@@ -44,7 +48,10 @@ PROFILE_DENSE = {
 PROFILE_PLANS = {
     ("chen3-attack-frames.json", "normal"): ("out/attack-cycle/chen3-s3-integration/trace.json", 20),
     ("chen3-attack-frames.json", "s3"): ("out/attack-cycle/chen3-s3-integration/trace.json", 20),
+    ("heyak-s2-attack-frames.json", "normal"): ("out/attack-cycle/batch-expanded/traces/heyak-s2.json", 20),
     ("heyak-s2-attack-frames.json", "s2"): ("out/attack-cycle/batch-expanded/traces/heyak-s2.json", 20),
+    ("heyak-s2-wave-frames.json", "normal"): ("out/attack-cycle/batch-expanded/traces/heyak-s2.json", 30),
+    ("heyak-s2-wave-frames.json", "s2"): ("out/attack-cycle/batch-expanded/traces/heyak-s2.json", 30),
     ("morphs-attack-frames.json", "normal"): ("out/attack-cycle/morphs-s3.json", 20),
     ("morphs-attack-frames.json", "s3"): ("out/attack-cycle/morphs-s3.json", 20),
     ("angel2-timing.json", "s1"): ("out/attack-cycle/regenerated/angel2-s1.json", 20),
@@ -82,7 +89,30 @@ def load_cadence():
     return document, operators, tables
 
 
-def check_cadence(document, operators, tables, problems):
+def check_group_clock(client, directory, combo, rows, problems):
+    """Compare the full curve to a separate timer over the child's finish frames."""
+    slug = Path(combo["framesFile"]).stem
+    trace = json.loads((directory / "traces" / f"{slug}.json").read_text(encoding="utf-8-sig"))
+    plan = attack_replay.build_plan(trace, client, object_override=combo["object"],
+                                    facing=combo.get("facing"), base_q32=combo["baseQ32"])
+    if plan["group"] != combo["cooldownGroup"]:
+        problems.append(f"{slug}: wrong cooldown owner")
+        return
+    # Force the direct leaf's reset policy. Only the finish offset is shared.
+    plan["limits"] = attack_replay.probe_limits(plan["probe"])
+    step = plan["step"]
+    for row in rows:
+        speed = float(row["aspd"])
+        finish = attack_replay.cycle_at(plan, speed)["finish"]
+        cooldown = attack_replay.timing_at(plan, speed).cooldown
+        ready = (cooldown - plan["limits"][1] + step - 1) // step
+        expected = max(3, finish if ready <= finish else ready + 1)
+        if int(row["frames"]) != expected:
+            problems.append(f"{slug}: parent timer at {speed} expected {expected}")
+            break
+
+
+def check_cadence(document, operators, tables, problems, client):
     checked = 0
     syracuse = 0
     for directory in BATCHES:
@@ -104,15 +134,28 @@ def check_cadence(document, operators, tables, problems):
             starts, frames = tables[table_index]
             with Path(combo["framesFile"]).open(encoding="utf-8-sig", newline="") as stream:
                 rows = list(csv.DictReader(stream))
+            if combo.get("cooldownGroup"):
+                check_group_clock(client, path.parent, combo, rows, problems)
+            if len(form) > 5:
+                document_bp = json.loads(Path(combo["breakpointsFile"]).read_text(encoding="utf-8"))
+                alternate = document_bp["alternateRuns"]
+                scale = document["aspdScale"]
+                micros = quantize_micros([r["aspd"] for r in alternate], scale)
+                expected_table = ([m / scale for m in micros], [r["frames"] for r in alternate])
+                if (tables[form[5]] != expected_table
+                        or form[6] != (combo["cooldownGroup"]["field"] == "_combat")):
+                    problems.append(f"alternate {combo['char']}:{combo['skill']}")
+            by_aspd = {}
             for row in rows:
                 aspd = float(row["aspd"])
                 assert abs(aspd - round(aspd, 1)) < 1e-9
+                expected = int(row["frames"])
+                by_aspd[aspd] = expected
                 value = lookup(starts, frames, aspd)
-                if value != int(row["frames"]):
-                    problems.append(f"cadence {combo['char']}:{combo['skill']} at {aspd}: {value} != {row['frames']}")
+                if value != expected:
+                    problems.append(f"cadence {combo['char']}:{combo['skill']} at {aspd}: {value} != {expected}")
                     break
                 checked += 1
-            by_aspd = {float(row["aspd"]): int(row["frames"]) for row in rows}
             for step in range(626):
                 aspd = 100 + 0.8 * step
                 if aspd > MAX_ASPD:
@@ -151,6 +194,8 @@ def check_profiles(client, problems):
                 checked += 1
             plan = attack_replay.build_plan(trace, client, fps=fps, object_override=form["component"],
                                             base_interval=form["baseInterval"])
+            if plan["group"] and form["finishResetTolerance"] is not None:
+                problems.append(f"profile {name}:{form_name} unexpectedly resets the group timer")
             for step in range(20001):
                 aspd = MIN_ASPD + step * 0.002
                 row = attack_replay.row_at(plan, aspd)
@@ -192,7 +237,7 @@ def main():
     client = args.client_root.resolve(strict=True)
     problems = []
     document, operators, tables = load_cadence()
-    cadence, syracuse = check_cadence(document, operators, tables, problems)
+    cadence, syracuse = check_cadence(document, operators, tables, problems, client)
     profiles = check_profiles(client, problems)
     specials = check_specials(problems)
     print(f"cadence lookup points: {cadence}, syracuse: {syracuse}")

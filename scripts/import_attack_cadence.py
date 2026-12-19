@@ -12,18 +12,18 @@ import math
 from pathlib import Path
 
 from attack_breakpoints import delta_encode, quantize_micros
-from attack_replay import q32_from_float
+from attack_replay import attack_group, q32_from_float
 
 MIN_ASPD = 20
 MAX_ASPD = 600
 SCALE = 10**6
 NEXT_ATTACK_ABILITIES = {
-    "char_4037_demetr": "-928827624473682449",
-    "char_4116_blkkgt": "-5722483605112819814",
+    ("char_4037_demetr", 1): ("-928827624473682449", "per_hit_animation_event", "Skill_1"),
+    ("char_4116_blkkgt", 1): ("-5722483605112819814", "per_hit_animation_event", "Skill_1"),
+    ("char_4054_malist", 2): ("-7100181449093169718", "per_hit_animation_event", "Skill_2"),
 }
 # Next-attack skills whose steady cycle uses the operator's normal attack table.
 NEXT_ATTACK_CYCLE_ALIASES = {("char_4065_judge", 1): 0}
-
 
 def quantize(starts):
     """Smallest micro-unit >= each start (exact rational, no float tail)."""
@@ -44,12 +44,16 @@ def matches_attack_form(operator, combo):
             or (combo["branch"] in ("fixed_wait", "fixed_timed_volley", "timer_attack",
                                     "timeout_attack", "no_event")
                 and not key and not combo["animKey"])
+            or (operator["operator"] == "char_4193_lemuen" and combo["skill"] == 0
+                and combo["branch"] == "single_event" and combo["animKey"] == "Attack_Loop"
+                and not key)
         )
 
-    next_attack = NEXT_ATTACK_ABILITIES.get(operator["operator"])
-    if (next_attack and combo["skill"] == 1
-            and combo["branch"] == "per_hit_animation_event" and combo["animKey"] == "Skill_1"):
-        return combo["object"].endswith(f"/{next_attack}") and combo["object"] in operator["objects"]
+    next_attack = NEXT_ATTACK_ABILITIES.get((operator["operator"], combo["skill"]))
+    if next_attack:
+        path_id, branch, anim_key = next_attack
+        if combo["branch"] == branch and combo["animKey"] == anim_key:
+            return combo["object"].endswith(f"/{path_id}") and combo["object"] in operator["objects"]
 
     return any(
         matches(attack) or any(matches(sub) for sub in attack.get("subAbilities") or [])
@@ -76,6 +80,13 @@ def read_batch(directory):
         version = (trace["resourceVersion"], trace["dll"]["sha256"], trace["metadata"]["sha256"])
         versions.add(version)
         operator, = trace["operators"]
+        group = attack_group(operator, combo["object"])
+        if group != document.get("cooldownGroup"):
+            raise ValueError(f"Regenerate stale group breakpoints: {combo['breakpointsFile']}")
+        alternate = None
+        if group and "alternateRuns" in document:
+            other = document["alternateRuns"]
+            alternate = (tuple(quantize([r["aspd"] for r in other])), tuple(r["frames"] for r in other))
         slot = combo["skill"]
         base = combo["baseAttackSeconds"]
         adjustment = combo.get("baseIntervalAdjustment", 0)
@@ -94,7 +105,7 @@ def read_batch(directory):
         # Keep the display value clean (1.6 - 1.3 -> 0.3); baseQ32 is the authority.
         display_base = float(f"{base:.12g}")
         entries[key] = (display_base, (tuple(micros), tuple(frames)), matches_attack_form(operator, combo),
-                        combo["object"], combo.get("baseQ32"))
+                        combo["object"], combo.get("baseQ32"), alternate, group)
     return entries, versions
 
 
@@ -117,12 +128,14 @@ def build(*directories):
     operators = {}
     tables = {}
     matched = 0
-    for (operator, slot), (base, runs, matches, object_id, base_q32) in entries.items():
+    for (operator, slot), (base, runs, matches, object_id, base_q32, alternate, group) in entries.items():
         matched += matches
         if base_q32 is None:
             base_q32 = q32_from_float(base)
         operators.setdefault(operator, {})[slot] = [base, tables.setdefault(runs, len(tables)), matches,
                                                     object_id, base_q32]
+        if alternate:
+            operators[operator][slot].extend([tables.setdefault(alternate, len(tables)), group["field"] == "_combat"])
     data = {"version": version[0], "dll": version[1], "metadata": version[2],
             "tickRate": 20, "minimumAspd": MIN_ASPD, "maximumAspd": MAX_ASPD, "aspdScale": SCALE,
             "operators": operators,

@@ -17,12 +17,13 @@ export interface ComparePrefs {
   firstMetric: FirstMetric;
   peakSeconds: ComparePeakSeconds;
   hidden: string[];
+  baseline?: string;
 }
 
 const KEY = 'weishu.next.compare-prefs';
 
 export const DEFAULT_COMPARE_PREFS: ComparePrefs = {
-  tab: 'first',
+  tab: 'table',
   // 默认看 DPS：伤害要连窗口长度一起看，DPS 才是同一把尺子。
   firstMetric: 'dps',
   peakSeconds: 3,
@@ -43,7 +44,7 @@ export function loadComparePrefs(): ComparePrefs {
     const hidden = Array.isArray(value.hidden)
       ? value.hidden.filter((id): id is string => typeof id === 'string')
       : [];
-    return { tab, firstMetric, peakSeconds, hidden };
+    return { tab, firstMetric, peakSeconds, hidden, baseline: typeof value.baseline === 'string' ? value.baseline : undefined };
   } catch {
     return { ...DEFAULT_COMPARE_PREFS };
   }

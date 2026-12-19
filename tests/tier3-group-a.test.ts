@@ -39,22 +39,6 @@ const moduleAtk = (id: string, stage: number) => moduleStageValues(id, stage).at
 const moduleAspd = (id: string, stage: number) => moduleStageValues(id, stage).attack_speed ?? 0;
 const close = (a: number, b: number, tol = 1e-6) => Math.abs(a - b) < tol;
 
-type Strike = {
-  readonly scale: number;
-  readonly type: string;
-  readonly tag: string;
-  readonly modelId?: string;
-  readonly expectation?: { readonly critical?: { readonly probability: number; readonly multiplier: number } };
-};
-
-/** 直接驱动 fire，核对浮游单元叠层序列 / 多段 / 暴击期望，不依赖引擎调度。 */
-function fireScales(kit: { fire: (ctx: never, active: boolean) => void }, active: boolean) {
-  const strikes: Strike[] = [];
-  const ctx = { targets: [0], attack: (_t: number, s: Strike) => { strikes.push(s); return 1; } };
-  kit.fire(ctx as never, active);
-  return strikes;
-}
-
 // -------- 全部技能 × 模组变体通过 calculate --------
 
 test('海沫/至简/青枳：2 技能 × 未装/装模组共 6 种配装都通过 calculate', () => {
@@ -124,45 +108,37 @@ test('至简：Y 模组固定攻击力只加一次，面板可手算', () => {
   assert.ok(close(report.panel.atStart.interval, 1.3));
 });
 
-test('至简：浮游单元同目标叠层 + 天赋暴击期望，短场景逐发可手算', () => {
+test('至简：本体 + 浮游单元同目标叠层与天赋暴击期望，短场景逐发可手算', () => {
   const id = IDS.malist;
   const atk = store.getStatFrameLoosely(id, 2, 60)!.atk + moduleAtk(id, 1);
-  // 1.6s 内仅两次普攻（间隔 1.3s），SP 不足以放 S2。
+  // 1.6s 内仅两次普攻（间隔 1.3s），SP 不足以放 S2；每次出手产生 1 本体 + 1 浮游单元。
   const { sim, report } = run(id, 'golden', 2, {}, { phases: [{ kind: 'wave', tickRate: 30, duration: 1.6 }] });
-  const hits = sim.events.filter((e) => e.modelId === 'attack.normal');
-  assert.equal(hits.length, 2);
+  const body = sim.events.filter((e) => e.modelId === 'malist.attack');
+  const funnel = sim.events.filter((e) => e.modelId === 'malist.funnel');
+  assert.equal(body.length, 2);
+  assert.equal(funnel.length, 2);
   const E = 1 + 0.25 * (1.5 - 1); // 暴击期望 1.125（E2 0 潜，25%×150%）
+  assert.ok(close(body[0]!.amount, atk * E) && close(body[1]!.amount, atk * E));
   // 第 0/1 层：0.2、0.35。
-  assert.ok(close(hits[0]!.amount, atk * E * 0.2), `hit0=${hits[0]!.amount}`);
-  assert.ok(close(hits[1]!.amount, atk * E * 0.35), `hit1=${hits[1]!.amount}`);
-  assert.ok(close(report.metrics.battleDamage, atk * E * 0.55, 1e-6));
+  assert.ok(close(funnel[0]!.amount, atk * E * 0.2), `funnel0=${funnel[0]!.amount}`);
+  assert.ok(close(funnel[1]!.amount, atk * E * 0.35), `funnel1=${funnel[1]!.amount}`);
+  assert.ok(close(report.metrics.battleDamage, atk * E * (2 + 0.55), 1e-6));
 });
 
-test('至简：S2 两连击、叠层上限与暴击期望；Y 模组 Stg.2/3 改写叠层与天赋', () => {
-  const base = {
-    index: 2 as const, golden: true, effects: {}, talents: {},
-    basicAttack: { damageType: 'arts' as const, attacksWhenInactive: true, attacksWhenActive: true },
-    basicSkill: { mode: 'nextAttack' as const, atkScale: 1.6, damageType: 'arts' as const, chargeCount: 3 },
-  };
-  // 无模组：叠层上限 1.1 / 6，天赋 25%×1.5。
-  const noModule = kitMechanicsFor('malist')({ ...base, stage: 0 });
-  assert.deepEqual(fireScales(noModule, false).map((s) => s.scale), [0.2]);
-  const s2NoModule = fireScales(noModule, true);
-  // S2 两连击：每段 = 叠层 × 攻击力倍率 1.6 → 0.35×1.6、0.5×1.6。
-  assert.ok(close(s2NoModule[0]!.scale, 0.35 * 1.6) && close(s2NoModule[1]!.scale, 0.5 * 1.6),
-    `scales=${s2NoModule.map((s) => s.scale)}`);
-  assert.ok(s2NoModule.every((s) => s.modelId === 'malist.s2' && s.tag === 'skill'));
-  assert.equal(s2NoModule[0]!.expectation?.critical?.probability, 0.25);
-  assert.equal(s2NoModule[0]!.expectation?.critical?.multiplier, 1.5);
-
-  // Stg.3 模组：叠层上限 1.2 / 7，天赋 30%×1.6。
-  const mod3 = kitMechanicsFor('malist')({ ...base, stage: 3 });
-  let last: Strike[] = [];
-  for (let i = 0; i < 10; i++) last = fireScales(mod3, true);
-  // 第 10 次 fire 的层数已叠到上限 1.2。
-  assert.ok(last.every((s) => s.scale === 1.2 * 1.6), `scales=${last.map((s) => s.scale)}`);
-  assert.equal(last[0]!.expectation?.critical?.probability, 0.3);
-  assert.equal(last[0]!.expectation?.critical?.multiplier, 1.6);
+test('至简：S2 按动画事件发 2 本体 + 2 浮游单元；Y 模组 Stg.3 改写叠层与天赋（详见 malist.test.ts）', () => {
+  const id = IDS.malist;
+  const atk = store.getStatFrameLoosely(id, 2, 60)!.atk + moduleAtk(id, 3);
+  // initSp=2, spCost=6 → 4s 后就绪；第 5 次出手约 5.2s 触发 S2，5.8s 内两段（10/39、16/39）均已落地。
+  const { sim } = run(id, 'golden', 2, { moduleStage: 3 }, { phases: [{ kind: 'wave', tickRate: 30, duration: 5.8 }] });
+  const s2Body = sim.events.filter((e) => e.modelId === 'malist.s2');
+  const s2Funnel = sim.events.filter((e) => e.modelId === 'malist.s2.funnel');
+  assert.equal(s2Body.length, 2);
+  assert.equal(s2Funnel.length, 2);
+  const E = 1 + 0.3 * (1.6 - 1); // Y3 0 潜：30%×160% = 1.18
+  for (const hit of s2Body) assert.ok(close(hit.amount, atk * E * 1.6));
+  // 前 4 次普攻叠到第 4 层（0.8），两段 S2 浮游单元分别取第 4/5 层（0.8、0.95）。
+  assert.ok(close(s2Funnel[0]!.amount, atk * E * 0.8 * 1.6));
+  assert.ok(close(s2Funnel[1]!.amount, atk * E * 0.95 * 1.6));
 });
 
 // -------- 青枳 --------

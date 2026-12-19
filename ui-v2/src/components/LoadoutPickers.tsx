@@ -41,6 +41,8 @@ export function LoadoutSummary({ member, skills, modules, size = 'sm', onSkillCh
   const skillTitle = selectedSkill ? `技能 ${selectedSkill.label}` : '技能未选择';
   const moduleTitle = module ? `模组 ${module.name}` : '无模组';
 
+  const skillHint = onSkillChange ? skillTitle + ' · 点击切换技能' : skillTitle;
+  const moduleHint = onModuleChange ? moduleTitle + ' · 点击切换模组' : moduleTitle;
   const nextSkill = () => {
     if (!onSkillChange || !skills.length) return;
     const index = selectedSkill ? skills.findIndex((skill) => skill.id === selectedSkill.id) : -1;
@@ -56,7 +58,7 @@ export function LoadoutSummary({ member, skills, modules, size = 'sm', onSkillCh
 
   return <div className={`loadout-summary ${size}`}>
     <button type="button" className="loadout-summary-item" disabled={!onSkillChange || !skills.length}
-      title={`${skillTitle} · 点击切换技能`} aria-label={`${skillTitle} · 点击切换技能`} onClick={nextSkill}>
+      title={skillHint} aria-label={skillHint} onClick={nextSkill}>
       {selectedSkill
         ? <LoadoutIcon kind="skill" id={selectedSkill.icon ?? skillIconId(selectedSkill.id)} />
         : <span className="loadout-mini-empty" aria-hidden="true" />}
@@ -64,7 +66,7 @@ export function LoadoutSummary({ member, skills, modules, size = 'sm', onSkillCh
     </button>
     <span className="loadout-summary-divider" aria-hidden="true" />
     <button type="button" className="loadout-summary-item" disabled={!onModuleChange || !modules.length}
-      title={`${moduleTitle} · 点击切换模组`} aria-label={`${moduleTitle} · 点击切换模组`} onClick={nextModule}>
+      title={moduleHint} aria-label={moduleHint} onClick={nextModule}>
       {module
         ? <span className="loadout-summary-module"><LoadoutIcon kind="module-type" id={meta?.icon ?? ''} /></span>
         : <span className="loadout-mini-empty" aria-hidden="true" />}

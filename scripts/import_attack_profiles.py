@@ -14,7 +14,8 @@ SOURCES = ROOT / "out/attack-cycle/profiles"
 # output name -> list of (source document, forms)
 CASES = {
     "chen3-attack-frames.json": [("chen3-attack-frames.json", ["normal", "s3"])],
-    "heyak-s2-attack-frames.json": [("heyak-s2-attack-frames.json", ["s2"])],
+    "heyak-s2-attack-frames.json": [("heyak-20.json", ["normal", "s2"])],
+    "heyak-s2-wave-frames.json": [("heyak-30.json", ["normal", "s2"])],
     "morphs-attack-frames.json": [("morphs-attack-frames.json", ["normal", "s3"])],
     "angel2-timing.json": [("angel2-s1.json", ["s1"]), ("angel2-s3.json", ["s3"])],
     "angel2-wave-timing.json": [("angel2-wave-s1.json", ["s1"]), ("angel2-wave-s3.json", ["s3"])],
@@ -36,6 +37,7 @@ def convert_source(doc, forms):
         micros = quantize_micros([start for start, _ in runs])
         converted[form] = {
             "component": data["component"],
+            **({"cooldownOwner": data["cooldownGroup"]["object"]} if data.get("cooldownGroup") else {}),
             "animation": data["animation"],
             "baseInterval": data["baseInterval"],
             "attachCooldown": data["attachCooldown"],

@@ -1,5 +1,76 @@
 import type { BattleActions, OperatorConfig, OperatorMechanics } from './types.ts';
 import { strike } from './helpers.ts';
+import { clampAspd } from '../../../timing/aspd-breakpoints.ts';
+import { intervalQ32, q32FromDouble, q32FromFloat } from '../../../timing/attack-timing-math.ts';
+
+const Q32_ONE = 4294967296n;
+const Q32_HALF = 2147483648n;
+const Q32_SCALE = 4294967296;
+const S2_BASE_Q32 = 6871947776; // FP.FromFloat(1.6f)
+const BOSS_STEP_Q32 = 214748364n; // AutoChessBattleConst.DELTA_TIME_FP_IN_STEPMODE (0x0ccccccc)
+const WAVE_STEP_FLOAT = Math.fround(0.03333330154418945); // Unity TimeManager default_step
+const S2_BEGIN_CLIP = Math.fround(0.1666666716337204); // Skill_2_Begin (5/30s)
+const S2_LOOP_CLIP = Math.fround(0.6666666865348816); // Skill_2_Loop (20/30s)
+const S2_TOTAL_CLIP = Math.fround(S2_BEGIN_CLIP + S2_LOOP_CLIP);
+const S2_FIRST_EVENT = Math.fround(0.03333333507180214); // Skill_2_Loop 首个 OnAttack (1/30s)
+const S2_TRIGGER_DELTA = Math.fround(0.18000000715255737); // MultiRangedAttack._triggerDelta
+
+const waitFloatFrames = (duration: number, stepFloat: number): number => {
+  if (duration <= 0) return 1;
+  const ratio = Math.fround(duration / stepFloat);
+  const whole = Math.floor(ratio);
+  const frac = ratio - whole;
+  const rounded = frac > 0.5 ? whole + 1 : frac < 0.5 ? whole : (whole & 1) !== 0 ? whole + 1 : whole;
+  return Math.max(1, rounded);
+};
+
+const waitQ32Frames = (duration: bigint, waitStep: bigint): number => {
+  if (duration <= 0n) return 1;
+  const ratio = (duration * Q32_ONE + waitStep / 2n) / waitStep;
+  const whole = ratio >> 32n;
+  const frac = ratio & (Q32_ONE - 1n);
+  const rounded = frac > Q32_HALF ? whole + 1n : frac < Q32_HALF ? whole : (whole & 1n) !== 0n ? whole + 1n : whole;
+  return Math.max(1, Number(rounded));
+};
+
+/**
+ * 雪猎 S2「风雪连弩」原生施法结束帧数 N（不含次帧 UpdateSpRecovery 解冻的 +1 帧）。
+ *
+ * 复现客户端 `ThreePartOneshotAnimation` + `MultiRangedAttack` + `WaitForFixedSeconds`：
+ * 1. 属性层/公式层合并夹取 `[20, 600]`，按 Q32.32 计算冷却 `cd`；
+ * 2. `Skill_2_Begin` 按 `cd / (5/30 + 20/30)` 缩放并等待；
+ * 3. `Skill_2_Loop` 帧末按严格 `animTime > 1/30` 派发首个 `OnAttack`，次帧协程消费；
+ * 4. `_animKey` 为空使 `m_animScale = 1`，`_triggerDelta = 0.18f` 不吃攻速缩放（20 fps 恒 4 帧、30 fps 恒 5 帧）；
+ * 5. `postDelay` 等待 `max(0, cd - elapsed)`，至少 1 帧（20 fps 下除以 `FP.FromFloat(0.05f) = 214748368`）。
+ */
+export function snhuntS2CastFrames(aspd: number, frameStep: number): number {
+  const clamped = clampAspd(Number.isFinite(aspd) ? aspd : 100, 20, 600);
+  const isBoss = Math.abs(frameStep - 1 / 20) < 1e-6;
+  const isWave = Math.abs(frameStep - 1 / 30) < 1e-6;
+  const stepQ32 = isBoss
+    ? BOSS_STEP_Q32
+    : isWave
+      ? q32FromFloat(WAVE_STEP_FLOAT)
+      : q32FromDouble(frameStep > 0 ? frameStep : 1 / 20);
+  const stepFloat = isWave ? WAVE_STEP_FLOAT : Math.fround(Number(stepQ32) / Q32_SCALE);
+  const waitStepQ32 = q32FromFloat(stepFloat);
+
+  const cooldownQ32 = intervalQ32(S2_BASE_Q32, clamped);
+  const scale = Math.fround(Math.fround(cooldownQ32 / Q32_SCALE) / S2_TOTAL_CLIP);
+  const speed = Math.fround(1 / scale);
+  const beginFrames = waitFloatFrames(Math.fround(S2_BEGIN_CLIP / speed), stepFloat);
+
+  const animStep = Math.fround(speed * stepFloat);
+  let animTime = 0;
+  let eventFrames = 0;
+  while (animTime <= S2_FIRST_EVENT && animStep > 0) {
+    animTime = Math.fround(animStep + animTime);
+    eventFrames++;
+  }
+  const hit2 = beginFrames + eventFrames + waitFloatFrames(S2_TRIGGER_DELTA, stepFloat);
+  const remainingQ32 = BigInt(cooldownQ32) - BigInt(hit2) * stepQ32;
+  return hit2 + waitQ32Frames(remainingQ32, waitStepQ32);
+}
 
 /**
  * 雪猎（char_4211_snhunt，狙击／猎手，「规程·序列Ⅰ」）。
@@ -39,7 +110,16 @@ export function snhunt({ index, effects: e, talents, stage }: OperatorConfig): O
   return {
     // S1 是攻击回复型「下一击强化」，S2 是瞬时充能技能。
     ...(index === 1 ? { attackSkill: true } : {}),
-    ...(index === 2 ? { instant: true, chargeCount: e.ct ?? 1 } : {}),
+    ...(index === 2 ? {
+      instant: true,
+      chargeCount: e.ct ?? 1,
+      // 与仓库其余已建模干员（demetr/blkkgt/judge 等）一致，按施法结束帧 N 计阻回；
+      // 客户端 UpdateSpRecovery 在次帧 SpController::OnTick 后解冻（卫戍代开实际多丢 1 帧）。
+      recoveryBlock: (ctx) => {
+        const step = ctx.frameStep > 0 ? ctx.frameStep : 1 / 20;
+        return snhuntS2CastFrames(ctx.attackSpeed ?? 100, step) * step;
+      },
+    } : {}),
     canAttack: () => true,
     start(ctx) {
       // S2：立即使用特殊子弹发动两连击，随后天赋派出裂云兽。

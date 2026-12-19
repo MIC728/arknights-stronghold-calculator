@@ -13,7 +13,7 @@ import {
 } from '../data/store.ts';
 import { getOperatorKit, kitModuleAttributes } from '../data/kits.ts';
 import type { ModDef } from '../data/types.ts';
-import { covenantModifiers } from '../covenants/interpreter.ts';
+import { covenantModifiers } from './covenant-hooks.ts';
 import { deploymentCovenantMods, effectiveContributors } from './covenant-state.ts';
 import { fold } from './fold.ts';
 
@@ -32,7 +32,7 @@ export interface ResolveRequest {
   /** 支援/钩子额外产出的修饰符 */
   readonly extraModifiers?: readonly Modifier[];
   /** 时刻 at 的目标快照，用于条件型修饰符；缺省则不应用条件型效果 */
-  readonly target?: TargetState;
+  readonly target?: Pick<TargetState, 'flags'>;
   /** 装备叠层所需的引擎状态（攻击次数/施法次数）；缺省视为 0。 */
   readonly equipmentState?: EquipmentState;
   /** 全队装备，用于「终极维式重锤」读取场上所有维式重锤。 */
@@ -42,7 +42,7 @@ export interface ResolveRequest {
 const defValue = (m: ModDef, stacks: number): number =>
   m.value ?? (m.c ?? 0) + (m.per ?? 0) * stacks;
 
-function simBonusModifiers(req: ResolveRequest): Modifier[] {
+function simBonusModifiers(req: ModifierSource): Modifier[] {
   // 自持有养成是战前符文 `char_attribute_mul`：按所选档位的 atkPer/defPer/hpPer
   // 乘算基础属性，先乘白值并取整，再由战中百分比（技能/装备/盟约）乘上去。
   // `ownCultivation: 'none'` 是统一开关：原型干员不可获得，写 none 关闭。
@@ -78,7 +78,7 @@ function simBonusModifiers(req: ResolveRequest): Modifier[] {
  * `MAGIC_RESISTANCE` 不参与伤害计算，`COST`/`RESPAWN_TIME` 已被脚本忽略
  * （它们影响部署/再部署节奏，不进入 DPS 面板）。
  */
-function potentialModifiers(req: ResolveRequest): Modifier[] {
+function potentialModifiers(req: ModifierSource): Modifier[] {
   // 攻击/生命/防御/法抗是潜力面板白值，已经在 resolveStats / battle frame 中加入；
   // 只有攻速是局内属性，继续作为 modifier 注入。
   const stats = getPotentialStats(req.operatorId, req.build.potential);
@@ -102,6 +102,8 @@ const rampValue = (ramp: NonNullable<ModDef['ramp']>, ctx: EquipmentContext): nu
     ctx.activeCovenants;
   return ramp.per * Math.min(ramp.cap, Math.max(0, count));
 };
+
+const MULTIPLICATIVE = new Set<Modifier['k']>(['damageMult', 'damageMultIndependent', 'intervalMult']);
 
 function equipmentModifiers(equipment: readonly EquipmentInstance[], ctx: EquipmentContext): Modifier[] {
   const out: Modifier[] = [];
@@ -129,15 +131,17 @@ function equipmentModifiers(equipment: readonly EquipmentInstance[], ctx: Equipm
       });
     }
   }
-  // 终极维式重锤：继承每种特殊锤的「特殊效果」，每种种额外 +20% 攻击。
+  // 终极维式重锤：继承每种特殊锤的「特殊效果」，每种额外 +20% 攻击。
   // 普通锤只有 atkPct，不算特殊效果；坚固/战栗这类效果即使未进入 DPS，也仍然算一种。
-  if (equipment.some((inst) => inst.itemId === TERMINAL_HAMMER)) {
+  const hammerCount = equipment.reduce((n, item) => n + Number(item.itemId === TERMINAL_HAMMER), 0);
+  if (hammerCount) {
     const sources = terminalHammerSources(equipment, ctx.field, ctx.terminalHammer);
     for (const source of sources) {
+      if (ctx.terminalHammer?.mode !== 'manual' && equipment.some(item => item.itemId === source.itemId)) continue;
       const def = getEquipment(source.itemId);
       const tier = def ? getEquipmentTier(def, source.grade) : undefined;
       for (const m of tier?.mods ?? []) {
-        // 特殊锤自身的攻击力不是「继承的特殊效果」；终极锤只按每种种 +20%。
+        // 特殊锤自身的攻击力不是「继承的特殊效果」；终极锤只按每种 +20%。
         if (m.k === 'atkPct') continue;
         let v = m.ramp ? rampValue(m.ramp, ctx) : defValue(m, 1);
         if (m.decay && ctx.at >= m.decay.start) {
@@ -157,7 +161,7 @@ function equipmentModifiers(equipment: readonly EquipmentInstance[], ctx: Equipm
         });
       }
     }
-    out.push({ k: 'atkPct', v: 20 * sources.length, src: `equip:${TERMINAL_HAMMER}` });
+    out.push({ k: 'atkPct', v: 20 * sources.length * hammerCount, src: `equip:${TERMINAL_HAMMER}` });
   }
   return out;
 }
@@ -172,7 +176,7 @@ const flagsFor = (c: ModifierCondition): readonly TargetFlag[] => {
   }
 };
 
-const conditionMet = (c: ModifierCondition, t: TargetState): boolean =>
+const conditionMet = (c: ModifierCondition, t: Pick<TargetState, 'flags'>): boolean =>
   flagsFor(c).some((f) => t.flags.has(f));
 
 /**
@@ -181,6 +185,14 @@ const conditionMet = (c: ModifierCondition, t: TargetState): boolean =>
  * 归并放在这里而不是 fold 里，是为了让 fold 保持纯加法、可单测。
  */
 export function collectModifiers(req: ResolveRequest): Modifier[] {
+  return prepareModifiers(req)(req);
+}
+
+type ModifierSample = Pick<ResolveRequest, 'at' | 'target' | 'extraModifiers' | 'equipmentState'>;
+type ModifierSource = Omit<ResolveRequest, keyof ModifierSample>;
+
+/** Per-loadout constants only. Keep dynamic inputs and merge order identical to a one-off resolve. */
+export function prepareModifiers(req: ModifierSource) {
   const activeCovenants = new Set(req.covenants.filter((c) => c.active).map((c) => c.id)).size;
   const stackAttack = getOperatorKit(req.operatorId)?.stackAttack?.[req.build.state];
   const stackAttackPct = stackAttack ? Math.floor(req.covenants.reduce((total, state) =>
@@ -193,43 +205,17 @@ export function collectModifiers(req: ResolveRequest): Modifier[] {
     return raw === undefined ? 1 : Math.min(1, Math.max(0, raw));
   };
   // 乘区按「超出 1 的部分」缩放：覆盖率 50% 时，×1.3 应变成 ×1.15，而不是 ×0.65。
-  const MULTIPLICATIVE = new Set<Modifier['k']>(['damageMult', 'damageMultIndependent', 'intervalMult']);
   const scaleCoverage = (m: Modifier): Modifier => {
     if (!m.coverage) return m;
     const r = ratio(m.coverage);
     return { ...m, v: MULTIPLICATIVE.has(m.k) ? 1 + (m.v - 1) * r : m.v * r };
   };
-  const raw: Modifier[] = [
-    ...simBonusModifiers(req),
-    ...potentialModifiers(req),
-    ...equipmentModifiers(req.build.equipment, {
-      at: req.at,
-      activeCovenants,
-      state: req.equipmentState ?? { attacks: 0, skillCasts: 0 },
-      field: req.fieldEquipment ?? req.build.equipment,
-      terminalHammer: req.scenario.battle?.terminalHammer,
-    }),
-    ...covenantModifiers(req.covenants, req.at, req.goldenCount ?? 0),
-    ...deploymentCovenantMods(req.covenants, req.at, req.scenario.battle?.kazimierzExtraDeployments ?? req.deployedCount ?? 1),
-    ...(stackAttackPct > 0 ? [{ k: 'atkPct' as const, v: stackAttackPct,
-      src: `trait:${req.operatorId.split('_').at(-1)}` }] : []),
-    ...(req.extraModifiers ?? []),
-  ].map(scaleCoverage);
-  const filtered = raw.filter((m) =>
-    (!m.window || (req.at >= m.window.start && req.at < m.window.end)) &&
-    (!m.condition || (req.target ? conditionMet(m.condition, req.target) : false)),
-  );
-  const merged = mergeModifiers(filtered);
-  let mods = merged;
-
-  /**
-   * 维多利亚：只有「携带装备的」干员才生效。
-   * 之前只在 battle 里摘除，旧路径的无装备干员仍会白吃 damageMult。
-   */
-  if (req.build.equipment.length === 0) {
-    mods = mods.filter((m) => m.src !== 'covenant:victoriaShip');
-  }
-
+  const base = [...simBonusModifiers(req), ...potentialModifiers(req)];
+  const bonds = covenantModifiers(req.covenants, undefined, req.goldenCount ?? 0);
+  const deployments = req.scenario.battle?.kazimierzExtraDeployments ?? req.deployedCount ?? 1;
+  const stackBonus: Modifier[] = stackAttackPct > 0
+    ? [{ k: 'atkPct', v: stackAttackPct, src: `trait:${req.operatorId.split('_').at(-1)}` }] : [];
+  const suffix: Modifier[] = [];
   /**
    * 维多利亚 6 人：每携带 1 件装备攻击力 +40%，进阶（grade 2）装备改为 +80%。
    * 加成取决于装备件数/品质，静态 hook 表达不了，和上面的一级门控放在一起。
@@ -240,7 +226,7 @@ export function collectModifiers(req: ResolveRequest): Modifier[] {
     const advanced = req.build.equipment.filter((item) => item.grade === 2).length;
     const bonus = 40 * basic + 80 * advanced;
     if (bonus > 0) {
-      mods = [...mods, { k: 'atkPct', v: bonus, src: 'covenant:victoriaShip' }];
+      suffix.push({ k: 'atkPct', v: bonus, src: 'covenant:victoriaShip' });
     }
   }
 
@@ -251,7 +237,7 @@ export function collectModifiers(req: ResolveRequest): Modifier[] {
   const lethania = req.covenants.find((c) => c.id === 'lethaniaShip' && c.active);
   if (lethania && effectiveContributors(lethania) >= 6) {
     const aspd = req.scenario.battle?.lethania6Aspd ?? 100;
-    if (aspd !== 0) mods = [...mods, { k: 'aspd', v: aspd, src: 'covenant:lethaniaShip' }];
+    if (aspd !== 0) suffix.push({ k: 'aspd', v: aspd, src: 'covenant:lethaniaShip' });
   }
 
   /**
@@ -259,20 +245,33 @@ export function collectModifiers(req: ResolveRequest): Modifier[] {
    * 攻击力来自 covenants.json 的 hook，生命上限这条没有 hook，补在这里。
    */
   if (req.covenants.some((c) => c.id === 'soloShip' && c.active && c.contributors === 1)) {
-    mods = [...mods, { k: 'hpPct', v: 60, src: 'covenant:soloShip' }];
+    suffix.push({ k: 'hpPct', v: 60, src: 'covenant:soloShip' });
   }
 
-  /**
-   * 协防干员（emptyShip）：数据里只写了基础 ×1.2，精锐状态应为 ×1.4。
-   * 放在这里而不是某个结算路径里 —— 之前只在 battle 实现过，
-   * 旧路径（evaluate.ts）的干员永远吃 1.2。
-   */
-  if (req.build.state === 'golden') {
-    mods = mods.map((m) =>
-      m.k === 'damageMult' && m.src === 'covenant:emptyShip' ? { ...m, v: 1.4 } : m,
-    );
-  }
-  return mods;
+  const equipped = req.build.equipment.length > 0;
+  const golden = req.build.state === 'golden';
+  return ({ at, target, extraModifiers, equipmentState }: ModifierSample): Modifier[] => {
+    const raw = [...base];
+    if (equipped) raw.push(...equipmentModifiers(req.build.equipment, {
+      at, activeCovenants, state: equipmentState ?? { attacks: 0, skillCasts: 0 },
+      field: req.fieldEquipment ?? req.build.equipment, terminalHammer: req.scenario.battle?.terminalHammer,
+    }));
+    raw.push(...bonds, ...deploymentCovenantMods(req.covenants, at, deployments), ...stackBonus);
+    if (extraModifiers) raw.push(...extraModifiers);
+    raw.push(...suffix);
+    const live: Modifier[] = [];
+    let grouped = false;
+    for (const m of raw) {
+      if (!equipped && m.src === 'covenant:victoriaShip') continue;
+      if (m.window && !(at >= m.window.start && at < m.window.end)) continue;
+      if (m.condition && (!target || !conditionMet(m.condition, target))) continue;
+      if (m.group) grouped = true;
+      // 精锐协防干员的伤害倍率覆盖基础档。
+      live.push(scaleCoverage(golden && m.k === 'damageMult' && m.src === 'covenant:emptyShip'
+        ? { ...m, v: 1.4 } : m));
+    }
+    return grouped ? mergeModifiers(live) : live;
+  };
 }
 
 /** 单时刻属性结算（数据 → Modifier → Stats） */

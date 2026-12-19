@@ -207,7 +207,13 @@ test('S3 逐段出手，关技取消剩余段，541 攻速跨入 5 帧循环', (
     assert.deepEqual(strikes.slice(0, 6).map(({ t }) => Math.round((t - start) * 20)),
       [...offsets, ...offsets.map((offset) => offset + cycle)]);
     assert.ok(strikes.every(({ t }) => t < end));
-    if (speed === 145) assert.equal(Math.round((strikes.at(-1)!.t - start) * 20), 399);
+    if (speed === 145) assert.equal(Math.round((strikes.at(-1)!.t - start) * 20), 400);
+    if (speed === 540) {
+      // F396 起手，F1 首扣，F401 到期先于协程恢复，末轮只发 F399 和 F400。
+      assert.equal(Math.round((end - start) * 20), 401);
+      assert.equal(strikes.length, 66 * 3 + 2);
+      assert.deepEqual(strikes.slice(-4).map(({ t }) => Math.round((t - start) * 20)), [394, 395, 399, 400]);
+    }
   }
 });
 

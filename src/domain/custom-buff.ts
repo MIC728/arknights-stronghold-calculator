@@ -50,7 +50,7 @@ export interface CustomBuffInput {
   /**
    * extraDamage 的额外伤害形态：
    * - direct：给最终类型匹配的非附加 Hit 增加 value/100 倍实时攻击力，与原伤害合并结算减伤；
-   * - hit：每个非附加 Hit 生成一次附伤，以该时刻的最终攻击力 × value/100 为基数，按所选类型独立结算。
+   * - hit：非附加 Hit 仅在造成正伤害的分支触发一次附伤，以该时刻的最终攻击力 × value/100 为基数，按所选类型独立结算。
    */
   readonly extraMode?: 'direct' | 'hit';
   /**

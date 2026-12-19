@@ -2,6 +2,14 @@ import type { ResolvedStats } from '../domain/stats.ts';
 import type { Modifier } from '../domain/modifier.ts';
 import { roundHalfToEven } from '../time/quantize.ts';
 
+const runeValue = (base: number, multiplier: number) => roundHalfToEven(Math.fround(base * multiplier));
+
+/** 吞噬读取战前符文已写回的攻击力，不继承战斗中的攻防修正。 */
+export function baseAttack(atk: number, multiplier: number): number {
+  const panel = Math.round(atk);
+  return multiplier === 1 ? panel : runeValue(panel, multiplier);
+}
+
 /** 防御/生命在 DPS 里不参与计算，但鼓舞会同时给 DEF，保留以便 UI 与后续模型 */
 export interface FrameLike {
   readonly atk: number;
@@ -40,11 +48,10 @@ export function fold(
   const finalAdd = sum('atkFinalAdd');
 
   // 面板基础属性是整数（PRTS 属性计算器用 Math.round 插值）。
-  // 战前符文（卫戍「作战能力」/ 自持有养成）是局外乘区，按普通四舍五入写回；
+  // 战前符文（卫戍「作战能力」/ 自持有养成）是局外乘区，经 FP.AsFloat 后按五成双写回；
   // 只有局内伤害/属性链保持不取整。
   const atkBaseMult = product('atkBaseMult');
-  const panelAtk = Math.round(frame.atk);
-  const baseAtk = atkBaseMult === 1 ? panelAtk : Math.round(panelAtk * atkBaseMult);
+  const baseAtk = baseAttack(frame.atk, atkBaseMult);
 
   let atk: number;
   if (formula.atkBucket === 'additive') {
@@ -99,10 +106,10 @@ export function fold(
 
   const hpBaseMult = product('hpBaseMult');
   const baseHp = frame.hp ?? 0;
-  const effectiveHp = hpBaseMult === 1 ? baseHp : roundHalfToEven(baseHp * hpBaseMult);
+  const effectiveHp = hpBaseMult === 1 ? baseHp : runeValue(baseHp, hpBaseMult);
   const defBaseMult = product('defBaseMult');
   const baseDef = frame.def ?? 0;
-  const effectiveDef = defBaseMult === 1 ? baseDef : roundHalfToEven(baseDef * defBaseMult);
+  const effectiveDef = defBaseMult === 1 ? baseDef : runeValue(baseDef, defBaseMult);
 
   return {
     atk,

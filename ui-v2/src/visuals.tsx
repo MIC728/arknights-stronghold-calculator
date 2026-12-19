@@ -4,6 +4,7 @@ import portraitMeta from '../../assets/operators/pack/meta.json';
 import loadoutTiles from './art/loadout-tiles.json';
 import tiles from './art/tiles.json';
 import { localAssets } from './local-assets.ts';
+import { IconTarget } from './components/TacticalIcons.tsx';
 
 const faces = new Map<string, { base?: number; elite_2?: number }>();
 for (const { i, op, form } of portraitMeta.entries) {
@@ -71,4 +72,55 @@ export function LoadoutIcon({ kind, id, className = '' }: {
 
 export function Insignia() {
   return <span className="insignia" aria-hidden="true"><i /><i /><i /></span>;
+}
+
+const ROMAN_TIERS: Record<number, string> = { 1: 'I', 2: 'II', 3: 'III', 4: 'IV', 5: 'V', 6: 'VI' };
+
+/**
+ * 干员等阶角标（只显示等阶，不显示等级）。
+ * 若对接者在 public/ui-art/tiers/ 下放置 tier-{1..6}.(webp|png|svg)，自动显示解包图片，否则回退为纯直角罗马数字徽标。
+ */
+export function TierBadge({ tier }: { tier?: number | null }) {
+  if (!tier || !(tier in ROMAN_TIERS)) return null;
+  const imgUrl = localAssets.tiers?.[`tier-${tier}`] ?? localAssets.tiers?.[String(tier)];
+  const label = ROMAN_TIERS[tier];
+  return <span className="tier-badge" data-tier={tier} aria-hidden="true">
+    {imgUrl ? <img className="tier-badge-img" src={imgUrl} alt="" /> : label}
+  </span>;
+}
+
+export function GearGradeBadge({ grade }: { grade: 1 | 2 }) {
+  return (
+    <span className="gear-slot-grade" data-grade={grade} aria-hidden="true">
+      <svg viewBox="0 0 28 20" width="18" height="13">
+        {grade === 2 ? (
+          <>
+            <path d="M7.5 9.5 L14 3 L20.5 9.5" fill="none" stroke="currentColor" strokeWidth="3.1" strokeLinejoin="miter" />
+            <rect x="2.2" y="7.2" width="3.2" height="3.2" transform="rotate(45 3.8 8.8)" fill="currentColor" />
+            <rect x="22.6" y="7.2" width="3.2" height="3.2" transform="rotate(45 24.2 8.8)" fill="currentColor" />
+            <path d="M7.5 16.5 L14 10 L20.5 16.5" fill="none" stroke="currentColor" strokeWidth="3.1" strokeLinejoin="miter" />
+            <rect x="2.2" y="14.2" width="3.2" height="3.2" transform="rotate(45 3.8 15.8)" fill="currentColor" />
+            <rect x="22.6" y="14.2" width="3.2" height="3.2" transform="rotate(45 24.2 15.8)" fill="currentColor" />
+          </>
+        ) : (
+          <>
+            <path d="M7.5 15.5 L14 9 L20.5 15.5" fill="none" stroke="currentColor" strokeWidth="3.1" strokeLinejoin="miter" />
+            <rect x="2.2" y="13.2" width="3.2" height="3.2" transform="rotate(45 3.8 14.8)" fill="currentColor" />
+            <rect x="22.6" y="13.2" width="3.2" height="3.2" transform="rotate(45 24.2 14.8)" fill="currentColor" />
+          </>
+        )}
+      </svg>
+    </span>
+  );
+}
+
+/**
+ * 目标 Boss 头像（用于顶部 KPI 栏与伤害分析标题栏）。
+ * 若对接者在 public/ui-art/bosses/ 下放置 <bossId>.(webp|png|svg)（或 dummy.*），自动渲染头像，否则回退为几何靶心图标。
+ */
+export function BossAvatar({ bossId, name }: { bossId?: string | null; name?: string }) {
+  const url = (bossId && localAssets.bosses?.[bossId]) || (!bossId ? localAssets.bosses?.dummy : undefined);
+  return <span className="boss-avatar" data-has-img={Boolean(url) || undefined} aria-hidden="true" title={name}>
+    {url ? <img src={url} alt="" /> : <IconTarget className="boss-avatar-fallback" />}
+  </span>;
 }

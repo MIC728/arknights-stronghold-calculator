@@ -27,7 +27,11 @@ public class DecompTargets extends GhidraScript {
             Address sa = toAddr(base + s);
             Address ea = toAddr(base + e - 1);
             try {
-                new DisassembleCommand(new AddressSet(sa, ea), null, true).applyTo(currentProgram, monitor);
+                // Stay inside the requested .pdata range, even for switch tables and tail calls.
+                AddressSet range = new AddressSet(sa, ea);
+                DisassembleCommand cmd = new DisassembleCommand(sa, range, true);
+                cmd.enableCodeAnalysis(false);
+                cmd.applyTo(currentProgram, monitor);
                 new CreateFunctionCmd(sa).applyTo(currentProgram, monitor);
             } catch (Throwable t) {
                 w.println("==== " + p[0] + "-" + p[1] + "  DISASM/CREATE FAILED: " + t);

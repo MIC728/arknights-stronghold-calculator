@@ -23,6 +23,11 @@ const DETAILED_IDS = new Set([
   'char_4064_mlynar',
   'char_4116_blkkgt', 'char_4082_qiubai', 'char_4098_vvana',
   'char_4037_demetr', 'char_4065_judge', 'char_4010_etlchi',
+  'char_4009_irene', 'char_4177_brigid', 'char_1012_skadi2',
+  'char_350_surtr',
+  'char_4193_lemuen',
+  'char_4054_malist',
+  'char_472_pasngr',
 ]);
 
 // 「普通」默认取精英 0 档天赋；但雪猎(精英1解锁、普通档就是精英1)与
@@ -53,6 +58,11 @@ const NORMAL_TALENT_PHASE = {
   char_4152_morphs: 2,
   char_4116_blkkgt: 2, char_4082_qiubai: 2, char_4098_vvana: 2,
   char_4037_demetr: 2, char_4065_judge: 2, char_4010_etlchi: 2,
+  char_4009_irene: 2, char_4177_brigid: 2, char_1012_skadi2: 2,
+  char_350_surtr: 2,
+  char_4193_lemuen: 2,
+  char_4054_malist: 2,
+  char_472_pasngr: 2,
 };
 
 const values = (entries) => Object.fromEntries((entries ?? []).map(({ key, value }) => [key, value]));
@@ -127,7 +137,7 @@ export function kitsData(mode, chars, skills, equipment, moduleNames, roster) {
       const bonds = board.find(({ key }) => key === 'bond_id').valueStr.split(',');
       return { bonds, divisor: divide_num, attackPct: atk * 100 };
     };
-    const usesStackAttack = ['char_4193_lemuen', 'char_4037_demetr', 'char_4065_judge'].includes(id);
+    const usesStackAttack = ['char_4193_lemuen', 'char_4037_demetr', 'char_4065_judge', 'char_4009_irene'].includes(id);
     const garrison = (entry) => {
       if (id === 'char_1037_amiya3') {
         const front = mode.garrisonDataDict[entry.garrisonIds[0]].blackboard;
@@ -157,9 +167,12 @@ export function kitsData(mode, chars, skills, equipment, moduleNames, roster) {
       ...(id === 'char_4064_mlynar' && { teamTalentTargets: Object.entries(chars)
         .filter(([, row]) => [row.mainPower ?? row, ...(row.subPower ?? [])]
           .some((faction) => faction.nationId === 'kazimierz')).map(([key]) => key) }),
-      ...(id === 'char_1041_angel2' && { teamTalentTargets: Object.entries(chars)
+      ...((id === 'char_1041_angel2' || id === 'char_4193_lemuen') && { teamTalentTargets: Object.entries(chars)
         .filter(([, row]) => [row.mainPower ?? row, ...(row.subPower ?? [])]
           .some((faction) => faction.nationId === 'laterano')).map(([key]) => key) }),
+      ...(id === 'char_1012_skadi2' && { teamTalentTargets: Object.entries(chars)
+        .filter(([, row]) => [row.mainPower ?? row, ...(row.subPower ?? [])]
+          .some((faction) => faction.groupId === 'abyssal')).map(([key]) => key) }),
       traits: [normal.desc, golden.desc].map((s) => s.replace(/<\/?@[^>]+>|<\/>/g, '')),
       ...(usesStackAttack && { stackAttack: {
         normal: stackAttack(normal), golden: stackAttack(golden),
@@ -174,7 +187,7 @@ export function kitsData(mode, chars, skills, equipment, moduleNames, roster) {
         const effects = values(level.blackboard);
         return {
           skillId, name: level.name, rank,
-          duration: skillId === 'skchr_blaze2_1' ? effects.max_duration : skillId === 'skchr_blkkgt_3' ? 5 : level.duration,
+          duration: skillId === 'skchr_blaze2_1' ? effects.max_duration : skillId === 'skchr_blkkgt_3' ? 5 : skillId === 'skchr_irene_3' ? 4.1 : level.duration,
           spCost: level.spData.spCost, initSp: level.spData.initSp,
           spType: level.spData.spType, effects: attack ? {} : effects,
           ...(attack && { basic: basicSkill(level, effects, attack) }),
@@ -211,13 +224,13 @@ export function publicKitSkills(kit) {
         spRate: skill.spType === 'INCREASE_WITH_TIME' ? 1 : 0,
         atkScale: short === 'blaze2' && index !== 0 ? 1 : atkScale,
         damageType: skill.basic?.damageType ?? basicAttack?.activeDamageType ?? basicAttack?.damageType ??
-          (['clemnt', 'acrbot', 'wisdel', 'angel2', 'svash2', 'demkni', 'tocka', 'mlynar', 'blkkgt'].includes(short) || short === 'qiubai' && index !== 2
-            ? 'physical' : short === 'monstr' ? 'true' : 'arts'),
+          (['clemnt', 'acrbot', 'wisdel', 'angel2', 'svash2', 'demkni', 'tocka', 'mlynar', 'blkkgt', 'irene', 'brigid', 'lemuen'].includes(short) || short === 'qiubai' && index !== 2
+            ? 'physical' : short === 'monstr' || short === 'skadi2' && index === 2 ? 'true' : 'arts'),
         atkPct: skill.basic?.atkPct ?? (e.atk ?? 0) * 100,
         aspd: short === 'slbell' || short === 'tocka' && index === 1 ? 0 : skill.basic?.aspd ?? e.attack_speed ?? 0,
         resPenFlat: e.magic_resist_penetrate_fixed ?? 0,
         attacksWhenInactive: skill.basic?.attacksWhenInactive ?? basicAttack?.attacksWhenInactive ??
-          !['sbell2', 'cetsyr', 'monstr', 'mlynar'].includes(short),
+          !['sbell2', 'cetsyr', 'monstr', 'mlynar', 'skadi2'].includes(short),
         effects: e,
       };
     })));

@@ -1,0 +1,189 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="640" viewBox="0 0 980 640"><rect width="980" height="640" fill="#f6f8fb"/><g font-family="Segoe UI, Microsoft YaHei, sans-serif" fill="#162a42">
+<text x="30" y="34" font-size="20">平均绝对相对误差 (%)   /   宽度 4、8、16</text>
+<circle cx="540" cy="28" r="5" fill="#c84b29"/>
+<text x="551" y="33" font-size="13">局部合并 BFS</text>
+<circle cx="685" cy="28" r="5" fill="#4778c9"/>
+<text x="696" y="33" font-size="13">分层 MC</text>
+<circle cx="830" cy="28" r="5" fill="#008467"/>
+<text x="841" y="33" font-size="13">洗牌 MC</text>
+<text x="34" y="80" font-size="17">三人反馈</text>
+<text x="36" y="298" font-size="13">0</text>
+<path stroke="#d9e1e9" d="M58 294h252"/>
+<text x="36" y="266" font-size="13">1</text>
+<path stroke="#d9e1e9" d="M58 262h252"/>
+<text x="36" y="234" font-size="13">2</text>
+<path stroke="#d9e1e9" d="M58 230h252"/>
+<text x="36" y="202" font-size="13">3</text>
+<path stroke="#d9e1e9" d="M58 198h252"/>
+<text x="36" y="170" font-size="13">4</text>
+<path stroke="#d9e1e9" d="M58 166h252"/>
+<text x="36" y="138" font-size="13">5</text>
+<path stroke="#d9e1e9" d="M58 134h252"/>
+<text x="36" y="106" font-size="13">6</text>
+<path stroke="#d9e1e9" d="M58 102h252"/>
+<text x="68" y="317" font-size="13">4</text>
+<text x="178" y="317" font-size="13">8</text>
+<text x="288" y="317" font-size="13">16</text>
+<polyline fill="none" stroke="#c84b29" stroke-width="2.5" points="72,221.46 182,244.24 292,261.39"/>
+<circle cx="72" cy="221.46" r="3.5" fill="#c84b29"/>
+<circle cx="182" cy="244.24" r="3.5" fill="#c84b29"/>
+<circle cx="292" cy="261.39" r="3.5" fill="#c84b29"/>
+<polyline fill="none" stroke="#4778c9" stroke-width="2.5" points="72,245.62 182,262.74 292,267.15"/>
+<circle cx="72" cy="245.62" r="3.5" fill="#4778c9"/>
+<circle cx="182" cy="262.74" r="3.5" fill="#4778c9"/>
+<circle cx="292" cy="267.15" r="3.5" fill="#4778c9"/>
+<polyline fill="none" stroke="#008467" stroke-width="2.5" points="72,246.93 182,266.61 292,275.86"/>
+<circle cx="72" cy="246.93" r="3.5" fill="#008467"/>
+<circle cx="182" cy="266.61" r="3.5" fill="#008467"/>
+<circle cx="292" cy="275.86" r="3.5" fill="#008467"/>
+<text x="354" y="80" font-size="17">八人反馈</text>
+<text x="356" y="298" font-size="13">0</text>
+<path stroke="#d9e1e9" d="M378 294h252"/>
+<text x="356" y="266" font-size="13">1</text>
+<path stroke="#d9e1e9" d="M378 262h252"/>
+<text x="356" y="234" font-size="13">2</text>
+<path stroke="#d9e1e9" d="M378 230h252"/>
+<text x="356" y="202" font-size="13">3</text>
+<path stroke="#d9e1e9" d="M378 198h252"/>
+<text x="356" y="170" font-size="13">4</text>
+<path stroke="#d9e1e9" d="M378 166h252"/>
+<text x="356" y="138" font-size="13">5</text>
+<path stroke="#d9e1e9" d="M378 134h252"/>
+<text x="356" y="106" font-size="13">6</text>
+<path stroke="#d9e1e9" d="M378 102h252"/>
+<text x="388" y="317" font-size="13">4</text>
+<text x="498" y="317" font-size="13">8</text>
+<text x="608" y="317" font-size="13">16</text>
+<polyline fill="none" stroke="#c84b29" stroke-width="2.5" points="392,126.16 502,179.02 612,214.67"/>
+<circle cx="392" cy="126.16" r="3.5" fill="#c84b29"/>
+<circle cx="502" cy="179.02" r="3.5" fill="#c84b29"/>
+<circle cx="612" cy="214.67" r="3.5" fill="#c84b29"/>
+<polyline fill="none" stroke="#4778c9" stroke-width="2.5" points="392,185.81 502,225.26 612,236.27"/>
+<circle cx="392" cy="185.81" r="3.5" fill="#4778c9"/>
+<circle cx="502" cy="225.26" r="3.5" fill="#4778c9"/>
+<circle cx="612" cy="236.27" r="3.5" fill="#4778c9"/>
+<polyline fill="none" stroke="#008467" stroke-width="2.5" points="392,188.46 502,234.99 612,256.21"/>
+<circle cx="392" cy="188.46" r="3.5" fill="#008467"/>
+<circle cx="502" cy="234.99" r="3.5" fill="#008467"/>
+<circle cx="612" cy="256.21" r="3.5" fill="#008467"/>
+<text x="674" y="80" font-size="17">八人错峰</text>
+<text x="676" y="298" font-size="13">0</text>
+<path stroke="#d9e1e9" d="M698 294h252"/>
+<text x="676" y="266" font-size="13">1</text>
+<path stroke="#d9e1e9" d="M698 262h252"/>
+<text x="676" y="234" font-size="13">2</text>
+<path stroke="#d9e1e9" d="M698 230h252"/>
+<text x="676" y="202" font-size="13">3</text>
+<path stroke="#d9e1e9" d="M698 198h252"/>
+<text x="676" y="170" font-size="13">4</text>
+<path stroke="#d9e1e9" d="M698 166h252"/>
+<text x="676" y="138" font-size="13">5</text>
+<path stroke="#d9e1e9" d="M698 134h252"/>
+<text x="676" y="106" font-size="13">6</text>
+<path stroke="#d9e1e9" d="M698 102h252"/>
+<text x="708" y="317" font-size="13">4</text>
+<text x="818" y="317" font-size="13">8</text>
+<text x="928" y="317" font-size="13">16</text>
+<polyline fill="none" stroke="#c84b29" stroke-width="2.5" points="712,241.97 822,257.62 932,267.7"/>
+<circle cx="712" cy="241.97" r="3.5" fill="#c84b29"/>
+<circle cx="822" cy="257.62" r="3.5" fill="#c84b29"/>
+<circle cx="932" cy="267.7" r="3.5" fill="#c84b29"/>
+<polyline fill="none" stroke="#4778c9" stroke-width="2.5" points="712,252.21 822,265.3 932,271.92"/>
+<circle cx="712" cy="252.21" r="3.5" fill="#4778c9"/>
+<circle cx="822" cy="265.3" r="3.5" fill="#4778c9"/>
+<circle cx="932" cy="271.92" r="3.5" fill="#4778c9"/>
+<polyline fill="none" stroke="#008467" stroke-width="2.5" points="712,253.2 822,266.77 932,275.09"/>
+<circle cx="712" cy="253.2" r="3.5" fill="#008467"/>
+<circle cx="822" cy="266.77" r="3.5" fill="#008467"/>
+<circle cx="932" cy="275.09" r="3.5" fill="#008467"/>
+<text x="34" y="360" font-size="17">八人同步</text>
+<text x="36" y="578" font-size="13">0</text>
+<path stroke="#d9e1e9" d="M58 574h252"/>
+<text x="36" y="546" font-size="13">1</text>
+<path stroke="#d9e1e9" d="M58 542h252"/>
+<text x="36" y="514" font-size="13">2</text>
+<path stroke="#d9e1e9" d="M58 510h252"/>
+<text x="36" y="482" font-size="13">3</text>
+<path stroke="#d9e1e9" d="M58 478h252"/>
+<text x="36" y="450" font-size="13">4</text>
+<path stroke="#d9e1e9" d="M58 446h252"/>
+<text x="36" y="418" font-size="13">5</text>
+<path stroke="#d9e1e9" d="M58 414h252"/>
+<text x="36" y="386" font-size="13">6</text>
+<path stroke="#d9e1e9" d="M58 382h252"/>
+<text x="68" y="597" font-size="13">4</text>
+<text x="178" y="597" font-size="13">8</text>
+<text x="288" y="597" font-size="13">16</text>
+<polyline fill="none" stroke="#c84b29" stroke-width="2.5" points="72,512.46 182,529.2 292,543.54"/>
+<circle cx="72" cy="512.46" r="3.5" fill="#c84b29"/>
+<circle cx="182" cy="529.2" r="3.5" fill="#c84b29"/>
+<circle cx="292" cy="543.54" r="3.5" fill="#c84b29"/>
+<polyline fill="none" stroke="#4778c9" stroke-width="2.5" points="72,518.38 182,530.22 292,534.0"/>
+<circle cx="72" cy="518.38" r="3.5" fill="#4778c9"/>
+<circle cx="182" cy="530.22" r="3.5" fill="#4778c9"/>
+<circle cx="292" cy="534.0" r="3.5" fill="#4778c9"/>
+<polyline fill="none" stroke="#008467" stroke-width="2.5" points="72,519.02 182,536.5 292,548.14"/>
+<circle cx="72" cy="519.02" r="3.5" fill="#008467"/>
+<circle cx="182" cy="536.5" r="3.5" fill="#008467"/>
+<circle cx="292" cy="548.14" r="3.5" fill="#008467"/>
+<text x="354" y="360" font-size="17">八人限伤</text>
+<text x="356" y="578" font-size="13">0</text>
+<path stroke="#d9e1e9" d="M378 574h252"/>
+<text x="356" y="546" font-size="13">1</text>
+<path stroke="#d9e1e9" d="M378 542h252"/>
+<text x="356" y="514" font-size="13">2</text>
+<path stroke="#d9e1e9" d="M378 510h252"/>
+<text x="356" y="482" font-size="13">3</text>
+<path stroke="#d9e1e9" d="M378 478h252"/>
+<text x="356" y="450" font-size="13">4</text>
+<path stroke="#d9e1e9" d="M378 446h252"/>
+<text x="356" y="418" font-size="13">5</text>
+<path stroke="#d9e1e9" d="M378 414h252"/>
+<text x="356" y="386" font-size="13">6</text>
+<path stroke="#d9e1e9" d="M378 382h252"/>
+<text x="388" y="597" font-size="13">4</text>
+<text x="498" y="597" font-size="13">8</text>
+<text x="608" y="597" font-size="13">16</text>
+<polyline fill="none" stroke="#c84b29" stroke-width="2.5" points="392,470.7 502,503.06 612,525.33"/>
+<circle cx="392" cy="470.7" r="3.5" fill="#c84b29"/>
+<circle cx="502" cy="503.06" r="3.5" fill="#c84b29"/>
+<circle cx="612" cy="525.33" r="3.5" fill="#c84b29"/>
+<polyline fill="none" stroke="#4778c9" stroke-width="2.5" points="392,477.52 502,502.16 612,514.54"/>
+<circle cx="392" cy="477.52" r="3.5" fill="#4778c9"/>
+<circle cx="502" cy="502.16" r="3.5" fill="#4778c9"/>
+<circle cx="612" cy="514.54" r="3.5" fill="#4778c9"/>
+<polyline fill="none" stroke="#008467" stroke-width="2.5" points="392,477.9 502,505.74 612,526.29"/>
+<circle cx="392" cy="477.9" r="3.5" fill="#008467"/>
+<circle cx="502" cy="505.74" r="3.5" fill="#008467"/>
+<circle cx="612" cy="526.29" r="3.5" fill="#008467"/>
+<text x="674" y="360" font-size="17">五人重叠爆发</text>
+<text x="676" y="578" font-size="13">0</text>
+<path stroke="#d9e1e9" d="M698 574h252"/>
+<text x="676" y="546" font-size="13">1</text>
+<path stroke="#d9e1e9" d="M698 542h252"/>
+<text x="676" y="514" font-size="13">2</text>
+<path stroke="#d9e1e9" d="M698 510h252"/>
+<text x="676" y="482" font-size="13">3</text>
+<path stroke="#d9e1e9" d="M698 478h252"/>
+<text x="676" y="450" font-size="13">4</text>
+<path stroke="#d9e1e9" d="M698 446h252"/>
+<text x="676" y="418" font-size="13">5</text>
+<path stroke="#d9e1e9" d="M698 414h252"/>
+<text x="676" y="386" font-size="13">6</text>
+<path stroke="#d9e1e9" d="M698 382h252"/>
+<text x="708" y="597" font-size="13">4</text>
+<text x="818" y="597" font-size="13">8</text>
+<text x="928" y="597" font-size="13">16</text>
+<polyline fill="none" stroke="#c84b29" stroke-width="2.5" points="712,426.1 822,467.44 932,498.99"/>
+<circle cx="712" cy="426.1" r="3.5" fill="#c84b29"/>
+<circle cx="822" cy="467.44" r="3.5" fill="#c84b29"/>
+<circle cx="932" cy="498.99" r="3.5" fill="#c84b29"/>
+<polyline fill="none" stroke="#4778c9" stroke-width="2.5" points="712,435.34 822,468.85 932,490.19"/>
+<circle cx="712" cy="435.34" r="3.5" fill="#4778c9"/>
+<circle cx="822" cy="468.85" r="3.5" fill="#4778c9"/>
+<circle cx="932" cy="490.19" r="3.5" fill="#4778c9"/>
+<polyline fill="none" stroke="#008467" stroke-width="2.5" points="712,432.82 822,475.95 932,505.81"/>
+<circle cx="712" cy="432.82" r="3.5" fill="#008467"/>
+<circle cx="822" cy="475.95" r="3.5" fill="#008467"/>
+<circle cx="932" cy="505.81" r="3.5" fill="#008467"/>
+</g></svg>

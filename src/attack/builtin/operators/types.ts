@@ -3,7 +3,7 @@ import type { BasicAttackProfile, BasicSkillProfile } from '../../../domain/buil
 import type { Modifier } from '../../../domain/modifier.ts';
 import type { TargetImmunity, TargetModifierDraft, TargetModifierKey } from '../../../domain/target.ts';
 
-export type Element = 'erosion' | 'necrosis';
+export type Element = 'nervous' | 'erosion' | 'necrosis' | 'anger';
 export type ElementBurst = Element | 'burning2';
 
 /**
@@ -70,6 +70,8 @@ export interface Strike {
   readonly skipSourceEvents?: boolean;
   /** 显式标记客户端 NORMAL/SPLASH 伤害，供目标侧攻击触发效果使用。 */
   readonly normalAttack?: boolean;
+  /** 独立于主攻击循环的攻击出手（如浮游单元锁敌攻击），推进攻击次数叠层。 */
+  readonly countsAsAttack?: boolean;
   /** 返回本段实际扣掉的生命值，溢出与后续附伤不计入。 */
   readonly returnHpLoss?: boolean;
   /**
@@ -90,12 +92,14 @@ export interface BattleActions {
   readonly allTargets?: () => readonly number[];
   readonly eliteTarget: boolean;
   readonly targetImmune?: (effect: TargetImmunity) => boolean;
+  readonly targetBlockCount?: number;
   readonly targetMaxHp?: number;
   readonly blockedTargets?: () => readonly number[];
   readonly teamBlocksTarget?: (target: number) => boolean;
   readonly targetStopped?: (target: number) => boolean;
   readonly attack: (target: number, strike: Strike) => number;
-  readonly debuff: (target: number, k: TargetModifierKey, amount: number, seconds: number, name: string) => void;
+  readonly debuff: (target: number, k: TargetModifierKey, amount: number, seconds: number, name: string,
+    policy?: 'replace' | 'keepFirst') => void;
   readonly element: (target: number, kind: Element, amount: number) => void;
   readonly bursting: (target: number, kind?: ElementBurst) => boolean;
   /**
@@ -252,6 +256,8 @@ export interface OperatorMechanics {
   /** Optional offline timing. A numbered segment is an emission, before projectile travel. */
   readonly frameAttack?: {
     readonly profile: import('../../../timing/attack-frame-schedule.ts').AttackFrameProfile;
+    /** Audited self mode buff. The model's cast time is its mount, after this owner's buff pass. */
+    readonly modeBuff?: 'afterBuffTick';
     readonly alternateProfile?: import('../../../timing/attack-frame-schedule.ts').AttackFrameProfile;
     readonly form: (inSkill: boolean) => string;
     /** Omit when fire consumes the form's steady rows and owns its queued emissions. */
@@ -331,8 +337,6 @@ export interface OperatorMechanics {
   readonly spOnAttack?: (ctx: BattleActions, ticket: boolean) => number;
   /** 侵蚀爆发持续时间的流逝加速加成（如克莱门莎阿戈尔特质）。 */
   readonly erosionSpeedBonus?: (stacks: (id: string) => number) => number;
-  /** 是否具备阿戈尔朝向吞噬资格（如克莱门莎或深海猎人）。 */
-  readonly canDevourEgir?: boolean;
   /** 自动施法前是否要求攻击范围内至少存在 1 个存活目标。 */
   readonly requiresTargetToCast?: boolean;
   /** 攻击目标过滤（如 Mon3tr S3 只打阻挡目标）。缺省用全部可用目标。 */

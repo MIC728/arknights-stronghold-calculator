@@ -18,6 +18,11 @@ export interface BinEquip {
 }
 
 export interface BinMember {
+  /** v13 按编队下标引用，载入后重建槽位。 */
+  egirTarget?: number;
+  egirNeighbors?: number[];
+  /** v14 成员引用参数（如帕拉斯 S3 队友）：`[paramKey, targetMemberIndex]`。 */
+  memberParams?: [string, number][];
   operatorId: RefVar;
   state: 0 | 1;
   level: number;
@@ -65,6 +70,8 @@ export interface BinBuff {
 }
 
 export interface BinSettings {
+  sampling?: 'off' | 'low' | 'medium' | 'high';
+  damageCapZero?: boolean;
   phase: 0 | 1;
   duration: number;
   targetDef: number;
@@ -116,7 +123,10 @@ const COMPACT_FORMAT_VERSION = 9;
 const KAZIMIERZ_FORMAT_VERSION = 10;
 const HAMMER_FORMAT_VERSION = 11;
 const INDOM_FORMAT_VERSION = 12;
-const FORMAT_VERSION = 12;
+const RELATIONS_FORMAT_VERSION = 13;
+const MEMBER_PARAMS_FORMAT_VERSION = 14;
+const FORMAT_VERSION = MEMBER_PARAMS_FORMAT_VERSION;
+const SAMPLING_MODES = ['off', 'low', 'medium', 'high'] as const;
 const MIN_FORMAT_VERSION = 2;
 const MAX_COUNT = 255;
 export const REF8_MAX_INDEX = 253; // 下标 0..253 → u8 1..254
@@ -469,15 +479,16 @@ function writeCompactMember(w: Writer, member: BinMember): void {
     | (member.state << 7) | (member.elite << 8) | (member.moduleStage << 10)
     | (tierCode << 12) | (skillCode << 14));
 
+  const numericParams = params.filter((entry): entry is [string, number] => typeof entry[1] === 'number');
   assertCount(modules.length, '模组');
   assertCount(equipment.length, '干员装备');
-  assertCount(params.length, '干员参数');
+  assertCount(numericParams.length, '干员参数');
   const inlineSkill = typeof skill === 'string';
   const equipCount = Math.min(equipment.length, EXTENDED_EQUIP_COUNT);
   w.u8(equipCount
     | (modules.length ? HAS_MEMBER_MODULES : 0)
     | (inlineSkill ? HAS_INLINE_SKILL : 0)
-    | (params.length ? HAS_MEMBER_PARAMS : 0));
+    | (numericParams.length ? HAS_MEMBER_PARAMS : 0));
   if (equipCount === EXTENDED_EQUIP_COUNT) w.u8(equipment.length);
   for (const item of equipment) writeCompactEquip(w, item);
   if (modules.length) {
@@ -485,7 +496,6 @@ function writeCompactMember(w: Writer, member: BinMember): void {
     for (const ref of modules) w.ref8(ref);
   }
   if (inlineSkill) w.str(skill);
-  const numericParams = params.filter((entry): entry is [string, number] => typeof entry[1] === 'number');
   if (numericParams.length) {
     w.u8(numericParams.length);
     for (const [key, value] of numericParams) {
@@ -627,7 +637,11 @@ function readLegacySettings(r: Reader): BinSettings {
 
 export function encodeShareBinary(payload: ShareBinary, tableVersion: number): Uint8Array {
   const terminalManual = payload.settings.terminalHammerMode === 1;
-  const format = payload.settings.indomKnockoutInterval != null ? INDOM_FORMAT_VERSION
+  const relations = payload.members.some(m => m.egirTarget != null || m.egirNeighbors);
+  const hasMemberParams = payload.members.some(m => (m.memberParams?.length ?? 0) > 0);
+  const format = hasMemberParams ? MEMBER_PARAMS_FORMAT_VERSION
+    : relations || payload.settings.sampling || payload.settings.damageCapZero ? RELATIONS_FORMAT_VERSION
+    : payload.settings.indomKnockoutInterval != null ? INDOM_FORMAT_VERSION
     : terminalManual ? HAMMER_FORMAT_VERSION
       : payload.settings.kazimierzExtraDeployments !== undefined ? KAZIMIERZ_FORMAT_VERSION : COMPACT_FORMAT_VERSION;
   const w = new Writer();
@@ -691,6 +705,27 @@ export function encodeShareBinary(payload: ShareBinary, tableVersion: number): U
   }
 
   if (flags & HAS_TEAM_META) w.u8(teamMeta);
+
+  if (format >= RELATIONS_FORMAT_VERSION) {
+    const mode = payload.settings.sampling;
+    w.u8((mode ? SAMPLING_MODES.indexOf(mode) + 1 : 0) | (payload.settings.damageCapZero ? 8 : 0) | (relations ? 16 : 0));
+    if (relations) for (const m of payload.members) {
+      w.u8(m.egirTarget ?? 255);
+      w.u8(m.egirNeighbors?.length ?? 255);
+      for (const index of m.egirNeighbors ?? []) w.u8(index);
+    }
+  }
+  if (format >= MEMBER_PARAMS_FORMAT_VERSION) {
+    const entries = payload.members.flatMap((m, memberIndex) =>
+      (m.memberParams ?? []).map(([key, targetIndex]) => [memberIndex, key, targetIndex] as const));
+    assertCount(entries.length, '干员成员参数');
+    w.u8(entries.length);
+    for (const [memberIndex, key, targetIndex] of entries) {
+      w.u8(memberIndex);
+      w.str(key);
+      w.u8(targetIndex);
+    }
+  }
 
   return w.finish();
 }
@@ -826,6 +861,29 @@ export function decodeShareBinary(bytes: Uint8Array): { payload: ShareBinary; ta
     teamCultivationTier = hasTeamCultivation ? r.varint() : -1;
   }
 
+  if (format >= RELATIONS_FORMAT_VERSION) {
+    const mask = r.u8();
+    const mode = SAMPLING_MODES[(mask & 7) - 1];
+    if (mode) settings.sampling = mode;
+    if (mask & 8) settings.damageCapZero = true;
+    if (mask & 16) for (const member of members) {
+      const target = r.u8(), count = r.u8();
+      if (target < members.length && members[target] !== member) member.egirTarget = target;
+      if (count === 255) continue;
+      if (count > 4) throw new Error('阿戈尔四邻人数超出范围');
+      member.egirNeighbors = Array.from({ length: count }, () => r.u8()).filter(i => i < members.length && members[i] !== member);
+    }
+  }
+  if (format >= MEMBER_PARAMS_FORMAT_VERSION) {
+    const count = r.u8();
+    for (let i = 0; i < count; i += 1) {
+      const memberIndex = r.u8();
+      const key = r.str();
+      const targetIndex = r.u8();
+      if (memberIndex >= members.length || targetIndex >= members.length || memberIndex === targetIndex) continue;
+      (members[memberIndex]!.memberParams ??= []).push([key, targetIndex]);
+    }
+  }
   const payload: ShareBinary = {
     members, covenants, covenantMode: manualCovenants ? 1 : 0, unassigned, settings, buffs,
     potentialMode, teamPotential, teamCultivationTier,

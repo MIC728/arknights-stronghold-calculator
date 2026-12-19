@@ -6,7 +6,10 @@ import { useState } from 'react';
 import type { CSSProperties } from 'react';
 import { DeleteOutlined, EditOutlined, EyeInvisibleOutlined, EyeOutlined, HolderOutlined, RollbackOutlined } from '@ant-design/icons';
 import type { CompareSnapshot } from '../../compare/types.ts';
-import { Portrait } from '../../visuals.tsx';
+import { skillOptions, operatorModules } from '../LoadoutFields.ts';
+import { LoadoutSummary } from '../LoadoutPickers.tsx';
+import { store } from '../../api/engine.ts';
+import { Portrait, ItemArt } from '../../visuals.tsx';
 import { CLAMPED_PEAK_TAG, fmt, isClampedPeak } from './format.ts';
 import { plainName, SUFFIX_HINT } from './names.ts';
 import type { SnapshotName } from './names.ts';
@@ -16,7 +19,7 @@ function peakOf(snapshot: CompareSnapshot, seconds: number) {
 }
 
 export function SnapshotRail({
-  snapshots,
+  baselineId, onBaseline, snapshots,
   colors,
   names,
   hidden,
@@ -28,6 +31,8 @@ export function SnapshotRail({
   onEdit,
   onReorder,
 }: {
+  baselineId?: string;
+  onBaseline: (id: string) => void;
   snapshots: readonly CompareSnapshot[];
   colors: ReadonlyMap<string, string>;
   names: ReadonlyMap<string, SnapshotName>;
@@ -87,7 +92,7 @@ export function SnapshotRail({
       const spoken = plainName(entry, snapshot.label);
       const member = snapshot.draft.members.find((item) => item.slotId === snapshot.slotId);
       const peak = peakOf(snapshot, peakSeconds);
-      return <article className="cmp-card" key={snapshot.id} data-hidden={isHidden}
+      return <article data-base={baselineId === snapshot.id} className="cmp-card" key={snapshot.id} data-hidden={isHidden}
         data-dragging={dragId === snapshot.id} data-over={overId === snapshot.id && dragId !== snapshot.id}
         draggable={editing !== snapshot.id}
         onDragStart={(event) => {
@@ -138,6 +143,19 @@ export function SnapshotRail({
             </span>
           </div>
           {syncingId === snapshot.id && <div className="cmp-card-sync" role="status">更新中…</div>}
+          <div className="cmp-kit">
+            {member && <LoadoutSummary member={member} skills={skillOptions(member)} modules={operatorModules(member.operatorId)} />}
+            {member?.equipment.map((item, i) => {
+              const label = store.getEquipment(item.itemId)?.name ?? item.itemId;
+              return <span key={i} data-grade={item.grade} title={label + (item.grade === 2 ? '（金色）' : '（普通）')}>
+                <ItemArt kind="equipment" name={label} />
+              </span>;
+            })}
+            <button type="button" className="baseline-button" disabled={isHidden}
+              aria-pressed={baselineId === snapshot.id} onClick={() => onBaseline(snapshot.id)}>
+              {baselineId === snapshot.id ? '当前基准' : '设为基准'}
+            </button>
+          </div>
           <div className="cmp-card-time" title="加入比较的时间">{new Date(snapshot.createdAt).toLocaleString('zh-CN', {
             month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit',
           })} 加入</div>

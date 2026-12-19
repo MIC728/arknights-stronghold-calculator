@@ -138,11 +138,20 @@ export const allTargetPresets = (): readonly TargetPresetDef[] => targetTable.ta
 
 export const allSkills = (): readonly SkillProfileDef[] => skillTable.skills;
 
+const skillsById = new Map<string, SkillProfileDef>();
+const skillsByOperator = new Map<string, SkillProfileDef[]>();
+for (const skill of skillTable.skills) {
+  if (!skillsById.has(skill.id)) skillsById.set(skill.id, skill);
+  const group = skillsByOperator.get(skill.operatorId);
+  if (group) group.push(skill);
+  else skillsByOperator.set(skill.operatorId, [skill]);
+}
+
 export const getSkill = (id: string): SkillProfileDef | undefined =>
-  skillTable.skills.find((s) => s.id === id);
+  skillsById.get(id);
 
 export const skillsForOperator = (operatorId: string): readonly SkillProfileDef[] =>
-  skillTable.skills.filter((s) => s.operatorId === operatorId);
+  skillsByOperator.get(operatorId) ?? [];
 
 // ---------------- 潜力 / 自持有养成 ----------------
 

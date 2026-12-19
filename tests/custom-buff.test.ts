@@ -363,7 +363,9 @@ test('独立命中用实时最终攻击力结算，计伊比利亚周期命中�
     ...input.customBuffs!,
     buff({ id: 'scaled', kind: 'extraDamage', value: 40, damageType: 'physical', extraMode: 'hit' }),
   ] }, subject);
-  assert.deepEqual(result.events.filter(({ modelId }) => modelId !== extraId), base.events);
+  // 新增附伤会为原事件分配关联编号。比较编号之外的全部结算字段。
+  const withoutId = ({ correlationId, ...event }: typeof base.events[number]) => event;
+  assert.deepEqual(result.events.filter(({ modelId }) => modelId !== extraId).map(withoutId), base.events.map(withoutId));
   assert.ok(base.events.some(({ modelId }) => modelId === 'covenant:iberiaShip'));
   assert.ok(base.events.some(({ modelId }) => modelId === 'covenant:arcaneShip'));
   const origins = base.events.filter(({ modelId }) => modelId !== 'covenant:arcaneShip');
@@ -408,27 +410,51 @@ test('击破目标的原命中仍结算同一次触发的独立附伤', () => {
   near(b!.byType.arts, result.panel.atStart.atk * 0.2);
 });
 
-test('独立命中按所选类型判定闪避和法抗', () => {
+test('单段超限清零时，小额附伤也不会触发', () => {
   const subject: TeamMember = {
     slotId: 'subject', role: 'subject', build: createKitBuild('char_618_acrbot', 'golden', 1),
   };
-  const result = simulateBattle({
+  const run = (damageCapZero: boolean) => simulateBattle({
+    team: { members: [subject] },
+    scenario: {
+      phases: [{ kind: 'boss', duration: 0.05, tickRate: 20 }],
+      target: { hp: 1e9, def: 0, res: 0 }, battle: { damageCapZero }, formula: F, rounding: DEFAULT_ROUNDING,
+    },
+    customBuffs: [
+      buff({ id: 'large', kind: 'atkAdd', value: 400000 }),
+      buff({ id: 'small', kind: 'extraDamage', value: 1, damageType: 'arts', extraMode: 'hit' }),
+    ],
+  }, subject);
+  const [main, extra] = run(false).events;
+  assert.ok(main!.amount > 300000 && extra!.amount > 0 && extra!.amount < 300000);
+  assert.deepEqual(run(true).events, []);
+});
+
+test('主攻击须造成伤害，独立命中再判自身闪避和法抗', () => {
+  const subject: TeamMember = {
+    slotId: 'subject', role: 'subject', build: createKitBuild('char_618_acrbot', 'golden', 1),
+  };
+  const run = (dodge: number) => simulateBattle({
     team: { members: [subject] },
     scenario: {
       phases: [{ kind: 'boss', duration: 0.05, tickRate: 20 }],
       target: { hp: 1e9, def: 0, res: 25, defenses: [
-        { types: ['physical'], dodge: 1 },
+        { types: ['physical'], dodge },
         { types: ['arts'], dodge: 0.5 },
       ] },
       formula: F, rounding: DEFAULT_ROUNDING,
     },
     customBuffs: [buff({ id: 'arts', kind: 'extraDamage', value: 40, damageType: 'arts', extraMode: 'hit' })],
   }, subject);
-  assert.equal(result.events.length, 1);
-  const [extra] = result.events;
+  assert.equal(run(1).events.length, 0);
+  const result = run(0.25);
+  assert.equal(result.events.length, 2);
+  const [, extra] = result.events;
   assert.equal(extra!.modelId, 'user.extra:arts');
-  near(extra!.byType.arts, result.panel.atStart.atk * 0.4 * 0.75 * 0.5);
-  near(extra!.hitWeight!, 0.5);
+  near(extra!.byType.arts, result.panel.atStart.atk * 0.4 * 0.75 * 0.75 * 0.5);
+  near(extra!.hitWeight!, 0.375);
+  assert.ok(extra!.correlationId !== undefined);
+  assert.equal(extra!.correlationId, result.events[0]!.correlationId);
 });
 
 test('extraDamage hit：每次宿主命中产生一次独立附加命中，byModel 拆分且计入命中数', () => {

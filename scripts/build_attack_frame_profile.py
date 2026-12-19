@@ -11,7 +11,7 @@ from pathlib import Path
 
 import attack_breakpoints
 from attack_replay import (
-    FP_ONE, DEFAULT_STEP, build_timing, clip_seconds, compile_core, largest_accepted,
+    FP_ONE, DEFAULT_STEP, attack_group, build_timing, clip_seconds, compile_core, largest_accepted,
     probe_limits, python_replay, q32_from_float, replay_one, resolve_branch, row_at, row_at_c,
 )
 from native_probe import DLL_SHA256, METADATA_SHA256, NativeProbe
@@ -44,8 +44,15 @@ def build(trace, client, forms_by_mode, base_intervals, sub_abilities=None, fps=
         record = operator["objects"][object_id]
         tree = record["tree"]
         strategy = tree["_resetCdStrategy"]
+        group = attack_group(operator, object_id)
+        limits = (-1 if group else reset, ready)
+        # In the audited ranged path DoDetach always calls CleanupForNextCast.
+        # The flag controls InterruptIfNot and its callbacks, not pending emissions.
+        cleanup_verified = record.get("script", {}).get("type") in {
+            "Torappu.Battle.Abilities.RangedAttack", "Torappu.Battle.Abilities.MultiRangedAttack",
+        }
         if (tree["_timeMode"] != 0 or strategy not in (1, 3)
-                or (switches_component and not tree["_interruptAbilityOnDetach"])):
+                or (switches_component and not tree["_interruptAbilityOnDetach"] and not cleanup_verified)):
             raise ValueError(f"Unexpected cooldown or detach policy for {object_id}")
         anim_key = attack["animationKeys"].get("_animKey") or tree["_animKey"]
         base = base_intervals.get(form, operator["characterBaseAttackSeconds"])
@@ -54,12 +61,12 @@ def build(trace, client, forms_by_mode, base_intervals, sub_abilities=None, fps=
         timed_count = count if event_timeout or kind in ("fixed_timed_volley", "mixed_timed_volley", "fixed_wait") else 0
         clip = clip_seconds(trace, anim_key) if count and anim_key and kind != "fixed_timed_volley" else None
         plan = {"probe": probe, "tree": tree, "base": base, "clip": clip, "events": events,
-                "step": step, "limits": (reset, ready), "timed_count": timed_count,
+                "step": step, "limits": limits, "timed_count": timed_count,
                 "event_timeout": event_timeout, "count": count, "cooldown_cap": None,
                 "base_q32": q32_from_float(base)}
         rows = []
         for speed in speeds:
-            timing, _ = build_timing(probe, tree, base, clip, events, step, reset, ready, speed, timed_count,
+            timing, _ = build_timing(probe, tree, base, clip, events, step, *limits, speed, timed_count,
                                      event_timeout, base_q32=plan["base_q32"])
             casts = python_replay(timing, lambda delay: probe.rounded_wait(delay, step))
             if casts is None or len(casts[0]["consume"]) != count:
@@ -74,7 +81,7 @@ def build(trace, client, forms_by_mode, base_intervals, sub_abilities=None, fps=
                     [frame - start for frame in other["consume"]]) != (cycle, finish, offsets):
                     raise ValueError(f"Unstable cycle for {anim_key} at {speed} ASPD")
             # Cross-check the independent C replay, including actual event-consumption frames.
-            checked = replay_one(probe, replay, tree, events, base, clip, step, (reset, ready), speed, timed_count,
+            checked = replay_one(probe, replay, tree, events, base, clip, step, limits, speed, timed_count,
                                  event_timeout, base_q32=plan["base_q32"])
             if (cycle, finish, offsets[0]) != (checked["attack_interval_frames"],
                                               checked["cast_end_frame"], checked["first_event_consume_frame"]):
@@ -83,7 +90,8 @@ def build(trace, client, forms_by_mode, base_intervals, sub_abilities=None, fps=
         forms[form] = {
             "component": object_id, "animation": anim_key, "baseInterval": base,
             "baseQ32": plan["base_q32"],
-            "attachCooldown": "keepElapsed", "finishResetTolerance": reset if strategy == 1 else ready,
+            "attachCooldown": "keepElapsed", "finishResetTolerance": None if group else (reset if strategy == 1 else ready),
+            **({"cooldownGroup": group} if group else {}),
             "rows": rows,
         }
         if breakpoints:

@@ -87,6 +87,7 @@ export function chen3({ index, stage, moduleType, effects: e, talents, golden }:
     ...(index === 3 ? {
       params: CHEN3_PARAMS,
       frameAttack: {
+        modeBuff: 'afterBuffTick',
         profile: ATTACK_FRAME_PROFILE,
         form: (active) => active ? 's3' : 'normal',
         emit(ctx, form, _segment, start) {

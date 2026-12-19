@@ -4,7 +4,7 @@
 
 ## 1. 现状
 
-- `ui-next` 的默认公开构建为无素材静态 SPA，截图导入停用。带本地识别包的开发模式及 `build:local` 默认走浏览器 CV，不再自动回退到 Python `/api/recognize`。
+- `ui-v2` 的默认公开构建为无素材静态 SPA，截图导入停用。带本地识别包的开发模式及 `build:local` 默认走浏览器 CV，不再自动回退到 Python `/api/recognize`。
 - 开发和生产预览均通过了 8 名干员的截图导入验证。
 - Release candidate 已移除 SIFT bank（不再请求 `/cv/packs/sift/*`）；`cv/experiments`、samples、fixtures 不进入正式 dist。
 - 9 张测试截图中，浏览器与 Python 的场景和数量有 8 张一致。剩余差异见第 5 节。
@@ -14,15 +14,15 @@
 
 | 文件 | 作用 |
 |---|---|
-| `ui-next/src/api/cv.ts` | 浏览器模式；无自动 `/api` 回退；`getCvEnginePreference` / `setCvEnginePreference`（localStorage key `weishu.cv.engine`） |
-| `ui-next/src/cv/detector.ts` | ORT Web WASM/CPU + INT8 YOLO；`/cv/model`、`/cv/ort` |
-| `ui-next/src/cv/descriptor.ts` | PIL 兼容 Lanczos-3 + `cheap()` 176 维描述子 |
-| `ui-next/src/cv/npy.ts` | `.npy` 解析（int8 / float16 / float32） |
-| `ui-next/src/cv/assets.ts` | 加载 `/cv/packs/*`（operator/equipment/covenant/digits）；**SIFT bank 已移除，不再请求** |
-| `ui-next/src/cv/opencv.ts` | Worker 加载 `/cv/opencv/opencv.js` 并等待全局模块初始化 |
-| `ui-next/src/cv/identity.ts` | 头像描述子粗筛与短名单模板复核，装备匹配与品质判定 |
-| `ui-next/src/cv/recognize.ts` | `recognize_screenshot.py` 移植（整条识别流程） |
-| `ui-next/src/cv/client.ts` + `cv.worker.ts` | 浏览器导入入口，复用同一个 Worker 和模型缓存 |
+| `ui-v2/src/api/cv.ts` | 浏览器模式；无自动 `/api` 回退；`getCvEnginePreference` / `setCvEnginePreference`（localStorage key `weishu.cv.engine`） |
+| `ui-v2/src/cv/detector.ts` | ORT Web WASM/CPU + INT8 YOLO；`/cv/model`、`/cv/ort` |
+| `ui-v2/src/cv/descriptor.ts` | PIL 兼容 Lanczos-3 + `cheap()` 176 维描述子 |
+| `ui-v2/src/cv/npy.ts` | `.npy` 解析（int8 / float16 / float32） |
+| `ui-v2/src/cv/assets.ts` | 加载 `/cv/packs/*`（operator/equipment/covenant/digits）；**SIFT bank 已移除，不再请求** |
+| `ui-v2/src/cv/opencv.ts` | Worker 加载 `/cv/opencv/opencv.js` 并等待全局模块初始化 |
+| `ui-v2/src/cv/identity.ts` | 头像描述子粗筛与短名单模板复核，装备匹配与品质判定 |
+| `ui-v2/src/cv/recognize.ts` | `recognize_screenshot.py` 移植（整条识别流程） |
+| `ui-v2/src/cv/client.ts` + `cv.worker.ts` | 浏览器导入入口，复用同一个 Worker 和模型缓存 |
 | `scripts/build-cv-web-assets.py` | 导出/量化模型、拷 ORT/OpenCV、解包资源、生成 digits.json |
 | `scripts/gen-cv-parity-fixtures.py` / `gen-cv-rank-fixtures.py` | 生成 Python 参考 fixtures |
 | `scripts/diff-cv-batch.py` | 对比浏览器批量结果与 Python 参考 |
@@ -37,13 +37,13 @@
 python scripts/build-cv-web-assets.py --detector-onnx assets/models/your-detector.onnx
 
 # 2) 构建静态 SPA
-npm run --prefix ui-next build:local
+npm run --prefix ui-v2 build:local
 ```
 
-- 资源输出为 `ui-next/public/cv/`。使用 `scripts/quantize-cv-portrait.py` 时，提供动态 FP32 ONNX 和量化校准数据集。
+- 资源输出为 `ui-v2/public/cv/`。使用 `scripts/quantize-cv-portrait.py` 时，提供动态 FP32 ONNX 和量化校准数据集。
 - 若只有参考图片，按[根目录说明](../README.md#截图识别)使用 `--reference-images` 生成识别包。
 - `dist-local/` 保留推理所需资源。构建时会排除 `cv/fixtures`、`cv/samples`、`cv/experiments` 和 `cv/packs/sift`。
-- 默认 `dist/` 不包含识别资源。测试完整识别时使用 `npm run --prefix ui-next preview:local`。
+- 默认 `dist/` 不包含识别资源。测试完整识别时使用 `npm run --prefix ui-v2 preview:local`。
 - 静态托管必须设置（WASM 多线程/SharedArrayBuffer）：
   - `Cross-Origin-Opener-Policy: same-origin`
   - `Cross-Origin-Embedder-Policy: require-corp`
@@ -160,7 +160,7 @@ Worker 按顺序处理导入请求，复用 ORT、OpenCV 和识别资源。模�
 
 ## 7. 开发自测页（不进入生产构建）
 
-在 `ui-next` 下 `npm run dev` 后访问：
+在 `ui-v2` 下 `npm run dev` 后访问：
 
 | 页面 | 用途 |
 |---|---|
@@ -177,14 +177,14 @@ Worker 按顺序处理导入请求，复用 ORT、OpenCV 和识别资源。模�
 
 ## 8. 未完成/注意
 
-- `cv-web/`（最初的独立打包 demo）已移除；以 `ui-next/src/cv` 为准。
-- `ui-next/public/cv/` 是生成物（gitignore）；重建需要 `report.pt` 与校准截图。
+- `cv-web/`（最初的独立打包 demo）已移除；以 `ui-v2/src/cv` 为准。
+- `ui-v2/public/cv/` 是生成物（gitignore）；重建需要 `report.pt` 与校准截图。
 - 浏览器模式不再自动回退 `/api/recognize`；纯静态部署必须由浏览器路径处理该图，否则会报错。仅在显式设置 backend 时才走 Python。
 - `UnsupportedScreenshot`（多人面板/无可导出内容）是**有效结果**，不会触发 `/api` 回退。
 
 ## 9. 头像匹配实验
 
-本地运行 `npm run --prefix ui-next dev`，在工作台地址带上 `?cvPortrait=yolo-art`，再走正常的截图导入。调用方也可向 `recognizeImage` 传入 `{ portraitMatcher: 'yolo-art' }`。实验使用浏览器 Worker。
+本地运行 `npm run --prefix ui-v2 dev`，在工作台地址带上 `?cvPortrait=yolo-art`，再走正常的截图导入。调用方也可向 `recognizeImage` 传入 `{ portraitMatcher: 'yolo-art' }`。实验使用浏览器 Worker。
 
 要单独对照粗筛，使用 `?cvPortrait=yolo-template`。它用同一组 YOLO 候选，复用原版无 SIFT 的头像模板和卡面复核，候选身份均来自 YOLO 向量检索。
 
@@ -192,10 +192,10 @@ Worker 按顺序处理导入请求，复用 ORT、OpenCV 和识别资源。模�
 
 > 实验资源只供开发服务使用。`build:local` 会从输出中移除 `cv/experiments`，默认构建会排除整个 `cv/`。
 
-先准备现有的 `ui-next/public/cv/model/report_portrait_int8.onnx`，再运行以下命令：
+先准备现有的 `ui-v2/public/cv/model/report_portrait_int8.onnx`，再运行以下命令：
 
 ```sh
 python scripts/build-cv-portrait-experiment.py --download-art
 ```
 
-构建工具依赖 Pillow、NumPy、OpenCV、ONNX 和 ONNX Runtime。它把实验模型、向量索引及 WebP 立绘写进 `ui-next/public/cv/experiments/portrait-yolo/`。完整立绘来自客户端素材镜像的 `skin/`。模型或头像包更新后重新运行构建命令。已有缓存可省略 `--download-art`。只有立绘更新时可传 `--art-only`，沿用已有模型和向量库。有完整立绘的形态才能参与滑窗评分。[立绘来源](https://github.com/yuanyan3060/ArknightsGameResource/tree/main/skin)
+构建工具依赖 Pillow、NumPy、OpenCV、ONNX 和 ONNX Runtime。它把实验模型、向量索引及 WebP 立绘写进 `ui-v2/public/cv/experiments/portrait-yolo/`。完整立绘来自客户端素材镜像的 `skin/`。模型或头像包更新后重新运行构建命令。已有缓存可省略 `--download-art`。只有立绘更新时可传 `--art-only`，沿用已有模型和向量库。有完整立绘的形态才能参与滑窗评分。[立绘来源](https://github.com/yuanyan3060/ArknightsGameResource/tree/main/skin)

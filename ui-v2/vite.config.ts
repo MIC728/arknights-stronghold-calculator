@@ -89,12 +89,18 @@ function stripCvDevAssets(): Plugin {
     },
     async closeBundle() {
       const manifest = await readFile(`${dist}/cv/manifest.json`, 'utf8').then(data => JSON.parse(data)).catch(() => null);
+      const detector = manifest?.detector;
+      const unusedModels = detector === 'allinone_int8'
+        ? ['report_int8.onnx', 'report_portrait_int8.onnx']
+        : detector === 'portrait_int8'
+          ? ['report_int8.onnx', 'report_allinone_int8.onnx']
+          : [];
       await Promise.all([
         rm(`${dist}/cv/fixtures`, { recursive: true, force: true }),
         rm(`${dist}/cv/samples`, { recursive: true, force: true }),
         rm(`${dist}/cv/experiments`, { recursive: true, force: true }),
         rm(`${dist}/cv/packs/sift`, { recursive: true, force: true }),
-        ...(manifest?.detector === 'portrait_int8' ? [rm(`${dist}/cv/model/report_int8.onnx`, { force: true })] : []),
+        ...unusedModels.map(name => rm(`${dist}/cv/model/${name}`, { force: true })),
       ]);
     },
   };
@@ -123,7 +129,13 @@ function cvPackVersion(): string {
 
 /** 检测模型 / manifest 的指纹；与识别包分开，避免换干员时让用户重下模型。 */
 function cvModelVersion(): string {
-  const files = ['cv/manifest.json', 'cv/model/report_int8.onnx', 'cv/model/report_portrait_int8.onnx'];
+  const files = ['cv/manifest.json'];
+  const modelDir = publicPath('cv/model');
+  if (existsSync(modelDir)) {
+    for (const entry of readdirSync(modelDir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
+      if (entry.isFile()) files.push(`cv/model/${entry.name}`);
+    }
+  }
   const hash = createHash('sha1');
   for (const file of files) {
     const full = publicPath(file);
@@ -137,8 +149,12 @@ function cvModelVersion(): string {
 function hasBrowserCvPack(): boolean {
   try {
     const { detector } = JSON.parse(readFileSync(publicPath('cv/manifest.json'), 'utf8'));
-    if (detector !== 'portrait_int8' && detector !== 'legacy_int8') return false;
-    const model = detector === 'portrait_int8' ? 'report_portrait_int8.onnx' : 'report_int8.onnx';
+    if (detector !== 'allinone_int8' && detector !== 'portrait_int8' && detector !== 'legacy_int8') return false;
+    const model = detector === 'allinone_int8'
+      ? 'report_allinone_int8.onnx'
+      : detector === 'portrait_int8'
+        ? 'report_portrait_int8.onnx'
+        : 'report_int8.onnx';
     const names: unknown = JSON.parse(readFileSync(publicPath('cv/packs/covenants/index.json'), 'utf8'));
     return Array.isArray(names) && names.length > 0 && [
       `model/${model}`, 'opencv/opencv.js', 'ort/ort-wasm-simd-threaded.js', 'ort/ort-wasm-simd-threaded.wasm',
@@ -162,6 +178,24 @@ export default defineConfig(({ command, mode, isPreview }: ConfigEnv): UserConfi
     const path = publicPath(file);
     return withLocalAssets && existsSync(path) ? [[kind, `/${file}?v=${statSync(path).mtimeMs}`]] : [];
   }));
+  const scanUiArtDir = (subdir: string): Record<string, string> => {
+    const dir = publicPath(`ui-art/${subdir}`);
+    if (!withLocalAssets || !existsSync(dir)) return {};
+    const out: Record<string, string> = {};
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      if (!entry.isFile() || !/\.(webp|png|svg|jpe?g)$/i.test(entry.name)) continue;
+      const key = entry.name.replace(/\.[^.]+$/, '');
+      const full = resolve(dir, entry.name);
+      // Prefer webp/png/svg consistently if duplicates exist by skipping if already set only when lower priority
+      if (!(key in out) || entry.name.endsWith('.webp')) {
+        out[key] = `/ui-art/${subdir}/${entry.name}?v=${statSync(full).mtimeMs}`;
+      }
+    }
+    return out;
+  };
+  const tiers = scanUiArtDir('tiers');
+  const gearFrames = scanUiArtDir('gear-frames');
+  const bosses = scanUiArtDir('bosses');
   return {
     appType: 'mpa',
     plugins: [
@@ -185,7 +219,7 @@ export default defineConfig(({ command, mode, isPreview }: ConfigEnv): UserConfi
       __PROJECT_REPOSITORY_URL__: JSON.stringify(repositoryUrl),
       __CV_PACK_VERSION__: JSON.stringify(cvPackVersion()),
       __CV_MODEL_VERSION__: JSON.stringify(cvModelVersion()),
-      __LOCAL_ASSETS__: JSON.stringify({ art, browserCv: withLocalAssets && hasBrowserCvPack(), backendCv: withLocalAssets }),
+      __LOCAL_ASSETS__: JSON.stringify({ art, tiers, gearFrames, bosses, browserCv: withLocalAssets && hasBrowserCvPack(), backendCv: withLocalAssets }),
     },
     resolve: {
       dedupe: ['react', 'react-dom', 'antd', 'echarts'],
@@ -202,6 +236,8 @@ export default defineConfig(({ command, mode, isPreview }: ConfigEnv): UserConfi
       port: 5189,
       strictPort: true,
       headers: isolationHeaders,
+      // 打包产物 / zip 不参与热更新：Windows 上被压缩工具占用时 watcher 会 EBUSY 崩溃。
+      watch: { ignored: ['**/*.zip', '**/dist/**', '**/dist-local/**'] },
       fs: { allow: ['./', '../src/', '../assets/'].map((dir) => fileURLToPath(new URL(dir, import.meta.url))) },
       proxy: cvProxy,
     },

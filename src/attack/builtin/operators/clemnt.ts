@@ -112,7 +112,6 @@ export function clemencia({ index, effects: e, talents, golden }: OperatorConfig
   };
 
   return {
-    canDevourEgir: true,
     erosionSpeedBonus: (stacks) => Math.floor(stacks('egirShip') / (golden ? 10 : 20)) * 0.01,
     ...(index === 1 ? { attackSkill: true } : {}),
     ...(index === 2 ? { skillExtend: () => POD_RELEASE } : {}),

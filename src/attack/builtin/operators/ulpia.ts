@@ -1,4 +1,5 @@
 import { genericKitMechanics } from './generic.ts';
+import { egirDeploymentBuff } from './egir.ts';
 import { traitMod } from './helpers.ts';
 import type { OperatorConfig, OperatorMechanics, ParamSpec, TraitContext } from './types.ts';
 import type { Modifier } from '../../../domain/modifier.ts';
@@ -30,7 +31,7 @@ export const ULPIA_PARAMS: readonly ParamSpec[] = [{
  *       生命上限 +/阻挡 +（生存）。
  *     S3「必须开辟的通路」：窗口 25s atkPct 200/230（generic），生命上限 +；`start` 1 段 atkScale 1.35/1.4；
  *       晕眩/位移为控制，忽略。
- * - 卫戍特质（阿戈尔盟约攻击力光环）非直接伤害，忽略。
+ * - 卫戍特质 garrison_63 → 144，按开场层数给自己及四邻加攻。
  */
 export const ulpia = (cfg: OperatorConfig): OperatorMechanics => {
   const base = genericKitMechanics(cfg);
@@ -52,6 +53,7 @@ export const ulpia = (cfg: OperatorConfig): OperatorMechanics => {
   return {
     ...base,
     params: ULPIA_PARAMS,
+    battleStart: ctx => egirDeploymentBuff(ctx, golden, 'atkPct'),
     // kit 为 unsupported → generic 返回 canCast:false；instant 技能须显式放开施放。
     ...(index === 1 ? { instant: true, canCast: true } : {}),
     traitModifiers: (ctx: TraitContext): readonly Modifier[] => [
@@ -84,7 +86,6 @@ export const ulpia = (cfg: OperatorConfig): OperatorMechanics => {
       moduleType === 'Y' && stageN > 0
         ? 'Y 模组天赋 2 改写的 block_cnt +1 / add_block_cnt_stack_cnt 为阻挡/生存效果，未计入 DPS'
         : '',
-      '卫戍特质（阿戈尔盟约攻击力光环）非直接伤害，未计入',
     ].filter(Boolean),
   };
 };

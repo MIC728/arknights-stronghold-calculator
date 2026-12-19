@@ -26,10 +26,10 @@ import { Segmented, useSlidingIndicator } from '../Segmented.tsx';
 import { MetricTable } from './MetricTable.tsx';
 
 const TABS: readonly { key: CompareTab; label: string }[] = [
+  { key: 'table', label: '指标对比' },
   { key: 'first', label: '首轮输出' },
   { key: 'peak', label: '峰值 DPS' },
   { key: 'curve', label: 'DPS 曲线' },
-  { key: 'table', label: '数据表' },
 ];
 
 const KIND_LABEL: Record<FirstCycleKind, string> = {
@@ -65,6 +65,7 @@ export default function CompareView({
   const compact = useCompact();
   // 页签 / 口径 / 峰值窗口 / 隐藏项跨页面切换与刷新保持（见 prefs.ts）。
   const [initialPrefs] = useState(loadComparePrefs);
+  const [baselineId, setBaselineId] = useState(initialPrefs.baseline);
   const [tab, setTab] = useState<CompareTab>(initialPrefs.tab);
   const [hidden, setHidden] = useState<ReadonlySet<string>>(() => new Set(initialPrefs.hidden));
   const [firstMetric, setFirstMetric] = useState<FirstMetric>(initialPrefs.firstMetric);
@@ -76,8 +77,8 @@ export default function CompareView({
   useEffect(() => {
     // 快照被移除后，不把它的 id 留在偏好里。
     const alive = new Set(snapshots.map((snapshot) => snapshot.id));
-    saveComparePrefs({ tab, firstMetric, peakSeconds, hidden: [...hidden].filter((id) => alive.has(id)) });
-  }, [tab, firstMetric, peakSeconds, hidden, snapshots]);
+    saveComparePrefs({ baseline: baselineId && alive.has(baselineId) ? baselineId : undefined, tab, firstMetric, peakSeconds, hidden: [...hidden].filter((id) => alive.has(id)) });
+  }, [tab, firstMetric, peakSeconds, hidden, snapshots, baselineId]);
 
   // 顶栏高度会随断点变化（窄屏换行），吸顶的页签用实测值定位。
   useEffect(() => {
@@ -203,12 +204,23 @@ export default function CompareView({
     tabRefs.current[next]?.focus();
   }
 
+  const baseline = visible.find((item) => item.id === baselineId) ?? visible[0];
+  const conditions = visible.map(({ settings: cfg }) => {
+    const boss = cfg.phase === 'boss' ? cfg.boss : undefined;
+    return {
+      相位: cfg.phase, 时长: cfg.duration, 目标: boss?.bossId, 模式: boss?.modeId,
+      人数: boss?.players, 特殊条件: !!boss?.condition, 限伤清零: !!cfg.damageCapZero,
+      随机效果采样: cfg.sampling ?? 'off',
+      防御: boss ? null : cfg.targetDef, 法抗: boss ? null : cfg.targetRes, 生命: boss ? null : cfg.targetHp,
+    };
+  });
+  const differing = (Object.keys(conditions[0] ?? {}) as (keyof typeof conditions[number])[])
+    .filter((key) => conditions.some((item) => item[key] !== conditions[0]![key]));
   const hiddenAll = snapshots.length > 0 && visible.length === 0;
 
   return <main className="compare-page">
     <header className="cmp-head">
       <div>
-        <div className="season-label"><span /> 跨编队 · 同队主C</div>
         <h1>伤害比较 <span className="count">{snapshots.length} / {COMPARE_MAX_SNAPSHOTS}</span></h1>
       </div>
     </header>
@@ -218,7 +230,7 @@ export default function CompareView({
       <p>先在编队配置里配好编队，点「加入伤害比较」选主C。</p>
       <button type="button" className="action primary" onClick={onBack}><ArrowLeftOutlined /> 去编队配置</button>
     </section> : <div className="cmp-layout">
-      <SnapshotRail snapshots={snapshots} colors={colors} names={names} hidden={validHidden} peakSeconds={peakSeconds}
+      <SnapshotRail baselineId={baseline?.id} onBaseline={setBaselineId} snapshots={snapshots} colors={colors} names={names} hidden={validHidden} peakSeconds={peakSeconds}
         syncingId={syncingId}
         onToggle={toggleHidden} onRename={onRename} onRemove={onRemove} onEdit={onEdit} onReorder={onReorder} />
 
@@ -235,6 +247,9 @@ export default function CompareView({
           </button>)}
         </div>
 
+        {differing.length > 0 && <p className="cmp-conditions" role="status">
+          场景条件不同（{differing.join('、')}），差值包含场景影响。
+        </p>}
         {hiddenAll && <p className="cmp-hidden-note" role="status">全部快照都已隐藏</p>}
 
         {!hiddenAll && tab === 'first' && <section className="panel rise" role="tabpanel" id="cmp-panel-first" aria-labelledby="cmp-tab-first">
@@ -288,9 +303,13 @@ export default function CompareView({
 
         {!hiddenAll && tab === 'table' && <section className="panel rise" role="tabpanel" id="cmp-panel-table" aria-labelledby="cmp-tab-table">
           <header className="panel-heading">
-            <h2><TableOutlined /> 指标对比</h2>
+            <h2><TableOutlined /> 主 C 与全队</h2>
+            <Segmented role="group" aria-label="表格峰值窗口">
+              {COMPARE_PEAK_SECONDS.map((seconds) => <button key={seconds} type="button"
+                aria-pressed={peakSeconds === seconds} onClick={() => setPeakSeconds(seconds)}>{seconds}s</button>)}
+            </Segmented>
           </header>
-          <MetricTable rows={visible.map((snapshot) => ({ snapshot, color: colors.get(snapshot.id) ?? '#9aa4b2' }))}
+          <MetricTable baseline={baseline} rows={visible.map((snapshot) => ({ snapshot, color: colors.get(snapshot.id) ?? '#9aa4b2' }))}
             names={names} peakSeconds={peakSeconds} />
         </section>}
       </div>

@@ -72,3 +72,19 @@ test('萨尔贡开技给盟约成员叠攻速，层数决定持续时间，非�
   assert.deepEqual(roundTimes(actual.filter((t) => t >= 6.4)), [6.4, 7.85, 9.15, 10.45, 11.75, 13.05, 14.5]);
   assert.deepEqual(baseline, attacks(run([subject, first, second, outsider], [], 16), outsider.slotId));
 });
+
+test('伊比利亚离场只用上一跳缓存，首跳前离场无伤害', () => {
+  const subject = member('subject', 'char_1046_sbell2', 1, ['iberiaShip'], 5);
+  const after = (at: number) => run([subject], [state('iberiaShip', 50, 3)], 10, {
+    scenario: { phases: [{ kind: 'boss', tickRate: 20, duration: 10 }],
+      target: { def: 0, res: 0, hp: 1e9 }, formula: DEFAULT_FORMULA, rounding: DEFAULT_ROUNDING,
+      battle: { events: [{ kind: 'knockout', slotId: 'subject', at }] } },
+    customBuffs: [{ id: 'atk', kind: 'atkPct', value: 100, scope: { mode: 'all' } }],
+  });
+  assert.deepEqual(dots(after(5.5)), []);
+  const result = after(6.5);
+  const ticks = dots(result);
+  assert.deepEqual(ticks.map(e => e.t), [6, 7, 8, 9]);
+  assert.ok(ticks[1]!.amount > ticks[0]!.amount);
+  assert.equal(ticks[1]!.amount, ticks[3]!.amount);
+});

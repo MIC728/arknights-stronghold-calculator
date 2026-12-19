@@ -8,7 +8,7 @@ import type { CalculateInput, TeamMember } from '../src/index.ts';
 const input = (members: readonly TeamMember[]): CalculateInput => ({
   team: { members }, bucketSeconds: 0, covenantMode: 'manual',
   scenario: {
-    phases: [{ kind: 'wave', tickRate: 30, duration: 60 }],
+    phases: [{ kind: 'wave', tickRate: 30, duration: 80 }],
     target: { def: 0, res: 0, hp: 1e9 }, rounding: DEFAULT_ROUNDING, formula: DEFAULT_FORMULA,
   },
 });

@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { toBuild } from '../src/api/engine.ts';
-import type { CvCard, CvResponse } from '../src/api/cv.ts';
+import type { CvCard, CvCovenant, CvResponse } from '../src/api/cv.ts';
+import { dedupCovenantBoxes, dedupCovenantResults } from '../src/cv/covenant-dedup.ts';
 import { applyOperatorPrefs, chooseOperator, editMember } from '../src/lineup.ts';
 import { emptyMember, fromCv, makeCovenant, mergePartialCvDraft } from '../src/state/draft.ts';
 
@@ -131,4 +132,195 @@ test('模组选择纳入本地偏好：选过 Y 模组后重新选人/普通→�
 
   // 无偏好时回落到默认模组（modules 为空 = 用干员默认模组）
   assert.deepEqual(chooseOperator(emptyMember(), id, 'golden').modules, []);
+});
+
+test('战斗截图卡不因缺精锐/等阶报 warn，且 stateConfidence 归零', () => {
+  const source = report(null, null);
+  const [member] = fromCv({
+    ...source,
+    scene: 'battle',
+    cards: [{
+      ...source.cards[0]!,
+      operator_candidates: [{ id, name: '赤刃明霄陈', score: 0.72 }],
+      state_evidence: { source: 'battle_sprite' },
+    }],
+  }).members;
+  assert.ok(member);
+  assert.equal(member.state, 'golden');
+  assert.equal(member.stateConfidence, 0);
+  assert.equal(member.warnings.filter((w) => w.level === 'warn').length, 0);
+  assert.ok(member.warnings.some((w) => w.level === 'info' && w.text.includes('战斗截图不含精锐标记')));
+});
+
+test('战斗截图卡带金光推定状态时透传 state/stateConfidence，且手动改档位后清除提示', () => {
+  const source = report(null, null);
+  const [golden, normal] = fromCv({
+    ...source,
+    scene: 'battle',
+    cards: [
+      {
+        ...source.cards[0]!,
+        state: 'golden',
+        operator_candidates: [{ id, name: '赤刃明霄陈', score: 0.72 }],
+        state_evidence: { source: 'battle_sprite', gold_score: 0.883, gold_threshold: 0.75 },
+      },
+      {
+        ...source.cards[0]!,
+        state: 'normal',
+        operator_candidates: [{ id, name: '赤刃明霄陈', score: 0.72 }],
+        state_evidence: { source: 'battle_sprite', gold_score: 0.175, gold_threshold: 0.75 },
+      },
+    ],
+  }).members;
+  assert.ok(golden && normal);
+  assert.equal(golden.state, 'golden');
+  assert.equal(golden.stateConfidence, 0.883);
+  assert.equal(golden.warnings.filter((w) => w.level === 'warn').length, 0);
+  assert.ok(golden.warnings.some((w) => w.level === 'info' && w.text.startsWith('战斗截图按金光推定为精锐')));
+
+  assert.equal(normal.state, 'normal');
+  assert.equal(normal.stateConfidence, 0.825);
+  assert.ok(normal.warnings.some((w) => w.level === 'info' && w.text.startsWith('战斗截图按金光推定为普通')));
+
+  const toggled = editMember(normal, { state: 'golden' });
+  assert.equal(toggled.warnings.some((w) => w.text.startsWith('战斗截图')), false);
+});
+
+test('非战斗卡未确认干员不静默回填候选，且 portrait_v1 高间隔不误报低置信', () => {
+  const base = report(6);
+  const [unresolved] = fromCv({
+    ...base,
+    cards: [{
+      ...base.cards[0]!,
+      operator_id: null,
+      operator_name: null,
+      operator_candidates: [{ id, name: '赤刃明霄陈', score: 0.719 }],
+    }],
+  }).members;
+  assert.ok(unresolved);
+  assert.equal(unresolved.operatorId, null);
+  assert.equal(unresolved.operatorName, null);
+  assert.ok(unresolved.warnings.some((w) => w.level === 'warn' && w.text.includes('候选：赤刃明霄陈 72%')));
+
+  const [pv1] = fromCv({
+    ...base,
+    cards: [{
+      ...base.cards[0]!,
+      operator_candidates: [
+        { id, name: '赤刃明霄陈', score: 0.651, source: 'portrait_v1' },
+        { id: 'char_180_amgoat', name: '艾雅法拉', score: 0.362, source: 'portrait_v1' },
+      ],
+    }],
+  }).members;
+  assert.ok(pv1);
+  assert.equal(pv1.warnings.filter((w) => w.level === 'warn').length, 0);
+
+  const [borderline] = fromCv({
+    ...base,
+    cards: [{
+      ...base.cards[0]!,
+      operator_candidates: [{ id, name: '赤刃明霄陈', score: 0.7484 }],
+    }],
+  }).members;
+  assert.ok(borderline);
+  assert.ok(borderline.warnings.some((w) => w.level === 'warn' && w.text.includes('74%')));
+});
+
+test('多个已占用未识别装备槽合并为单条计数告警', () => {
+  const unknownSlot = {
+    bbox: [10, 20, 30, 40], detection_score: 0.8, source: 'yolo', occupied: true,
+    equipment_id: null, equipment_name: null, grade: null, grade_evidence: null, equipment_candidates: [],
+  } as const;
+  const source = report(6);
+  const [member] = fromCv({
+    ...source,
+    cards: [{ ...source.cards[0]!, slots: [unknownSlot, unknownSlot] }],
+  }).members;
+  assert.ok(member);
+  const gearWarns = member.warnings.filter((w) => w.level === 'warn' && w.text.includes('装备槽已占用'));
+  assert.equal(gearWarns.length, 1);
+  assert.ok(gearWarns[0]!.text.includes('2 个装备槽已占用'));
+});
+
+test('手动选人及修改精锐/模组档后清除对应过期告警', () => {
+  const unknownSlot = {
+    bbox: [10, 20, 30, 40], detection_score: 0.8, source: 'yolo', occupied: true,
+    equipment_id: null, equipment_name: null, grade: null, grade_evidence: null, equipment_candidates: [],
+  } as const;
+  const source = report(null, null);
+  const [member] = fromCv({
+    ...source,
+    cards: [{ ...source.cards[0]!, slots: [unknownSlot] }],
+  }).members;
+  assert.ok(member);
+  assert.equal(member.stateConfidence, 0);
+
+  const normal = editMember(member, { state: 'normal' });
+  assert.equal(normal.warnings.some((w) => w.text.includes('稀有度未识别')), false);
+  assert.equal(normal.warnings.some((w) => w.text.includes('等阶未读出')), false);
+  assert.equal(normal.warnings.some((w) => w.text.includes('装备槽已占用')), true);
+
+  const staged = editMember(member, { moduleStage: 2 });
+  assert.equal(staged.warnings.some((w) => w.text.includes('等阶未读出')), false);
+  assert.equal(staged.warnings.some((w) => w.text.includes('稀有度未识别')), true);
+  assert.equal(staged.warnings.some((w) => w.text.includes('装备槽已占用')), true);
+
+  const picked = chooseOperator(member, 'char_180_amgoat');
+  assert.equal(picked.warnings.some((w) => w.text.includes('稀有度未识别')), false);
+  assert.equal(picked.warnings.some((w) => w.text.includes('等阶未读出')), false);
+  assert.equal(picked.warnings.some((w) => w.text.includes('装备槽已占用')), true);
+});
+
+test('dedupCovenantBoxes 抑制重叠/嵌套重复盟约框并保留相邻盟约', () => {
+  const boxes = [
+    { tag: 'low', xyxy: [533.1, 16.7, 613.1, 73.1] as const, score: 0.378 },
+    { tag: 'high', xyxy: [532.0, 19.6, 594.1, 70.1] as const, score: 0.733 },
+    { tag: 'nested', xyxy: [427.1, 14.0, 458.2, 50.9] as const, score: 0.466 },
+    { tag: 'outer', xyxy: [404.5, 15.1, 459.2, 56.5] as const, score: 0.577 },
+    { tag: 'neighbor', xyxy: [620.0, 16.0, 685.0, 74.0] as const, score: 0.61 },
+  ];
+  const kept = dedupCovenantBoxes(boxes).map((b) => b.tag);
+  assert.deepEqual(kept, ['high', 'neighbor', 'outer']);
+});
+
+test('dedupCovenantResults 合并重复 ID 与精修后重叠项并保留首见顺序', () => {
+  const mk = (xyxy: readonly [number, number, number, number], id: string | null, stacks_status: string, level: number | null, iconScore: number, det: number) => [
+    { xyxy },
+    { id, stacks_status, level, icon_candidates: [{ score: iconScore }], detection_score: det },
+  ] as const;
+  const out = dedupCovenantResults([
+    [{ ...mk([0, 0, 50, 50], 'yanShip', 'not_displayed', 1, 0.70, 0.6)[0] }, mk([0, 0, 50, 50], 'yanShip', 'not_displayed', 1, 0.70, 0.6)[1]],
+    [{ ...mk([80, 0, 130, 50], null, 'not_displayed', null, 0.40, 0.5)[0] }, mk([80, 0, 130, 50], null, 'not_displayed', null, 0.40, 0.5)[1]],
+    [{ ...mk([82, 2, 128, 48], 'arcaneShip', 'uncertain', null, 0.65, 0.55)[0] }, mk([82, 2, 128, 48], 'arcaneShip', 'uncertain', null, 0.65, 0.55)[1]],
+    [{ ...mk([160, 0, 210, 50], 'yanShip', 'not_displayed', 2, 0.88, 0.9)[0] }, mk([160, 0, 210, 50], 'yanShip', 'not_displayed', 2, 0.88, 0.9)[1]],
+    [{ ...mk([240, 0, 290, 50], null, 'not_displayed', null, 0.35, 0.45)[0] }, mk([240, 0, 290, 50], null, 'not_displayed', null, 0.35, 0.45)[1]],
+  ]);
+  assert.deepEqual(out.map(([, f]) => [f.id, f.level]), [
+    ['yanShip', 2],
+    ['arcaneShip', null],
+    [null, null],
+  ]);
+});
+
+test('fromCv 对重复盟约 ID 去重，优先保留无告警且信息更完整的条目', () => {
+  const mkCov = (overrides: Partial<CvCovenant>): CvCovenant => ({
+    bbox: [0, 0, 50, 50], detection_score: 0.7, id: 'arcaneShip', name: '奥术',
+    active: true, level: 1, active_status: 'read', level_status: 'read',
+    stacks: null, stacks_status: 'unreadable', stacks_score: null,
+    icon_candidates: [{ id: 'arcaneShip', name: '奥术', score: 0.72 }],
+    ...overrides,
+  });
+  const base = report(6);
+  const draft = fromCv({
+    ...base,
+    covenants: [
+      mkCov({ bbox: [10, 10, 60, 60] }),
+      mkCov({ id: 'yanShip', name: '炎', stacks_status: 'not_displayed', bbox: [70, 10, 120, 60], icon_candidates: [{ id: 'yanShip', name: '炎', score: 0.8 }] }),
+      mkCov({ bbox: [12, 10, 62, 60], stacks: 42, stacks_status: 'read', level: 2, icon_candidates: [{ id: 'arcaneShip', name: '奥术', score: 0.85 }] }),
+    ],
+  });
+  assert.deepEqual(draft.covenants.map((c) => [c.id, c.stacks, c.level]), [
+    ['arcaneShip', 42, 2],
+    ['yanShip', 0, 1],
+  ]);
 });

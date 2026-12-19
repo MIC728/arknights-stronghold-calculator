@@ -86,6 +86,21 @@ test('udflow S2：穿透最多 3 个目标，modelId=udflow.s2', () => {
   }
 });
 
+test('深巡的持续伤害只追踪实际命中的目标，每个目标单独计时', () => {
+  const kit = cfgS2();
+  const targets = [0, 1, 2, 3];
+  kit.fire(makeCtx(0, targets).ctx, false);
+  kit.fire(makeCtx(0.5, targets).ctx, true);
+  const tick = (at: number) => {
+    const { ctx, hits } = makeCtx(at, targets);
+    kit.update!(ctx, true, 1);
+    return hits.map(h => h.target);
+  };
+  assert.deepEqual(tick(1), [0]);
+  assert.deepEqual(tick(1.5), [1, 2]);
+  assert.deepEqual(tick(2), [0]);
+});
+
 test('udflow S2：目标不足 3 个时只结算实际数量', () => {
   const kit = cfgS2();
   const { ctx, hits } = makeCtx(0, [0, 1]);

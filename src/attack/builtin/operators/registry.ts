@@ -11,7 +11,7 @@ import { mon3tr } from './monstr.ts';
 import { cetsyr } from './cetsyr.ts';
 import { acrbot } from './acrbot.ts';
 import { oxi, OXI_PARAMS } from './oxi.ts';
-import { skadi2 } from './skadi2.ts';
+import { skadi2, SKADI2_PARAMS } from './skadi2.ts';
 import { chen3, CHEN3_PARAMS } from './chen3.ts';
 import { oblvns } from './oblvns.ts';
 import { wisdel, wisdelParams } from './wisdel.ts';
@@ -85,6 +85,7 @@ import { kjera } from './kjera.ts';
 import { pianst } from './pianst.ts';
 import { swire } from './swire.ts';
 import { aglina } from './aglina.ts';
+import { bldsk, BLDSK_PARAMS } from './bldsk.ts';
 import { pallas, PALLAS_PARAMS } from './pallas.ts';
 import { zumama } from './zumama.ts';
 import { mizuki } from './mizuki.ts';
@@ -104,12 +105,24 @@ import { judge, JUDGE_PARAMS } from './judge.ts';
 import { etlchi } from './etlchi.ts';
 import { pepe } from './pepe.ts';
 import { headb2 } from './headb2.ts';
+import { irene, IRENE_PARAMS } from './irene.ts';
+import { brigid, BRIGID_PARAMS } from './brigid.ts';
+import { surtr } from './surtr.ts';
+import { lemuen, LEMUEN_PARAMS } from './lemuen.ts';
+import { pasngr, PASNGR_PARAMS } from './pasngr.ts';
+import { taraxa } from './taraxa.ts';
+import { turdus } from './turdus.ts';
+import { cgbird } from './cgbird.ts';
+import { lumen } from './lumen.ts';
+import { agoat2 } from './agoat2.ts';
+import { robrta } from './robrta.ts';
+import { slent2 } from './slent2.ts';
 import { genericKitMechanics } from './generic.ts';
 
 /** 干员 short id → 专属模型工厂。新增干员只加自己的文件并在这里注册。 */
 export const kitAttackModels: Readonly<Record<string, (cfg: OperatorConfig) => OperatorMechanics>> = {
   blkkgt, qiubai, vvana, demetr, judge, etlchi,
-  pepe, headb2,
+  pepe, headb2, irene, brigid, surtr, lemuen, pasngr,
   amgoat: eyjafjalla,
   amiya3,
   logos,
@@ -196,6 +209,7 @@ export const kitAttackModels: Readonly<Record<string, (cfg: OperatorConfig) => O
   pianst,
   swire,
   aglina,
+  bldsk,
   pallas,
   zumama,
   mizuki,
@@ -207,6 +221,13 @@ export const kitAttackModels: Readonly<Record<string, (cfg: OperatorConfig) => O
   bgsnow,
   ulpia,
   gnosis,
+  taraxa,
+  turdus,
+  cgbird,
+  lumen,
+  agoat2,
+  robrta,
+  slent2,
 };
 
 export const hasKitMechanics = (short: string): boolean => Object.hasOwn(kitAttackModels, short);
@@ -229,12 +250,18 @@ const kitParamSpecs: Readonly<Record<string, (stage: number) => readonly ParamSp
   morphs: () => MORPHS_PARAMS,
   wisdel: wisdelParams,
   angel2: () => ANGEL2_PARAMS,
+  bldsk: () => BLDSK_PARAMS,
   pallas: () => PALLAS_PARAMS,
   helage: () => HELAGE_PARAMS,
   ulpia: () => ULPIA_PARAMS,
   judge: () => JUDGE_PARAMS,
   demetr: () => DEMETR_PARAMS,
   tocka: () => TOCKA_PARAMS,
+  irene: () => IRENE_PARAMS,
+  brigid: () => BRIGID_PARAMS,
+  skadi2: () => SKADI2_PARAMS,
+  lemuen: () => LEMUEN_PARAMS,
+  pasngr: () => PASNGR_PARAMS,
 };
 
 export const kitParamsFor = (short: string, stage: number): readonly ParamSpec[] => kitParamSpecs[short]?.(stage) ?? [];

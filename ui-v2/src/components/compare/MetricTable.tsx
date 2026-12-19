@@ -6,6 +6,7 @@
  * 时间一律按帧时间显示；标签的含义挂在悬浮提示上，不占屏幕。
  */
 import type { CompareSnapshot } from '../../compare/types.ts';
+import { relativeChange } from '../DpsChange.tsx';
 import { Portrait } from '../../visuals.tsx';
 import { CLAMPED_PEAK_TAG, fmt, fmtBig, fmtPercent, fmtSeconds, isClampedPeak } from './format.ts';
 import { SUFFIX_HINT } from './names.ts';
@@ -38,10 +39,11 @@ const isBest = (value: number | null, best: number | null) =>
   value !== null && best !== null && value === best;
 
 export function MetricTable({
-  rows,
+  baseline, rows,
   names,
   peakSeconds,
 }: {
+  baseline?: CompareSnapshot;
   rows: readonly { snapshot: CompareSnapshot; color: string }[];
   names: ReadonlyMap<string, SnapshotName>;
   peakSeconds: number;
@@ -63,7 +65,8 @@ export function MetricTable({
       <thead>
         <tr>
           <th>快照</th>
-          <th>稳态 DPS</th>
+          <th>主 C 稳态 DPS</th>
+          <th>较基准</th>
           <th>技能周期</th>
           <th>覆盖率</th>
           <th>首轮输出</th>
@@ -99,6 +102,10 @@ export function MetricTable({
             <td className={isBest(metrics.steadyDps, best.steady) ? 'is-best' : undefined}
               title="该主C整场伤害除以交战时长">
               {fmt(metrics.steadyDps)}
+            </td>
+            <td data-gain={!baseline || !baseline.metrics.steadyDps || metrics.steadyDps === baseline.metrics.steadyDps
+              ? undefined : metrics.steadyDps > baseline.metrics.steadyDps}>
+              {baseline?.id === snapshot.id ? '基准' : relativeChange(metrics.steadyDps, baseline?.metrics.steadyDps ?? 0)}
             </td>
             <td title={metrics.cyclePeriod === null ? '持续型技能，没有固定周期' : '两次技能之间的间隔'}>
               {metrics.cyclePeriod === null ? '持续' : `${fmtSeconds(metrics.cyclePeriod)}s`}

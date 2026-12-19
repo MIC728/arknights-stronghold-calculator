@@ -107,7 +107,7 @@ def build(name, spec, client, out):
         "name": name, "operator": spec["operator"], "tickRate": 20,
         "minimumAspd": spec["minimum"], "maximumAspd": MAX_ASPD, "aspdScale": ASPD_SCALE,
         "baseAttackSeconds": spec["base"], "baseQ32": plan["base_q32"], "cooldownCap": cap,
-        "animation": summary["animKey"], "eventSeconds": [],
+        "animation": summary["animKey"], "eventSeconds": list(plan["events"]),
         "uniqueRows": unique, "runs": compressed,
     }
     (out / f"{name}.json").write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n",

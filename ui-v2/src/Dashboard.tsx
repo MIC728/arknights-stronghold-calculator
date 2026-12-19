@@ -1,15 +1,16 @@
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { DpsChange } from './components/DpsChange.tsx';
+import { lazy, memo, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties, PointerEvent as ReactPointerEvent } from 'react';
-import { App as AntApp, Modal } from 'antd';
+import { App as AntApp, Drawer, Modal } from 'antd';
 import { CloseOutlined, CopyOutlined, DeleteOutlined, ImportOutlined, MenuUnfoldOutlined,
   RightOutlined, SettingOutlined, UploadOutlined } from '@ant-design/icons';
-import { phaseBands, phaseLabel, selectedBoss, store, tickOf, toCovenants } from './api/engine.ts';
+import { memberDetail, phaseBands, phaseLabel, selectedBoss, store, tickOf, toCovenants } from './api/engine.ts';
 import type { PeakWindow, ScenarioSettings } from './api/engine.ts';
 import { canImportScreenshot, MISSING_CV_ASSETS, prewarmBrowserCv, readClipboardImage, recognizeImage } from './api/cv.ts';
 import { waitForBootAssets } from './boot.ts';
 import type { BboxMark } from './components/ImageBoxes.tsx';
-import { TooltipProvider } from './components/Tooltip.tsx';
-import { AnimatedNumber } from './components/AnimatedNumber.tsx';
+import { Tip, TooltipProvider } from './components/Tooltip.tsx';
+import { MetricNumber } from './components/MetricNumber.tsx';
 import { Segmented, useSlidingIndicator } from './components/Segmented.tsx';
 import {
   IconArchive, IconCompareBars, IconPlus, IconRoster, IconSave,
@@ -21,7 +22,7 @@ import { rebuildSnapshot } from './compare/snapshot.ts';
 import { COMPARE_MAX_SNAPSHOTS, loadSnapshots, removeSnapshot, renameSnapshot, reorderSnapshots, replaceSnapshot } from './compare/store.ts';
 import type { CompareSnapshot } from './compare/types.ts';
 import { confidenceTier } from './state/confidence.ts';
-import { defaultCultivationNum, emptyDraft, emptyMember, fromCv, makeCovenant, memberLabels, mergePartialCvDraft, reserveSlotIds } from './state/draft.ts';
+import { defaultCultivationNum, emptyDraft, emptyMember, fromCv, makeCovenant, memberLabels, mergePartialCvDraft, reserveSlotIds, updateDraftMembers } from './state/draft.ts';
 import type { Draft, DraftBuff, DraftCovenant, DraftMember } from './state/draft.ts';
 import { EquipmentCatalog, OperatorCatalog } from './Catalog.tsx';
 import { BuffBoard } from './BuffBoard.tsx';
@@ -41,7 +42,7 @@ import type { ScenarioFieldKey, ScenarioRelevance } from './ScenarioControls.tsx
 import { useLiveResult } from './useLiveResult.ts';
 import { displayDps, PLAYBACK_SPEED, timeNumber } from './time-display.ts';
 import type { TimeDisplay } from './time-display.ts';
-import { Insignia, ItemArt } from './visuals.tsx';
+import { BossAvatar, Insignia, ItemArt } from './visuals.tsx';
 import { ScreenshotPreview } from './ScreenshotPreview.tsx';
 
 type Popup = { kind: 'operator'; slotId?: string } | { kind: 'gear'; slotId: string; index: number }
@@ -120,7 +121,8 @@ function writeUiPref(key: string, value: unknown) {
     /* Storage may be unavailable. */
   }
 }
-const ResultView = lazy(() => import('./components/ResultView.tsx').then((module) => ({ default: module.ResultView })));
+const ResultView = memo(lazy(() => import('./components/ResultView.tsx').then((module) => ({ default: module.ResultView }))));
+const MemberDetailPanel = memo(lazy(() => import('./components/MemberDetail.tsx').then((module) => ({ default: module.MemberDetailPanel }))));
 const CompareView = lazy(() => import('./components/compare/CompareView.tsx'));
 // DPS 统一格式：与 ResultView.tsx 导出的 fmt 保持同一份配置（千分位 + 固定 1 位小数）。
 // 不从 ResultView 静态 import，避免把 lazy 拆分的报告 chunk 拉回主包。
@@ -153,7 +155,37 @@ export default function Dashboard() {
   const [popup, setPopup] = useState<Popup | null>(null);
   /** 当前在弹窗里编辑的上阵位；同一时间只编辑一个干员。 */
   const [editingSlotId, setEditingSlotId] = useState<string | null>(null);
-  /** 干员卡密度：简版 = 现在的紧凑卡，展开 = ui-next 的完整配装卡。 */
+  /** 当前在右侧抽屉查看伤害明细的上阵位。 */
+  const [inspectSlotId, setInspectSlotId] = useState<string | null>(null);
+  const [drawerWidth, setDrawerWidth] = useState<number>(640);
+  const drawerResizeCleanupRef = useRef<(() => void) | null>(null);
+  useEffect(() => () => { drawerResizeCleanupRef.current?.(); }, []);
+  const startDrawerResize = (event: React.PointerEvent<HTMLDivElement>) => {
+    event.preventDefault();
+    drawerResizeCleanupRef.current?.();
+    const startX = event.clientX;
+    const startWidth = drawerWidth;
+    const onMove = (e: PointerEvent) => {
+      const maxW = Math.max(460, Math.min(1160, window.innerWidth - 48));
+      const next = Math.max(420, Math.min(maxW, startWidth + (startX - e.clientX)));
+      setDrawerWidth(next);
+    };
+    const cleanup = () => {
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', cleanup);
+      window.removeEventListener('pointercancel', cleanup);
+      document.body.style.cursor = '';
+      document.body.style.userSelect = '';
+      if (drawerResizeCleanupRef.current === cleanup) drawerResizeCleanupRef.current = null;
+    };
+    drawerResizeCleanupRef.current = cleanup;
+    document.body.style.cursor = 'col-resize';
+    document.body.style.userSelect = 'none';
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', cleanup);
+    window.addEventListener('pointercancel', cleanup);
+  };
+  /** 干员卡密度：简版 = 现在的紧凑卡，展开 = 完整配装卡。 */
   const [cardsExpanded, setCardsExpanded] = useState(() => readUiPref('cardsExpanded', false));
   useEffect(() => { writeUiPref('cardsExpanded', cardsExpanded); }, [cardsExpanded]);
   const [rememberUsageNotice, setRememberUsageNotice] = useState(false);
@@ -248,6 +280,7 @@ export default function Dashboard() {
   const live = useLiveResult(draft, settings);
   const selectedCount = draft.members.filter((member) => member.operatorId).length;
   const bossSelection = selectedBoss(settings);
+  const targetName = bossSelection?.boss.name ?? (settings.phase === 'boss' ? '自定义木桩' : '道中木桩');
   const showUrsus = covenantStates.some((c) => c.id === 'ursusShip' && c.active);
   // 有效人数 = 激活档位的调和人数（activationCount）；缺省时退回 contributors。
   const effectiveCount = (state: { activationCount?: number; contributors: number }) => state.activationCount ?? state.contributors;
@@ -269,6 +302,11 @@ export default function Dashboard() {
     } as ScenarioRelevance;
   }, [draft.members, covenantStates, showUrsus, showSteadfast]);
   const result = live.snapshot?.result;
+  const memberDps = useMemo(() => new Map(
+    result?.members.filter(({ slotId, operatorId }) =>
+      draft.members.some(m => m.slotId === slotId && m.operatorId === operatorId)
+    ).map(({ slotId, report }) => [slotId, report.sampling?.member.steadyDps ?? report.metrics.steadyDps] as const)
+  ), [draft.members, result]);
   const peak = result?.totals.peaks.find(({ seconds }) => seconds === peakWindow);
   const screenshotFile = screenshot?.file;
   const screenshotUrl = previewImage && previewImage.file === screenshotFile ? previewImage.url : null;
@@ -353,13 +391,26 @@ export default function Dashboard() {
       if (controller.signal.aborted) return;
       // 截图只提供能读出的配置，其余干员配置可从本地偏好恢复。
       const next = applyOperatorPrefs(withPotentialPreference(fromCv(response), loadTeamPotentialPref()), prefs);
+      const hasMembers = next.members.length > 0;
       const hasOperators = next.members.some((member) => Boolean(member.operatorId));
       const hasCovenants = next.covenants.some((covenant) => Boolean(covenant.id));
-      const reviewCovenants = hasOperators !== hasCovenants;
-      setDraft((current) => reviewCovenants ? mergePartialCvDraft(current, next, hasOperators ? 'members' : 'covenants') : next);
-      if (hasOperators || !hasCovenants) setHidden(new Set());
+      const reviewCovenants = hasMembers !== hasCovenants;
+      setDraft((current) => reviewCovenants ? mergePartialCvDraft(current, next, hasMembers ? 'members' : 'covenants') : next);
+      if (hasMembers || !hasCovenants) setHidden(new Set());
       setScreenshot({ ...preview, status: 'ready', reviewCovenants });
-      if (!hasOperators) message.warning('未识别到干员，可从干员库手动补充。');
+      const isBattle = response.cards.some((card) => card.state_evidence?.source === 'battle_sprite');
+      const hasBattleGold = response.cards.some(
+        (card) => card.state_evidence?.source === 'battle_sprite' && card.state !== null,
+      );
+      if (!hasOperators) {
+        message.warning(hasMembers ? '检测到干员位置但置信度不足，请在列表中手动选择。' : '未识别到干员，可从干员库手动补充。');
+      } else if (isBattle) {
+        message.info(hasBattleGold
+          ? '战斗截图不含等阶标记，精锐状态已按金光推定，请按需核对。'
+          : '战斗截图不含精锐与等阶标记，已默认按精锐填入，请按需核对。');
+      } else if (response.scene === 'web_report' && next.members.some((member) => member.equipment.length > 0)) {
+        message.info('网页战报不显示装备金色品质，请按需手动切换金装。');
+      }
     } catch (error) {
       if (!controller.signal.aborted) setScreenshot({ ...preview, status: 'error', error: error instanceof Error ? error.message : String(error) });
     }
@@ -470,12 +521,12 @@ export default function Dashboard() {
         saveOperatorPrefs(next);
       }
     }
-    setDraft((current) => ({ ...current, members: current.members.map((member) => {
+    setDraft((current) => updateDraftMembers(current, current.members.map((member) => {
       if (member.slotId !== slotId) return member;
       // 带上本地偏好：普通→金 / 改等阶时才能恢复用户选过的模组档与技能。
       const pref = member.operatorId ? prefs[member.operatorId] : undefined;
       return editMember(member, patch, pref);
-    }) }));
+    })));
   }
 
   function removeMember(slotId: string) {
@@ -491,7 +542,7 @@ export default function Dashboard() {
       cancelText: '取消',
       onOk: () => {
         setEditingSlotId((current) => current === slotId ? null : current);
-        setDraft((current) => ({ ...current, members: current.members.filter((item) => item.slotId !== slotId) }));
+        setDraft((current) => updateDraftMembers(current, current.members.filter((item) => item.slotId !== slotId)));
       },
     });
   }
@@ -581,7 +632,8 @@ export default function Dashboard() {
       const url = buildShareUrl(token);
       try {
         await navigator.clipboard.writeText(url);
-        message.success('分享链接已复制到剪贴板');
+        message.success({ key: 'share-link', content: '分享链接已复制到剪贴板',
+          duration: window.matchMedia('(max-width: 768px)').matches ? 1.4 : 3 });
       } catch {
         modal.info({ title: '分享链接', width: 560, content: (
           <input className="ctl" readOnly autoFocus value={url} style={{ width: '100%' }}
@@ -603,14 +655,14 @@ export default function Dashboard() {
     setPopup({ kind: 'operator' });
   }
 
-  function toggleHidden(id: string) {
+  const toggleHidden = useCallback((id: string) => {
     setHidden((current) => {
       const next = new Set(current);
       if (next.has(id)) next.delete(id);
       else next.add(id);
       return next;
     });
-  }
+  }, []);
 
   const modalMember = popup && 'slotId' in popup ? draft.members.find((member) => member.slotId === popup.slotId) : undefined;
   const marks = useMemo<BboxMark[]>(() => [
@@ -837,28 +889,25 @@ export default function Dashboard() {
         </section>
       </aside>
 
-      <main className="shell-main pane" id="workspace" ref={mainPaneRef}>
-      <div className="workspace-head">
-        <div><div className="season-label"><span /> 卫戍协议 · 规程 / 序列Ⅰ</div><h1>编队模拟</h1></div>
-      </div>
-
+      <main className="shell-main pane" id="workspace" ref={mainPaneRef} aria-label="编队模拟">
+      <div className="team-workbench">
       {selectedCount > 0 && <div className="quick-report" aria-busy={live.pending}>
         <IconWaveform className="quick-report-icon" />
-        <div><span>稳态 DPS 合计</span><strong><AnimatedNumber value={result ? displayDps(result.totals.steadyDps, timeDisplay) : null} format={(n) => summaryNumber.format(n)} /></strong></div>
+        <div>
+          <span>稳态 DPS 合计</span>
+          <strong><MetricNumber value={result ? displayDps(result.totals.steadyDps, timeDisplay) : null} format={(n) => summaryNumber.format(n)} /></strong>
+          <DpsChange value={live.pending ? undefined : result?.totals.steadyDps} />
+        </div>
         <div className="quick-report-peak">
           <span>全队峰值 DPS（{timeNumber(peakWindow, timeDisplay)}s）</span>
-          <strong><AnimatedNumber value={peak ? displayDps(peak.dps, timeDisplay) : null} format={(n) => summaryNumber.format(n)} /></strong>
+          <strong><MetricNumber value={peak ? displayDps(peak.dps, timeDisplay) : null} format={(n) => summaryNumber.format(n)} /></strong>
         </div>
         <div className="quick-report-boss">
-          <span>目标</span>
-          <span className="analysis-enemy" title={settings.phase === 'boss'
-            ? (bossSelection?.boss.name ?? '自定义木桩') : '道中木桩'}>
-            <span className="analysis-enemy-name">{settings.phase === 'boss'
-              ? (bossSelection?.boss.name ?? '自定义木桩') : '道中木桩'}</span>
-            {settings.phase === 'boss' && <span className="analysis-enemy-tag">
-              {bossSelection ? (bossSelection.boss.hidden ? '隐秘' : '普通') : '木桩'}
-            </span>}
-          </span>
+          <BossAvatar bossId={bossSelection?.boss.id} name={targetName} />
+          <div className="target-caption">
+            <small>目标{bossSelection && (bossSelection.boss.hidden ? ' · 隐秘' : ' · 普通')}</small>
+            <strong title={targetName}>{targetName}</strong>
+          </div>
         </div>
         <a href="#analysis" className="action sm" aria-label="查看伤害分析">查看伤害分析</a>
       </div>}
@@ -871,17 +920,17 @@ export default function Dashboard() {
                   <button type="button" aria-pressed={cardsExpanded} title="展开：完整配装"
                     onClick={() => setCardsExpanded(true)}>展开</button>
                 </Segmented>
-                <button type="button" className="action" disabled={!selectedCount} title={selectedCount ? '把当前编队的主C加入伤害比较' : '先添加干员'}
-                  onClick={() => setPopup({ kind: 'compare' })}><IconCompareBars /> 加入伤害比较</button>
-                <button type="button" className="action" disabled={!draft.members.length && !draft.covenants.length}
-                  onClick={() => { setPlanName(`编队 ${plans.length + 1}`); setPopup({ kind: 'save' }); }}><IconSave /> 保存方案</button>
+                <button type="button" className="action" disabled={!selectedCount} aria-label="加入伤害比较" title={selectedCount ? '把当前编队的主C加入伤害比较' : '先添加干员'}
+                  onClick={() => setPopup({ kind: 'compare' })}><IconCompareBars /> <span>加入伤害比较</span><span className="mobile-label">比较</span></button>
+                <button type="button" className="action" disabled={!draft.members.length && !draft.covenants.length} aria-label="保存方案" title="保存方案"
+                  onClick={() => { setPlanName(`编队 ${plans.length + 1}`); setPopup({ kind: 'save' }); }}><IconSave /> <span>保存方案</span><span className="mobile-label">保存</span></button>
                 <button type="button" className="action primary" onClick={showCatalog}><IconPlus /> 添加干员</button>
               </div>
             </header>
             <div className="lineup-body">
               <div className="lineup-main">
                 {draft.members.length ? <div className={`member-grid${cardsExpanded ? ' is-expanded' : ''}`}>{draft.members.map((member) => cardsExpanded
-                  ? <ExpandedMemberCard key={member.slotId} member={member} team={draft.members}
+                  ? <ExpandedMemberCard dps={memberDps.get(member.slotId)} key={member.slotId} member={member} team={draft.members}
                     duplicateIndex={memberLabelMap.get(member.slotId)?.duplicateIndex}
                     editing={editingMember?.slotId === member.slotId}
                     patch={(patch) => patchMember(member.slotId, patch)}
@@ -892,8 +941,9 @@ export default function Dashboard() {
                       if (item) changeGear(member.slotId, index, item.itemId, grade);
                     }}
                     remove={() => removeMember(member.slotId)}
-                    openEditor={() => setEditingSlotId(member.slotId)} />
-                  : <MemberCard key={member.slotId} member={member}
+                    openEditor={() => setEditingSlotId(member.slotId)}
+                    onInspect={result?.members.some((r) => r.slotId === member.slotId) ? () => setInspectSlotId(member.slotId) : undefined} />
+                  : <MemberCard dps={memberDps.get(member.slotId)} key={member.slotId} member={member}
                     duplicateIndex={memberLabelMap.get(member.slotId)?.duplicateIndex}
                     editing={editingMember?.slotId === member.slotId}
                     patch={(patch) => patchMember(member.slotId, patch)}
@@ -904,7 +954,8 @@ export default function Dashboard() {
                     }}
                     removeGear={(index) => changeGear(member.slotId, index, null, 1)}
                     remove={() => removeMember(member.slotId)}
-                    openEditor={() => setEditingSlotId(member.slotId)} />)}</div>
+                    openEditor={() => setEditingSlotId(member.slotId)}
+                    onInspect={result?.members.some((r) => r.slotId === member.slotId) ? () => setInspectSlotId(member.slotId) : undefined} />)}</div>
                   : <EmptyLineup add={showCatalog} demo={() => {
                     const demo = demoLineup();
                     replaceWorkspace(withPotentialPreference(demo.draft, loadTeamPotentialPref()), demo.settings);
@@ -937,7 +988,7 @@ export default function Dashboard() {
                 </div>
               </div>
             </div>
-            <CovenantBoard draft={draft} states={covenantStates} onMode={(mode) => setDraft((current) => setMode(current, mode))}
+            <CovenantBoard draft={draft} states={covenantStates} patchMember={patchMember} onMode={(mode) => setDraft((current) => setMode(current, mode))}
               onPick={(index) => {
                 if (index === undefined) setDraft((current) => setMode(current, 'manual'));
                 setPopup({ kind: 'covenant', index });
@@ -951,16 +1002,19 @@ export default function Dashboard() {
               onEdit={editBuff} onRemove={removeBuff} onClear={clearBuffs} />
           </section>
 
+      </div>
       <section className="panel analysis-panel" id="analysis" aria-labelledby="analysis-title" data-busy={live.pending || undefined}>
         <header className="panel-heading"><h2 id="analysis-title"><IconWaveform /> 伤害分析</h2>
-          <div className="analysis-meta"><span>{phaseLabel(settings.phase)} · {timeNumber(settings.duration, timeDisplay)}s · 模拟 {tickOf(settings.phase)} fps</span>
-            {settings.phase === 'boss' && <span className="analysis-enemy">
-              {bossSelection ? (
-                <>
-                  <span className="analysis-enemy-name" title={bossSelection.boss.name}>{bossSelection.boss.name}</span>
-                  <span className="analysis-enemy-tag">{bossSelection.boss.hidden ? '隐秘' : '普通'}</span>
-                </>
-              ) : '自定义木桩'}
+          <div className="analysis-meta">
+            <span>{phaseLabel(settings.phase)} · {timeNumber(settings.duration, timeDisplay)}s · 模拟 {tickOf(settings.phase)} fps</span>
+            {result ? <span>{result.frameCount.toLocaleString()} 帧</span> : null}
+            <Tip content="每个回合都是独立的一场战斗，本结果只算单段相位，从 t = 0 开始。">
+              <span style={{ borderBottom: '1px dotted var(--c-line)', cursor: 'help' }}>单段相位口径</span>
+            </Tip>
+            {settings.phase === 'boss' && <span className="analysis-enemy" title={targetName}>
+              <BossAvatar bossId={bossSelection?.boss.id} name={targetName} />
+              <span className="analysis-enemy-name">{targetName}</span>
+              {bossSelection && <span className="analysis-enemy-tag">{bossSelection.boss.hidden ? '隐秘' : '普通'}</span>}
             </span>}
             {live.pending && <span className="analysis-pending" role="status">正在更新…</span>}
           </div>
@@ -970,9 +1024,6 @@ export default function Dashboard() {
               <button type="button" aria-pressed={timeDisplay === 'frame'} onClick={() => setTimeDisplay('frame')}>帧时间</button>
               <button type="button" aria-pressed={timeDisplay === 'real'} onClick={() => setTimeDisplay('real')}>实际时间</button>
             </Segmented>
-            <button type="button" className="action sm" aria-pressed={settings.damageCapZero === true}
-              title="临时模式：单发伤害超过 30 万时整段清 0；期望命中按加权前的单发伤害判定（10% 概率造成 100 万按 0 计，而非期望 10 万）。"
-              onClick={() => setSettings((current) => ({ ...current, damageCapZero: current.damageCapZero !== true }))}>限伤清0</button>
             <button type="button" className="action" aria-expanded={scenarioOpen} aria-pressed={scenarioOpen}
               aria-controls="scenario" onClick={() => setScenarioOpen((open) => !open)}><IconSliders /> 场景设置</button>
           </div>
@@ -989,7 +1040,8 @@ export default function Dashboard() {
           <Suspense fallback={<p className="report-loading" role="status">正在加载伤害详情…</p>}>
             <ResultView result={result} draft={live.snapshot.draft} settings={reportSettings} bands={bands} timeDisplay={timeDisplay}
               peak={peak} peakWindow={peakWindow} onPeakWindowChange={setPeakWindow}
-              hiddenSlots={hidden} onToggleSlot={toggleHidden} onSetHidden={setHidden} />
+              hiddenSlots={hidden} onToggleSlot={toggleHidden} onSetHidden={setHidden}
+              inspectSlotId={inspectSlotId} onInspectSlot={setInspectSlotId} />
           </Suspense>
         </div> : <div className="analysis-empty">
           <div className="empty-metrics">{['稳态 DPS 合计', '全队峰值 DPS', '最强一击', '整场伤害'].map((label) =>
@@ -1004,9 +1056,84 @@ export default function Dashboard() {
       </div>}
 
     </div>
+    <Drawer
+      open={Boolean(inspectSlotId && result && live.snapshot && result.members.some((m) => m.slotId === inspectSlotId))}
+      onClose={() => setInspectSlotId(null)}
+      placement="right"
+      width={`min(${drawerWidth}px, 100vw)`}
+      zIndex={1005}
+      destroyOnHidden
+      className="inspect-drawer"
+      title={(() => {
+        if (!inspectSlotId || !result) return '伤害明细';
+        const m = result.members.find((item) => item.slotId === inspectSlotId);
+        if (!m) return '伤害明细';
+        const dup = memberLabelMap.get(m.slotId)?.duplicateIndex;
+        return (
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+            <span>{m.name}</span>
+            {dup ? <span className="member-dup">#{dup}</span> : null}
+            <span style={{ fontSize: 12, fontWeight: 400, color: 'var(--c-ink-3)' }}>伤害明细</span>
+          </span>
+        );
+      })()}
+    >
+      {(() => {
+        if (!inspectSlotId || !result || !live.snapshot) return null;
+        const m = result.members.find((item) => item.slotId === inspectSlotId);
+        if (!m) return null;
+        const detail = memberDetail(live.snapshot.draft, m);
+        const mt = m.report.metrics;
+        const sampled = m.report.sampling?.member;
+        const memberSteadyDps = sampled?.steadyDps ?? mt.steadyDps;
+        const memberBattleDamage = sampled?.battleDamage ?? mt.battleDamage;
+        const sharePct = sampled
+          ? Math.max(0, Math.min(100, sampled.share * 100))
+          : result.totals.battleDamage > 0 ? Math.max(0, Math.min(100, (memberBattleDamage / result.totals.battleDamage) * 100)) : 0;
+        const peakText = peak ? summaryNumber.format(displayDps((peak.damageBySlot[m.slotId] ?? 0) / peak.seconds, timeDisplay)) : '—';
+        const bigText = (n: number) => (Math.abs(n) >= 1e8 ? `${(n / 1e8).toFixed(2)} 亿` : Math.abs(n) >= 1e4 ? `${(n / 1e4).toFixed(2)} 万` : n.toFixed(0));
+        return (
+          <div className="inspect-drawer-body">
+            <div
+              className="inspect-drawer-resizer"
+              role="separator"
+              aria-orientation="vertical"
+              aria-label="拖动调整侧边栏宽度"
+              title="拖动左边缘调整宽度"
+              onPointerDown={startDrawerResize}
+            />
+            <div className="member-inspector-stats" style={{ marginBottom: 12, padding: '10px 12px', background: 'var(--surface)', border: '1px solid var(--c-line)' }}>
+              <div>
+                <span>稳态 DPS</span>
+                <strong className="mono" style={{ color: 'var(--c-accent)' }}>{summaryNumber.format(displayDps(memberSteadyDps, timeDisplay))}</strong>
+              </div>
+              <div>
+                <span>峰值 DPS（{timeNumber(peakWindow, timeDisplay)}s）</span>
+                <strong className="mono">{peakText}</strong>
+              </div>
+              <div>
+                <span>全队占比</span>
+                <strong className="mono">{sharePct.toFixed(1)}%</strong>
+              </div>
+              <div>
+                <span>整场伤害</span>
+                <strong className="mono">{bigText(memberBattleDamage)}</strong>
+              </div>
+            </div>
+            {detail ? (
+              <Suspense fallback={<p className="report-loading" role="status">正在加载明细…</p>}>
+                <MemberDetailPanel key={m.slotId} detail={detail} accent="var(--c-accent)" timeDisplay={timeDisplay} />
+              </Suspense>
+            ) : (
+              <div style={{ padding: 12, color: 'var(--c-ink-3)', fontSize: 12 }}>无法生成明细</div>
+            )}
+          </div>
+        );
+      })()}
+    </Drawer>
     <Modal open={Boolean(editingMember)} title="编辑干员" onCancel={() => setEditingSlotId(null)}
-      footer={null} destroyOnHidden width={720} className="workspace-modal member-editor-modal" centered>
-      {editingMember && <MemberEditor member={editingMember} team={draft.members}
+      footer={null} destroyOnHidden width={720} className="workspace-modal member-editor-modal" wrapClassName="picker-dialog" centered>
+      {editingMember && <MemberEditor dps={memberDps.get(editingMember.slotId)} member={editingMember} team={draft.members}
         duplicateIndex={memberLabelMap.get(editingMember.slotId)?.duplicateIndex}
         patch={(patch) => patchMember(editingMember.slotId, patch)}
         pickOperator={() => setPopup({ kind: 'operator', slotId: editingMember.slotId })}
@@ -1016,14 +1143,16 @@ export default function Dashboard() {
           if (item) changeGear(editingMember.slotId, index, item.itemId, grade);
         }}
         removeGear={(index) => changeGear(editingMember.slotId, index, null, 1)}
-        remove={() => removeMember(editingMember.slotId)} />}
+        remove={() => removeMember(editingMember.slotId)}
+        onInspect={result?.members.some((r) => r.slotId === editingMember.slotId) ? () => setInspectSlotId(editingMember.slotId) : undefined} />}
     </Modal>
     <Modal open={popup !== null} title={popup ? popupTitles[popup.kind] : ''}
       onCancel={() => setPopup(null)}
       closable={popup?.kind !== 'notice' && !compareLocked} maskClosable={popup?.kind !== 'notice' && !compareLocked}
       keyboard={popup?.kind !== 'notice' && !compareLocked}
       footer={null} destroyOnHidden width={(popup && popupWidths[popup.kind]) || 700}
-      className="workspace-modal" centered>
+      className="workspace-modal" centered
+      wrapClassName={popup?.kind === 'save' || popup?.kind === 'notice' ? 'compact-dialog' : 'picker-dialog'}>
       {popup?.kind === 'notice' && <div className="site-info">
         <p>{usageNotice.summary}</p>
         <p>{usageNotice.feedback}</p>

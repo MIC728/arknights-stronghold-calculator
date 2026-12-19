@@ -14,6 +14,8 @@ export interface TeamMember {
   readonly pos?: GridPos;
   /** 上下左右分别为 [-1,0]、[1,0]、[0,-1]、[0,1]。 */
   readonly facing?: readonly [row: number, col: number];
+  /** 工作台直接指定身前一格的槽位，缺省时沿用坐标和朝向。 */
+  readonly egirTarget?: string;
   /** 允许标明自选编队或其他干员的实战盟约。 */
   readonly covenantIds?: readonly string[];
   /** @deprecated 增益默认按理想范围覆盖。使用 alliesInRange 显式指定范围。 */

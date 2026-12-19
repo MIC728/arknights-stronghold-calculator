@@ -128,7 +128,7 @@ export function customSpPerSecondFor(
 const EXTRA_MODEL_PREFIX = 'user.extra:';
 export const customExtraModelId = (buff: CustomBuffInput): string => `${EXTRA_MODEL_PREFIX}${buff.id}`;
 
-/** 额外一击：每次宿主命中额外发射一次独立附加命中。 */
+/** 额外一击：每次宿主命中造成伤害后额外发射一次独立附加命中。 */
 export interface CustomExtraHit {
   readonly id: string;
   readonly value: number;

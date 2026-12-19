@@ -1950,7 +1950,85 @@
      "res": 0,
      "aspd": 0
     }
-   ]
+   ],
+   "talents": {
+    "normal": [
+     {
+      "values": {
+       "magic_resist_penetrate_fixed": 20,
+       "surtr_t_2[withdraw].interval": 8
+      }
+     },
+     {
+      "values": {
+       "magic_resist_penetrate_fixed": 20,
+       "surtr_t_2[withdraw].interval": 8
+      }
+     },
+     {
+      "values": {
+       "magic_resist_penetrate_fixed": 20,
+       "surtr_t_2[withdraw].interval": 9
+      }
+     },
+     {
+      "values": {
+       "magic_resist_penetrate_fixed": 20,
+       "surtr_t_2[withdraw].interval": 9
+      }
+     },
+     {
+      "values": {
+       "magic_resist_penetrate_fixed": 22,
+       "surtr_t_2[withdraw].interval": 9
+      }
+     },
+     {
+      "values": {
+       "magic_resist_penetrate_fixed": 22,
+       "surtr_t_2[withdraw].interval": 9
+      }
+     }
+    ],
+    "golden": [
+     {
+      "values": {
+       "magic_resist_penetrate_fixed": 20,
+       "surtr_t_2[withdraw].interval": 8
+      }
+     },
+     {
+      "values": {
+       "magic_resist_penetrate_fixed": 20,
+       "surtr_t_2[withdraw].interval": 8
+      }
+     },
+     {
+      "values": {
+       "magic_resist_penetrate_fixed": 20,
+       "surtr_t_2[withdraw].interval": 9
+      }
+     },
+     {
+      "values": {
+       "magic_resist_penetrate_fixed": 20,
+       "surtr_t_2[withdraw].interval": 9
+      }
+     },
+     {
+      "values": {
+       "magic_resist_penetrate_fixed": 22,
+       "surtr_t_2[withdraw].interval": 9
+      }
+     },
+     {
+      "values": {
+       "magic_resist_penetrate_fixed": 22,
+       "surtr_t_2[withdraw].interval": 9
+      }
+     }
+    ]
+   }
   },
   "char_4203_kichi": {
    "max": 5,
@@ -3855,7 +3933,109 @@
      "res": 0,
      "aspd": 0
     }
-   ]
+   ],
+   "talents": {
+    "normal": [
+     {
+      "values": {
+       "hp_ratio": 0.8,
+       "pasngr_t_1[enhance].damage_scale": 1.2,
+       "pasngr_t_1[enhance].duration": 3,
+       "atk": 0.08
+      }
+     },
+     {
+      "values": {
+       "hp_ratio": 0.8,
+       "pasngr_t_1[enhance].damage_scale": 1.2,
+       "pasngr_t_1[enhance].duration": 3,
+       "atk": 0.08
+      }
+     },
+     {
+      "values": {
+       "hp_ratio": 0.8,
+       "pasngr_t_1[enhance].damage_scale": 1.2,
+       "pasngr_t_1[enhance].duration": 3,
+       "atk": 0.1
+      }
+     },
+     {
+      "values": {
+       "hp_ratio": 0.8,
+       "pasngr_t_1[enhance].damage_scale": 1.2,
+       "pasngr_t_1[enhance].duration": 3,
+       "atk": 0.1
+      }
+     },
+     {
+      "values": {
+       "hp_ratio": 0.8,
+       "pasngr_t_1[enhance].damage_scale": 1.2,
+       "pasngr_t_1[enhance].duration": 3,
+       "atk": 0.1
+      }
+     },
+     {
+      "values": {
+       "hp_ratio": 0.8,
+       "pasngr_t_1[enhance].damage_scale": 1.25,
+       "pasngr_t_1[enhance].duration": 3,
+       "atk": 0.1
+      }
+     }
+    ],
+    "golden": [
+     {
+      "values": {
+       "hp_ratio": 0.8,
+       "pasngr_t_1[enhance].damage_scale": 1.2,
+       "pasngr_t_1[enhance].duration": 3,
+       "atk": 0.08
+      }
+     },
+     {
+      "values": {
+       "hp_ratio": 0.8,
+       "pasngr_t_1[enhance].damage_scale": 1.2,
+       "pasngr_t_1[enhance].duration": 3,
+       "atk": 0.08
+      }
+     },
+     {
+      "values": {
+       "hp_ratio": 0.8,
+       "pasngr_t_1[enhance].damage_scale": 1.2,
+       "pasngr_t_1[enhance].duration": 3,
+       "atk": 0.1
+      }
+     },
+     {
+      "values": {
+       "hp_ratio": 0.8,
+       "pasngr_t_1[enhance].damage_scale": 1.2,
+       "pasngr_t_1[enhance].duration": 3,
+       "atk": 0.1
+      }
+     },
+     {
+      "values": {
+       "hp_ratio": 0.8,
+       "pasngr_t_1[enhance].damage_scale": 1.2,
+       "pasngr_t_1[enhance].duration": 3,
+       "atk": 0.1
+      }
+     },
+     {
+      "values": {
+       "hp_ratio": 0.8,
+       "pasngr_t_1[enhance].damage_scale": 1.25,
+       "pasngr_t_1[enhance].duration": 3,
+       "atk": 0.1
+      }
+     }
+    ]
+   }
   },
   "char_1039_thorn2": {
    "max": 5,
@@ -5679,7 +5859,85 @@
      "res": 0,
      "aspd": 0
     }
-   ]
+   ],
+   "talents": {
+    "normal": [
+     {
+      "values": {
+       "prob": 0.35,
+       "trigger_damage_count": 20
+      }
+     },
+     {
+      "values": {
+       "prob": 0.35,
+       "trigger_damage_count": 20
+      }
+     },
+     {
+      "values": {
+       "prob": 0.35,
+       "trigger_damage_count": 20
+      }
+     },
+     {
+      "values": {
+       "prob": 0.35,
+       "trigger_damage_count": 20
+      }
+     },
+     {
+      "values": {
+       "prob": 0.38,
+       "trigger_damage_count": 20
+      }
+     },
+     {
+      "values": {
+       "prob": 0.38,
+       "trigger_damage_count": 20
+      }
+     }
+    ],
+    "golden": [
+     {
+      "values": {
+       "prob": 0.35,
+       "trigger_damage_count": 20
+      }
+     },
+     {
+      "values": {
+       "prob": 0.35,
+       "trigger_damage_count": 20
+      }
+     },
+     {
+      "values": {
+       "prob": 0.35,
+       "trigger_damage_count": 20
+      }
+     },
+     {
+      "values": {
+       "prob": 0.35,
+       "trigger_damage_count": 20
+      }
+     },
+     {
+      "values": {
+       "prob": 0.38,
+       "trigger_damage_count": 20
+      }
+     },
+     {
+      "values": {
+       "prob": 0.38,
+       "trigger_damage_count": 20
+      }
+     }
+    ]
+   }
   },
   "char_381_bubble": {
    "max": 5,
@@ -5981,7 +6239,97 @@
      "res": 0,
      "aspd": 0
     }
-   ]
+   ],
+   "talents": {
+    "normal": [
+     {
+      "values": {
+       "cnt": 1,
+       "skadi2_t_2[atk][1].atk": 0.06,
+       "skadi2_t_2[atk][2].atk": 0.15
+      }
+     },
+     {
+      "values": {
+       "cnt": 1,
+       "skadi2_t_2[atk][1].atk": 0.06,
+       "skadi2_t_2[atk][2].atk": 0.15
+      }
+     },
+     {
+      "values": {
+       "cnt": 1,
+       "skadi2_t_2[atk][1].atk": 0.06,
+       "skadi2_t_2[atk][2].atk": 0.15
+      }
+     },
+     {
+      "values": {
+       "cnt": 1,
+       "skadi2_t_2[atk][1].atk": 0.06,
+       "skadi2_t_2[atk][2].atk": 0.15
+      }
+     },
+     {
+      "values": {
+       "cnt": 1,
+       "skadi2_t_2[atk][1].atk": 0.09,
+       "skadi2_t_2[atk][2].atk": 0.18
+      }
+     },
+     {
+      "values": {
+       "cnt": 1,
+       "skadi2_t_2[atk][1].atk": 0.09,
+       "skadi2_t_2[atk][2].atk": 0.18
+      }
+     }
+    ],
+    "golden": [
+     {
+      "values": {
+       "cnt": 1,
+       "skadi2_t_2[atk][1].atk": 0.06,
+       "skadi2_t_2[atk][2].atk": 0.15
+      }
+     },
+     {
+      "values": {
+       "cnt": 1,
+       "skadi2_t_2[atk][1].atk": 0.06,
+       "skadi2_t_2[atk][2].atk": 0.15
+      }
+     },
+     {
+      "values": {
+       "cnt": 1,
+       "skadi2_t_2[atk][1].atk": 0.06,
+       "skadi2_t_2[atk][2].atk": 0.15
+      }
+     },
+     {
+      "values": {
+       "cnt": 1,
+       "skadi2_t_2[atk][1].atk": 0.06,
+       "skadi2_t_2[atk][2].atk": 0.15
+      }
+     },
+     {
+      "values": {
+       "cnt": 1,
+       "skadi2_t_2[atk][1].atk": 0.09,
+       "skadi2_t_2[atk][2].atk": 0.18
+      }
+     },
+     {
+      "values": {
+       "cnt": 1,
+       "skadi2_t_2[atk][1].atk": 0.09,
+       "skadi2_t_2[atk][2].atk": 0.18
+      }
+     }
+    ]
+   }
   },
   "char_4066_highmo": {
    "max": 5,
@@ -8308,7 +8656,85 @@
      "res": 0,
      "aspd": 0
     }
-   ]
+   ],
+   "talents": {
+    "normal": [
+     {
+      "values": {
+       "prob": 0.25,
+       "atk_scale": 1.5
+      }
+     },
+     {
+      "values": {
+       "prob": 0.25,
+       "atk_scale": 1.5
+      }
+     },
+     {
+      "values": {
+       "prob": 0.25,
+       "atk_scale": 1.5
+      }
+     },
+     {
+      "values": {
+       "prob": 0.25,
+       "atk_scale": 1.5
+      }
+     },
+     {
+      "values": {
+       "prob": 0.3,
+       "atk_scale": 1.5
+      }
+     },
+     {
+      "values": {
+       "prob": 0.3,
+       "atk_scale": 1.5
+      }
+     }
+    ],
+    "golden": [
+     {
+      "values": {
+       "prob": 0.25,
+       "atk_scale": 1.5
+      }
+     },
+     {
+      "values": {
+       "prob": 0.25,
+       "atk_scale": 1.5
+      }
+     },
+     {
+      "values": {
+       "prob": 0.25,
+       "atk_scale": 1.5
+      }
+     },
+     {
+      "values": {
+       "prob": 0.25,
+       "atk_scale": 1.5
+      }
+     },
+     {
+      "values": {
+       "prob": 0.3,
+       "atk_scale": 1.5
+      }
+     },
+     {
+      "values": {
+       "prob": 0.3,
+       "atk_scale": 1.5
+      }
+     }
+    ]
+   }
   },
   "char_127_estell": {
    "max": 5,
@@ -8456,7 +8882,109 @@
      "res": 0,
      "aspd": 0
     }
-   ]
+   ],
+   "talents": {
+    "normal": [
+     {
+      "values": {
+       "prob": 0.5,
+       "def_penetrate": 0.5,
+       "attack_speed": 18,
+       "atk": 0
+      }
+     },
+     {
+      "values": {
+       "prob": 0.5,
+       "def_penetrate": 0.5,
+       "attack_speed": 18,
+       "atk": 0
+      }
+     },
+     {
+      "values": {
+       "prob": 0.5,
+       "def_penetrate": 0.5,
+       "attack_speed": 18,
+       "atk": 0
+      }
+     },
+     {
+      "values": {
+       "prob": 0.5,
+       "def_penetrate": 0.5,
+       "attack_speed": 18,
+       "atk": 0
+      }
+     },
+     {
+      "values": {
+       "prob": 0.5,
+       "def_penetrate": 0.5,
+       "attack_speed": 21,
+       "atk": 0
+      }
+     },
+     {
+      "values": {
+       "prob": 0.5,
+       "def_penetrate": 0.5,
+       "attack_speed": 21,
+       "atk": 0
+      }
+     }
+    ],
+    "golden": [
+     {
+      "values": {
+       "prob": 0.5,
+       "def_penetrate": 0.5,
+       "attack_speed": 18,
+       "atk": 0
+      }
+     },
+     {
+      "values": {
+       "prob": 0.5,
+       "def_penetrate": 0.5,
+       "attack_speed": 18,
+       "atk": 0
+      }
+     },
+     {
+      "values": {
+       "prob": 0.5,
+       "def_penetrate": 0.5,
+       "attack_speed": 18,
+       "atk": 0
+      }
+     },
+     {
+      "values": {
+       "prob": 0.5,
+       "def_penetrate": 0.5,
+       "attack_speed": 18,
+       "atk": 0
+      }
+     },
+     {
+      "values": {
+       "prob": 0.5,
+       "def_penetrate": 0.5,
+       "attack_speed": 21,
+       "atk": 0
+      }
+     },
+     {
+      "values": {
+       "prob": 0.5,
+       "def_penetrate": 0.5,
+       "attack_speed": 21,
+       "atk": 0
+      }
+     }
+    ]
+   }
   },
   "char_180_amgoat": {
    "max": 5,
@@ -9045,7 +9573,121 @@
      "res": 0,
      "aspd": 0
     }
-   ]
+   ],
+   "talents": {
+    "normal": [
+     {
+      "values": {
+       "interval": 20,
+       "damage_scale": 1.15,
+       "atk": 0.1,
+       "add_count": 1,
+       "ex_add_count": 0
+      }
+     },
+     {
+      "values": {
+       "interval": 20,
+       "damage_scale": 1.15,
+       "atk": 0.1,
+       "add_count": 1,
+       "ex_add_count": 0
+      }
+     },
+     {
+      "values": {
+       "interval": 20,
+       "damage_scale": 1.15,
+       "atk": 0.1,
+       "add_count": 1,
+       "ex_add_count": 0
+      }
+     },
+     {
+      "values": {
+       "interval": 20,
+       "damage_scale": 1.15,
+       "atk": 0.1,
+       "add_count": 1,
+       "ex_add_count": 0
+      }
+     },
+     {
+      "values": {
+       "interval": 20,
+       "damage_scale": 1.18,
+       "atk": 0.1,
+       "add_count": 1,
+       "ex_add_count": 0
+      }
+     },
+     {
+      "values": {
+       "interval": 20,
+       "damage_scale": 1.18,
+       "atk": 0.1,
+       "add_count": 1,
+       "ex_add_count": 0
+      }
+     }
+    ],
+    "golden": [
+     {
+      "values": {
+       "interval": 20,
+       "damage_scale": 1.15,
+       "atk": 0.1,
+       "add_count": 1,
+       "ex_add_count": 0
+      }
+     },
+     {
+      "values": {
+       "interval": 20,
+       "damage_scale": 1.15,
+       "atk": 0.1,
+       "add_count": 1,
+       "ex_add_count": 0
+      }
+     },
+     {
+      "values": {
+       "interval": 20,
+       "damage_scale": 1.15,
+       "atk": 0.1,
+       "add_count": 1,
+       "ex_add_count": 0
+      }
+     },
+     {
+      "values": {
+       "interval": 20,
+       "damage_scale": 1.15,
+       "atk": 0.1,
+       "add_count": 1,
+       "ex_add_count": 0
+      }
+     },
+     {
+      "values": {
+       "interval": 20,
+       "damage_scale": 1.18,
+       "atk": 0.1,
+       "add_count": 1,
+       "ex_add_count": 0
+      }
+     },
+     {
+      "values": {
+       "interval": 20,
+       "damage_scale": 1.18,
+       "atk": 0.1,
+       "add_count": 1,
+       "ex_add_count": 0
+      }
+     }
+    ]
+   }
   },
   "char_4098_vvana": {
    "max": 5,

@@ -53,20 +53,20 @@ test('精锐 Stg.1 模组加 30 攻击，特质变为 ×2.2 并取整', () => {
   assert.equal(Math.round(report.panel?.atStart?.atk ?? 0), Math.round((frame.atk + 30) * 2.2));
 });
 
-test('atkBaseMult 先于 atkPct 生效并按四舍五入（691→1106→2876）', () => {
+test('atkBaseMult 先于 atkPct 生效并按五成双（691→1106→2876）', () => {
   const stats = fold({ atk: 691, baseAttackTime: 1.6 }, [
     { k: 'atkBaseMult', v: 1.6, src: 'trait' },
     { k: 'atkPct', v: 160, src: 'skill' },
   ], DEFAULT_FORMULA);
   close(stats.atk, 1106 * 2.6);
   assert.equal(Math.round(stats.atk), 2876);
-  // 白值恢复为整数后，出战斗的属性乘算按普通四舍五入：5×1.3=6.5 → 7
+  // 白值恢复为整数后，出战斗的属性乘算按五成双：5×1.3=6.5 → 6
   close(fold({ atk: 5, baseAttackTime: 1.6 }, [
     { k: 'atkBaseMult', v: 1.3, src: 'test' },
-  ], DEFAULT_FORMULA).atk, 7);
+  ], DEFAULT_FORMULA).atk, 6);
 });
 
-test('Cetsyr 开战面板：375 × 1.1 四舍五入为 413', () => {
+test('Cetsyr 开战面板：375 × 1.1 半数取偶为 412', () => {
   const build: OperatorBuild = {
     operatorId: 'char_4134_cetsyr', state: 'golden', elite: 2, level: 60,
     modules: [], potential: 0, equipment: [], skillScheme: { mode: 'auto', rules: [] },
@@ -76,14 +76,14 @@ test('Cetsyr 开战面板：375 × 1.1 四舍五入为 413', () => {
   const stats = fold({ atk: panelAtk, baseAttackTime: 1.6 }, [
     { k: 'atkBaseMult', v: 1.1, src: 'trait:cetsyr' },
   ], DEFAULT_FORMULA);
-  // 375 × 1.1 = 412.5 → 413（普通四舍五入，不是 412）
-  close(stats.atk, 413);
-  // 再叠加 +930.1% atkPct：413 × (1 + 9.301) = 4254.313 → 面板 4254
+  // 375 × 1.1 = 412.5 → 412
+  close(stats.atk, 412);
+  // 再叠加 +930.1% atkPct：412 × (1 + 9.301) = 4244.012 → 面板 4244
   const withPct = fold({ atk: Math.round(stats.atk), baseAttackTime: 1.6 }, [
     { k: 'atkPct', v: 930.1, src: 'skill' },
   ], DEFAULT_FORMULA);
-  close(withPct.atk, 4254.313);
-  assert.equal(Math.round(withPct.atk), 4254);
+  close(withPct.atk, 4244.012);
+  assert.equal(Math.round(withPct.atk), 4244);
 });
 
 test('自持有养成是战前 +10%：100 → 110，再吃战中 +50% → 165', () => {

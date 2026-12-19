@@ -22,6 +22,10 @@ export type DraftWarning = { level: 'warn' | 'info'; text: string };
 
 export interface DraftMember {
   slotId: string;
+  /** 阿戈尔空间关系引用槽位，避免同名干员、重排或替换时错位。 */
+  egirTarget?: string;
+  /** 未指定按理想覆盖，空数组仅覆盖自身。 */
+  egirNeighbors?: string[];
   operatorId: string | null;
   operatorName: string | null;
   state: 'normal' | 'golden';
@@ -216,6 +220,67 @@ export function memberLabels(members: DraftMember[]): Map<string, MemberLabel> {
   return out;
 }
 
+/**
+ * 更新编队成员列表并同步重映射跨成员引用：
+ * - 同名干员删掉靠前的槽位后，存活槽位的 `memberKey`（`op#2 → op#1`）同步更新；
+ * - 被删除或更换干员的槽位从指定 Buff 中移除，不回退到全队；
+ * - 指向已删除槽位的队友引用参数（如帕拉斯 S3）与阿戈尔关系一并清理。
+ */
+export function updateDraftMembers(draft: Draft, nextMembers: DraftMember[]): Draft {
+  const oldLabels = memberLabels(draft.members);
+  const newLabels = memberLabels(nextMembers);
+  const oldBySlot = new Map(draft.members.map((member) => [member.slotId, member]));
+  const nextSlotIds = new Set(nextMembers.map((member) => member.slotId));
+  const keyRemap = new Map<string, string>();
+  for (const member of nextMembers) {
+    const previous = oldBySlot.get(member.slotId);
+    if (!previous || previous.operatorId !== member.operatorId) continue;
+    const oldKey = oldLabels.get(member.slotId)?.key;
+    const newKey = newLabels.get(member.slotId)?.key;
+    if (oldKey && newKey) keyRemap.set(oldKey, newKey);
+  }
+  const cleanedMembers = nextMembers.map((member) => {
+    let changed = false;
+    let egirTarget = member.egirTarget;
+    if (egirTarget && (!nextSlotIds.has(egirTarget) || egirTarget === member.slotId)) {
+      egirTarget = undefined;
+      changed = true;
+    }
+    let egirNeighbors = member.egirNeighbors;
+    if (egirNeighbors) {
+      const filtered = egirNeighbors.filter((id) => nextSlotIds.has(id) && id !== member.slotId);
+      if (filtered.length !== egirNeighbors.length) {
+        egirNeighbors = filtered.length ? filtered : undefined;
+        changed = true;
+      }
+    }
+    let params = member.params;
+    if (params) {
+      const entries = Object.entries(params);
+      const kept = entries.filter(([, value]) =>
+        typeof value !== 'string' || value === 'self' || !oldBySlot.has(value) || nextSlotIds.has(value));
+      if (kept.length !== entries.length) {
+        params = kept.length ? Object.fromEntries(kept) : undefined;
+        changed = true;
+      }
+    }
+    return changed ? { ...member, egirTarget, egirNeighbors, params } : member;
+  });
+  const buffs = draft.buffs?.map((buff) => {
+    if (buff.scope.mode !== 'members') return buff;
+    const prevKeys = buff.scope.memberKeys;
+    const nextKeys = [...new Set(prevKeys.flatMap((key) => {
+      const mapped = keyRemap.get(key);
+      return mapped ? [mapped] : [];
+    }))];
+    if (nextKeys.length === prevKeys.length && nextKeys.every((key, i) => key === prevKeys[i])) {
+      return buff;
+    }
+    return { ...buff, scope: { mode: 'members' as const, memberKeys: nextKeys } };
+  });
+  return { ...draft, members: cleanedMembers, ...(buffs !== undefined ? { buffs } : {}) };
+}
+
 /** 卫戍协议只有两档养成，先用默认值占位，warning 提醒用户核对 */
 export function defaultProgress(state: 'normal' | 'golden', operatorId?: string | null, tier?: CvCardTier | null): {
   level: number;
@@ -320,26 +385,80 @@ function toDraftEquipment(item: CvEquipmentItem): DraftEquipment | null {
 
 function cardToMember(card: CvCard): DraftMember {
   const warnings: DraftWarning[] = [];
+  const isBattleSprite = card.state_evidence?.source === 'battle_sprite';
   const topCandidate = card.operator_candidates?.[0];
-  let operatorId = card.operator_id ?? topCandidate?.id ?? null;
+  const rawOperatorId = card.operator_id;
+  let operatorId = rawOperatorId;
+  let uncatalogedReason: 'missing' | 'rotated' | null = null;
   if (operatorId) {
     const operator = store.getOperator(operatorId);
-    if (!operator || operator.rotatedOut) operatorId = null;
+    if (!operator) {
+      operatorId = null;
+      uncatalogedReason = 'missing';
+    } else if (operator.rotatedOut) {
+      operatorId = null;
+      uncatalogedReason = 'rotated';
+    }
   }
 
   const confidence = card.operator_id
     ? (card.operator_candidates?.[0]?.score ?? card.detection_score ?? 0)
     : (topCandidate?.score ?? 0);
 
-  if (!operatorId) {
-    warnings.push({ level: 'warn', text: '干员未识别，请手动选择' });
-  } else if (confidence > 0 && confidence < 0.75) {
-    warnings.push({ level: 'warn', text: `干员识别置信度偏低（${(confidence * 100).toFixed(0)}%）` });
+  const candidateHint = (card.operator_candidates ?? [])
+    .slice(0, 3)
+    .map((candidate) => `${candidate.name} ${(candidate.score * 100).toFixed(0)}%`)
+    .join(' / ');
+  const isPortraitV1 = topCandidate?.['source'] === 'portrait_v1';
+  const secondCandidate = card.operator_candidates?.[1];
+  const candidateMargin = secondCandidate ? confidence - secondCandidate.score : 1;
+
+  if (!card.operator_id) {
+    warnings.push({
+      level: 'warn',
+      text: candidateHint
+        ? `干员置信度不足，请手动选择（候选：${candidateHint}）`
+        : '干员未识别，请手动选择',
+    });
+  } else if (uncatalogedReason === 'rotated') {
+    const name = card.operator_name ?? rawOperatorId ?? '';
+    warnings.push({ level: 'warn', text: `干员「${name}」当前赛季已轮换退环境，请手动选择或移除` });
+  } else if (uncatalogedReason === 'missing') {
+    const name = card.operator_name ?? rawOperatorId ?? '';
+    warnings.push({ level: 'warn', text: `干员「${name}」暂未收录到计算器数据，请手动选择或移除` });
+  } else if (isBattleSprite) {
+    if (confidence > 0 && confidence < 0.46) {
+      warnings.push({
+        level: 'warn',
+        text: candidateHint
+          ? `干员识别置信度偏低（${Math.floor(confidence * 100)}%，候选：${candidateHint}）`
+          : `干员识别置信度偏低（${Math.floor(confidence * 100)}%）`,
+      });
+    }
+  } else if (confidence > 0 && (isPortraitV1 ? (confidence < 0.68 && candidateMargin < 0.06) : confidence < 0.75)) {
+    warnings.push({ level: 'warn', text: `干员识别置信度偏低（${Math.floor(confidence * 100)}%）` });
   }
 
   const state: 'normal' | 'golden' = card.state ?? 'golden';
-  if (!card.state) warnings.push({ level: 'warn', text: '稀有度未识别，默认按精锐处理' });
+  const rawGoldScore = isBattleSprite ? card.state_evidence?.gold_score : undefined;
+  const goldScore = typeof rawGoldScore === 'number' && Number.isFinite(rawGoldScore) ? rawGoldScore : null;
+  if (!card.state) {
+    warnings.push(isBattleSprite
+      ? { level: 'info', text: '战斗截图不含精锐标记，默认按精锐处理' }
+      : { level: 'warn', text: '稀有度未识别，默认按精锐处理' });
+  } else if (goldScore !== null) {
+    const pct = Math.round(goldScore * 100);
+    warnings.push({
+      level: 'info',
+      text: state === 'golden'
+        ? `战斗截图按金光推定为精锐（${pct}%），请按需核对`
+        : `战斗截图按金光推定为普通（金光 ${pct}%），请按需核对`,
+    });
+  }
   const levelScore = card.state_evidence?.source === 'web_level' ? card.state_evidence.score : null;
+  const goldConfidence = goldScore !== null
+    ? Math.round((state === 'golden' ? goldScore : 1 - goldScore) * 10000) / 10000
+    : null;
 
   const tier = card.tier === 5 || card.tier === 6 ? card.tier : null;
   const progress = defaultProgress(state, operatorId, tier);
@@ -348,18 +467,17 @@ function cardToMember(card: CvCard): DraftMember {
     text: tier === null ? '等级、精英化和模组档按干员默认值填入' : '等级与精英化按赛季规则填入',
   });
   const kit = operatorId ? getOperatorKit(operatorId) : undefined;
-  if (tier === null && state === 'golden' && kit?.defaultModule && kit.tier >= 5) {
+  if (!isBattleSprite && tier === null && state === 'golden' && kit?.defaultModule && kit.tier >= 5) {
     warnings.push({ level: 'warn', text: '等阶未读出，模组档按干员默认值填入，请核对' });
   }
 
   const equipment: DraftEquipment[] = [];
   const equipmentConfidence: number[] = [];
+  let unidentifiedGear = 0;
   for (const slot of card.slots ?? []) {
     const draftItem = toDraftEquipment(slot);
     if (!draftItem) {
-      if (slot.occupied) {
-        warnings.push({ level: 'warn', text: '有装备槽已占用但未识别出装备' });
-      }
+      if (slot.occupied) unidentifiedGear += 1;
       continue;
     }
     equipment.push(draftItem);
@@ -368,11 +486,21 @@ function cardToMember(card: CvCard): DraftMember {
       warnings.push({ level: 'info', text: `装备来自补检（${slot.source}）` });
     }
   }
+  if (unidentifiedGear > 0) {
+    warnings.push({
+      level: 'warn',
+      text: unidentifiedGear === 1
+        ? '有装备槽已占用但未识别出装备'
+        : `有 ${unidentifiedGear} 个装备槽已占用但未识别出装备`,
+    });
+  }
 
   return {
     slotId: newSlotId(),
     operatorId,
-    operatorName: operatorId ? (store.getOperator(operatorId)?.name ?? card.operator_name) : card.operator_name,
+    operatorName: operatorId
+      ? (store.getOperator(operatorId)?.name ?? card.operator_name)
+      : (card.operator_id ? card.operator_name : null),
     state,
     tier,
     ...progress,
@@ -382,7 +510,9 @@ function cardToMember(card: CvCard): DraftMember {
     equipment,
     activeSkill: pickDefaultSkill(operatorId, state),
     confidence,
-    stateConfidence: typeof levelScore === 'number' ? levelScore : card.detection_score ?? 0,
+    stateConfidence: typeof levelScore === 'number'
+      ? levelScore
+      : (goldConfidence !== null ? goldConfidence : (card.state ? card.detection_score ?? 0 : 0)),
     equipmentConfidence,
     warnings,
     bbox: card.bbox,
@@ -424,12 +554,39 @@ function covenantToDraft(c: CvCovenant): DraftCovenant | null {
   };
 }
 
+function isBetterDraftCovenant(candidate: DraftCovenant, current: DraftCovenant): boolean {
+  if (candidate.warnings.length !== current.warnings.length) return candidate.warnings.length < current.warnings.length;
+  const candLevel = candidate.level !== null ? 1 : 0;
+  const currLevel = current.level !== null ? 1 : 0;
+  if (candLevel !== currLevel) return candLevel > currLevel;
+  const candStacks = candidate.stacks > 0 ? 1 : 0;
+  const currStacks = current.stacks > 0 ? 1 : 0;
+  if (candStacks !== currStacks) return candStacks > currStacks;
+  return candidate.confidence > current.confidence;
+}
+
+function dedupDraftCovenants(rows: DraftCovenant[]): DraftCovenant[] {
+  const kept: DraftCovenant[] = [];
+  const indexByKey = new Map<string, number>();
+  for (const row of rows) {
+    const key = row.id || `unmatched:${row.name}`;
+    const existingIdx = indexByKey.get(key);
+    if (existingIdx === undefined) {
+      indexByKey.set(key, kept.length);
+      kept.push(row);
+    } else if (isBetterDraftCovenant(row, kept[existingIdx]!)) {
+      kept[existingIdx] = row;
+    }
+  }
+  return kept;
+}
+
 export function fromCv(res: CvResponse): Draft {
   return {
     scene: res.scene,
     imageSize: res.image_size,
     members: (res.cards ?? []).map(cardToMember),
-    covenants: (res.covenants ?? []).map(covenantToDraft).filter((c): c is DraftCovenant => c !== null),
+    covenants: dedupDraftCovenants((res.covenants ?? []).map(covenantToDraft).filter((c): c is DraftCovenant => c !== null)),
     covenantMode: 'auto',
     unassigned: (res.unassigned_equipment ?? [])
       .map(toDraftEquipment)

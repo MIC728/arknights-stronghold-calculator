@@ -93,3 +93,25 @@ test('首批干员走同一灼燃触发，电流锤按麻痹覆盖建模', () =>
   assert.ok(current.tiers.every((tier) =>
     tier.mods.some((mod) => mod.k === 'ignoreDefPct' && mod.coverage === 'paralysis')));
 });
+
+test('单手弩与加速器独立生效，不合成轰击弩', () => {
+  const both = run(unit(generic, [gear('动能单手弩'), gear('动能加速器')]));
+  const speed = run(unit(generic, [gear('动能加速器')]));
+  assertClose(both.overall.totalDamage / speed.overall.totalDamage, 1.09);
+  assert.ok(both.overall.hits > run(unit(generic, [gear('动能单手弩')])).overall.hits);
+  assert.ok(!both.warnings.some(w => w.includes('轰击弩')));
+});
+
+test('骨刺刀每段重读目标，当前命中叠的奥术减抗即时生效，击破后停止', () => {
+  const subject = unit(generic, [gear('伊比利亚骨刺刀', 2)]);
+  const first = (hp: number) => run(subject, {
+    scenario: { ...scenario, phases: [{ kind: 'wave', tickRate: 30, duration: 0.05 }],
+      target: { hp, def: 0, res: 50 } },
+    covenants: [{ id: 'arcaneShip', active: true, contributors: 3, stacks: 0 }], covenantMode: 'manual',
+  });
+  const full = first(1e9);
+  const attack = full.panel!.atStart.atk;
+  const extra = attack * 0.25 * 0.51;
+  assertClose(full.byType.arts, 2 * extra);
+  assertClose(first(attack + 1).byType.arts, extra);
+});

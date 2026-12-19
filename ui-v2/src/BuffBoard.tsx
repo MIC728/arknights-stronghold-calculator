@@ -22,7 +22,7 @@ export function BuffValueInput({ preset, valueMode, value, onCommit }: {
   const integer = valueMode === 'flat' || preset.unit === 'points';
   return <label className="buff-field buff-value">
     <span className="buff-field-label">数值<em className="buff-unit">{unit}</em></span>
-    <input className="ctl mono" type="number" step={integer ? (preset.kind === 'spPerSecond' ? 0.05 : 1) : 'any'}
+    <input className="ctl" type="number" step={integer ? (preset.kind === 'spPerSecond' ? 0.05 : 1) : 'any'}
       aria-label={`${preset.label}数值${unit}`} value={editing ?? String(value)}
       onFocus={(event) => { setEditing(String(value)); event.currentTarget.select(); }}
       onChange={(event) => setEditing(event.currentTarget.value)}
@@ -133,8 +133,8 @@ export function ScopeEditor({ draft, scope, onChange }: {
     const next = new Set(selected);
     if (checked) next.add(key);
     else next.delete(key);
-    // 一个都没选时回退到「全部」，避免静默无效的 Buff。
-    onChange(next.size ? { mode: 'members', memberKeys: [...next] } : { mode: 'all' });
+    // 保持指定干员模式：清空目标后暂不生效，不静默回退到全队。
+    onChange({ mode: 'members', memberKeys: [...next] });
   }
 
   return <div className="buff-scope">
@@ -152,7 +152,7 @@ export function ScopeEditor({ draft, scope, onChange }: {
             onChange={(event) => pick(entry.key, event.currentTarget.checked)} />
           <span>{entry.label}</span>
         </label>)}
-        {!selected.size && <span className="buff-scope-note">未选择干员，暂按全部干员处理。</span>}
+        {!selected.size && <span className="buff-scope-note">未选择干员，当前不生效。</span>}
       </div>
       : <span className="buff-scope-note">当前编队没有可选干员。</span>)}
   </div>;
@@ -162,8 +162,8 @@ export function ScopeEditor({ draft, scope, onChange }: {
 export function scopeSummaryOf(buff: DraftBuff): string | null {
   const preset = presetOf(buff.presetId);
   if (preset?.global) return null;
-  if (buff.scope.mode === 'members') return buff.scope.memberKeys.length ? `指定 ${buff.scope.memberKeys.length} 名干员` : null;
-  if (buff.scope.mode === 'operators') return buff.scope.operatorIds.length ? `指定 ${buff.scope.operatorIds.length} 名干员` : null;
+  if (buff.scope.mode === 'members') return buff.scope.memberKeys.length ? `指定 ${buff.scope.memberKeys.length} 名干员` : '未指定干员（不生效）';
+  if (buff.scope.mode === 'operators') return buff.scope.operatorIds.length ? `指定 ${buff.scope.operatorIds.length} 名干员` : '未指定干员（不生效）';
   return null;
 }
 
@@ -249,8 +249,8 @@ export function BuffBoard({ draft, onAdd, onOpenTemplates, onEdit, onRemove, onC
   return <SubPanel id="buffs" title="自定义 Buff" icon={<IconBuff />} empty={!buffs.length}
     count={buffs.length > 0 ? <span className="count">{enabledCount}/{buffs.length}</span> : null}
     controls={<>
-      {buffs.length > 0 && <button type="button" className="action" onClick={onClear}>清空 Buff</button>}
-      <button type="button" className="action" onClick={onOpenTemplates}><ProfileOutlined /> 常用模板</button>
+      {buffs.length > 0 && <button type="button" className="action sub-clear" onClick={onClear}>清空 Buff</button>}
+      <button type="button" className="action sub-templates" onClick={onOpenTemplates}><ProfileOutlined /> 常用模板</button>
       <button type="button" className="action" onClick={onAdd}><IconPlus /> 添加 Buff</button>
     </>}>
     {multiExtraNote && <p className="buff-notice" role="status">

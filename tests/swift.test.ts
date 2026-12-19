@@ -96,10 +96,11 @@ test('冻河 S2 默认的代开可以在卫戍方案重开限制内触发', () =
   const casts = simulateBattle({
     team: { members: [snow, tocka] }, covenantMode: 'manual', covenants: [state(229)],
     scenario: {
-      phases: [{ kind: 'boss', tickRate: 20, duration: 1 }],
+      // 雪猎 S2 在 100 攻速下阻回 32 首领帧，仍早于卫戍方案 44 帧手动重开间隔。
+      phases: [{ kind: 'boss', tickRate: 20, duration: 2 }],
       target: { def: 0, res: 0, hp: 1e9 }, formula: DEFAULT_FORMULA, rounding: DEFAULT_ROUNDING,
     },
     customBuffs: [{ id: 'initial', kind: 'initialSp', value: 100, scope: { mode: 'slots', slotIds: ['snow'] } }],
   }, snow).main.casts;
-  assert.deepEqual(casts.map((time) => Math.round(time * 20)), [0, 4, 8, 12, 16]);
+  assert.deepEqual(casts.map((time) => Math.round(time * 20)), [0, 32]);
 });

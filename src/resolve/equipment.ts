@@ -3,7 +3,7 @@ import { TERMINAL_HAMMER, terminalHammerSources } from '../domain/equipment.ts';
 import type { EquipmentEffect } from '../domain/equipment.ts';
 import type { TerminalHammerSetup } from '../domain/scenario.ts';
 import type { TeamMember } from '../domain/team.ts';
-import { equipmentHooks } from '../middleware/equipment.ts';
+import { equipmentHooks } from './equipment-hooks.ts';
 import { membership } from './covenant-state.ts';
 
 export function resolveEquipment(
@@ -12,12 +12,7 @@ export function resolveEquipment(
   terminalHammer?: TerminalHammerSetup,
 ) {
   const equipped = member.build.equipment;
-  const crossbow = 'gear_动能单手弩';
-  const accelerator = 'gear_动能加速器';
-  const combined = equipped.some((item) => item.itemId === crossbow) &&
-    equipped.some((item) => item.itemId === accelerator);
   const warnings = new Set<string>();
-  if (combined) warnings.add('装备「动能轰击弩」的组合效果未计入');
   const mimic = 'gear_变形同构体';
   if (equipped.some((item) => item.itemId === mimic) &&
       !equipped.some((item) => item.itemId !== mimic && getEquipment(item.itemId)?.bondId)) {
@@ -25,7 +20,6 @@ export function resolveEquipment(
   }
   const effects: EquipmentEffect[] = [];
   for (const item of equipped) {
-    if (combined && (item.itemId === crossbow || item.itemId === accelerator)) continue;
     const def = getEquipment(item.itemId);
     if (!def) {
       warnings.add(`未知装备: ${item.itemId}`);
@@ -45,6 +39,8 @@ export function resolveEquipment(
   if (equipped.some((item) => item.itemId === TERMINAL_HAMMER)) {
     const field = members.flatMap((other) => other.build.equipment);
     for (const source of terminalHammerSources(equipped, field, terminalHammer)) {
+      // 同名继承 Buff 不叠加，已携带的特殊锤保留自身效果。
+      if (terminalHammer?.mode !== 'manual' && equipped.some(item => item.itemId === source.itemId)) continue;
       const def = getEquipment(source.itemId);
       if (!def) continue;
       effects.push(...getEquipmentTier(def, source.grade)?.effects ?? []);

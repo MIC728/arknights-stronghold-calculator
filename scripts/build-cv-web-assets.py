@@ -1,15 +1,19 @@
 # -*- coding: utf-8 -*-
-"""Build the browser-side CV assets consumed by ui-next/src/cv/*.
+"""Build the browser-side CV assets consumed by ui-v2/src/cv/*.
 
-Outputs (all under ui-next/public/cv/):
+Outputs (all under ui-v2/public/cv/):
+  model/report_allinone_int8.onnx  Six-class INT8 detector (+ battle sprite) when provided
   model/report_portrait_int8.onnx  Five-class INT8 detector when provided
-  model/report_int8.onnx           Legacy detector when the portrait model is absent
+  model/report_int8.onnx           Legacy detector when newer models are absent
+  model/sprite_id_w8a32.onnx       Battle sprite 192d embedding + Dir5 model (optional)
+  model/sprite_dir_v62_w8a32.onnx  Dedicated SpatialDirCNN5 v6.2 direction/BG model (optional)
   ort/ort.wasm.min.js           onnxruntime-web WASM entry
   ort/ort-wasm-simd-threaded.mjs
   ort/ort-wasm-simd-threaded.wasm
   opencv/opencv.js              @techstark/opencv-js single-file build
   packs/operators/{meta.json,thumbs.webp,desc.i8.npy}
   packs/skins/{index.json,thumbs.webp,descriptors.npy}     (optional)
+  packs/sprites/{vectors.i8,index.json}                    (optional)
   packs/equipment/{index.json,icons.webp,descriptors.npy}
   packs/covenants/*.png
   packs/digits.json             precomputed digit OCR template bank
@@ -24,13 +28,14 @@ import argparse
 import json
 import shutil
 import sys
+import subprocess
 import tempfile
 import zipfile
 from io import BytesIO
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-UI = ROOT / "ui-next"
+UI = ROOT / "ui-v2"
 OUT = UI / "public" / "cv"
 REPORT_PT = ROOT / "assets" / "models" / "report.pt"
 
@@ -69,7 +74,7 @@ def letterbox(path: Path, size: int = 640):
     w, h = im.size
     r = min(size / w, size / h)
     nw, nh = max(1, round(w * r)), max(1, round(h * r))
-    # Same rounding as ultralytics LetterBox / ui-next/src/cv/detector.ts.
+    # Same rounding as ultralytics LetterBox / ui-v2/src/cv/detector.ts.
     px, py = round((size - nw) / 2 - 0.1), round((size - nh) / 2 - 0.1)
     canvas = Image.new("RGB", (size, size), (114, 114, 114))
     canvas.paste(im.resize((nw, nh), Image.BILINEAR), (px, py))
@@ -136,7 +141,7 @@ def copy_ort() -> list[Path]:
     }
     missing = [name for name in mapping if not (src / name).is_file()]
     if missing:
-        raise SystemExit(f"onnxruntime-web not installed in ui-next (missing {missing}); run npm install first")
+        raise SystemExit(f"onnxruntime-web not installed in ui-v2 (missing {missing}); run npm install first")
     for name, dst in mapping.items():
         dst.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(src / name, dst)
@@ -150,7 +155,7 @@ def copy_ort() -> list[Path]:
 def copy_opencv() -> Path:
     src = UI / "node_modules" / "@techstark" / "opencv-js" / "dist" / "opencv.js"
     if not src.is_file():
-        raise SystemExit("@techstark/opencv-js not installed in ui-next; run npm install first")
+        raise SystemExit("@techstark/opencv-js not installed in ui-v2; run npm install first")
     dst = OUT / "opencv" / "opencv.js"
     dst.parent.mkdir(parents=True, exist_ok=True)
     shutil.copy2(src, dst)
@@ -197,14 +202,24 @@ def copy_packs(reference_images: Path | None = None) -> None:
 
 
 def build_reference_packs(source: Path, metadata: Path, operator_output: Path) -> None:
-    import numpy as np
-    from PIL import Image
     from equipment_pack import build_equipment_pack
-    from operator_descriptor import cheap, inner
 
     for kind in ("equipment", "covenants"):
         if not any((source / kind).glob("*.png")):
             raise SystemExit(f"missing reference PNGs in {source / kind}")
+
+    build_operator_pack(source / "operators", metadata, operator_output)
+    with tempfile.TemporaryDirectory() as temp:
+        pack = Path(temp) / "equipment.zip"
+        build_equipment_pack(source / "equipment", pack)
+        extract_zip(pack, OUT / "packs" / "equipment", ("index.json", "descriptors.npy", "icons.webp"))
+    copy_covenants(source / "covenants")
+
+
+def build_operator_pack(source: Path, metadata: Path, operator_output: Path, *, complete: bool = False) -> None:
+    import numpy as np
+    from PIL import Image
+    from operator_descriptor import cheap, inner
 
     meta = json.loads(metadata.read_text(encoding="utf-8"))
     catalog = json.loads((ROOT / "assets" / "operators" / "index.json").read_text(encoding="utf-8"))
@@ -217,12 +232,19 @@ def build_reference_packs(source: Path, metadata: Path, operator_output: Path) -
     for entry in meta["entries"]:
         operator_id = meta["operators"][entry["op"]]["id"]
         filename = filenames.get((operator_id, entry["form"]))
-        if filename and (path := source / "operators" / filename).is_file():
+        if filename and (path := source / filename).is_file():
             entries.append({**entry, "i": len(images)})
             with Image.open(path) as image:
-                images.append(image.convert("RGB"))
+                # Transparent PNG pixels can contain unrelated atlas colors.
+                # Composite before both resampling and descriptor extraction.
+                rgba = image.convert("RGBA")
+                portrait = Image.new("RGB", rgba.size, "black")
+                portrait.paste(rgba, mask=rgba.getchannel("A"))
+                images.append(portrait)
     if not images:
-        raise SystemExit(f"no operator portraits matching assets/operators/index.json in {source / 'operators'}")
+        raise SystemExit(f"no operator portraits matching assets/operators/index.json in {source}")
+    if complete and entries != meta["entries"]:
+        raise SystemExit("Missing or reordered portraits, refusing to change local operator indices")
 
     columns = 16
     tile = meta["thumb"]
@@ -233,17 +255,16 @@ def build_reference_packs(source: Path, metadata: Path, operator_output: Path) -
         atlas.paste(image.resize((tile, tile), Image.Resampling.LANCZOS),
                     (i % columns * tile, i // columns * tile))
         descriptors.append(cheap(inner(image, .94)))
-    values = np.clip(np.rint(np.stack(descriptors) * 127), -127, 127).astype(np.int8)
-    atlas.save(operator_output / "thumbs.webp", "WEBP", lossless=True)
+    matrix = np.stack(descriptors)
+    values = np.clip(np.rint(matrix * 127), -127, 127).astype(np.int8)
+    atlas.save(operator_output / "thumbs.webp", "WEBP", quality=85, method=6)
     np.save(operator_output / "desc.i8.npy", values, allow_pickle=False)
-    (operator_output / "meta.json").write_text(
-        json.dumps({**meta, "entries": entries}, ensure_ascii=False), encoding="utf-8"
-    )
-    with tempfile.TemporaryDirectory() as temp:
-        pack = Path(temp) / "equipment.zip"
-        build_equipment_pack(source / "equipment", pack)
-        extract_zip(pack, OUT / "packs" / "equipment", ("index.json", "descriptors.npy", "icons.webp"))
-    copy_covenants(source / "covenants")
+    if complete or (operator_output / "desc.f16.npy").exists():
+        np.save(operator_output / "desc.f16.npy", matrix.astype(np.float16), allow_pickle=False)
+    if not complete:
+        (operator_output / "meta.json").write_text(
+            json.dumps({**meta, "entries": entries}, ensure_ascii=False), encoding="utf-8"
+        )
     log(f"packed {len(entries)} operator portraits from {source}")
 
 
@@ -281,38 +302,117 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--force", action="store_true", help="re-export and re-quantize the model")
     parser.add_argument("--calib", type=Path, help="directory with calibration screenshots")
-    parser.add_argument("--detector-onnx", type=Path, help="install a five-class dynamic INT8 ONNX detector")
+    parser.add_argument("--detector-onnx", type=Path, help="install a 5-class or 6-class dynamic INT8 ONNX detector")
+    parser.add_argument("--sprite-id-dir", type=Path, help="directory with Plan B W8A32 ONNX, vectors_b.i8, and sprite_gallery_index.json")
+    parser.add_argument("--sprite-dir-onnx", type=Path, help="install a SpatialDirCNN5 W8A32 ONNX direction/BG gate")
+    parser.add_argument("--sync-models-only", action="store_true", help="only install model/sprite assets and regenerate manifest.json")
+    parser.add_argument("--portrait-v1", action="store_true", help="rebuild the optional portrait vector gallery from local forms and the installed v1 model")
     parser.add_argument("--reference-images", type=Path, help="local directory containing operators/, equipment/ and covenants/")
+    parser.add_argument("--operators-only", action="store_true", help="rebuild local operator references and sync the web pack")
     args = parser.parse_args()
+    if args.operators_only:
+        local = ROOT / "assets" / "operators" / "pack"
+        web = OUT / "packs" / "operators"
+        build_operator_pack(local.parent / "portraits", local / "meta.json", local, complete=True)
+        web.mkdir(parents=True, exist_ok=True)
+        for name in ("meta.json", "thumbs.webp", "desc.i8.npy", "desc.f16.npy"):
+            shutil.copy2(local / name, web / name)
+        manifest_path = OUT / "manifest.json"
+        if manifest_path.is_file():
+            manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+            for path in web.iterdir():
+                if path.is_file():
+                    manifest["files"][path.relative_to(OUT).as_posix()] = path.stat().st_size
+            manifest["total_bytes"] = sum(manifest["files"].values())
+            manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
+        return
 
     OUT.mkdir(parents=True, exist_ok=True)
+    allinone_model = OUT / "model" / "report_allinone_int8.onnx"
     portrait_model = OUT / "model" / "report_portrait_int8.onnx"
-    if args.detector_onnx:
+    legacy_model = OUT / "model" / "report_int8.onnx"
+
+    def _load_onnx_checked(path: Path):
         import onnx
 
-        model = onnx.load(args.detector_onnx)
+        if not path.is_file():
+            parser.error(f"missing ONNX file: {path}")
+        model = onnx.load_from_string(path.read_bytes())
         onnx.checker.check_model(model)
+        return model
+
+    if args.detector_onnx:
+        model = _load_onnx_checked(args.detector_onnx)
         dims = model.graph.output[0].type.tensor_type.shape.dim
         shape = model.graph.input[0].type.tensor_type.shape.dim
-        if (len(dims) != 3 or dims[1].dim_value != 9 or len(shape) != 4
+        out_ch = dims[1].dim_value if len(dims) == 3 else None
+        if (out_ch not in (9, 10) or len(shape) != 4
                 or any(dim.HasField("dim_value") for dim in shape[2:])
                 or not any(node.op_type == "QuantizeLinear" for node in model.graph.node)):
-            parser.error("--detector-onnx needs a five-class INT8 ONNX with dynamic height and width")
-        portrait_model.parent.mkdir(parents=True, exist_ok=True)
-        if args.detector_onnx.resolve() != portrait_model.resolve():
-            shutil.copy2(args.detector_onnx, portrait_model)
-        log(f"installed {portrait_model.name}: {portrait_model.stat().st_size} bytes")
-    detector = "portrait_int8" if portrait_model.is_file() else "legacy_int8"
-    if detector == "legacy_int8":
-        build_model(args.force, args.calib)
-    copy_ort()
-    copy_opencv()
-    copy_packs(args.reference_images)
-    copy_sample()
-    build_digits()
+            parser.error("--detector-onnx needs a 5-class or 6-class INT8 ONNX with dynamic height and width")
+        target = allinone_model if out_ch == 10 else portrait_model
+        target.parent.mkdir(parents=True, exist_ok=True)
+        if args.detector_onnx.resolve() != target.resolve():
+            shutil.copy2(args.detector_onnx, target)
+        log(f"installed {target.name}: {target.stat().st_size} bytes")
 
-    legacy_model = OUT / "model" / "report_int8.onnx"
-    files = sorted(p for p in OUT.rglob("*") if p.is_file() and (detector == "legacy_int8" or p != legacy_model))
+    if args.sprite_id_dir:
+        src_dir = args.sprite_id_dir
+        onnx_src = next((src_dir / n for n in ("plan_b_w8a32.onnx", "diag_w8a32.onnx", "sprite_id_w8a32.onnx") if (src_dir / n).is_file()), None)
+        vec_src = next((src_dir / n for n in ("vectors_b.i8", "vectors.i8") if (src_dir / n).is_file()), None)
+        idx_src = next((src_dir / n for n in ("sprite_gallery_index.json", "index.json") if (src_dir / n).is_file()), None)
+        if onnx_src is None or vec_src is None or idx_src is None:
+            parser.error(f"--sprite-id-dir {src_dir} must contain W8A32 ONNX, vectors_b.i8, and sprite_gallery_index.json")
+        id_model = _load_onnx_checked(onnx_src)
+        if len(id_model.graph.output) < 2:
+            parser.error(f"{onnx_src} must expose embedding and dir5 outputs")
+        idx_data = json.loads(idx_src.read_text(encoding="utf-8"))
+        dim = int(idx_data.get("dim", 0))
+        rows = idx_data.get("rows", [])
+        if idx_data.get("version") != 1 or dim <= 0 or vec_src.stat().st_size != len(rows) * dim:
+            parser.error(f"sprite gallery size mismatch between {idx_src.name} and {vec_src.name}")
+        id_dst = OUT / "model" / "sprite_id_w8a32.onnx"
+        id_dst.parent.mkdir(parents=True, exist_ok=True)
+        if onnx_src.resolve() != id_dst.resolve():
+            shutil.copy2(onnx_src, id_dst)
+        pack_dst = OUT / "packs" / "sprites"
+        pack_dst.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(vec_src, pack_dst / "vectors.i8")
+        shutil.copy2(idx_src, pack_dst / "index.json")
+        log(f"installed sprite ID ({onnx_src.name} -> {id_dst.name}, {id_dst.stat().st_size} bytes, {len(rows)} rows, {len(idx_data.get('ops', []))} ops)")
+
+    if args.sprite_dir_onnx:
+        _load_onnx_checked(args.sprite_dir_onnx)
+        dir_dst = OUT / "model" / "sprite_dir_v62_w8a32.onnx"
+        dir_dst.parent.mkdir(parents=True, exist_ok=True)
+        if args.sprite_dir_onnx.resolve() != dir_dst.resolve():
+            shutil.copy2(args.sprite_dir_onnx, dir_dst)
+        log(f"installed {dir_dst.name}: {dir_dst.stat().st_size} bytes")
+
+    if allinone_model.is_file():
+        detector = "allinone_int8"
+    elif portrait_model.is_file():
+        detector = "portrait_int8"
+    else:
+        detector = "legacy_int8"
+    if not args.sync_models_only:
+        if detector == "legacy_int8":
+            build_model(args.force, args.calib)
+        copy_ort()
+        copy_opencv()
+        copy_packs(args.reference_images)
+        copy_sample()
+        build_digits()
+
+    if args.portrait_v1:
+        subprocess.run([sys.executable, str(ROOT / "scripts/build-cv-portrait-v1.py")], check=True)
+    manifest_path = OUT / "manifest.json"
+    excluded = {manifest_path}
+    if detector == "allinone_int8":
+        excluded.update({legacy_model, portrait_model})
+    elif detector == "portrait_int8":
+        excluded.update({legacy_model, allinone_model})
+    files = sorted(p for p in OUT.rglob("*") if p.is_file() and p not in excluded)
     total = sum(p.stat().st_size for p in files)
     manifest = {
         "version": 1,
@@ -321,8 +421,8 @@ def main() -> None:
         "total_bytes": total,
         "files": {str(p.relative_to(OUT)).replace("\\", "/"): p.stat().st_size for p in files},
     }
-    (OUT / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
-    log(f"total {total/1048576:.2f} MB in {len(files)} files -> {OUT}")
+    manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
+    log(f"detector={detector}, total {total/1048576:.2f} MB in {len(files)} files -> {OUT}")
 
 
 if __name__ == "__main__":

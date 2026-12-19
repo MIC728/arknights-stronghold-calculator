@@ -8,6 +8,7 @@
  */
 import { calculateTeamWithPeaks } from '../../../src/index.ts';
 import type { CalculateInput } from '../../../src/engine/evaluate.ts';
+import type { SamplingQuality } from '../../../src/domain/calculate-input.ts';
 import * as store from '../../../src/data/store.ts';
 import { resolveBoss } from '../../../src/data/bosses.ts';
 import type { BossSelection } from '../../../src/data/bosses.ts';
@@ -17,7 +18,7 @@ import type { TerminalHammerMode } from '../../../src/domain/scenario.ts';
 import { SPECIAL_HEAVY_HAMMERS } from '../../../src/domain/equipment.ts';
 import { emptySkillScheme } from '../../../src/domain/build.ts';
 import type { CovenantState, EquipmentInstance, OperatorBuild } from '../../../src/domain/build.ts';
-import type { DpsBucket, DpsReport, PanelSnapshot as EnginePanelSnapshot, SkillRoundSample, TeamPeak } from '../../../src/domain/report.ts';
+import type { DpsBucket, DpsReport, PanelSnapshot as EnginePanelSnapshot, PeakHitSummary, SamplingReport, SkillRoundSample, TeamPeak } from '../../../src/domain/report.ts';
 import type { Phase, TickRate } from '../../../src/domain/scenario.ts';
 import type { TeamInput, TeamMember } from '../../../src/domain/team.ts';
 import type { CustomBuffInput } from '../../../src/domain/custom-buff.ts';
@@ -27,11 +28,23 @@ import { dmgUpGroupFor, presetOf } from '../buff-presets.ts';
 import {
   activeCovenants,
   covenantTiers,
+  receivesCovenant,
 } from '../../../src/resolve/covenant-state.ts';
 
 export { covenantTiers };
 export { bossImmunityLabels, bosses, modesForBoss } from '../../../src/data/bosses.ts';
 export type { TargetDefense } from '../../../src/domain/target.ts';
+
+export type { SamplingQuality };
+export type SamplingMode = SamplingQuality | 'off';
+
+/** 默认采样精度：移动端默认快速，桌面端默认均衡。 */
+export function defaultSamplingQuality(): SamplingQuality {
+  if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
+    if (window.matchMedia('(max-width: 768px), (pointer: coarse)').matches) return 'low';
+  }
+  return 'medium';
+}
 
 export type PhaseKind = 'boss' | 'wave';
 
@@ -73,6 +86,8 @@ export interface ScenarioSettings {
   terminalHammers: string[];
   /** 临时模式：单发伤害 > 30 万时整段清 0（含期望命中，按加权前单发伤害判定）。 */
   damageCapZero?: boolean;
+  /** 关闭时迅捷取回技期望，六炎走固定单场。 */
+  sampling?: SamplingMode;
 }
 
 export const defaultSettings = (): ScenarioSettings => ({
@@ -93,6 +108,7 @@ export const defaultSettings = (): ScenarioSettings => ({
   terminalHammerMode: 'auto',
   terminalHammers: [...SPECIAL_HEAVY_HAMMERS],
   damageCapZero: false,
+  sampling: defaultSamplingQuality(),
 });
 
 export const phaseLabel = (phase: PhaseKind): string =>
@@ -174,6 +190,13 @@ export function toBuild(member: DraftMember, draft?: Draft): OperatorBuild | nul
   };
 }
 
+/** 使用同一套盟约归属判定，含调和及变形同构体。 */
+export function canDevour(member: DraftMember, state: CovenantState): boolean {
+  if (member.away || state.id !== 'egirShip') return false;
+  const build = toBuild(member);
+  return !!build && receivesCovenant({ slotId: member.slotId, build, role: 'support' }, state);
+}
+
 export function toCovenants(draft: Draft): CovenantState[] {
   const out: CovenantState[] = [];
   for (const c of draft.covenants) {
@@ -215,14 +238,17 @@ function buildInput(
     if (isExtra && !b.damageType) return [];
     const kind = mode === 'flat' && preset.flatKind ? preset.flatKind : preset.kind;
     // 作用范围：新的 members（memberKey）与旧的 operators（operatorId）都映射成 slots。
+    // 指定范围没有匹配到任何上阵干员时直接跳过该 Buff，不能静默回退到全队。
     let scope: CustomBuffInput['scope'] = { mode: 'all' };
     if (!preset.global && b.scope.mode === 'members') {
       const slotIds = b.scope.memberKeys.flatMap((key) => { const slotId = slotIdByMemberKey.get(key); return slotId ? [slotId] : []; });
-      scope = slotIds.length ? { mode: 'slots', slotIds } : { mode: 'all' };
+      if (!slotIds.length) return [];
+      scope = { mode: 'slots', slotIds };
     } else if (!preset.global && b.scope.mode === 'operators') {
       const ids = b.scope.operatorIds;
       const slotIds = draft.members.flatMap((m) => m.operatorId && ids.includes(m.operatorId) ? [m.slotId] : []);
-      scope = slotIds.length ? { mode: 'slots', slotIds } : { mode: 'all' };
+      if (!slotIds.length) return [];
+      scope = { mode: 'slots', slotIds };
     }
     const extraMode: 'direct' | 'hit' = b.extraMode ?? 'direct';
     // dmg_up：合并后的「造成伤害提升」用用户选的伤害类型（undefined = 通用），
@@ -287,6 +313,7 @@ function buildInput(
     // 逐帧分桶：一帧一桶，曲线上才能真正看到爆发节奏
     bucketSeconds: frameOf(settings.phase),
     includeSkillRounds: true,
+    ...(settings.sampling ? { sampling: settings.sampling } : {}),
   };
 }
 
@@ -305,21 +332,45 @@ export function observedSkillDps(report: DpsReport): number | null {
   return sample && sample.end > sample.start ? sample.damage / (sample.end - sample.start) : null;
 }
 
+export interface SamplingSummary {
+  readonly method: SamplingReport['method'];
+  readonly samples: number;
+  readonly budget: number;
+  readonly effectiveDraws: number;
+  readonly representativeIndex: number;
+  readonly representativeCleared: boolean;
+  readonly representativeRanges: SamplingReport['representativeRanges'];
+  readonly combatDuration: number;
+  readonly clearProbability: number;
+  readonly meanClearDuration: number | null;
+  readonly team: SamplingReport['team'];
+  /** 代表战斗本场总伤害与本场交战时长（对应时间轴曲线积分与排轴明细）。 */
+  readonly representativeDamage: number;
+  readonly representativeDuration: number;
+}
+
 export interface EvaluateResult {
   readonly members: readonly MemberResult[];
   readonly errors: readonly { slotId: string; message: string }[];
   /** 完整相位时长（秒），用于时间轴和相位平均。 */
   readonly duration: number;
-  /** 击破时停止计时，全队和各成员的稳态 DPS 共用。 */
+  /** 击破时停止计时，全队和各成员的稳态 DPS 共用；开启概率采样时为平均交战时长。 */
   readonly combatDuration: number;
   /** 帧长（秒） */
   readonly frameSeconds: number;
   readonly frameCount: number;
+  /** 开启采样且存在有效随机分支时的全队概率统计。 */
+  readonly sampling?: SamplingSummary;
   /** 合计指标 */
   readonly totals: {
     readonly steadyDps: number;
     readonly peaks: readonly TeamPeak[];
     readonly maxHit: number;
+    readonly maxHitDetail?: PeakHitSummary & {
+      readonly slotId: string;
+      readonly name: string;
+      readonly skillName: string | null;
+    };
     readonly battleDamage: number;
   };
 }
@@ -339,7 +390,10 @@ export function evaluateDraft(draft: Draft, settings: ScenarioSettings): Evaluat
       const build = toBuild(m, draft)!;
       // 暂离成员仍留在 roster / validDraftMembers（计入盟约人数），但标 away：
       // 引擎据此排除其攻击/技能/光环，只保留名册计数。
-      roster.push({ slotId: m.slotId, build, role: 'support', away: m.away === true });
+      roster.push({ slotId: m.slotId, build, role: 'support', away: m.away === true,
+        ...(m.egirTarget && { egirTarget: m.egirTarget }),
+        ...(m.egirNeighbors && { alliesInRange: m.egirNeighbors }),
+      });
       validDraftMembers.push(m);
     } catch (err) {
       errors.push({
@@ -358,8 +412,44 @@ export function evaluateDraft(draft: Draft, settings: ScenarioSettings): Evaluat
   const sum = (pick: (r: DpsReport) => number) =>
     members.reduce((a, m) => a + pick(m.report), 0);
   const duration = Math.min(MAX_DURATION, Math.max(MIN_DURATION, settings.duration));
-  const combatDuration = members[0]?.report.battle.combatDuration ?? duration;
-  const battleDamage = sum((r) => r.metrics.battleDamage);
+  const representativeDuration = members[0]?.report.battle.combatDuration ?? duration;
+  const representativeDamage = sum((r) => r.metrics.battleDamage);
+  const firstSampling = members[0]?.report.sampling;
+  const sampling: SamplingSummary | undefined = firstSampling
+    ? {
+        method: firstSampling.method,
+        samples: firstSampling.samples,
+        budget: firstSampling.budget,
+        effectiveDraws: firstSampling.effectiveDraws,
+        representativeIndex: firstSampling.representativeIndex,
+        representativeCleared: firstSampling.representativeCleared,
+        representativeRanges: firstSampling.representativeRanges,
+        combatDuration: firstSampling.combatDuration,
+        clearProbability: firstSampling.clearProbability,
+        meanClearDuration: firstSampling.meanClearDuration,
+        team: firstSampling.team,
+        representativeDamage,
+        representativeDuration,
+      }
+    : undefined;
+  const combatDuration = sampling?.combatDuration ?? representativeDuration;
+  const battleDamage = sampling?.team.battleDamage ?? representativeDamage;
+  let maxHit = 0;
+  let maxHitDetail: EvaluateResult['totals']['maxHitDetail'];
+  for (const member of members) {
+    const detail = member.report.maxHitDetail;
+    const hitAmount = detail?.amount ?? member.report.maxHit;
+    if (hitAmount > maxHit) {
+      maxHit = hitAmount;
+      if (detail) {
+        const draftMember = validDraftMembers.find((m) => m.slotId === member.slotId);
+        const skillName = draftMember?.activeSkill ? (store.getSkill(draftMember.activeSkill)?.name ?? null) : null;
+        maxHitDetail = { ...detail, slotId: member.slotId, name: member.name, skillName };
+      } else {
+        maxHitDetail = undefined;
+      }
+    }
+  }
   return {
     members,
     errors,
@@ -367,10 +457,12 @@ export function evaluateDraft(draft: Draft, settings: ScenarioSettings): Evaluat
     combatDuration,
     frameSeconds: frameOf(settings.phase),
     frameCount: members[0]?.report.series?.length ?? 0,
+    ...(sampling ? { sampling } : {}),
     totals: {
-      steadyDps: combatDuration > 0 ? battleDamage / combatDuration : 0,
+      steadyDps: sampling?.team.steadyDps ?? (combatDuration > 0 ? battleDamage / combatDuration : 0),
       peaks,
-      maxHit: members.reduce((best, member) => Math.max(best, member.report.maxHit), 0),
+      maxHit,
+      ...(maxHitDetail ? { maxHitDetail } : {}),
       battleDamage,
     },
   };
@@ -567,6 +659,9 @@ export interface MemberDetail {
   readonly panelAtStart: PanelSnapshot | null;
   readonly observedSkillRounds: readonly DetailSkillRound[];
   readonly battleByModel: DpsReport['byModel'];
+  readonly sampling: SamplingReport | null;
+  readonly maxHitDetail: PeakHitSummary | null;
+  readonly series: DpsReport['series'];
   /**
    * 技能档案（来自 kit-skill-profiles.json）。
    * 这是**攻击侧**的倍率来源，不含目标减伤。
@@ -671,6 +766,9 @@ export function memberDetail(
     panelAtStart: convert(enginePanel.atStart),
     observedSkillRounds: (member.report.observedSkillRounds ?? []).map((round) => ({ ...round, panel: convert(round.panel) })),
     battleByModel: member.report.byModel,
+    sampling: member.report.sampling ?? null,
+    maxHitDetail: member.report.maxHitDetail ?? null,
+    series: member.report.series,
     skill,
     metrics: {
       activeDps: member.report.metrics.activeDps,

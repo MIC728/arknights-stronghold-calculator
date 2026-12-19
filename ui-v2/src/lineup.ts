@@ -9,6 +9,15 @@ import { getOperatorKit, seasonCovenantIds } from '../../src/data/kits.ts';
 import type { CovenantState } from '../../src/domain/build.ts';
 import { RAID_TEAM_STACKS, SWIFT_TEAM_STACKS } from '../../src/resolve/covenant-state.ts';
 
+// 这两位训练场外援没有在正式棋子表中声明 diyTiers。
+const trainingSupport = new Set(['char_1050_chen3', 'char_4182_oblvns']);
+const supportSlots = [5, 6] as const;
+export function supportTiers(id: string | null) {
+  if (!id) return undefined;
+  const tiers = getOperatorKit(id)?.diyTiers;
+  return tiers?.length ? tiers : trainingSupport.has(id) ? supportSlots : undefined;
+}
+
 export const operators = store.allOperators();
 export const covenants = store.allCovenants().filter((c) => c.id !== 'lateranoShip');
 
@@ -120,7 +129,20 @@ export function editMember(
 ): DraftMember {
   const next = { ...member, ...patch };
   const switchedOperator = next.operatorId !== member.operatorId;
+  if (patch.warnings === undefined && member.warnings.length > 0) {
+    const stateChanged = next.state !== member.state;
+    const clearTier = next.tier !== member.tier || next.moduleStage !== member.moduleStage || (stateChanged && next.state === 'normal');
+    if (stateChanged || clearTier) {
+      next.warnings = member.warnings.filter((warning) => {
+        if (stateChanged && (warning.text.startsWith('稀有度未识别') || warning.text.startsWith('战斗截图'))) return false;
+        if (clearTier && warning.text.startsWith('等阶未读出')) return false;
+        return true;
+      });
+    }
+  }
   if (switchedOperator) {
+    delete next.egirTarget;
+    delete next.egirNeighbors;
     if (pref?.params || patch.params) next.params = { ...pref?.params, ...patch.params };
     else delete next.params;
   } else if (patch.params) {
@@ -200,7 +222,11 @@ export function chooseOperator(
   const operator = store.getOperator(id)!;
   return editMember(member, {
     operatorId: id, operatorName: operator.name, state, confidence: 1, origin: 'manual',
-    warnings: member.warnings.filter((warning) => !warning.text.startsWith('干员')),
+    warnings: member.warnings.filter((warning) =>
+      !warning.text.startsWith('干员')
+      && !warning.text.startsWith('等阶未读出')
+      && !warning.text.startsWith('稀有度未识别')
+      && !warning.text.startsWith('战斗截图')),
   }, pref);
 }
 
@@ -298,10 +324,15 @@ export interface Plan {
 }
 
 export function detachScreenshot(draft: Draft): Draft {
+  const ids = new Map(draft.members.map(m => [m.slotId, newSlotId()]));
   return {
     ...draft,
     scene: null, imageSize: null, capturedAt: null,
-    members: draft.members.map((m) => ({ ...m, slotId: newSlotId(), bbox: null })),
+    members: draft.members.map(({ egirTarget, egirNeighbors, ...m }) => ({
+      ...m, slotId: ids.get(m.slotId)!, bbox: null,
+      ...(egirTarget && ids.has(egirTarget) ? { egirTarget: ids.get(egirTarget)! } : {}),
+      ...(egirNeighbors && { egirNeighbors: egirNeighbors.flatMap(id => ids.get(id) ?? []) }),
+    })),
     covenants: draft.covenants.map((c) => ({ ...c, bbox: null })),
   };
 }
@@ -383,14 +414,18 @@ export function loadLastBossId(): string | null | undefined {
 }
 
 export function storeBossPreference(selection?: BossSelection) {
-  if (!selection) {
-    // 自定义木桩也要记住；保留 bossMode，方便切回 boss 时沿用难度/人数。
-    storeLocal('boss', { bossId: null });
-    return;
+  try {
+    if (!selection) {
+      // 自定义木桩也要记住；保留 bossMode，方便切回 boss 时沿用难度/人数。
+      storeLocal('boss', { bossId: null });
+      return;
+    }
+    // 难度/人数全局共享；bossId 单独存，避免“换个 boss 难度就变”。
+    storeLocal('bossMode', { modeId: selection.modeId, players: selection.players });
+    storeLocal('boss', { bossId: selection.bossId });
+  } catch {
+    // 隐私模式 / 配额满：偏好写不进去不影响当前会话。
   }
-  // 难度/人数全局共享；bossId 单独存，避免“换个 boss 难度就变”。
-  storeLocal('bossMode', { modeId: selection.modeId, players: selection.players });
-  storeLocal('boss', { bossId: selection.bossId });
 }
 
 /**

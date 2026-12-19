@@ -5,6 +5,7 @@ import {
 } from '../src/index.ts';
 import { getOperatorKit } from '../src/data/kits.ts';
 import { kitMechanicsFor } from '../src/attack/builtin/operators/registry.ts';
+import { snhuntS2CastFrames } from '../src/attack/builtin/operators/snhunt.ts';
 import type { ScenarioProfile, TeamMember } from '../src/index.ts';
 
 const id = 'char_4211_snhunt';
@@ -109,4 +110,48 @@ test('雪猎伤害来源分账：普攻、S1、裂云兽、S2 各自独立 model
   assert.ok(model(s2, 'talent:snhunt'));
   assert.equal(Math.round(model(s2, 'talent:snhunt')!.hits), s2.battle!.skillCasts.length);
   assert.ok(s2.warnings.some((w) => w.includes('atk_scale_2')));
+});
+
+test('雪猎 S2 阻回精确帧数：覆盖 [20, 600] 夹取、半整数毛刺与高攻速锁帧', () => {
+  const boss = 1 / 20;
+  for (const [aspd, expected] of [
+    [10, 160], [19.9, 160], [20, 160], [50, 64], [100, 32], [150, 21], [200, 16],
+    [255.99999157, 13], [256, 13], [256.00000272, 12],
+    [300, 11], [350, 9], [393, 8], [400, 8], [450, 7],
+    [492.30769213, 7], [581.81818206, 7], [600, 7], [700, 7],
+  ] as const) {
+    assert.equal(snhuntS2CastFrames(aspd, boss), expected, `20fps aspd=${aspd}`);
+  }
+
+  const wave = 1 / 30;
+  for (const [aspd, expected] of [
+    [10, 240], [20, 240], [100, 48], [150, 32], [200, 24], [300, 16],
+    [384, 13], [384.00037183, 12], [393, 12],
+    [505.26364747, 10], [505.26364748, 9], [564.70642908, 9], [600, 9], [700, 9],
+  ] as const) {
+    assert.equal(snhuntS2CastFrames(aspd, wave), expected, `30fps aspd=${aspd}`);
+  }
+
+  const s1 = kitMechanicsFor('snhunt')({ index: 1, stage: 0, effects: { atk_scale: 2 }, talents: {} });
+  assert.equal(s1.recoveryBlock, undefined);
+  const s2 = kitMechanicsFor('snhunt')({ index: 2, stage: 0, effects: { atk_scale_2: 2.1, ct: 2 }, talents: {} });
+  assert.ok(Math.abs(s2.recoveryBlock!(probe({ attackSpeed: 393, frameStep: boss }).ctx) - 0.4) < 1e-12);
+  assert.ok(Math.abs(s2.recoveryBlock!(probe({ attackSpeed: 393, frameStep: wave }).ctx) - 0.4) < 1e-12);
+});
+
+test('雪猎 S2 首领轮阻回生效：100 攻速循环 15.6s，600 攻速锁 7 帧循环 14.35s', () => {
+  const bossCasts = (aspdBonus: number) => calculate({
+    team: { members: [member('golden', 2)] },
+    scenario: {
+      phases: [{ kind: 'boss', tickRate: 20, duration: 40 }],
+      formula: DEFAULT_FORMULA, rounding: DEFAULT_ROUNDING, target: { hp: 1e9, def: 0, res: 0 },
+    },
+    customBuffs: aspdBonus ? [{ id: 'aspd', kind: 'aspd', value: aspdBonus, scope: { mode: 'all' } }] : [],
+    bucketSeconds: 0,
+  }).battle!.skillCasts;
+
+  const base = bossCasts(0);
+  assert.ok(Math.abs((base[1]! - base[0]!) - 15.6) < 1e-9, `got ${base[1]! - base[0]!}`);
+  const capped = bossCasts(500);
+  assert.ok(Math.abs((capped[1]! - capped[0]!) - 14.35) < 1e-9, `got ${capped[1]! - capped[0]!}`);
 });

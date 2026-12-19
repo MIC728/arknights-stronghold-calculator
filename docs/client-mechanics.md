@@ -9,6 +9,20 @@
 - 历史静态核查使用国服 PC 客户端，安装包资源清单为 `V079`，热更资源标识为 `26-11-13-06-34-18-84612175`。下面的 RVA 和预制件对象 ID 属于这次核查，换客户端版本后需要重新定位。
 - `GameAssembly.dll` SHA-256 为 `CF7956BF88A61986859EF55C026D231713E2D12CF69FFD9A19779AB491CF76FF`，`global-metadata.dat` SHA-256 为 `E58FB854AE519BC22F7D8BC7AC83502425A51B896A907A3374F5215202F9CAA5`。
 
+## 本地客户端复核
+
+2026-12-12 核查的 PC 端 `GameAssembly.dll` SHA-256 为 `814B3BC4344CC46DF5D1E0B5817ACB41510F46D22E611C509688E9829E660C81`。本节地址均为此文件的 RVA。动作模板取自热更包 `buff_template_holder.a2bb13.ab`，全局 Buff 取自 `[uc]globalbuffs.685268.ab`。装备 ID 使用 12 月 2 日保存的活动表对齐。
+
+| 核查项 | 客户端路径与计算器处理 |
+|---|---|
+| 战前符文 | `Rune.ApplyChangesToAttributesMul` 位于 `0xdaf350`，乘法回调位于 `0xdb42b0`。`AttributesData.WriteAttributesField` 在 `0x23756d0` 经 `FP.AsFloat` 调用 `0x23753a0`。整数分支 `0x2375636` 调用 `0x7310`，比较 0.5 后检查整数最低位。计算器将乘积转为单精度再做半数取偶。375 × 1.1 得 412，675 × 1.1 得 742。此处未模拟每一步 FP 乘法的低位误差。 |
+| 伊比利亚 | `act3autochess_bond_eff_iberia[enemy][dot]` 事件 2 的 `CheckUnitAlive` 成功分支先执行 `AdvancedApplyDamage`，再由 `AssignAttributeToBB` 把来源的 ATK 写入 `atk_cache`，`_useRawValue=false`。失败分支要求缓存大于 0，使用当前倍率和缓存执行 `NoSourceDamage`（`0x1163f90`）。缓存按来源和目标隔离。 |
+| 阿戈尔 | 主模板事件 96 发放标记，`egir[eat_mark]` 事件 0 检查重复标记、卡片与 `eat_calculated`，读取原始攻击力。事件 32 执行固定流失。不同来源可分别标记同一目标，按发放顺序结算，每个目标首次被击倒后取消其未结算的标记。 |
+| 伊比利亚骨刺刀 | `act3autochess_equip_acarm133_global_buff` 事件 21 为各追加段分别调用 `AdvancedApplyDamage`（`0x1152240`），目标为 `MODIFIER_TARGET`。引擎逐段重读目标。当前沿用干员回调、灼燃、装备段的先后次序，以 HP 归零为停止条件。客户端同帧死亡回调及不同 Buff 之间的完整优先级仍待实战核对。 |
+| 终极维式重锤 | `eff_acarm155` 指向 `act1autochess_equip_acarm079_global_buff`。全局组件 `-425479324688964405` 的父 Buff 设置 `disableOverride=1`。模板 `act1autochess_acarm079_buff` 对五类锤各做两次检查。创建子 Buff 时排除自身，子 Buff 为默认覆盖、上限 1。计算攻击种类时包含自身，最后按 `hammer_cnt × atk_per_hammer` 加攻。据此每件终极锤独立加攻，同名继承效果只计一次。重复配装的处理是由模板推导的计算器口径。 |
+
+自定义附伤和禁止自动合成属于计算器输入规则。见[引擎说明](engine.md#独立命中与伤害顺序)。
+
 ## 攻击力的结算顺序
 
 战前符文 `char_attribute_mul` 先将倍数乘到角色的基础属性上，并把结果写回 `AttributesData`。攻击力、防御力、生命上限等整数型字段在写回时就近取整，恰好半数取偶。暴躁铁皮普通档的攻击力示例是 `691 × 1.6 → 1106`，后续战中百分比以 `1106` 为基础。
@@ -111,6 +125,27 @@ result = clamp(value, 属性下限, 属性上限)
 
 **当前项目状态**　佣兵名牌的普通/金色两档都已配置：普通每层 +6%、金色每层 +12%，8 层封顶；8 个激活盟约时分别为 48% / 96%。[装备定义](../scripts/build-data.mjs) · [装备档位查询](../src/data/store.ts)
 
+## 六炎和阿戈尔
+
+本节 A 级依据来自 V3_1_1 活动表与本地 Buff 模板。敌方元素爆发参数与多来源顺序另按 [PRTS 元素](https://prts.wiki/w/元素)和 [PRTS 盟约报告](https://prts.wiki/w/卫戍协议·规程/PRTS盟约记录/盟约报告)核对。
+
+| 机制 | 依据及触发 | 实现与范围 |
+| --- | --- | --- |
+| 六炎随机损伤 | A，`bondeffect_yan_2`、`act3autochess_bond_eff_yan_power` 事件 21，排除取消和 ADDITION。`RandomSetter` 取整数 1 至 5，`ApplyElementDamage` 的比例 `ex_atk_scale_base=0.2` | 有效命中按来源当前攻击力的 20% 累积一种损伤。普通与精英阈值 1000，首领 2000。五条独立，先爆者占用全部冷却，恢复后各条重新开始。已按期望折算的命中沿用其正伤害权重。 |
+| 六炎全场恢复 | A，敌方事件 2，`EP_BREAK_RECOVER_SPEED / MULTIPLIER` 的基础、每层和上限为 0.8、0.015、30 | 冷却除以 `1 + min(30, 0.8 + 0.015 × 炎层数)`。克莱门莎另给侵蚀速度加成。非炎来源和装备也共用目标状态。 |
+| 对敌爆发 | PRTS 元素 ID 1 到 5 | 神经 6000 与麻痹标记，10 秒。侵蚀 5000 与永久减防 120，8 秒。灼燃 7000 与期间法抗减 20，10 秒。凋亡每跳 800，狂躁从 290 起每跳递增 130，均为 15 秒 15 跳，加速缩短跳间隔。木桩不模拟敌人主动攻击或麻痹消耗。 |
+| 吞噬 | A，`act3autochess_bond_eff_egir[eat_mark]` 的 `AssignAttributeRawDataIntoBlackboard`、`ATK / FINAL_ADDITION` | 先读各目标含养成的基础攻击力，再逐标记扣 5000 生命。层数固定，未继承阻挡数。六人档只处理开场吞噬的前三次不同受益人击倒，按复活后沿用开场状态近似。 |
+
+### 乌尔比安与深巡的卫戍特质复核
+
+| 审计项 | 结论和 A 级依据 | 代码位置 | 验证 |
+| --- | --- | --- | --- |
+| 普通与精锐的层数分档、范围 | 采纳。活动表 `garrison_60/63` 对应 `142/144`，范围 `x-5`。普通每 20 层，精锐每 10 层，向下取整 | `operators/egir.ts`，由 `udflow.ts` 和 `ulpia.ts` 在部署时调用 | `tests/egir.test.ts` 用 119 层检查 5 档和 11 档，覆盖自身、正交格，排除斜角 |
+| 属性与持续时间 | 采纳。`act3autochess_gar_effect_attrbybond_inrange` 每档攻速 1 或攻击力倍率 0.01，持续 30 秒 | `egirDeploymentBuff` 写入 `aspd` 或 `atkPct`，不产生独立伤害段 | 同上，核对 30 秒前后的普攻伤害比 |
+| 同来源类型叠加与退场 | 采纳。派生 Buff 的 `disableOverride=true`、`_finishDerivedBuffIfParentFinish=false` | `battle-round.ts` 先发放部署增益，再结算吞噬 | 双深巡给同一队友加 20 攻速，普通深巡被击倒后保留已发放的 1 攻速 |
+
+手算校验见 `tests/yan.test.ts`。普通目标首击就能爆发且下一帧前结束时，五条路径的伤害均值为 `(6000 + 5000 + 7000 + 0 + 0) / 5 = 3600`。对首领，攻击力 1028.16 的连续同元素命中需要 10 次，增加目标防御不改变这一结果。
+
 ## 克莱门莎与侵蚀
 
 | 机制 | 客户端路径 | 结算 |
@@ -203,6 +238,73 @@ python -X utf8 scripts/trace_operator.py char_1037_amiya3 --client-root $gameRoo
 
 独立审查已校正游侠首检、二段索敌、部署快照和预计算伤害乘区。缺坐标、主动取消、嘲讽、减伤以及多名玛恩纳光环仲裁的边界在干员说明与对应场景警告中列出。
 
+## 艾丽妮、水灯心与浊心斯卡蒂
+
+本轮从角色包、技能与 Buff 模板（A 级）及 B 级配置表（`character_table` / `skill_table` / `battle_equip_table`）交叉取证，三名干员均接入专属结算模型。
+
+| 干员 / 机制 | 客户端证据 | 模型和验证 |
+| --- | --- | --- |
+| 艾丽妮 天赋与模组 | `irene_t_1` event 14 依次判 `LEVITATE` 与 `FLY_ONLY`，否则 `Dice(prob)` 挂 `DEF_PENETRATE/ADDITION`（event 21/1 移除）。`irene_t_2` 挂 `ATTACK_SPEED/ADDITION` 与 `ATK/MULTIPLIER`（Y 模 2/3 阶 +3%/+5%，场上有【海怪】敌人时翻倍）。`irene_e_trait[dmgup_holder]` event 11/33 用 `DamageScale` 独立乘技能伤害；`irene_e[kill_air_target]` 在 event 33 挂 core、event 9 判 `LEVITATE`/`FLY_ONLY` 击倒后于 event 20 延迟 `0.1s`（`irene_equip[add_sp][core]`）回技。`uniequip_004_irene`（A）为集成战略专属 | 穿防按浮空期望拆两段（`penPct.phys`）；X 模固定攻速（5/6/7）经 `traitModifiers` 注入，技能段 `damageScale * 1.1`；X2/X3 击倒浮空目标每技能至多回 4/6 SP，延后 `0.1s` 入账。A 模仅计固定属性。`garrison_167_a/b`（伊比利亚每满 2/1 层 +1% 攻击）接入 `stackAttack` |
+| 艾丽妮 技能时序 | 普攻双段 14/30、17/30 秒（随攻速缩放）。`skchr_irene_1` 为 `MultiMeleeAttack`（`_additionalTimes: 1`、`_waitAttackEventForAllAttacks: 1`、`_onlyFeedActiveBuffToFirstOne: 1`），`Skill_1` 两套骨骼的 `OnAttack` 分别为 11/30 & 20/30 秒（`-4459133033827335622`）与 12/30 & 20/30 秒（`6209252132648479393`），首段先伤后浮空。`skchr_irene_2` 命中 8/30 秒，`irene_s_2[levitate]` 以 `FilterByTargetMassLevel(LE)` 限制重量。`skchr_irene_3` `_timeMode: 1`（固定时长 4.1 秒，不随攻速缩放），起手 4/30 秒浮空，随后 10 发轰炸自 8/30 秒起每 0.3 秒触发 | S1 取 11/30 & 20/30 秒并附 1 帧骨骼差异注记；S1/S2 均设 `recoveryBlock = attackPeriod`，S2 设 `instant` 与 `chargeCount: 2`；S3 多目标按等权随机中心与半径 1.0 溅射期望分摊 |
+| 水灯心 回旋镖与切割 | `projectile_chr_brigid_logic/_s1/_s2`：`_speed: 15`、`_comeBackSpeedScale: 0.25`（回程 3.75）、`_delayAfterReached: 0.01`、S1 `_speedAfterFirstReach: 6` 且描述允许在敌人间重复弹射。`skchr_brigid_2` 含 `switch_mode_restart_fsm`（开技重置普攻）；`brigid_s2[cut]` event 2 `AdvancedApplyDamage` 为 `SOURCE / PHYSICAL / NORMAL`，`_baseOnHostAtk: false`、`_forceUseProjectileCachedAtk: false`、`_getCachedAtkFromBlackboard: false` | 按飞行时间门控 `canAttack`；`brigid.s2.cut` 走实时攻击力且标记 `normalAttack: true`（不锁面板），目标提前击倒时跳过剩余切割 |
+| 水灯心 天赋与 X 模 | `brigid_e_t_1` event 11 累加 `brigid_talent_damage_count`，达到 `trigger_damage_count`（20/18/16）后挂永久 `brigid_t[evade_core]`（`ATK/MULTIPLIER`，X2 +6%、X3 +10%）。X 模特性「周围 8 格攻击力提升至 110%」 | 卫戍特质设 `weaknessAll: true`；`onDamageDealt` 仅计非附伤段；X 模在有坐标时按切比雪夫距离 `≤ 1`、无坐标时按 `dist ≤ √2` 乘 `atkScale * 1.1` |
+| 浊心斯卡蒂 天赋与鼓舞 | `skadi2_t_2` 与 `skadi2_e_003_t_2` 均按 `CheckCharacterGroupTag("abyssal")` 互斥挂 `[atk][2]` / `[atk][1]`（`overrideKey`）；`skadi2_e_003_t_2[sp]` 对每名范围内友方以标记 Buff 仅回技一次（Y2 +2、Y3 +3 SP）。`skadi2_e_002_tr[core]` 统计本体与海嗣范围内不重复友方数 `≥ 2` 后挂 `ATK/MULTIPLIER`（+8%） | `teamTalentTargets` 筛 `groupId === 'abyssal'`（6 人，与 `mainPower/subPower` 一致）。S2 在 66/64 SP 自然回满后开启永久攻防鼓舞；S3 鼓舞持续 20 秒 |
+| 浊心斯卡蒂 S3 真伤 | `skadi2_s_3[damage]` event 2 `AdvancedApplyDamage` 为 `SOURCE / PURE / NORMAL`，`_baseOnHostAtk: false`、`_forceUseProjectileCachedAtk: false`、`_getCachedAtkFromBlackboard: false` | 本体 20 跳（首跳 0.9s、间隔 1.0s）与可选海嗣 20 跳（首跳 0.85s、间隔 1.0s）均走实时攻击力；自身流血 20 × `hp_ratio`（首跳 0.95s）经 `loseLife` 累计 |
+
+## 史尔特尔
+
+从 `char_350_surtr.538a93.ab`、`[uc]skills.9ad938.ab`、`[uc]equips.77da25.ab` 与 `buff_template_holder.a2bb13.ab`（A 级）及 B 级配置表交叉取证，接入专属结算模型。
+
+| 机制 | 客户端证据 | 模型和验证 |
+| --- | --- | --- |
+| T1 熔火与 T2 余烬 | `surtr_t_1`（`-2507101614585765621`）为 `MAGIC_RESIST_PENETRATE_FIXED / ADDITION`（E2 20，P5 +2）。`surtr_t_2`（`4712058816439623947`）event 27/82 挂一次 `UNDEADABLE`，`surtr_t_2[withdraw]`（`-1846860938188447477`）`waitFirstTriggerInterval: 1`、`triggerCnt: 1`，event 2 强制退场（E2 8s，P3 +1s） | T1 经 `traitModifiers` 注入 `ignoreResFlat`（含潜能与 X2/X3 覆盖）。T2 由 `lethal-hit` 触发一次，记录锁血结束时刻（供 Y2/Y3 攻速窗口使用），到期不自动退场 |
+| X / Y 模组 | X 模 `surtr_equip_1_1..3_p1` 挂 `surtr_e_002_trait`（`ATTACK_SPEED / ADDITION`，`attack_speed: 8`）；2/3 阶 `TALENT_DATA_ONLY` 将 T1 提升至 24/26 与 26/28。Y 模 `surtr_equip_2_1..3_p1` 经 `_buffsToBlockee` 挂 `weak[magic][inf]`（`damage_scale: 1.1`）；2/3 阶 `surtr_equip_2_2/3_p2` 向 `surtr_t_2[withdraw]` 追加 `ATTACK_SPEED / ADDITION`（+20/+30），Y3 锁血时长 9/10s | X 模按 `!blocking` 注入 `aspd +8`；Y 模按 `targetModifiers` 的 `blocked` 挂 `artsFragility: 10`，Y2/Y3 在 `at < undyingUntil` 注入 `aspd +20/+30` |
+| S1 烈焰魔剑 | `skchr_surtr_1`（`5793075565104772723`）攻击回复 3 SP，`surtr_s_1`（`-8967284014038469005`）event 9 `ModifySp(_modifyByRatio: true, sp: 1.0)` | `attackSkill: true`；`fire()` 内置位 `s1Firing`，在 `onEnemyDefeated`（命中 `surtr.s1` 且来源为自身）时调用 `ctx.recover(ctx.cost)` 返还全部技力 |
+| S2 熔核巨影 | `skchr_surtr_2`（`8791833315875510675`），`surtr_s_2` event 0 `SwitchMode(1, _restartFSM: true)`，攻击距离 +1，最多 2 目标。`surtr_s_2[critical]` event 9 置 `surtr_s_2[kill_one]`，event 14 同时要求 `!kill_one` 与 `FilterAbilityValidCastTargetCnt(EQUALS, 1)` 才触发 `AtkScaleUp`（1.4/1.5） | `resetAttackOnCast: true`，`targetInRange` 前伸 1 格；在循环结算前锁定 `chosen` 与 `single = chosen.length === 1`，防止双目标击倒首个后误抬次目标倍率 |
+| S3 黄昏 | `skchr_surtr_3`（`-6579303629360848346`），`surtr_s_3` event 0 `SwitchMode(2, _restartFSM: true)` + `HealViaMaxHpRatio(1.0)`，`MAX_HP / ADDITION` +5000，攻击距离 +2，最多 3 目标。`surtr_s_3[bleeding]`（`6070581171229484677`）每 `0.2s` 触发 `BleedingDamagePerSec`（`_baseDamageKey: null`、`hp_ratio: 0.2`、`duration: 60`） | `resetAttackOnCast: true`，`hpAdd: 5000` 经 `activeModifiers` 生效（`cast()` 时 `ctx.selfMaxHp` 已含加成并调用 `ctx.heal`）；`update()` 按 `0.2s` 累加递增自损比例至 `selfLifeLoss` |
+
+## 蕾缪安
+
+从 `char_4193_lemuen.b91a55.ab`、`dyn/gamedata/bakemuzzledata/character/char_4193_lemuen_defaultskin.bytes` 与客户端原生符号（资源版本 `26-11-27-15-08-30-14016618`，A 级）及 B 级配置表交叉取证，接入专属结算模型与 S0/S1 精确攻速帧表。
+
+| 机制 | 客户端证据 | 模型和验证 |
+| --- | --- | --- |
+| S0 / S1 帧表 | Mode 0 `_attack`（`char_4193_lemuen.b91a55.ab/-8402605109158421989`，`_animKey: ""`）与 Mode 1 `_attack`（`-5932394946072290789`，`_animKey: "Skill_1_Loop"`）均为 `animation_event` + `projectileGate: true`、`_waitForAnimEndWhenProjectileInvalid: 0`；`Attack_Loop` 与 `Skill_1_Loop` 时长均为 `2.700000047683716s`、`OnAttack: 0.1666666716337204s`（Front/Back 一致），`baseQ32 = 11596411904` | 经 `out/attack-cycle/extras` 导出 `single_event` 精确断点并导入 `src/data/json/attack-cadence.json`（槽位 0/1）；> 4.2 格高攻速弹道等待以 `warning` 提示。S1/S3 `ActiveBuffAbility` 均 `_waitForCasting: 0`，开技即挂 Buff，不加 `castWindup` |
+| T1 跨境追缉许可 | `char_lemuen_laterano_range` → `char_lemuen_range_aim` 对 ELITE/BOSS（`_enemyLevelMask: 6`）停留 `interval` 秒后永久通缉，`DamageScale`（全伤害类型独立乘区）；X2/X3（`_e_003`）自身额外叠加 `damage_scale_add`（+0.06/+0.1） | 自身增伤经 `traitModifiers` 按 `at >= wantedAt` 注入 `damageMultIndependent`；其余拉特兰友方经 `auraModifiers`（`teamTalentTargets` 共 26 个 ID）共享 `damage_scale`；5 潜由 `t.damage_scale >= 1.18` 识别 |
+| T2 逃犯引渡手续 | `lemuen_t_2` event 2（`waitFirstTriggerInterval: 1`、`triggerCnt: 1`）永久施加 `ATK / MULTIPLIER`、自身 `add_count` 与其他拉特兰 `ex_add_count`（`_selfOption: 2`）。原生 `CastSkillWithLimitTimes::SetMaxAdditionCount @ 0x9e1620` 在 `get_isAffecting()` 为真时跳过 `_UpdateMaxAdditionCount` | 攻击加成经 `traitModifiers` 按 `at >= t2Interval` 注入 `atkPct`；自身弹药上限通过 `get rounds()` 在 `start(ctx)` 锁存，技能中途触发 T2 延后至下次开技生效；Y3 队友 +1 弹药上限于 `warning` 说明 |
+| Y / X 模组 | Y1「“弹匣与花窗”」`lemuen_uniequip_check` 在 Mode 0 命中存活目标后 +1 SP；Y2/Y3 强化 T2 至 `20s/+15%/+2` 与 `15s/+18%/+2/+1`。X1「胜算」`DamageScaleBaseOnDistance`（`min_dist: 1.0`、`max_dist: 4.5`、`damage_scale: 0.15`）；X2/X3 强化 T1（7/5s、1.19/1.22 自身 +0.06；6/4s、1.22/1.25 自身 +0.1） | Y1 经 `spOnAttack` 在 `!active` 且 `hp > 0` 时返还 +1 SP。X1 经 `modifyDamageHit` 对 `lemuen.*` 乘算 `damageScale`；无坐标时回退参数 `lemuen_target_distance`（默认 `4.5` 格） |
+| S1 重逢问候 | `skchr_lemuen_1` 自动触发、攻击回复 11/10 SP、弹药 5 发；`_maxNum: 2`、1 弹药/次攻击，倍率 `1.65/1.8` | `consumeRoundOnAttack: true`、`resetAttackOnCast: true`，命中至多 2 名存活目标（`lemuen.s1`） |
+| S2 归乡邀约 | `skchr_lemuen_2` 手动触发、自然回复 37/34 SP（初 8/12）、弹药 6 发，攻 +40%/50%、攻速 +50/65。通缉分支 `m2_sub0`（`-3206290821302134245`）固定瞄准 `2.5/3.0s`、`lemuen_s2_aim_attack` 每 `0.25s` 跳变（`waitFirstTriggerInterval: 0`）自 `1.8` 递增 `0.175` 至 `3.55/3.90`，斩杀即停并快照 `ATK * curr_atk_scale` 发射 `FixedValueDamage`（无视闪避），后摇 `Skill_2_End = 1.2s`。非通缉分支 `m2_sub1`（`7634395930177755675`）为 `1.0x` 不耗弹 | 非通缉走 `fire()` 公式帧（`lemuen.s2`，0 耗弹）；通缉分支在 `update()`/`cast()` 驱动瞄准循环（`lemuen.s2.aim`，`precomputed: true` + `atkBase`），后摇 `1.2s` 阻断下次瞄准与收尾普攻；因 `BattleActions` 未暴露目标防御，斩杀判定按 `snapshotAtk * scale >= hp` 近似并在 `warning` 标注 |
+| S3 礼炮·强制追思 | `skchr_lemuen_3` 手动触发（`_allowNoTarget: 0`）、自然回复 45/42 SP（初 26/29）、弹药 5 发。Mode 3（`-3762993244653430245`）`_aim_interval: 0.5s`、`_preDelay: 0.1s`，`ExCludeCastTargetsWhenSucceeded`（`-174598293653431781`）轮询锁定；Mode 4 `Skill_3_End = 2.0s`（`abnormalFlags: [24]` 阻回），`lemuen_s3_end` 快照攻击力并于 `t_m4 + 0.1 + 0.3k` 发射弹道（`_lifeTime: 0.25s`，落地 `0.35 + 0.3k`），中心 `<= 0.8` 格 `3.6/3.9`、外圈 `<= 1.5` 格 `2.4/2.7` | `requiresTargetToCast: true`、`deferAmmoFinish: true`、`canAttack: (active) => !active`；`update()` 在 `!active` 时继续排空 `s3Bombs`（7 弹第 7 发在 `t_m4 + 2.15s` 落地，晚于关技 `0.15s`），并保留发射时 `atkBase` 与 `castIndex` |
+
+## 至简
+
+从 `char_4054_malist.7f297d.ab`、`[uc]skills.9ad938.ab`、`buff_template_holder.a2bb13.ab`（`6070581171229484677`）与 `GameAssembly.dll` 原生符号（A 级）及 B 级配置表交叉取证，升级为 `DETAILED_IDS` 专属结算模型（`src/attack/builtin/operators/malist.ts`）。随 `26-12-16-17-03-02-23582173` 全量 20 fps 帧表重导，已补齐 S0/S1/S2 精确起手帧表（`hostOnly`，`baseQ32: 5583457280`，`20→130`、`100→26`、`600→6`）。
+
+| 机制 | 客户端证据 | 模型和验证 |
+| --- | --- | --- |
+| 本体与浮游单元 | 本体 `RangedAttack`（`-6027145717244080580`），`Funnel`（`4490310067924651580`）与 `Funnel_s2`（`-2408162207599903286`）均为 `MultiFunnelNormalAttack`，三者 `_attackType: 1`（NORMAL）、`_damageType: 2`（法术）。`AbstractBasicAttack::get_attackType`（RVA `0xf6eea0`）未被覆写；`MultiFunnelNormalAttack::OnOutputAttackOrHeal`（RVA `0xf8fc30`）为空实现，不触发事件 22（攻击回技） | 每次普攻拆分为 `malist.attack`（`primaryAttack: true`）与 `malist.funnel`（`tag: 'proc'`、`additional: false`，不触发攻击回技）。注：荒芜拉普兰德常态狼预制件同样为 `_attackType: 1`，但其模型按旧约定保留 `additional: true`，至简按 A 级取证设为 `additional: false` |
+| 浮游叠层与覆盖 | `malist_tr`（`overrideKey: "malist_funnel"`、`priority: 0`）与 `malist_s_2`（`priority: 1`）在事件 19（`OnCastOnTarget`）触发 `Funnel` / `Funnel_s2`；`malist_s_2` 事件 14 经 `FilterAbilityName("Funnel_s2")` 仅对 `Funnel_s2` 乘算 `atk_scale`。`MultiFunnelTrait::SetNormalAtkScale`（RVA `0x10460a0`）在 `Funnel` 与 `Funnel_s2` 间共享 `lastTarget` 与 `stack` | 同目标连续命中按 `0.2 + 0.15×层` 递增，上限 `1.1 / 6`（Y 模组 `1.2 / 7`），切换目标重置；普攻与 S2 共用叠层。全部投射物均为 `SimpleProjectile`（速度 10 格/秒，无起飞/命中延迟），本模型忽略飞行时间 |
+| S1 迅捷打击·γ型 | `skcom_quickattack[3]`（手动，35s，42/39 SP，初 5/10），黑板 `atk: 0.27/0.34`、`attack_speed: 25/35` | 经 `activeModifiers` 注入 `atkPct` 与 `aspd`；本体与浮游单元拆分仍生效，S0/S1 在 20 fps 下走导入帧表（S2 同步导入起手帧表，内部两段仍按动画比例缩放） |
+| S2 神工意匠 | `[uc]skills.9ad938.ab/-7100181449093169718` `MultiRangedAttack`（自动，0s，7/6 SP，初 1/2，充能 2/3，倍率 `1.3/1.6`），`_animKey: "Skill_2"`（`1.3s`、`_timeMode: 0` `FROM_ATTACK_TIME`）、`_additionalTimes: 1`、`_waitAttackEventForAllAttacks: 1`、`_castToFirstRoundTargetLocationsAtProjectileBirth: 0`。`MultiRangedAttack::DoCastOnTargets`（RVA `0xf92ea0`）与 `AfterCastOnTarget`（RVA `0xf925a0`）在 `[rbx+0x2f1] == 0` 时第二段走 `RangedAttack::DoCastOnTargets`（RVA `0xf99460`）→ `AbilityStandard::DoCastOnTargets`（RVA `0x604f10`），再次触发事件 19。`Skill_2` 两段 `OnAttack` 位于 `10/30s` 与 `16/30s` | `attackSkill: true`、`chargeCount: ct`；`fire()` 按当前攻速缩放排队两段（`10/39`、`16/39`），锁存 `castIndex`，每段各发 `malist.s2` 与 `malist.s2.funnel`（单次施放共 2 本体 + 2 浮游单元）。因 `Skill_2` 长度等于基础攻击间隔 `1.3s`，省略 `recoveryBlock` 使 `a.end === a.nextAttack`，避免帧取整产生幻影二次 S2 |
+| 天赋与 Y 模组 / 潜能 | `malist_t_1` 事件 14 `Dice("prob")` → `AtkScaleUp("atk_scale", _overwriteAtkScale: false)`，无能力过滤。`NORMAL_TALENT_PHASE = 2`；5 潜（`requiredPotentialRank: 4`）`prob +0.05`（`0.25 → 0.30`）。`uniequip_002_malist`（Y）Y1 叠层上限 `1.2 / 7`，Y2 天赋 `0.30/0.35 × 1.55`，Y3 `0.30/0.35 × 1.60`；固定 `atk +20/25/30`、`max_hp +60/85/100` | 本体与浮游单元各自挂 `expectation.critical` 期望结算；`potentials.json` 补齐 `talents` 分潜能档；`moduleType === 'Y'` 才启用模组效果，固定生命上限忽略。`cammou.ts` 与 `kjera.ts` 仍沿用无本体攻击的旧近似，待后续单独核查 |
+
+## 异客
+
+从热更资源版本 `26-12-16-17-03-02-23582173`（`GameAssembly.dll` 与 `global-metadata.dat` SHA-256 较 `14016618` 未变）的 A 级预制件与 B 级配置表交叉取证，升级为 `DETAILED_IDS`（`NORMAL_TALENT_PHASE: 2`）专属结算模型（`src/attack/builtin/operators/pasngr.ts`），并随本轮全量帧表重导接入 S0/S1 20 fps 精确帧表。
+
+- 取证输入 SHA-256：`character_table.json` `040950bf60dd9686829f1cf5f0813677a5cce281b97c6a1507670caa8ff5af2b`；`skill_table.json` `02b51ef46c2eea13d2c5624d6398c62ed009993ef89736114b99b26b3b556a47`；`char_472_pasngr.745993.ab` `4b890229ddade52d812ca354c4fbe04463f421a4870c48cd509abe94ec937baa`；`[uc]skills.9ad938.ab` `7446dd7126fe46e427768c291da9e4e91ae21249d06002dd4d43370995e204a0`；`buff_template_holder.118f18.ab` `482f2ff64460136b47f7f0973af2be52c17b1052c39910113b988f2c9ab989bd`；`[uc]projectiles.c4ef20.ab` `5fa12ff877f1b9805a47b284881edfaa9695c784617ea366f95b3d36b0e695c5`。
+- 射程表说明：客户端 `range_table.bytes` / `morph-range.bin` 经加密/异或掩码（`morph-range.bin` 前 16 字节 `335f476357725f437b6e7362485a494c`），且本机 `_scratch/client-preload-2026-12-02/tools/schemas` 无 `range_table.fbs`，本次未解出 `range_table.bytes` 原始格点；S3 `BoxRange x-1` 按常规 3×3（切比雪夫距离 `≤ 1`）近似。
+
+| 机制 | 客户端证据 | 模型和验证 |
+| --- | --- | --- |
+| 普攻与链式跳跃 | Mode 0 `_attack` `char_472_pasngr.745993.ab/3336707393182281205`，`Attack` 剪辑 `2.3333332538604736s`（`70/30s`），`OnAttack: 0.4333333373069763s`（`13/30s`）。投射物 `projectile_chr_pasngr`（`_speed: 15.0`、`_waitForProjectileInvalid: 1`），跳跃碰撞体 `CircleCollider2D m_Radius: 1.7000000476837158`；E0/E1 最多 3 目标、E2 最多 4 目标，衰减 `0.85`（X 模 `0.9`、Y 模 `1.0`），停顿 `0.5s`（X 模 `0.8s`）。 | `pasngr.attack`（`primaryAttack: k === 0`、`additional: false`），按欧氏距离最近邻贪心跳跃；无坐标时按全体存活目标近似，单木桩自然退化为单体。20 fps 走导入帧表（`baseQ32: 9878424576`，`20→231`、`100→46`、`600→8`）；600 攻速消费帧 2、收招帧 8，余 6 帧（`0.30s`）折合 `4.5` 格，常规 `3-1` 射程内不额外拖帧。 |
+| T1 机理分析 | 对象 `-3130240726752973323`（`pasngr_t_1`，`_additiveActiveBuffs`、`_targetFamilyMask: 31`）。伤前检查目标血量比例 `≥ hp_ratio`（`0.8`，Y3 `0.7`），施加非派生 `pasngr_t_1[enhance]`（`overrideType: DEFAULT`、`maxStackCnt: 1`），事件 10 按 `CheckEntityEquals(BUFF_SOURCE, MODIFIER_SOURCE)` 无过滤乘算 `DamageScale`（触发段即生效）。E1 `1.1`、E2 `1.2`，6 潜 `+0.05`（`1.15/1.25`）；Y2 `1.25/1.30`（`4s`）、Y3 `1.28/1.33`（`4s`，`hp_ratio: 0.7`）。 | `fire()` / `emitChain()` 伤前写入 `enhanceUntil`，经 `modifyDamageHit` 对全来源 `DamageScale` 乘算；低于阈值不刷新到期时刻，无限血木桩视作 100% 血量常驻。装备附加伤害绕过引擎 `modifyDamageHit`，在 `warnings` 注明。 |
+| T2 孤卒 / X 模组 / 潜能 | 对象 `5462796702257294837`（`pasngr_t_2`，`triggerInterval: 0.20000000298023224`、`waitFirstTriggerInterval: 1`、`range_id: "x-5"`），周围 4 格无敌人时施加 `ATK / MULTIPLIER`（E2 `0.08`，3 潜 `0.10`）。X2/X3 `pasngr_e_t_10`（`815731413120` / `793818365787`）同间隔施加 `sp_recovery_per_sec: 0.15 / 0.25`。X 模 `uniequip_002_pasngr` 固定 `atk +65/80/90`、`attack_speed +5`；4 潜起（`index 3..5`）`atk +32`。 | 由参数 `pasngr_no_enemy_around` 控制（默认 `1`，周围无敌人），于 `t ≥ 0.2s` 生效；X 模固定攻速经 `traitModifiers` 注入，`spRecoveryPerSecond` 返回额外自然回技。Y 模（`uniequip_003_pasngr`）固定 `max_hp +20/40/60` 与 A 模（`uniequip_004_pasngr`，RA-A 生息演算专属）特效及 `max_hp +100/130/150` 忽略并写入 `warnings`。 |
+| S1 电能之触 | `skchr_pasngr_1` 自动触发、自然回复 6 SP（初 0），`[uc]skills.9ad938.ab/-8503048755615441650`。与 Mode 0 预制件 `3336707393182281205` 做 TypeTree 对比，仅 `m_GameObject`、`_metadata.blackboardPrefix`（`""` vs `"pasngr_s_1."`）与 `_projectileKey`（`projectile_chr_pasngr` vs `projectile_chr_pasngr_s1`，两者 `_speed: 15.0`）不同。倍率 `1.8 / 2.1`、4 目标、停顿 `pasngr_s_1.sluggish: 1.5s`（不被 X 模 `skill@sluggish: 0.8` 覆盖）。 | `attackSkill: true`，产出 `pasngr.s1`，20 fps 复用 Mode 0 `3336707393182281205` 导入帧表（`matches=true`）。 |
+| S2 聚焦指令 | `skchr_pasngr_2` 手动 `28 / 31s`（47/44 SP，初 13/16），`switch_mode_restart_fsm` 切 Mode 1 `_attack` `4688293537016360437`（`Skill_2` `1.3333333730697632s`、`OnAttack: 0.10000000149011612s`）。`atk: 0.15 / 0.20`、`attack@max_target: 5`、`base_attack_time: -0.3 / -0.4`（`MULTIPLIER`，即 `×0.7 / ×0.6`，`1.61s / 1.38s`）、`ability_range_forward_extend: 1`。 | `resetAttackOnCast: true`，`activeModifiers` 注入 `atkPct` 与 `intervalMult`，产出 `pasngr.s2`，沿用公式帧间隔；关技 FSM 重置与前伸射程未在无坐标场景强行截断，写入 `warnings`。 |
+| S3 辉煌裂片 | `skchr_pasngr_3` 手动瞬发（35/34 SP，初 0，2 充能），对象 `2750893047841467365`（`_timeMode: 1`、`_allowNoTarget: 0`、`_useCachedAtkOnly: 1`、`_emitToInputPosWhenTargetIsInvalid: 1`）。剪辑 `Skill3` 正面 `1.2000000476837158s`（`36/30s`，`9007739889251130314`）、背面 `1.0s`（`30/30s`，`6738207678748407750`），`OnAttack: 0.2666666805744171s`（`8/30s`）。`projectile_chr_pasngr_s3` 持续 `4.0s`（`_waitFirstPeriod: 1`、`interval: 0.5s`，共 8 次落雷，`_stopWhenSourceInvalid: 1`、`_detachAllBuffsWhenStopped: 1`），`BoxRange x-1`（`-8946856575204976195`）择首目标后以 `r = 1.7` 跳跃最多 4 目标。 | `instant: true`、`chargeCount: ct`、`requiresTargetToCast: true`、`recoveryBlock: () => 1.2`；`start()` 锁攻并延迟下次普攻 `1.2s`，`t + 8/30s` 快照攻击力生成风暴（锚点死亡保留原坐标），每 `0.5s` 产出 `pasngr.s3` 并将停顿夹取至剩余风暴时长（第 8 雷 `0s`）；不定义 `updateAfterDeath`，干员被击倒时风暴立即停止。卫戍特质 `garrison_161_a/b`（`SERVER_PREP_START`）忽略。 |
+
 ## 连击、攻速和逻辑帧
 
 假日威龙陈「假日风暴」是已核实的样本。本机 `charpack/char_1013_chen2.ab` 的 S3 主能力是 `MultiMeleeAttack`，对象 ID 为 `3571134915518950469`。配置为 `additionalTimes=1`、`waitForAttackEvent=true`、`waitAttackEventForAllAttacks=false`、`triggerDelta=0`、`splitDamage=false`。
@@ -234,9 +336,7 @@ node scripts/build-boss-data.mjs <activity_table.json> <enemy_database.json> <ac
 | 海沫 收割者 | `character_table.char_4066_highmo.trait.candidates[0].blackboard.value = 50`；`description`「攻击造成群体伤害」 | 群攻命中 `ctx.targets` 全部目标（单木桩等同单体）。回复生命/元素损伤为生存，不计。 |
 | 海沫 S1 | `skill_table.skchr_highmo_1`：`atk_scale` 1.2/1.35；描述「连续攻击两次」 | 每次强化出手两段，`highmo.s1`；攻击回复 3 SP，每 4 次出手触发一次。 |
 | 海沫 X 模组 | `battle_equip_table.uniequip_002_highmo`：`attack_speed` 4/5/6 | 引擎 `frame` 不处理模组攻速，由 `traitModifiers` 注入 `aspd`。 |
-| 至简 浮游单元 | `character_table.char_4054_malist.trait.candidates[0].blackboard`：`init_atk_scale 0.2` / `delta_atk_scale 0.15` / `max_atk_scale 1.1` / `max_stack_cnt 6` | 与卡达（`cammou`）同分支同参数，沿用同目标连续命中叠层口径。 |
-| 至简 天赋 | `character_table.talents` E2 0 潜：`prob 0.25`、`atk_scale 1.5` | 按 `HitExpectation.critical` 取期望 ×1.125。 |
-| 至简 Y 模组 | Stg.1/2/3 `overrideTraitDataBundle`：`max_atk_scale 1.2` / `max_stack_cnt 7`；Stg.2/3 `addOrOverrideTalentDataBundle`：0.30×1.55 / 0.30×1.60 | 叠层上限与天赋随模组档改写；固定 `atk 20/25/30` 由 `frame` 加一次。 |
+| 至简（已升级 A 级） | 见 [`## 至简`](#至简) | 已移入 `DETAILED_IDS` 并补齐 `NORMAL_TALENT_PHASE: 2`、本体攻击、S2 2+2 动画事件与 5 潜天赋。 |
 | 青枳 S2 | `skill_table.skchr_buildr_2`：`atk` 0.1/0.2、`def` 0.4/0.5、`cost`、`buildr_s_2[b].interval` 4.5/4 | 生成器 `basic-skill.mjs` 未识别「技能持续时间内攻击力+」措辞 → 模型按 Rank 硬编码 `atkPct`；防御/费用不计。 |
 | 青枳 X 模组 | `battle_equip_table.uniequip_002_buildr` `overrideTraitDataBundle`：`atk 0.08` / `def 0.08` | 「阻挡敌人时攻击力+8%」按 `TraitContext.blocking` 走 `atkPct`；默认木桩不触发。 |
 

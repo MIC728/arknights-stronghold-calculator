@@ -37,7 +37,7 @@ import type {
 } from '../api/cv.ts';
 import type { Cv } from './opencv.ts';
 import { loadOpenCv } from './opencv.ts';
-import { detect, detectWithPortraitFeatures, loadDetector, usesPortraitDetector } from './detector.ts';
+import { detect, detectWithPortraitFeatures, loadDetector, usesPortraitDetector, WIDE_SPRITE_INPUT } from './detector.ts';
 import { logTiming, now } from './perf.ts';
 import type { DetectOptions, DetectionKind, PortraitFeatureMap } from './detector.ts';
 import { loadCovenants, loadDigits, loadEquipmentPack, loadOperatorPack, loadSharedSiftBank } from './assets.ts';
@@ -57,6 +57,19 @@ import {
   rankNativeFaces,
   siftAvailable,
 } from './identity.ts';
+import { matchBattleSprites } from './sprite-id.ts';
+import { matchPortraitVectors, prewarmPortraitVectors } from './portrait-v1.ts';
+import {
+  iconSweepCoarseSteps,
+  iconSweepTailSteps,
+  partitionReportCards,
+  shouldAcceptHintPortrait,
+  shouldPreloadHeadDescriptors,
+  shouldStopIconSweep,
+  shouldWarmIdentityPool,
+} from './report-schedule.ts';
+import { dedupCovenantBoxes, dedupCovenantResults } from './covenant-dedup.ts';
+import { cardFrameBottom, tallNativeCard } from './card-frame.ts';
 
 // ────────────────────────────── constants ──────────────────────────────
 
@@ -149,6 +162,7 @@ export interface CardItem {
   slots: EquipmentItem[];
   portrait?: Box;
   portraitOrder?: readonly string[];
+  portraitHints?: readonly string[];
 }
 
 type CovenantText = Partial<Record<'covenant_level' | 'covenant_stacks', Detection>>;
@@ -475,23 +489,54 @@ function alphaBounds(image: ImageData): { pixels: Uint8Array; width: number; hei
 // ────────────────────────────── match_icon ──────────────────────────────
 
 /**
- * Built template `Mat`s for one covenant icon (all sizes), deleted by the caller.
+ * Built template `Mat`s for one covenant icon (all sizes), cached per OpenCV instance.
  */
 interface TemplateMats {
   readonly name: string;
   readonly mats: MatLike[];
 }
 
-/** Max |TM_CCOEFF_NORMED| for every icon at one patch center (per-name best). */
+const iconTemplateMatsCache = new WeakMap<object, TemplateMats[]>();
+
+async function iconTemplateMats(cv: Cv): Promise<readonly TemplateMats[]> {
+  const key = cv as unknown as object;
+  const cached = iconTemplateMatsCache.get(key);
+  if (cached) return cached;
+  const defs = await iconTemplates(cv);
+  const existing = iconTemplateMatsCache.get(key);
+  if (existing) return existing;
+  const built: TemplateMats[] = [];
+  const matCtor = ext(cv).Mat;
+  const matType = konst<number>(cv, 'CV_8UC1');
+  try {
+    for (const [name, scales] of defs) {
+      const mats: MatLike[] = [];
+      built.push({ name, mats });
+      for (const t of scales) {
+        const mat = new matCtor(t.height, t.width, matType);
+        mat.data.set(t.pixels);
+        mats.push(mat);
+      }
+    }
+  } catch (error) {
+    for (const { mats } of built) for (const mat of mats) deleteQuietly(mat);
+    throw error;
+  }
+  iconTemplateMatsCache.set(key, built);
+  return built;
+}
+
+/** Max |TM_CCOEFF_NORMED| for every icon at one patch center (per-name best); returns pass max. */
 function scorePatch(
   cv: Cv,
   resizedGray: MatLike,
   templates: readonly TemplateMats[],
   out: Map<string, number>,
-): void {
+): number {
   const result = new (ext(cv).Mat)();
   const areas = new Map<number, MatLike>();
   const TM = konst<number>(cv, 'TM_CCOEFF_NORMED');
+  let passMax = 0;
   try {
     for (const { name, mats } of templates) {
       let best = out.get(name) ?? 0;
@@ -513,10 +558,15 @@ function scorePatch(
           areas.set(key, area);
         }
         ext(cv).matchTemplate(area, tpl, result, TM);
-        for (const value of result.data32F ?? []) {
-          const score = Math.abs(value);
-          if (score > best) best = score;
+        const data = result.data32F;
+        if (!data) continue;
+        let tplBest = 0;
+        for (let i = 0; i < data.length; i++) {
+          const score = Math.abs(data[i]!);
+          if (score > tplBest) tplBest = score;
         }
+        if (tplBest > passMax) passMax = tplBest;
+        if (tplBest > best) best = tplBest;
       }
       out.set(name, best);
     }
@@ -524,11 +574,43 @@ function scorePatch(
     for (const area of areas.values()) deleteQuietly(area);
     deleteQuietly(result);
   }
+  return passMax;
 }
 
 /** RGBA patch at `(cx, cy)±radius` → 80×80 gray Mat (caller owns), or null if tiny. */
 function patchGray(cv: Cv, rgb: ImageData, cx: number, cy: number, radius: number): MatLike | null {
-  const patch = cut(rgb, cx - radius, cy - radius, cx + radius, cy + radius);
+  const left = cx - radius;
+  const top = cy - radius;
+  const right = cx + radius;
+  const bottom = cy + radius;
+  let patch: ImageData;
+  if (left >= 0 && top >= 0 && right <= rgb.width && bottom <= rgb.height) {
+    patch = cut(rgb, left, top, right, bottom);
+  } else {
+    // Replicate border pixels when reconstructing a slightly top-clipped icon circle.
+    const x0 = Math.round(left);
+    const y0 = Math.round(top);
+    const pw = Math.round(right) - x0;
+    const ph = Math.round(bottom) - y0;
+    if (Math.min(pw, ph) < 10) return null;
+    const out = new Uint8ClampedArray(pw * ph * 4);
+    const src = rgb.data;
+    const maxX = rgb.width - 1;
+    const maxY = rgb.height - 1;
+    for (let dy = 0; dy < ph; dy++) {
+      const sy = y0 + dy < 0 ? 0 : y0 + dy > maxY ? maxY : y0 + dy;
+      for (let dx = 0; dx < pw; dx++) {
+        const sx = x0 + dx < 0 ? 0 : x0 + dx > maxX ? maxX : x0 + dx;
+        const si = (sy * rgb.width + sx) * 4;
+        const di = (dy * pw + dx) * 4;
+        out[di] = src[si]!;
+        out[di + 1] = src[si + 1]!;
+        out[di + 2] = src[si + 2]!;
+        out[di + 3] = 255;
+      }
+    }
+    patch = new ImageData(out, pw, ph);
+  }
   if (Math.min(patch.width, patch.height) < 10) return null;
   const gray = grayMat(cv, patch);
   try {
@@ -540,8 +622,6 @@ function patchGray(cv: Cv, rgb: ImageData, cx: number, cy: number, radius: numbe
 
 /** A confident-enough primary match skips the vertical search (bytes parity). */
 const ICON_PRIMARY_OK = 0.8;
-/** Vertical center offsets searched when the box is too tight (detector box drift). */
-const ICON_DY_SEARCH = 10;
 
 /**
  * Match a complete covenant icon.
@@ -565,41 +645,43 @@ async function matchIcon(
   const probe = patchGray(cv, rgb, x, y, radius);
   if (!probe) return [];
 
-  const templatesDefs = await iconTemplates(cv);
-  const templates: TemplateMats[] = [];
+  const templates = await iconTemplateMats(cv);
   const scores = new Map<string, number>();
   try {
-    for (const [name, scales] of templatesDefs) {
-      const mats: MatLike[] = [];
-      for (const t of scales) {
-        const mat = new (ext(cv).Mat)(t.height, t.width, konst<number>(cv, 'CV_8UC1'));
-        mat.data.set(t.pixels);
-        mats.push(mat);
-      }
-      templates.push({ name, mats });
-    }
-
     // Primary pass at the box center.
-    scorePatch(cv, probe, templates, scores);
-    let primary = 0;
-    for (const v of scores.values()) if (v > primary) primary = v;
+    const primary = scorePatch(cv, probe, templates, scores);
 
     if (primary < ICON_PRIMARY_OK) {
-      // Sweep the vertical center to absorb the detector box's vertical drift.
-      for (let dy = -ICON_DY_SEARCH; dy <= ICON_DY_SEARCH; dy++) {
-        if (dy === 0) continue;
-        const grays = patchGray(cv, rgb, x, y + dy, radius);
-        if (!grays) continue;
-        try {
-          scorePatch(cv, grays, templates, scores);
-        } finally {
-          grays.delete();
+      const maxSide = Math.max(x1 - x0, y1 - y0);
+      let bestBase = primary;
+      let bestDy = 0;
+      const visitedDy = new Set<number>([0]);
+      const runSteps = (steps: ReturnType<typeof iconSweepCoarseSteps>): boolean => {
+        for (const step of steps) {
+          if (step.trackDy) visitedDy.add(step.dy);
+          const grays = patchGray(cv, rgb, x, y + step.dy, step.radius);
+          if (!grays) continue;
+          let passMax = 0;
+          try {
+            passMax = scorePatch(cv, grays, templates, scores);
+          } finally {
+            grays.delete();
+          }
+          if (step.trackDy && passMax > bestBase) {
+            bestBase = passMax;
+            bestDy = step.dy;
+          }
+          if (shouldStopIconSweep(scores.values())) return true;
         }
+        return false;
+      };
+      // Coarse-to-fine outward sweep + wide center passes with early exit.
+      if (!runSteps(iconSweepCoarseSteps(radius, maxSide))) {
+        runSteps(iconSweepTailSteps(radius, maxSide, bestDy, visitedDy));
       }
     }
   } finally {
     deleteQuietly(probe);
-    for (const { mats } of templates) for (const mat of mats) deleteQuietly(mat);
   }
 
   const ranked = [...scores.entries()].map(([name, score]) => ({ name, score }));
@@ -662,6 +744,7 @@ function resizeImgData(cv: Cv, img: ImageData, w: number, h: number, interpolati
 // ────────────────────────────── read_roman / v_glyph / read_card_tier ──────────────────────────────
 
 function readRoman(cv: Cv, rgb: ImageData, box: Box): number | null {
+  if (box[1] <= 2 && box[3] - box[1] < (box[2] - box[0]) * 0.84) return null;
   const x = midpoint(box)[0];
   const h = box[3] - box[1];
   const top = box[1];
@@ -1103,6 +1186,23 @@ async function readNumberCrop(
   return tinted[0] !== null ? tinted : neutral;
 }
 
+// Blue HUD icons sit behind both white and gold counters. Suppress the blue
+// channel and require a full line so a single surviving digit cannot win.
+async function recoverBattleCounter(cv: Cv, rgb: ImageData, box: Box, config: Config, wide: boolean): Promise<NumberReading> {
+  const [x] = midpoint(box);
+  const d = box[3] - box[1];
+  const crop = cut(rgb, x - d * 0.4, box[1] + d * 0.7, x + d * 0.4, box[1] + d * 1.08);
+  const image = resizeImgData(cv, crop, crop.width * 2, crop.height * 2, cv.INTER_CUBIC);
+  const v = new Uint8Array(image.width * image.height);
+  for (let i = 0; i < v.length; i++) {
+    const red = image.data[4 * i]!, green = image.data[4 * i + 1]!, blue = image.data[4 * i + 2]!;
+    v[i] = wide ? (red + green) / 2 : Math.max(0, Math.min(255, red + green - blue));
+  }
+  return readNumberMask(cv, image, { v, s: new Uint8Array(v.length) }, d * 2,
+    wide ? { ...config, digit_score: config.digit_score - 0.09, digit_margin: config.digit_margin * 0.25 } : config,
+    { saturation: 255, thresholds: [90, 210, 2], minSpan: d * 2 * (wide ? 0.42 : 0.24) }, new Map());
+}
+
 async function readStacks(
   cv: Cv, rgb: ImageData, box: Box, scene: string, config: Config,
 ): Promise<NumberReading> {
@@ -1160,14 +1260,23 @@ function highTierLevelIds(): Set<string> {
 
 // ────────────────────────────── covenant fields ──────────────────────────────
 
+function unclippedTopBox(box: Box): Box {
+  const [x0, y0, x1, y1] = box;
+  const width = x1 - x0;
+  const height = y1 - y0;
+  return y0 <= 2 && height < width * 0.9 ? [x0, y1 - width, x1, y1] : box;
+}
+
 function isClippedCovenant(box: Box, image: ImageData): boolean {
   const [x0, y0, x1, y1] = box;
   const width = x1 - x0;
   const height = y1 - y0;
   // Report strips can end slightly inside the right or left edge of the screenshot.
   const sideClipped = width < height * 0.84 && (x0 <= image.width * 0.06 || x1 >= image.width * 0.94);
-  const verticalClipped = height < width * 0.84 && (y0 <= 2 || y1 >= image.height - 2);
-  return sideClipped || verticalClipped;
+  // Allow slight top-edge clipping on battle HUD circles; inner glyph remains readable.
+  const topClipped = y0 <= 2 && height < width * 0.6;
+  const bottomClipped = y1 >= image.height - 2 && height < width * 0.84;
+  return sideClipped || topClipped || bottomClipped;
 }
 
 function evidence(detection: Detection): { bbox: number[]; detection_score: number } {
@@ -1181,13 +1290,15 @@ async function covenantFields(
   cv: Cv, rgb: ImageData, detection: Detection, scene: CvScene, config: Config, text?: CovenantText,
 ): Promise<CovenantFields> {
   const box = detection.xyxy;
-  const ranked = await matchIcon(cv, rgb, box);
+  const fullBox = unclippedTopBox(box);
+  const topClipped = fullBox !== box;
+  const ranked = await matchIcon(cv, rgb, fullBox);
   let id: string | null = null;
   if (ranked.length >= 2 && ranked[0]!.score >= config.icon_score && ranked[0]!.score - ranked[1]!.score >= config.icon_margin) {
     id = ranked[0]!.name;
   }
-  const level = id !== null && (scene === 'battle' || text?.covenant_level) ? readRoman(cv, rgb, box) : null;
-  const active = scene === 'battle' && id !== null ? activation(cv, rgb, box, level) : null;
+  const level = id !== null && !topClipped && (scene === 'battle' || text?.covenant_level) ? readRoman(cv, rgb, box) : null;
+  const active = scene === 'battle' && id !== null ? activation(cv, rgb, fullBox, level) : null;
 
   let stacks: number | null = null;
   let stackScore: number | null = null;
@@ -1196,7 +1307,7 @@ async function covenantFields(
     stackStatus = 'not_displayed';
   } else if (id !== null) {
     const mark = text?.covenant_stacks;
-    const diameter = box[3] - box[1];
+    const diameter = fullBox[3] - fullBox[1];
     let r: NumberReading = [null, null, 'uncertain'];
     if (mark) {
       const [left, top, right, bottom] = mark.xyxy;
@@ -1204,7 +1315,16 @@ async function covenantFields(
       const region = cut(rgb, left - pad, top - pad, right + pad, bottom + pad);
       r = await readNumberCrop(cv, region, diameter, scene, config, right - left);
     }
-    if (r[0] === null) r = await readStacks(cv, rgb, box, scene, config);
+    if (r[0] === null) r = await readStacks(cv, rgb, fullBox, scene, config);
+    const partial = r[0] !== null && r[0] < 10 && mark && mark.xyxy[2] - mark.xyxy[0] > diameter * 0.42;
+    const weakPair = r[0] !== null && r[0] >= 10 && r[0] < 100 && (r[1] ?? 0) < 0.77;
+    if (scene === 'battle' && (r[0] === null || partial || weakPair)) {
+      const wide = !weakPair;
+      const recovered = await recoverBattleCounter(cv, rgb, fullBox, config, wide);
+      if (recovered[0] !== null && (wide ? recovered[0] >= 100 : recovered[0] >= 10 && recovered[1]! > r[1]!)) {
+        r = recovered;
+      }
+    }
     [stacks, stackScore, stackStatus] = r;
   }
   return {
@@ -1250,7 +1370,20 @@ function cardFrames(
     if ((owned[best.position]?.score ?? 0) < item.score) owned[best.position] = item;
     slots.set(best.portrait, owned);
   }
-  const cards = detectionRows(portraits).flatMap(row => {
+  // On the native results screen the player and boss can also look like
+  // portraits. Keep unpaired faces near the roster, including missing slots.
+  let roster = portraits;
+  if (layout === 'game_report' && slots.size >= 3) {
+    const anchored = [...slots.keys()];
+    const side = median(anchored.map(p => p.xyxy[2] - p.xyxy[0]));
+    const left = Math.min(...anchored.map(p => midpoint(p.xyxy)[0]));
+    const right = Math.max(...anchored.map(p => midpoint(p.xyxy)[0]));
+    roster = portraits.filter(p => {
+      const [x] = midpoint(p.xyxy);
+      return x >= left - 2 * side && x <= right + 2 * side;
+    });
+  }
+  const cards = detectionRows(roster).flatMap(row => {
     const side = median(row.map(portrait => portrait.xyxy[2] - portrait.xyxy[0]));
     const tileSizes = row.flatMap(portrait => (slots.get(portrait) ?? []).flatMap(tile =>
       tile ? [tile.xyxy[2] - tile.xyxy[0]] : []));
@@ -1272,9 +1405,9 @@ function cardFrames(
         : right ? midpoint(right.xyxy)[0] - 0.76 * width : x - 0.60 * width;
       const x0 = Math.max(0, estimatedLeft);
       const y0 = Math.max(0, top);
-      const bottom = layout === 'game_report' && centersY.length
-        ? (left ?? right)?.xyxy[1] ?? median(centersY) - width * 0.22
-        : y0 + width;
+      const bottom = cardFrameBottom(
+        layout, y0, width, (left ?? right)?.xyxy[1], centersY.length ? median(centersY) : undefined,
+      );
       const card: Detection = { ...portrait, kind: 'card', xyxy: [x0, y0, x0 + width, bottom] };
       if (left) owners.set(left, { card, position: 0 });
       if (right) owners.set(right, { card, position: 1 });
@@ -1398,11 +1531,6 @@ function readingOrder(detections: Detection[]): Detection[] {
 
 // ────────────────────────────── identity readers ──────────────────────────────
 
-function tallNativeCard(box: Box): boolean {
-  const [x0, y0, x1, y1] = box;
-  return y1 - y0 > 1.1 * (x1 - x0);
-}
-
 function portraitTemplateFrame(rgb: ImageData, box: Box, tallNative: boolean): ImageData {
   const [x0, y0, x1, y1] = box;
   const width = x1 - x0;
@@ -1436,20 +1564,43 @@ export async function readOperatorIdentity(
     const tTemplates = now();
     if (identity === null && card.portrait) {
       const frame = portraitTemplateFrame(rgb, card.bbox, tallNative);
-      const r = await matchPortrait(cv, cropRgba(rgb, card.portrait), config.operator_score, config.operator_margin,
-        frame, tallNative, references?.heads, scope);
-      identity = r.top; candidates = r.candidates;
-      if (identity === null && tallNative) {
-        // A tall card can shift the face within the reconstructed frame.
-        // Re-anchor the native search below the top edge for unresolved faces.
-        const width = x1 - x0;
-        const adjusted = cut(rgb, x0 - 0.08 * width, y0 + 0.08 * width, x1 + 0.035 * width, y1 + 0.03 * width);
-        const keys = new Set(scope?.slice(0, 24) ?? await rankNativeFaces(cv, adjusted, 16));
-        for (const candidate of candidates) keys.add(candidate.id);
-        const retry = await matchTallOperator(cv, adjusted, config.operator_score, config.operator_margin, keys);
-        if (retry.top) {
-          identity = retry.top;
-          candidates = retry.candidates;
+      const crop = cropRgba(rgb, card.portrait);
+      const width = x1 - x0;
+      let adjusted: ImageData | undefined;
+      if (card.portraitHints && card.portraitHints.length >= 2 && !scope) {
+        // Verify the embedding shortlist first so confident template hits skip the
+        // full 503-row descriptor/native-face scans. Rejections fall through unchanged.
+        const hintMatch = await matchPortrait(
+          cv, crop, config.operator_score, config.operator_margin, frame, tallNative, undefined, card.portraitHints,
+        );
+        if (shouldAcceptHintPortrait(hintMatch, config.operator_score, config.operator_margin)) {
+          identity = hintMatch.top; candidates = hintMatch.candidates;
+        } else if (tallNative) {
+          adjusted = cut(rgb, x0 - 0.08 * width, y0 + 0.08 * width, x1 + 0.035 * width, y1 + 0.03 * width);
+          const hintRetry = await matchTallOperator(
+            cv, adjusted, config.operator_score, config.operator_margin, new Set(card.portraitHints),
+          );
+          if (shouldAcceptHintPortrait(hintRetry, config.operator_score, config.operator_margin)) {
+            identity = hintRetry.top; candidates = hintRetry.candidates;
+          }
+        }
+      }
+      if (identity === null) {
+        const r = await matchPortrait(cv, crop, config.operator_score, config.operator_margin,
+          frame, tallNative, references?.heads, scope, card.portraitHints);
+        identity = r.top; candidates = r.candidates;
+        if (identity === null && tallNative) {
+          // A tall card can shift the face within the reconstructed frame.
+          // Re-anchor the native search below the top edge for unresolved faces.
+          adjusted ??= cut(rgb, x0 - 0.08 * width, y0 + 0.08 * width, x1 + 0.035 * width, y1 + 0.03 * width);
+          const keys = new Set(scope?.slice(0, 24) ?? await rankNativeFaces(cv, adjusted, 48));
+          for (const candidate of candidates) keys.add(candidate.id);
+          for (const hint of card.portraitHints ?? []) keys.add(hint);
+          const retry = await matchTallOperator(cv, adjusted, config.operator_score, config.operator_margin, keys);
+          if (retry.top) {
+            identity = retry.top;
+            candidates = retry.candidates;
+          }
         }
       }
     } else if (identity === null && tallNative && !scope) {
@@ -1709,11 +1860,13 @@ function hasBattleTierBadges(cv: Cv, rgb: ImageData, row: Detection[]): boolean 
 
 function reportLayout(
   cv: Cv, rgb: ImageData, cards: Detection[], covenants: Detection[], equipment: Detection[], scene: string,
+  spriteCount = 0,
 ): CvScene {
   const height = rgb.height;
   const width = rgb.width;
   if (scene === 'battle') return 'battle';
   if (cards.length === 0) {
+    if (scene === 'auto' && spriteCount > 0 && (equipment.length === 0 || (spriteCount >= 2 && equipment.length <= 4))) return 'battle';
     if (covenants.length === 0) return 'report';
     if (scene === 'auto' && width >= height * 1.22 && detectionRows(covenants).length === 1) {
       const center = median(covenants.map((c) => midpoint(c.xyxy)[1]));
@@ -1743,9 +1896,10 @@ function linkCovenantText(icons: Detection[], detections: Detection[]): Map<Dete
     const [x, y] = midpoint(mark.xyxy);
     const [min, max, target] = role === 'covenant_level' ? [-0.24, 0.27, 0.04] : [0.55, 1.55, 1];
     for (const icon of icons) {
-      const diameter = icon.xyxy[3] - icon.xyxy[1];
-      const dx = Math.abs(x - midpoint(icon.xyxy)[0]) / diameter;
-      const dy = (y - icon.xyxy[1]) / diameter;
+      const refBox = unclippedTopBox(icon.xyxy);
+      const diameter = refBox[3] - refBox[1];
+      const dx = Math.abs(x - midpoint(refBox)[0]) / diameter;
+      const dy = (y - refBox[1]) / diameter;
       if (dx <= 0.4 && dy >= min && dy <= max) {
         links.push({ icon, mark, role, cost: 2 * dx + Math.abs(dy - target) - 0.08 * mark.score });
       }
@@ -1833,11 +1987,14 @@ async function reportCovenants(
         refined = d;
       }
       logTiming('covenant.field', tField, { id: fields.id ?? '-', score: fields.icon_candidates[0]?.score ?? 0 });
+      // A scrolling HUD can clip its last icon well inside a letterboxed frame.
+      const [x0, y0, x1, y1] = refined.xyxy;
+      if (layout === 'battle' && fields.id === null && x1 - x0 < (y1 - y0) * 0.75) continue;
       pairs.push([refined, fields]);
     }
     if (pairs.some(([, fields]) => fields.id !== null)) accepted.push(...pairs);
   }
-  return accepted;
+  return dedupCovenantResults(accepted);
 }
 
 // ────────────────────────────── supplement_slots ──────────────────────────────
@@ -1951,10 +2108,11 @@ export async function prewarmRecognition(canPreparePortraits: () => boolean): Pr
     detectorReady,
     cvReady,
     digitBank(),
-    cvReady.then(iconTemplates),
-    Promise.all([cvReady, detectorReady]).then(([opencv]) => {
-      // An import already in progress starts only the references its layout needs.
-      if (canPreparePortraits()) return loadHeadDescriptors(opencv);
+    cvReady.then(iconTemplateMats),
+    detectorReady.then(() => {
+      // Warm the shared embedding model + portrait gallery instead of the rare
+      // 503-row template descriptor bank (which now loads lazily on miss).
+      if (canPreparePortraits()) return prewarmPortraitVectors();
     }),
   ]);
   if (detector.status === 'rejected') throw detector.reason;
@@ -1977,7 +2135,7 @@ export async function recognize(bitmap: ImageBitmap, config?: Partial<Config>): 
   const tCv = now();
   const cvReady = loadOpenCv().then((cv) => {
     logTiming('recognize.loadOpenCv', tCv);
-    void iconTemplates(cv).catch(() => {});
+    void iconTemplateMats(cv).catch(() => {});
     return cv;
   });
 
@@ -2001,38 +2159,72 @@ export async function recognize(bitmap: ImageBitmap, config?: Partial<Config>): 
   const detections = toDetections(raw);
   console.info('[cv] detect', detections.length);
 
-  const covenants = readingOrder(detections.filter(d => d.kind === 'covenant' && !isClippedCovenant(d.xyxy, rgb)));
+  const covenants = readingOrder(dedupCovenantBoxes(
+    detections.filter(d => d.kind === 'covenant' && !isClippedCovenant(d.xyxy, rgb)),
+  ));
   const text = linkCovenantText(covenants, detections);
   const confidence = cfg.detection_conf !== null ? cfg.detection_conf : DEFAULT_DETECTION_CONF;
   const portraits = readingOrder(detections.filter(d => d.kind === 'portrait'));
   let cards = portraitModel ? portraits : readingOrder(detections.filter((d) => d.kind === 'card' && d.score >= confidence));
   let equipment = readingOrder(detections.filter((d) => d.kind === 'equip' || d.kind === 'equip_empty'));
+  const sprites = detections.filter((d) => d.kind === 'sprite');
 
   if (isMultiPlayer(cards, covenants)) {
     throw new UnsupportedScreenshot('检测到多人观战面板。请上传单人战报或单人的盟约、干员截图。');
   }
 
   const tLayout = now();
-  let layout = reportLayout(cv, rgb, cards, covenants, equipment, cfg.scene);
-  // Allocate the matching workers only for reports with enough work for the
-  // pool. Their startup can overlap covenant matching and reference loading.
-  if (layout !== 'battle' && cards.length + equipment.length >= MIN_PARALLEL_TASKS) {
+  let layout = reportLayout(cv, rgb, cards, covenants, equipment, cfg.scene, sprites.length);
+  const startBattleSprites = (): Promise<CvCard[] | null> => (async () => {
+    let spriteInputs = sprites;
+    // Keep the primary 960px pass for covenants/equipment, then run a 768px
+    // rectangular sprite pass on widescreen battles to recover occluded units.
+    if (portraitModel && width >= height * 1.4 && height >= 240 && cfg.imgsz === null) {
+      try {
+        const passOpts: DetectOptions = { scene: 'battle', imgsz: WIDE_SPRITE_INPUT, rect: true };
+        if (cfg.detection_conf !== null) passOpts.conf = cfg.detection_conf;
+        const refined = toDetections(await detect(bitmap, passOpts)).filter((d) => d.kind === 'sprite');
+        if (refined.length > 0) {
+          const supplemental = sprites.filter(
+            (s) => s.score >= 0.50 && refined.every((r) => iou(s.xyxy, r.xyxy) < 0.30),
+          );
+          spriteInputs = supplemental.length > 0 ? [...refined, ...supplemental] : refined;
+        }
+      } catch (error) {
+        console.warn('[cv] wide battle sprite pass failed, reusing primary detections', error);
+      }
+    }
+    return matchBattleSprites(rgb, spriteInputs);
+  })().catch((error) => {
+    console.warn('[cv] battle sprite matching failed', error);
+    return null;
+  });
+  let battleSpritesPromise: Promise<CvCard[] | null> | undefined = layout === 'battle'
+    ? startBattleSprites()
+    : undefined;
+  // Allocate the matching workers early only when equipment or web-report level
+  // OCR already guarantees enough work for the pool. Head descriptors are built
+  // lazily after `matchPortraitVectors` only if an unresolved card lacks hints.
+  if (shouldWarmIdentityPool(layout, cards.length, equipment.length, MIN_PARALLEL_TASKS)) {
     void getIdentityPool().warm().catch(() => {});
   }
-  // Build the portrait shortlist bank once while covenant matching runs.
-  const references = !features && layout !== 'battle' && cards.length && (portraitModel || layout === 'game_report')
-    ? loadIdentityReferences(cv, layout === 'game_report')
-    : undefined;
   logTiming('recognize.layout', tLayout, { layout, cards: cards.length, equipment: equipment.length });
   console.info('[cv] layout', layout, 'cards', cards.length, 'equipment', equipment.length);
   const tCov = now();
-  let covenantResults = await reportCovenants(cv, rgb, covenants, layout, cfg, text);
+  const maxCardBottom = layout === 'web_report' && cards.length > 0
+    ? Math.max(...cards.map((c) => c.xyxy[3]))
+    : Infinity;
+  const layoutCovenants = Number.isFinite(maxCardBottom)
+    ? covenants.filter((c) => midpoint(c.xyxy)[1] <= maxCardBottom)
+    : covenants;
+  let covenantResults = await reportCovenants(cv, rgb, layoutCovenants, layout, cfg, text);
   logTiming('recognize.covenants', tCov, { count: covenantResults.length, layout });
   console.info('[cv] covenants', covenantResults.length);
   let confirmedCovenants = covenantResults.map(([d]) => d);
   if (layout !== 'battle' && confirmedCovenants.length < covenants.length) {
-    layout = reportLayout(cv, rgb, cards, confirmedCovenants, equipment, cfg.scene);
+    layout = reportLayout(cv, rgb, cards, confirmedCovenants, equipment, cfg.scene, sprites.length);
     if (layout === 'battle') {
+      battleSpritesPromise ??= startBattleSprites();
       const tCov2 = now();
       covenantResults = await reportCovenants(cv, rgb, confirmedCovenants, layout, cfg, text);
       logTiming('recognize.covenants.second', tCov2, { count: covenantResults.length, layout });
@@ -2040,8 +2232,20 @@ export async function recognize(bitmap: ImageBitmap, config?: Partial<Config>): 
     }
   }
   if (layout === 'battle') {
-    cards = [];
-    equipment = [];
+    const battleCards = (await (battleSpritesPromise ?? startBattleSprites())) ?? [];
+    if (battleCards.length === 0 && covenantResults.length === 0) {
+      throw new UnsupportedScreenshot('未识别到可导出的盟约或干员。请上传带有盟约或干员的单人截图。');
+    }
+    logTiming('recognize.total', tTotal, { scene: layout, width, height });
+    return {
+      schema_version: 1,
+      scene: layout,
+      image_size: [width, height],
+      covenants: covenantResults.map(([, fields]) => fields as unknown as CvCovenant),
+      cards: battleCards,
+      inventory: [],
+      unassigned_equipment: [],
+    };
   }
   const framed = portraitModel && cards.length ? cardFrames(portraits, equipment, layout) : null;
   if (framed) cards = framed.cards;
@@ -2076,7 +2280,7 @@ export async function recognize(bitmap: ImageBitmap, config?: Partial<Config>): 
   // Identity matching reads from the full-image `rgb` ImageData.
   console.info('[cv] identity start');
   const tIdentity = now();
-  await readReportIdentities(cv, rgb, cardData, inventory, layout, cfg, references, features);
+  await readReportIdentities(cv, rgb, cardData, inventory, layout, cfg, portraitModel, features);
   logTiming('recognize.identity', tIdentity, { cards: cardData.length, inventory: inventory.length });
   console.info('[cv] identity done');
 
@@ -2086,7 +2290,7 @@ export async function recognize(bitmap: ImageBitmap, config?: Partial<Config>): 
     scene: layout,
     image_size: [width, height],
     covenants: covenantResults.map(([, fields]) => fields as unknown as CvCovenant),
-    cards: cardData.map(({ portrait: _portrait, portraitOrder: _portraitOrder, ...card }) => card as unknown as CvCard),
+    cards: cardData.map(({ portrait: _portrait, portraitOrder: _portraitOrder, portraitHints: _portraitHints, ...card }) => card as unknown as CvCard),
     inventory: inventory as unknown as CvEquipmentItem[],
     unassigned_equipment: [],
   };
@@ -2095,14 +2299,26 @@ export async function recognize(bitmap: ImageBitmap, config?: Partial<Config>): 
 /** `read_report_identities(rgb, cards, inventory, layout, config)`. */
 async function readReportIdentities(
   cv: Cv, rgb: ImageData, cards: CardItem[], inventory: EquipmentItem[], layout: CvScene, config: Config,
-  references?: Promise<IdentityReferences>, features?: PortraitFeatureMap,
+  portraitModel = false, features?: PortraitFeatureMap,
 ): Promise<void> {
   const slots = cards.flatMap((card) => card.slots);
   const equipment = [...slots, ...inventory].filter((item) => item.occupied);
   const slotSet = new Set(slots);
 
   const fullArt = config.portrait_matcher === 'yolo-art';
-  const pendingCards = fullArt ? [] : cards;
+  // Preserve custom matching thresholds and experimental matchers. The normal
+  // identity path still reads tier/state and resolves every unassigned card.
+  if (config.portrait_matcher === 'default' &&
+      config.operator_score === DEFAULT_CONFIG.operator_score &&
+      config.operator_margin === DEFAULT_CONFIG.operator_margin) {
+    const start = now();
+    try {
+      await matchPortraitVectors(rgb, cards);
+      logTiming('identity.vectors', start, { accepted: cards.filter(c => c.operator_id).length });
+    } catch (error) {
+      console.warn('[cv] portrait vectors unavailable, using native matching', error);
+    }
+  }
   if (features && cards.length) {
     const matcher = await import('./portrait-yolo.ts');
     if (fullArt) {
@@ -2125,21 +2341,45 @@ async function readReportIdentities(
     }
   }
 
-  const taskCount = pendingCards.length + equipment.length;
+  const { localCards, poolCards } = partitionReportCards(cards, fullArt, layout);
+  const unresolvedCards = poolCards.filter((card) => !card.operator_id);
+  let localDone = false;
+  const runLocalCards = async (): Promise<void> => {
+    if (localDone || localCards.length === 0) {
+      localDone = true;
+      return;
+    }
+    const tLocal = now();
+    for (const card of localCards) {
+      await readOperatorFields(cv, rgb, card, layout, config);
+    }
+    localDone = true;
+    logTiming('identity.localFields', tLocal, { cards: localCards.length });
+  };
+
+  const taskCount = poolCards.length + equipment.length;
   if (taskCount >= MIN_PARALLEL_TASKS) {
     const pool = getIdentityPool();
+    const references = shouldPreloadHeadDescriptors(layout, Boolean(features), portraitModel, unresolvedCards)
+      ? loadIdentityReferences(cv, layout === 'game_report')
+      : undefined;
     const tPool = now();
-    try {
-      const result = await pool.run({ rgb, cards: pendingCards, equipment, slotSet, layout, config, references });
+    const [poolRes, localRes] = await Promise.allSettled([
+      pool.run({ rgb, cards: poolCards, equipment, slotSet, layout, config, references }),
+      runLocalCards(),
+    ]);
+    if (localRes.status === 'rejected') throw localRes.reason;
+    if (poolRes.status === 'fulfilled') {
+      const result = poolRes.value;
       // Merge per-index, preserving the serial path's in-place mutation semantics.
       // The worker returns a deep clone whose `slots`/`portrait` predate equipment
       // identity matching; keep the original `slots` (they are the same objects the
       // `equipment` list mutates) so the serial and pooled outputs match exactly.
       for (const { index, card } of result.cards) {
-        const target = pendingCards[index];
+        const target = poolCards[index];
         if (!target || !card) continue;
         const {
-          bbox: _bbox, detection_score: _score, slots: _slots, portrait: _portrait, portraitOrder: _portraitOrder, ...identity
+          bbox: _bbox, detection_score: _score, slots: _slots, portrait: _portrait, portraitOrder: _portraitOrder, portraitHints: _portraitHints, ...identity
         } = card;
         Object.assign(target, identity);
       }
@@ -2149,31 +2389,33 @@ async function readReportIdentities(
       }
       for (const card of cards) card.detected_equipment_count = card.slots.filter((slot) => slot.occupied).length;
       logTiming('identity.pool', tPool, {
-        cards: cards.length,
+        cards: poolCards.length,
+        localCards: localCards.length,
         equipment: equipment.length,
         workers: result.workers,
       });
       return;
-    } catch (error) {
-      console.warn('[cv:perf] identity.pool failed, falling back to serial', error);
-      pool.dispose(); // recycle broken workers so the next call re-warms cleanly
     }
+    console.warn('[cv:perf] identity.pool failed, falling back to serial', poolRes.reason);
+    pool.dispose(); // recycle broken workers so the next call re-warms cleanly
   }
+
+  await runLocalCards();
 
   // Serial fallback (also the only path for tiny jobs). Packs are loaded here
   // because the pool may not have run.
-  console.info('[cv] operatorPack start');
   const tOperatorPack = now();
-  if (pendingCards.length) await loadOperatorPack();
-  if (pendingCards.length) logTiming('identity.operatorPack', tOperatorPack, { cards: pendingCards.length });
-  console.info('[cv] operatorPack done');
+  if (unresolvedCards.length) {
+    await loadOperatorPack();
+    logTiming('identity.operatorPack', tOperatorPack, { cards: unresolvedCards.length });
+  }
   const tEquipmentPack = now();
   if (equipment.length) {
     await loadEquipmentPack();
+    logTiming('identity.equipmentPack', tEquipmentPack, { equipment: equipment.length });
   }
-  if (equipment.length) logTiming('identity.equipmentPack', tEquipmentPack, { equipment: equipment.length });
 
-  for (const card of pendingCards) {
+  for (const card of poolCards) {
     console.info('[cv] card', card.bbox);
     const tCard = now();
     await readOperatorIdentity(cv, rgb, card, layout, config);
