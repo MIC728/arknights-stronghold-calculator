@@ -3,8 +3,9 @@ import { test } from 'node:test';
 import { toBuild } from '../src/api/engine.ts';
 import type { CvCard, CvCovenant, CvResponse } from '../src/api/cv.ts';
 import { dedupCovenantBoxes, dedupCovenantResults } from '../src/cv/covenant-dedup.ts';
+import { extractMultiplayerRows } from '../src/cv/report-schedule.ts';
 import { applyOperatorPrefs, chooseOperator, editMember } from '../src/lineup.ts';
-import { emptyMember, fromCv, makeCovenant, mergePartialCvDraft } from '../src/state/draft.ts';
+import { emptyMember, fromCv, fromCvTeam, makeCovenant, mergePartialCvDraft } from '../src/state/draft.ts';
 
 const id = 'char_1050_chen3';
 
@@ -323,4 +324,36 @@ test('fromCv 对重复盟约 ID 去重，优先保留无告警且信息更完整
     ['arcaneShip', 42, 2],
     ['yanShip', 0, 1],
   ]);
+});
+
+test('extractMultiplayerRows 拆分 1–4 队并过滤顶部盟约、最左头像与最右观战位', () => {
+  const box = (x: number, y: number, s = 80) => ({ xyxy: [x, y, x + s, y + s] as const });
+  const topHudCovenants = [box(500, 80, 60), box(600, 80, 60), box(700, 80, 60)];
+  const rows = [220, 340, 460, 580];
+  const cards = rows.flatMap((y) => [
+    box(120, y, 80), // 最左玩家头像
+    box(900, y, 80), box(990, y, 80), box(1080, y, 80), box(1170, y, 80), // 4 个干员
+    box(1600, y, 80), // 最右放大镜观战位（大间距）
+  ]);
+  const covenants = [
+    ...topHudCovenants,
+    ...rows.flatMap((y) => [box(460, y, 64), box(540, y, 64), box(620, y, 64)]),
+  ];
+  const extracted = extractMultiplayerRows(cards, covenants);
+  assert.equal(extracted.length, 4);
+  for (let i = 0; i < 4; i++) {
+    assert.equal(extracted[i]!.index, i + 1);
+    assert.equal(extracted[i]!.covenants.length, 3);
+    assert.equal(extracted[i]!.cards.length, 4);
+    assert.equal(extracted[i]!.cards[0]!.xyxy[0], 900);
+    assert.equal(extracted[i]!.cards[3]!.xyxy[0], 1170);
+  }
+});
+
+test('fromCvTeam 按指定队伍构造独立 Draft', () => {
+  const base = report(6);
+  const team = { index: 2, covenants: [], cards: base.cards };
+  const draft = fromCvTeam({ ...base, cards: [], teams: [team] }, team);
+  assert.equal(draft.members.length, 1);
+  assert.equal(draft.members[0]?.operatorId, id);
 });

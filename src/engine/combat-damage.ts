@@ -168,7 +168,7 @@ export function createDamageResolver(ctx: DamageContext) {
         landedWeight: triggerWeight,
         weaknessAll: Boolean(a.kit.weaknessAll),
         customWeakness: a.customWeakness,
-        cardAtk: a.frame.atk,
+        liveAtk: liveAttributes.atk,
         lastCastAt: a.casts.at(-1) ?? 0,
         arcane,
         arcaneDamage,

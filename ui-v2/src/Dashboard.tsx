@@ -22,7 +22,7 @@ import { rebuildSnapshot } from './compare/snapshot.ts';
 import { COMPARE_MAX_SNAPSHOTS, loadSnapshots, removeSnapshot, renameSnapshot, reorderSnapshots, replaceSnapshot } from './compare/store.ts';
 import type { CompareSnapshot } from './compare/types.ts';
 import { confidenceTier } from './state/confidence.ts';
-import { defaultCultivationNum, emptyDraft, emptyMember, fromCv, makeCovenant, memberLabels, mergePartialCvDraft, reserveSlotIds, updateDraftMembers } from './state/draft.ts';
+import { defaultCultivationNum, emptyDraft, emptyMember, fromCv, fromCvTeam, makeCovenant, memberLabels, mergePartialCvDraft, reserveSlotIds, updateDraftMembers } from './state/draft.ts';
 import type { Draft, DraftBuff, DraftCovenant, DraftMember } from './state/draft.ts';
 import { EquipmentCatalog, OperatorCatalog } from './Catalog.tsx';
 import { BuffBoard } from './BuffBoard.tsx';
@@ -77,6 +77,14 @@ interface Screenshot {
   status: 'loading' | 'ready' | 'error';
   error?: string;
   reviewCovenants?: boolean;
+}
+
+interface MultiTeamEntry {
+  index: number;
+  label: string;
+  draft: Draft;
+  steadyDps: number | null;
+  pending: boolean;
 }
 
 const usageNotice = {
@@ -215,6 +223,12 @@ export default function Dashboard() {
   const [planName, setPlanName] = useState('');
   const [screenshot, setScreenshot] = useState<Screenshot | null>(null);
   const [previewImage, setPreviewImage] = useState<{ file: File; url: string }>();
+  const [multiTeams, setMultiTeams] = useState<MultiTeamEntry[] | null>(null);
+  const [activeTeamIndex, setActiveTeamIndex] = useState(0);
+  const [multiSessionId, setMultiSessionId] = useState(0);
+  const multiTeamsRef = useRef<MultiTeamEntry[] | null>(null);
+  multiTeamsRef.current = multiTeams;
+  const multiEvalRunRef = useRef(0);
   const [dragging, setDragging] = useState(false);
   const [activeMark, setActiveMark] = useState<string | null>(null);
   const [hidden, setHidden] = useState(() => new Set<string>());
@@ -379,6 +393,90 @@ export default function Dashboard() {
   useEffect(() => {
     if (screenshot?.reviewCovenants) document.getElementById('covenants')?.scrollIntoView({ block: 'start' });
   }, [screenshot]);
+  const clearMultiTeams = useCallback(() => {
+    multiEvalRunRef.current += 1;
+    setMultiTeams(null);
+    setActiveTeamIndex(0);
+    setMultiSessionId(0);
+  }, []);
+
+  const selectMultiTeam = useCallback((idx: number) => {
+    const current = multiTeamsRef.current;
+    if (!current || idx === activeTeamIndex || !current[idx]) return;
+    const target = current[idx]!;
+    setActiveTeamIndex(idx);
+    setDraft(target.draft);
+    setEditingSlotId(null);
+    setInspectSlotId(null);
+    setActiveMark(null);
+    setHidden(new Set());
+  }, [activeTeamIndex]);
+
+  useEffect(() => {
+    if (!multiTeamsRef.current) return;
+    const freshResult = live.snapshot && live.snapshot.draft === draft && live.snapshot.settings === settings
+      ? live.snapshot.result
+      : undefined;
+    const nextDps = selectedCount === 0
+      ? 0
+      : freshResult
+        ? freshResult.totals.steadyDps
+        : undefined;
+    const nextPending = selectedCount > 0 && live.pending;
+    setMultiTeams((current) => {
+      if (!current || !current[activeTeamIndex]) return current;
+      const entry = current[activeTeamIndex]!;
+      const resolvedDps = nextDps !== undefined ? nextDps : entry.steadyDps;
+      if (entry.draft === draft && entry.steadyDps === resolvedDps && entry.pending === nextPending) return current;
+      return current.map((item, idx) =>
+        idx === activeTeamIndex
+          ? { ...item, draft, steadyDps: resolvedDps, pending: nextPending }
+          : item,
+      );
+    });
+  }, [activeTeamIndex, draft, live.pending, live.snapshot, selectedCount, settings]);
+
+  useEffect(() => {
+    if (multiSessionId === 0) return;
+    const currentTeams = multiTeamsRef.current;
+    if (!currentTeams || currentTeams.length === 0) return;
+    const runId = ++multiEvalRunRef.current;
+    setMultiTeams((prev) => prev
+      ? prev.map((entry, idx) => {
+          if (idx === activeTeamIndex) return entry;
+          const hasOps = entry.draft.members.some((m) => Boolean(m.operatorId));
+          return hasOps ? { ...entry, pending: true } : { ...entry, steadyDps: 0, pending: false };
+        })
+      : prev,
+    );
+    void (async () => {
+      for (let idx = 0; idx < currentTeams.length; idx++) {
+        if (runId !== multiEvalRunRef.current) return;
+        if (idx === activeTeamIndex) continue;
+        const entry = multiTeamsRef.current?.[idx];
+        if (!entry) continue;
+        const hasOps = entry.draft.members.some((m) => Boolean(m.operatorId));
+        if (!hasOps) continue;
+        try {
+          const evaluated = await evaluateOnce(entry.draft, settings);
+          if (runId !== multiEvalRunRef.current) return;
+          setMultiTeams((prev) => prev
+            ? prev.map((item, i) => (i === idx ? { ...item, steadyDps: evaluated.totals.steadyDps, pending: false } : item))
+            : prev,
+          );
+        } catch {
+          if (runId !== multiEvalRunRef.current) return;
+          setMultiTeams((prev) => prev
+            ? prev.map((item, i) => (i === idx ? { ...item, steadyDps: null, pending: false } : item))
+            : prev,
+          );
+        }
+      }
+    })();
+    return () => { multiEvalRunRef.current += 1; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [multiSessionId, settings]);
+
   const importImage = useCallback(async (image: File) => {
     importRequest.current?.abort();
     const controller = new AbortController();
@@ -389,6 +487,31 @@ export default function Dashboard() {
     try {
       const response = await recognizeImage(image, { scene: 'auto', signal: controller.signal });
       if (controller.signal.aborted) return;
+      if (response.teams && response.teams.length > 1) {
+        const teamPref = loadTeamPotentialPref();
+        const entries: MultiTeamEntry[] = response.teams.map((team) => {
+          const teamDraft = applyOperatorPrefs(withPotentialPreference(fromCvTeam(response, team), teamPref), prefs);
+          const hasOps = teamDraft.members.some((member) => Boolean(member.operatorId));
+          return {
+            index: team.index,
+            label: `${team.index}队`,
+            draft: teamDraft,
+            steadyDps: hasOps ? null : 0,
+            pending: hasOps,
+          };
+        });
+        setMultiTeams(entries);
+        setActiveTeamIndex(0);
+        setMultiSessionId((value) => value + 1);
+        setDraft(entries[0]!.draft);
+        setHidden(new Set());
+        setEditingSlotId(null);
+        setInspectSlotId(null);
+        setScreenshot({ ...preview, status: 'ready', reviewCovenants: false });
+        message.info(`已识别多人战报（共 ${entries.length} 队）；观战面板不含装备与精锐标记，已按默认配置估算，可点击上方队伍切换。`);
+        return;
+      }
+      clearMultiTeams();
       // 截图只提供能读出的配置，其余干员配置可从本地偏好恢复。
       const next = applyOperatorPrefs(withPotentialPreference(fromCv(response), loadTeamPotentialPref()), prefs);
       const hasMembers = next.members.length > 0;
@@ -414,7 +537,7 @@ export default function Dashboard() {
     } catch (error) {
       if (!controller.signal.aborted) setScreenshot({ ...preview, status: 'error', error: error instanceof Error ? error.message : String(error) });
     }
-  }, [message, prefs]);
+  }, [clearMultiTeams, message, prefs]);
 
   useEffect(() => {
     function paste(event: ClipboardEvent) {
@@ -445,6 +568,7 @@ export default function Dashboard() {
    */
   function replaceWorkspace(next: Draft, config: ScenarioSettings, linkId: string | null = null) {
     importRequest.current?.abort();
+    clearMultiTeams();
     // 载入的成员自带 slot_N 编号，把自增计数推到它们之后，避免新加成员撞 id。
     reserveSlotIds(next.members);
     setScreenshot(null);
@@ -891,6 +1015,49 @@ export default function Dashboard() {
 
       <main className="shell-main pane" id="workspace" ref={mainPaneRef} aria-label="编队模拟">
       <div className="team-workbench">
+      {multiTeams && multiTeams.length > 1 && (() => {
+        const bestDps = Math.max(
+          0,
+          ...multiTeams.map((team) => (team.steadyDps !== null && Number.isFinite(team.steadyDps) ? team.steadyDps : 0)),
+        );
+        return <div className="multi-team-bar" role="region" aria-label="多人战报队伍切换">
+          <div className="multi-team-tabs" role="tablist" aria-label="队伍列表">
+            {multiTeams.map((team, idx) => {
+              const active = idx === activeTeamIndex;
+              const opCount = team.draft.members.filter((m) => m.operatorId).length;
+              const isBest = bestDps > 0 && team.steadyDps !== null && Math.abs(team.steadyDps - bestDps) < 1e-6;
+              return <button
+                key={team.index}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                className={`multi-team-btn${active ? ' is-active' : ''}${isBest ? ' is-best' : ''}`}
+                onClick={() => selectMultiTeam(idx)}
+              >
+                <span className="multi-team-head">
+                  <span className="multi-team-name">{team.label}</span>
+                  <span className="multi-team-count">{opCount}人</span>
+                </span>
+                <strong className="multi-team-dps" aria-busy={team.pending}>
+                  {team.pending && team.steadyDps === null
+                    ? '计算中…'
+                    : team.steadyDps !== null
+                      ? summaryNumber.format(displayDps(team.steadyDps, timeDisplay))
+                      : '—'}
+                </strong>
+                <span className="multi-team-sub">稳态 DPS</span>
+              </button>;
+            })}
+          </div>
+          <button
+            type="button"
+            className="icon-control multi-team-close"
+            aria-label="退出多人切换"
+            title="退出多人切换（保留当前队伍）"
+            onClick={clearMultiTeams}
+          ><CloseOutlined /></button>
+        </div>;
+      })()}
       {selectedCount > 0 && <div className="quick-report" aria-busy={live.pending}>
         <IconWaveform className="quick-report-icon" />
         <div>

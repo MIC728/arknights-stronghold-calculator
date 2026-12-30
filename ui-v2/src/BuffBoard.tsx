@@ -3,7 +3,7 @@ import { Segmented } from './components/Segmented.tsx';
 import { IconBuff, IconPlus } from './components/TacticalIcons.tsx';
 import { useState } from 'react';
 import type { DamageType } from '../../src/domain/damage.ts';
-import { DAMAGE_TYPE_LABEL, DMG_UP_TYPE_OPTIONS, EXTRA_DAMAGE_TYPES, FRAGILITY_TYPE_OPTIONS, defaultValueFor, extraSummary, multiExtraDamageNote, presetOf, supportsFlat, unitText } from './buff-presets.ts';
+import { DAMAGE_TYPE_LABEL, DMG_UP_TYPE_OPTIONS, EXTRA_DAMAGE_TYPES, FRAGILITY_TYPE_OPTIONS, defaultValueFor, extraSummary, multiExtraDamageNote, presetOf, supportsFlat, supportsFlatStage, unitText } from './buff-presets.ts';
 import type { BuffPreset } from './buff-presets.ts';
 import { Tip } from './components/Tooltip.tsx';
 import { SubPanel } from './components/SubPanel.tsx';
@@ -46,6 +46,20 @@ export function ValueModeSwitch({ preset, valueMode, onChange }: {
     <Segmented role="group" aria-label="数值单位">
       <button type="button" aria-pressed={valueMode === 'percent'} onClick={() => onChange('percent')}>百分比</button>
       <button type="button" aria-pressed={valueMode === 'flat'} onClick={() => onChange('flat')}>固定值</button>
+    </Segmented>
+  </div>;
+}
+
+/** 固定值加算位置切换：加在白值（乘区前）/ 最终加算（乘区后）。 */
+export function FlatStageSwitch({ preset, valueMode, flatStage, onChange }: {
+  preset: BuffPreset; valueMode: 'percent' | 'flat'; flatStage: 'base' | 'final'; onChange: (stage: 'base' | 'final') => void;
+}) {
+  if (valueMode !== 'flat' || !supportsFlatStage(preset)) return null;
+  return <div className="buff-mode">
+    <span className="buff-field-label">方式</span>
+    <Segmented role="group" aria-label="固定值加算位置">
+      <button type="button" aria-pressed={flatStage === 'base'} onClick={() => onChange('base')}>加在白值</button>
+      <button type="button" aria-pressed={flatStage === 'final'} onClick={() => onChange('final')}>最终加算</button>
     </Segmented>
   </div>;
 }
@@ -180,6 +194,9 @@ function BuffCard({ draft, buff, onEdit, onRemove }: {
   const extraText = preset ? extraSummary(preset, buff) : null;
   const valueMode = buff.valueMode
     ?? (preset && supportsFlat(preset) ? preset.valueModes?.[0] ?? 'percent' : 'percent');
+  const flatStage: 'base' | 'final' = buff.flatStage === 'final' ? 'final' : 'base';
+  const flatStageBadge = preset && supportsFlatStage(preset) && valueMode === 'flat'
+    ? (flatStage === 'final' ? '最终加算' : '加在白值') : null;
 
   return <article className="bond-card buff-card" data-active={buff.enabled}>
     <div className="bond-head">
@@ -187,6 +204,7 @@ function BuffCard({ draft, buff, onEdit, onRemove }: {
         {preset?.hint
           ? <Tip content={preset.hint}><strong tabIndex={0}>{title}</strong></Tip>
           : <strong>{title}</strong>}
+        {flatStageBadge && <span className="buff-scope-badge">{flatStageBadge}</span>}
         {extraText && <span className="buff-scope-badge">{extraText}</span>}
         {hasDmgTypePicker && buff.damageType && <span className="buff-scope-badge">{DAMAGE_TYPE_LABEL[buff.damageType]}</span>}
         {!isExtra && !hasDmgTypePicker && scopeSummary && <span className="buff-scope-badge">{scopeSummary}</span>}
@@ -212,6 +230,8 @@ function BuffCard({ draft, buff, onEdit, onRemove }: {
             }} />
           <BuffValueInput preset={preset} valueMode={valueMode} value={buff.value}
             onCommit={(value) => onEdit({ ...buff, value })} />
+          <FlatStageSwitch preset={preset} valueMode={valueMode} flatStage={flatStage}
+            onChange={(next) => onEdit({ ...buff, flatStage: next })} />
         </>}
     </div>}
 

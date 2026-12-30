@@ -360,7 +360,7 @@ export function simulateRound(plan: ReturnType<typeof prepareRound>, allocateCor
       hitEventSlots.has(unit.member.slotId) && ids.includes(unit.member.build.operatorId)),
     lastBurningBurst: () => burningBurstAt,
     snapshotAtk: (i) => stats(a, statTarget(i)).atk,
-    // 客户端 `_baseOnHostAtk: false` 走 Deck.Card 快照：白值 + 模组固定攻击，不含技能/战中加成。
+    // 卡面基础攻击（白值 + 模组固定攻击，不含技能/战中加成）；仅用于真正回退 Deck.Card 的分支。
     cardAtk: () => a.frame.atk,
     loweredDef: (i) => targetAt(i).def < baseDef,
     hp: (i) => enemies[i]?.hp ?? 0,
@@ -592,13 +592,15 @@ export function simulateRound(plan: ReturnType<typeof prepareRound>, allocateCor
         }
         for (const [source, dot] of enemy.iberiaDots) {
           if (ready(now, dot.next) && dot.next <= dot.end + EPS) {
-            // 客户端 CheckUnitAlive 的失败分支只读取上一跳写入的 atk_cache。
-            const atkBase = source.alive ? source.frame.atk : dot.cachedAtk;
+            // 客户端 CheckUnitAlive 成功分支走 AdvancedApplyDamage 取实时攻击力，
+            // 失败分支（离场后）读取上一跳写入的 atk_cache。
+            const liveAtk = source.alive ? stats(source, targetAt(id)).atk : undefined;
+            const atkBase = liveAtk ?? dot.cachedAtk;
             if (atkBase !== undefined && atkBase > 0) {
               takeDamage(source, id, { t: now, type: 'arts', atkScale: iberiaTickScale * dot.stacks, atkBase,
                 isAdditional: false, tags: ['dot'], modelId: 'covenant:iberiaShip', skipModifierEvents: true }, false);
             }
-            if (source.alive) dot.cachedAtk = stats(source, targetAt(id)).atk;
+            if (liveAtk !== undefined) dot.cachedAtk = liveAtk;
             dot.next += 1;
           }
           if (ready(now, dot.end)) enemy.iberiaDots.delete(source);

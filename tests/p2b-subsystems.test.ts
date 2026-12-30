@@ -92,7 +92,7 @@ test('covenant-runtime: resolvePostHitCovenantHits 输出奥术/叙拉古/卡西
     landedWeight: 0.5,
     weaknessAll: false,
     customWeakness: false,
-    cardAtk: 1000,
+    liveAtk: 1000,
     lastCastAt: 0,
     arcane: { id: 'arcaneShip', active: true, contributors: 3, stacks: 20 },
     arcaneDamage: { type: 'arts', atkScale: 0.4 },

@@ -33,8 +33,10 @@ export interface BuffPreset {
   defaultValue?: number;
   /** 可在「百分比 / 固定值」之间切换；缺省 = 单一单位（看 unit）。 */
   valueModes?: readonly ('percent' | 'flat')[];
-  /** flat 模式替换成的 kind（攻击力固定值走 atkAdd）。 */
+  /** flat 模式替换成的 kind（攻击力固定值加在白值走 atkAdd）。 */
   flatKind?: CustomBuffKind;
+  /** flat 模式选「最终加算」时替换成的 kind（攻击力最终加算走 atkFinalAdd）。 */
+  flatFinalKind?: CustomBuffKind;
   flatDefaultValue?: number;
   /** 是否为特殊 Buff（无视防御/法抗、额外伤害）；用于卡片摘要与对话框附加控件。 */
   extra?: BuffPresetExtra;
@@ -48,8 +50,8 @@ export interface BuffPreset {
 export const BUFF_PRESETS: readonly BuffPreset[] = [
   // 属性
   { id: 'atk_pct', label: '攻击力提升', kind: 'atkPct', unit: 'percent',
-    valueModes: ['percent', 'flat'], flatKind: 'atkAdd', defaultValue: 20, flatDefaultValue: 30,
-    hint: '百分比为加算桶；固定值直接加到攻击力' },
+    valueModes: ['percent', 'flat'], flatKind: 'atkAdd', flatFinalKind: 'atkFinalAdd', defaultValue: 20, flatDefaultValue: 30,
+    hint: '百分比为加算桶；固定值可选加在白值（乘区前）或最终加算（乘区后）' },
   { id: 'aspd', label: '攻击速度提升', kind: 'aspd', unit: 'points',
     hint: '按攻速点数结算（30 = 攻速 130），多条相加' },
   // 伤害
@@ -147,6 +149,9 @@ export const defaultValueFor = (preset: BuffPreset, mode: 'percent' | 'flat'): n
 /** 该模板是否提供「百分比 / 固定值」切换。 */
 export const supportsFlat = (preset: BuffPreset): boolean =>
   Boolean(preset.valueModes && preset.valueModes.includes('flat') && preset.valueModes.includes('percent'));
+
+/** 该模板在固定值模式下是否提供「加在白值 / 最终加算」切换。 */
+export const supportsFlatStage = (preset: BuffPreset): boolean => Boolean(preset.flatFinalKind);
 
 /** 数值单位文案：percent → %，flat/攻速 → 点，技力 → 点/秒，开关无。 */
 export const unitText = (preset: BuffPreset, mode: 'percent' | 'flat'): string => {

@@ -60,8 +60,8 @@ export interface Strike {
   /** 延迟结算的攻击主击仍计入技能 DPH。 */
   readonly primaryAttack?: boolean;
   /**
-   * 攻击力基准覆盖（卡面白值）。
-   * 客户端 `_baseOnHostAtk: false` 的 BUFF 型伤害源用它代替实时面板攻击力。
+   * 攻击力基准覆盖（如发射瞬间快照、召唤物面板或离场缓存）。
+   * 省略时走实时面板攻击力；`AdvancedApplyDamage._baseOnHostAtk: false` 在来源存活时同样走实时攻击力，不需要传该字段。
    */
   readonly atkBase?: number;
   /** 独立于攻击方修饰器的预计算伤害，仍按目标抗性结算。 */
@@ -118,10 +118,8 @@ export interface BattleActions {
   readonly snapshotAtk: (target: number) => number;
   /**
    * 卡面（Deck.Card 快照）攻击力，不含技能/战中加成。
-   *
-   * 客户端 `AdvancedApplyDamage._baseOnHostAtk: false` 的分支走
-   * `Deck.Card.ObscuredAttributesSnapshot::get_atk`，取的是这张卡的基础攻击力。
-   * 塔露拉天赋2「足迹」就是这种 BUFF 型伤害源。
+   * 仅用于客户端真正回退 `Deck.Card.ObscuredAttributesSnapshot::get_atk` 的场合
+   * （如 `_baseOnHostAtk: true` 的召唤物在召唤者已离场时的回退）。
    */
   readonly cardAtk: () => number;
   readonly cold: (target: number, seconds: number, freeze?: boolean) => void;

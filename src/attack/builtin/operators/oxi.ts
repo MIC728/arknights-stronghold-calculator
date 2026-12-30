@@ -178,9 +178,8 @@ export function oxi({ index, effects: e, talents }: OperatorConfig): OperatorMec
       if (ctx.time > f.end + 1e-8) { footsteps.splice(i, 1); continue; }
       if (ctx.time + 1e-8 < f.nextTick) continue;
       f.nextTick += fieldInterval;
-      const card = ctx.cardAtk();
       for (const target of ctx.targets) {
-        artsHit(ctx, target, 'dot', fieldScale, 'oxi.field', card);
+        artsHit(ctx, target, 'dot', fieldScale, 'oxi.field');
       }
     }
   };

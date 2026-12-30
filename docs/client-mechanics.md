@@ -16,7 +16,7 @@
 | 核查项 | 客户端路径与计算器处理 |
 |---|---|
 | 战前符文 | `Rune.ApplyChangesToAttributesMul` 位于 `0xdaf350`，乘法回调位于 `0xdb42b0`。`AttributesData.WriteAttributesField` 在 `0x23756d0` 经 `FP.AsFloat` 调用 `0x23753a0`。整数分支 `0x2375636` 调用 `0x7310`，比较 0.5 后检查整数最低位。计算器将乘积转为单精度再做半数取偶。375 × 1.1 得 412，675 × 1.1 得 742。此处未模拟每一步 FP 乘法的低位误差。 |
-| 伊比利亚 | `act3autochess_bond_eff_iberia[enemy][dot]` 事件 2 的 `CheckUnitAlive` 成功分支先执行 `AdvancedApplyDamage`，再由 `AssignAttributeToBB` 把来源的 ATK 写入 `atk_cache`，`_useRawValue=false`。失败分支要求缓存大于 0，使用当前倍率和缓存执行 `NoSourceDamage`（`0x1163f90`）。缓存按来源和目标隔离。 |
+| 伊比利亚 | `act3autochess_bond_eff_iberia[enemy][dot]` 事件 2 的 `CheckUnitAlive` 成功分支先执行 `AdvancedApplyDamage`（来源存活时进入 `CalculateDamageBySource` 读取实时 `Entity::get_atk`），再由 `AssignAttributeToBB` 把来源的实时 ATK 写入 `atk_cache`，`_useRawValue=false`。失败分支要求缓存大于 0，使用当前倍率和缓存执行 `NoSourceDamage`（`0x1163f90`）。缓存按来源和目标隔离。 |
 | 阿戈尔 | 主模板事件 96 发放标记，`egir[eat_mark]` 事件 0 检查重复标记、卡片与 `eat_calculated`，读取原始攻击力。事件 32 执行固定流失。不同来源可分别标记同一目标，按发放顺序结算，每个目标首次被击倒后取消其未结算的标记。 |
 | 伊比利亚骨刺刀 | `act3autochess_equip_acarm133_global_buff` 事件 21 为各追加段分别调用 `AdvancedApplyDamage`（`0x1152240`），目标为 `MODIFIER_TARGET`。引擎逐段重读目标。当前沿用干员回调、灼燃、装备段的先后次序，以 HP 归零为停止条件。客户端同帧死亡回调及不同 Buff 之间的完整优先级仍待实战核对。 |
 | 终极维式重锤 | `eff_acarm155` 指向 `act1autochess_equip_acarm079_global_buff`。全局组件 `-425479324688964405` 的父 Buff 设置 `disableOverride=1`。模板 `act1autochess_acarm079_buff` 对五类锤各做两次检查。创建子 Buff 时排除自身，子 Buff 为默认覆盖、上限 1。计算攻击种类时包含自身，最后按 `hammer_cnt × atk_per_hammer` 加攻。据此每件终极锤独立加攻，同名继承效果只计一次。重复配装的处理是由模板推导的计算器口径。 |
@@ -72,7 +72,7 @@ result = clamp(value, 属性下限, 属性上限)
 | 剑气（S3） | `prefabs/[uc]projectiles.ab` 对象 `-7184035833769410664` 的 `_actions` = `DamageViaCurHpRatio`：`_damageType: MAGICAL`、`_attackType: NORMAL`、`_triggerOnCalculateDamage: true`、`_damageNoLessThanValueBasedOnSourceAtk: true`、`_atkScaleKey: projectile_min_atk_scale`、`_modifierKey: chen3_s3_projectile` | `Execute`（`RVA 0x10ff960`）先取 `GetFpOrDefault(bb, "hp_ratio")` × `Entity::get_hp()`（`0x10ffacd`），`[rsi+0x31]` 分支再取 `Entity::get_atk()` × `projectile_min_atk_scale`（`0x10ffb9e`），最后由 `TSMath::Max`（`0x10ffbd2`）取大。取大发生在防御/法抗/脆弱之前，因此百分比项与攻击力保底项都能参与弱点转换，最终伤害可以低于基值。**读本地实体 HP，不是服务器全队血量。** |
 | 火陈 S2 斩击与落地 | `[uc]skills.ab/3661834811810551242` → `chen3_s2[time_bb]` → `MultiMeleeAttack::CheckAnotherSpell`（RVA `0xf53400`） | 黑板 `times=10` 读入后减 1 作为追加段数，`_triggerDelta=0.4`。再部署加载 `chen3_s2[respawn_buff]` 和 `chen3_s2[ban_sp]`，前者加攻，后者清技力并挂随父 Buff 一同结束的 `SP_RECOVER_STOPPED`，父 Buff 取技能表的 6 秒。`Chen3S2CastSkill::get_isAffecting`（RVA `0x9aff20`）在斩击和落地强化期间均判定为技能生效。 |
 
-| 雪猎「裂云一击」 | `charpack/char_4211_snhunt.ab` 天赋能力 `-8963850864112082827` → `EmitProjectile("projectile_chr_snhunt_animal")` → `AdvancedApplyDamage` | `_damageType: PHYSICAL`、`_atkScaleVar: atk_scale`、**`_baseOnHostAtk: false`**（走 `Deck.Card` 卡面白值，不吃技能/战中攻击力加成）、`_attackType: NORMAL`（可触发奥术附伤）、`_forceUseProjectileCachedAtk: false`；命中时 `snhunt_t[try_cold]` 挂 `cold` 秒寒冷。 |
+| 雪猎「裂云一击」 | `charpack/char_4211_snhunt.ab` 天赋能力 `-8963850864112082827` → `EmitProjectile("projectile_chr_snhunt_animal", _cacheAtkToActions: true)` → `AdvancedApplyDamage` | `_damageType: PHYSICAL`、`_atkScaleVar: atk_scale`、`_baseOnHostAtk: false`、`_attackType: NORMAL`（可触发奥术附伤）、`_forceUseProjectileCachedAtk: false`。原生 `AdvancedApplyDamage::Execute`（RVA `0x1152240`）仅在 `_baseOnHostAtk == true` 时调用 `Character::TryGetAtkAsHostBased`（RVA `0xac31f0`，供召唤物读取召唤者攻击力，仅在召唤者离场时回退 `Deck.Card`）；`_baseOnHostAtk == false` 且来源存活时直接进入 `BattleUtil::CalculateDamageBySource`（RVA `0xb6d5a0`）读取**实时局内攻击力 `Entity::get_atk()`**（吃全部加攻；发射后离场则读发射瞬间缓存的实时攻击力）。命中时 `snhunt_t[try_cold]` 挂 `cold` 秒寒冷。 |
 | 雪猎 S2「风雪连弩」 | `skill_table.skchr_snhunt_2` 攻击能力 `9135489955668255858` → buff `snhunt_2[atk_up]` | `_additionalTimes: 1`（两连击）、`_triggerDelta: 0.18`；事件 73 对 `CheckEnemyIsStayStill`（或 `NONE,TRAP` 职业）成功时 `AtkScaleUp(atk_scale_2)`，失败时 `atk_scale_1`。 |
 | 雪猎猎手特性 | `character_table.trait`（`atk_scale = 1.2`）+ 常态攻击 `_atkScaleKey: atk_scale` + `snhunt_tr_init/sub/add` | 普攻倍率 1.2；`cnt/max_cnt` 由特性 `value`（E2 = 8）初始化，`snhunt_tr_sub` 消耗、`snhunt_tr_add` 装填（装填间隔未在可读配置中，未建模）。 |
 
@@ -487,7 +487,7 @@ node --test --test-name-pattern 'S1 普攻间隔随攻速变化' tests/oxi.test.
 | --- | --- |
 | 烛煌离场 | 塔露拉只结算 6 次 `oxi.attack`，总伤 `6 × 914 = 5484`，DPS `5484 ÷ 30 = 182.8`，足迹 0 次。 |
 | 烛煌在场 | `blaze2.burning` 在约 17.467 秒产生 7000 元素伤害，归烛煌。足迹在爆发后 0.3 秒首次命中，此后每 0.3 秒一次，8 秒近似窗口中共有 `floor(8 ÷ 0.3) = 26` 次。塔露拉没有打出簇火或新的普攻。 |
-| 足迹数值和 DPS | 足迹取卡面攻击 831，倍率 0.12，并吃满层怒火的法术倍率 1.15。本场景每跳 `831 × 0.12 × 1.15 = 114.678`。塔露拉总伤 `5484 + 26 × 114.678 = 8465.628`，DPS `8465.628 ÷ 30 = 282.1876`。 |
+| 足迹数值和 DPS | 足迹期间塔露拉处于 S3 窗口（攻 +120%），实时攻击力为 `round(831 × 1.1) × 2.2 = 2010.8`，倍率 0.12，并吃满层怒火的法术倍率 1.15。本场景每跳 `2010.8 × 0.12 × 1.15 = 277.4904`。塔露拉总伤 `5484 + 26 × 277.4904 = 12698.7504`，DPS `12698.7504 ÷ 30 = 423.29168`。 |
 
 排查联动时逐个确认**来源事件、接收资格、生效窗口、结算数值、伤害归属**。某环已错就先修复或记录该环，不靠队伍总 DPS 猜原因。两个 Buff 争同一乘区或同类取最高时，做「都关／只开 A／只开 B／两者都开」四组。对触发链，先跑一组有来源和一组无来源，再按问题补目标、叠层或到期边界。用 `battleDps` 时先确认是整段相位的总伤除以相位时长，其他 DPS 指标遵循[伤害度量口径](engine.md#6-伤害度量口径)。上表的逐帧结果来自计算器，真实足迹铺设和阻回边界仍需要客户端或实战证据。
 

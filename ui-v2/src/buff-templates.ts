@@ -17,6 +17,7 @@ export interface BuffTemplateBuff {
   presetId: string;
   value: number;
   valueMode?: 'percent' | 'flat';
+  flatStage?: 'base' | 'final';
   damageType?: DamageType;
   extraMode?: 'direct' | 'hit';
   scope: DraftBuffScope;
@@ -97,6 +98,7 @@ function toTemplateBuff(value: unknown): BuffTemplateBuff | null {
     enabled: raw.enabled !== false,
   };
   if (raw.valueMode === 'flat' || raw.valueMode === 'percent') out.valueMode = raw.valueMode;
+  if (raw.flatStage === 'base' || raw.flatStage === 'final') out.flatStage = raw.flatStage;
   if (typeof raw.damageType === 'string' && DAMAGE_TYPES.has(raw.damageType as DamageType)) {
     out.damageType = raw.damageType as DamageType;
   }
@@ -187,6 +189,7 @@ export function templateBuffFromDraft(buff: DraftBuff): BuffTemplateBuff | null 
     enabled: buff.enabled !== false,
   };
   if (buff.valueMode) out.valueMode = buff.valueMode;
+  if (buff.flatStage) out.flatStage = buff.flatStage;
   if (buff.damageType) out.damageType = buff.damageType;
   if (buff.extraMode) out.extraMode = buff.extraMode;
   return out;
@@ -208,6 +211,7 @@ export function draftBuffsFromTemplate(template: BuffTemplate): DraftBuff[] {
     presetId: b.presetId,
     value: b.value,
     ...(b.valueMode ? { valueMode: b.valueMode } : {}),
+    ...(b.flatStage ? { flatStage: b.flatStage } : {}),
     ...(b.damageType ? { damageType: b.damageType } : {}),
     ...(b.extraMode ? { extraMode: b.extraMode } : {}),
     scope: cloneScope(b.scope),

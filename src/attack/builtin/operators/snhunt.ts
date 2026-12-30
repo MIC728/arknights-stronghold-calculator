@@ -81,7 +81,9 @@ export function snhuntS2CastFrames(aspd: number, frameStep: number): number {
  * - **天赋「裂云一击」**（`char_4211_snhunt.ab/-8963850864112082827`）：
  *   `AdvancedApplyDamage` 为 `_damageType: PHYSICAL` / `_atkScaleVar: atk_scale` /
  *   `_baseOnHostAtk: false` / `_attackType: NORMAL` / `_forceUseProjectileCachedAtk: false`。
- *   即伤害取 **卡面白值**（不吃技能/战中攻击力加成），`_attackType NORMAL` → 可触发奥术附伤；
+ *   `AdvancedApplyDamage::Execute`（RVA `0x1152240`）仅在 `_baseOnHostAtk: true` 时走召唤物宿主分支；
+ *   `_baseOnHostAtk: false` 在来源存活时进入 `CalculateDamageBySource`，取 **实时局内攻击力**
+ *   （吃盟约/装备/技能/鼓舞等加攻）；`_attackType NORMAL` → 可触发奥术附伤；
  *   命中后 `snhunt_t[try_cold]` 挂 `cold` 秒寒冷（E2 = 3 秒）。
  * - **S1「强力击·β型」**：`INCREASE_WHEN_ATTACK`，强化下一击的攻击力至 `atk_scale`（替换特性的 120%）。
  * - **S2「风雪连弩」**：`MANUAL` / 瞬时，攻击能力 `9135489955668255858` 为
@@ -100,10 +102,10 @@ export function snhunt({ index, effects: e, talents, stage }: OperatorConfig): O
   const talentScale = stage >= 3 ? 2.05 : stage === 2 ? 1.95 : talent.atk_scale ?? 0;
   const talentCold = talent.cold ?? 0;
 
-  /** 天赋裂云兽：卡面白值 × atk_scale 的物理伤害 + 寒冷。 */
+  /** 天赋裂云兽：实时局内攻击力 × atk_scale 的物理伤害 + 寒冷。 */
   const riftBeast = (ctx: BattleActions, target: number) => {
     if (talentScale <= 0) return;
-    strike(ctx, target, 'physical', talentScale, 'skill', false, 0, 'talent:snhunt', ctx.cardAtk());
+    strike(ctx, target, 'physical', talentScale, 'skill', false, 0, 'talent:snhunt');
     if (talentCold > 0) ctx.cold(target, talentCold);
   };
 

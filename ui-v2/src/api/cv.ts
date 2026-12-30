@@ -64,6 +64,12 @@ export interface CvCard {
   readonly slots: readonly CvEquipmentItem[];
 }
 
+export interface CvTeam {
+  readonly index: number;
+  readonly covenants: readonly CvCovenant[];
+  readonly cards: readonly CvCard[];
+}
+
 export interface CvResponse {
   readonly schema_version: 1;
   readonly scene: CvScene;
@@ -72,6 +78,7 @@ export interface CvResponse {
   readonly cards: readonly CvCard[];
   readonly inventory: readonly CvEquipmentItem[];
   readonly unassigned_equipment: readonly CvEquipmentItem[];
+  readonly teams?: readonly CvTeam[];
 }
 
 export interface RecognizeOptions {

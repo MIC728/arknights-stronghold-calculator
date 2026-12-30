@@ -64,11 +64,24 @@ test('雪猎特性：普攻倍率 120%，S1 强化下一击至 atk_scale 并派�
   const s1 = shots[1]!, beast = shots[2]!;
   assert.equal(s1.modelId, 'snhunt.s1');
   assert.equal(s1.scale, 1.85);
-  // 天赋裂云兽：_baseOnHostAtk:false → 卡面白值 × 150%，并挂 2 秒寒冷。
+  // 天赋裂云兽：_baseOnHostAtk:false 在来源存活时走 CalculateDamageBySource 实时攻击力（不覆写 atkBase），并挂 2 秒寒冷。
   assert.equal(beast.modelId, 'talent:snhunt');
   assert.equal(beast.scale, 1.5);
-  assert.equal(beast.atkBase, 1000);
+  assert.equal(beast.atkBase, undefined);
   assert.deepEqual(colds, [[0, 2]]);
+});
+
+test('雪猎天赋裂云兽吃局内百分比加攻', () => {
+  const base = calculate({
+    team: { members: [member('golden', 2)] }, scenario, bucketSeconds: 0,
+  });
+  const buffed = calculate({
+    team: { members: [member('golden', 2)] }, scenario, bucketSeconds: 0,
+    customBuffs: [{ id: 'atk', kind: 'atkPct', value: 100, scope: { mode: 'all' } }],
+  });
+  const baseDmg = model(base, 'talent:snhunt')!.damage;
+  const buffedDmg = model(buffed, 'talent:snhunt')!.damage;
+  assert.ok(Math.abs(buffedDmg / baseDmg - 2) < 1e-6, `ratio=${buffedDmg / baseDmg}`);
 });
 
 test('雪猎 S2：两连击按 atk_scale_2，充能次数来自 ct，施法瞬间触发天赋', () => {

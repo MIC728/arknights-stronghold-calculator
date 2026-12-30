@@ -67,7 +67,7 @@ export interface PostHitCovenantContext {
   readonly landedWeight: number;
   readonly weaknessAll: boolean;
   readonly customWeakness: boolean;
-  readonly cardAtk: number;
+  readonly liveAtk: number;
   readonly lastCastAt: number;
   readonly arcane?: CovenantState;
   readonly arcaneDamage?: Pick<Hit, 'type' | 'atkScale'>;
@@ -121,13 +121,13 @@ export function resolvePostHitCovenantHits(ctx: PostHitCovenantContext): PostHit
   if (ctx.kazimierzPower &&
       ctx.now < ctx.lastCastAt + 30 &&
       receivesCovenant(ctx.member, ctx.kazimierzPower)) {
-    // AdvancedApplyDamage 取卡面攻击，且关闭攻击方 ON_CALCULATE_DAMAGE。
+    // AdvancedApplyDamage 取来源实时攻击力，且关闭攻击方 ON_CALCULATE_DAMAGE。
     out.push({
       hit: {
         t: ctx.now,
         type: 'true',
         atkScale: ctx.kazimierzDamageScale,
-        atkBase: ctx.cardAtk,
+        atkBase: ctx.liveAtk,
         isAdditional: true,
         tags: ['proc'],
         modelId: 'covenant:kazimierzShip',

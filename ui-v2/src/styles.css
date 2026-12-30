@@ -4197,3 +4197,92 @@ select.ctl,
     max-height: none;
   }
 }
+
+/* ── 多人战报 1–4 队切换栏 ── */
+.multi-team-bar {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.multi-team-tabs {
+  flex: 1 1 auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(136px, 1fr));
+  gap: 8px;
+  min-width: 0;
+}
+.multi-team-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 8px 12px;
+  border: 1px solid var(--c-line);
+  border-radius: var(--radius-sm);
+  background: var(--c-surface);
+  color: var(--c-ink-2);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 140ms ease, background-color 140ms ease, box-shadow 140ms ease;
+}
+.multi-team-btn:hover {
+  border-color: rgba(244, 179, 80, 0.45);
+  background: var(--c-surface-2, rgba(255, 255, 255, 0.04));
+}
+.multi-team-btn.is-active {
+  border-color: var(--c-accent);
+  background: rgba(244, 179, 80, 0.10);
+  box-shadow: 0 0 0 1px rgba(244, 179, 80, 0.25) inset;
+  color: var(--c-ink);
+}
+.multi-team-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  gap: 6px;
+}
+.multi-team-name {
+  font: 650 13px/1.2 var(--font);
+  color: var(--c-ink);
+}
+.multi-team-btn.is-active .multi-team-name {
+  color: var(--c-accent);
+}
+.multi-team-count {
+  font: 500 11px/1.2 var(--font);
+  color: var(--c-ink-3);
+}
+.multi-team-dps {
+  font: 650 17px/1.25 var(--mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--c-ink);
+}
+.multi-team-btn.is-best .multi-team-dps,
+.multi-team-btn.is-active .multi-team-dps {
+  color: var(--c-accent);
+}
+.multi-team-sub {
+  font: 500 11px/1.1 var(--font);
+  color: var(--c-ink-3);
+}
+.multi-team-close {
+  align-self: flex-start;
+  flex: 0 0 auto;
+  width: 28px;
+  height: 28px;
+  color: var(--c-ink-3);
+}
+@media (max-width: 640px) {
+  .multi-team-tabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .multi-team-btn {
+    padding: 7px 9px;
+  }
+  .multi-team-dps {
+    font-size: 15px;
+  }
+}

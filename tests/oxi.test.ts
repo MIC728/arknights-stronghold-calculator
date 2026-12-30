@@ -340,7 +340,8 @@ test('烛煌的灼燃爆发归烛煌，塔露拉获得完整足迹且只计自�
 
   const footsteps = receiver.events.filter((event) => event.modelId === 'oxi.field');
   assert.equal(footsteps.length, Math.floor((5 + 3) / 0.3));
-  const damagePerTick = 831 * 0.12 * 1.15;
+  // 足迹期间塔露拉处于 S3 窗口（atk +120%），实时攻击力为 914 × 2.2 = 2010.8。
+  const damagePerTick = Math.round(831 * 1.1) * 2.2 * 0.12 * 1.15;
   for (const [index, event] of footsteps.entries()) {
     assert.ok(Math.abs(event.t - (burst.t + (index + 1) * 0.3)) < 1e-8);
     assert.ok(Math.abs(event.byType.arts - damagePerTick) < 1e-8);

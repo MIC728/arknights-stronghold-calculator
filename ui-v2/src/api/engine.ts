@@ -236,7 +236,10 @@ function buildInput(
     // 额外伤害单独处理：没有伤害类型即无效，直接跳过，避免脏数据进引擎。
     const isExtra = preset.kind === 'extraDamage';
     if (isExtra && !b.damageType) return [];
-    const kind = mode === 'flat' && preset.flatKind ? preset.flatKind : preset.kind;
+    const flatStage: 'base' | 'final' = b.flatStage === 'final' ? 'final' : 'base';
+    const kind = mode === 'flat'
+      ? (flatStage === 'final' && preset.flatFinalKind ? preset.flatFinalKind : preset.flatKind ?? preset.kind)
+      : preset.kind;
     // 作用范围：新的 members（memberKey）与旧的 operators（operatorId）都映射成 slots。
     // 指定范围没有匹配到任何上阵干员时直接跳过该 Buff，不能静默回退到全队。
     let scope: CustomBuffInput['scope'] = { mode: 'all' };
@@ -274,7 +277,7 @@ function buildInput(
         : {}),
       // 额外伤害：直伤 / 独立命中。自定义额外伤害恒为不互相触发（引擎铁律），不再传 propagate。
       ...(isExtra ? { extraMode } : {}),
-      ...(resolvedGroup && kind !== 'atkAdd' ? { group: resolvedGroup } : {}),
+      ...(resolvedGroup && kind !== 'atkAdd' && kind !== 'atkFinalAdd' ? { group: resolvedGroup } : {}),
       scope,
     }];
   });

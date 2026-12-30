@@ -1,8 +1,8 @@
 import { PlusOutlined, ThunderboltOutlined } from '@ant-design/icons';
 import { useState } from 'react';
 import type { DamageType } from '../../src/domain/damage.ts';
-import { BUFF_PRESET_GROUPS, BUFF_PRESETS, FRAGILITY_TYPE_OPTIONS, defaultValueFor, multiExtraDamageNote, presetOf, supportsFlat } from './buff-presets.ts';
-import { BuffValueInput, DamageMultTypeEditor, ExtraConfigEditor, ScopeEditor, ValueModeSwitch } from './BuffBoard.tsx';
+import { BUFF_PRESET_GROUPS, BUFF_PRESETS, FRAGILITY_TYPE_OPTIONS, defaultValueFor, multiExtraDamageNote, presetOf, supportsFlat, supportsFlatStage } from './buff-presets.ts';
+import { BuffValueInput, DamageMultTypeEditor, ExtraConfigEditor, FlatStageSwitch, ScopeEditor, ValueModeSwitch } from './BuffBoard.tsx';
 import type { Draft, DraftBuff, DraftBuffScope } from './state/draft.ts';
 import { newBuffId } from './state/draft.ts';
 
@@ -28,6 +28,7 @@ export function BuffDialog({ draft, onConfirm, onCancel }: {
 
   const initialMode: 'percent' | 'flat' = supportsFlat(preset) ? preset.valueModes?.[0] ?? 'percent' : 'percent';
   const [valueMode, setValueMode] = useState<'percent' | 'flat'>(initialMode);
+  const [flatStage, setFlatStage] = useState<'base' | 'final'>('base');
   const [value, setValue] = useState<number>(defaultValueFor(preset, initialMode));
   const [scope, setScope] = useState<DraftBuffScope>({ mode: 'all' });
   const [enabled, setEnabled] = useState(true);
@@ -41,6 +42,7 @@ export function BuffDialog({ draft, onConfirm, onCancel }: {
     setPresetId(id);
     const mode: 'percent' | 'flat' = supportsFlat(next) ? next.valueModes?.[0] ?? 'percent' : 'percent';
     setValueMode(mode);
+    setFlatStage('base');
     setValue(defaultValueFor(next, mode));
     // 切到额外伤害模板时重置其专用状态；dmg_up 默认回到「通用」。
     if (next.extra) {
@@ -72,6 +74,7 @@ export function BuffDialog({ draft, onConfirm, onCancel }: {
       presetId,
       value: preset.unit === 'switch' ? 0 : value,
       ...(supportsFlat(preset) ? { valueMode } : {}),
+      ...(supportsFlatStage(preset) && valueMode === 'flat' ? { flatStage } : {}),
       ...(isExtra ? { damageType: damageType as DamageType, extraMode } : {}),
       ...(hasDmgTypePicker && dmgUpType ? { damageType: dmgUpType } : {}),
       scope: preset.global ? { mode: 'all' } : scope,
@@ -97,6 +100,7 @@ export function BuffDialog({ draft, onConfirm, onCancel }: {
       : <div className="buff-dialog-row">
         <ValueModeSwitch preset={preset} valueMode={valueMode} onChange={changeMode} />
         <BuffValueInput preset={preset} valueMode={valueMode} value={value} onCommit={setValue} />
+        <FlatStageSwitch preset={preset} valueMode={valueMode} flatStage={flatStage} onChange={setFlatStage} />
       </div>}
 
     {hasDmgTypePicker && <DamageMultTypeEditor damageType={dmgUpType} onChange={setDmgUpType}

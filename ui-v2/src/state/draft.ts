@@ -9,7 +9,7 @@ import * as store from '../../../src/data/store.ts';
 import { getOperatorKit } from '../../../src/data/kits.ts';
 import type { CovenantMode } from '../../../src/domain/build.ts';
 import type { DamageType } from '../../../src/domain/damage.ts';
-import type { CvCard, CvCardTier, CvCovenant, CvEquipmentItem, CvResponse } from '../api/cv.ts';
+import type { CvCard, CvCardTier, CvCovenant, CvEquipmentItem, CvResponse, CvTeam } from '../api/cv.ts';
 import { defaultValueFor, presetOf, supportsFlat } from '../buff-presets.ts';
 
 export interface DraftEquipment {
@@ -78,6 +78,8 @@ export interface DraftBuff {
   value: number;
   /** 百分比 / 固定值；缺省视为 percent。 */
   valueMode?: 'percent' | 'flat';
+  /** 固定值加算位置：base = 加在白值（乘区前，缺省），final = 最终加算（乘区后）。 */
+  flatStage?: 'base' | 'final';
   /** 额外伤害（extraDamage）专用：伤害类型；缺省 = 未选，视为无效。 */
   damageType?: DamageType;
   /** 额外伤害形态：direct = 直伤（缺省），hit = 独立命中。 */
@@ -597,6 +599,16 @@ export function fromCv(res: CvResponse): Draft {
     teamPotential: 0,
     teamCultivationTier: defaultCultivationNum(),
   };
+}
+
+export function fromCvTeam(res: CvResponse, team: CvTeam): Draft {
+  return fromCv({
+    ...res,
+    covenants: team.covenants,
+    cards: team.cards,
+    inventory: [],
+    unassigned_equipment: [],
+  });
 }
 
 export function mergePartialCvDraft(current: Draft, incoming: Draft, section: 'members' | 'covenants'): Draft {

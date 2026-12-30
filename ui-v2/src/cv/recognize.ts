@@ -34,6 +34,7 @@ import type {
   CvEquipmentItem,
   CvResponse,
   CvScene,
+  CvTeam,
 } from '../api/cv.ts';
 import type { Cv } from './opencv.ts';
 import { loadOpenCv } from './opencv.ts';
@@ -60,6 +61,7 @@ import {
 import { matchBattleSprites } from './sprite-id.ts';
 import { matchPortraitVectors, prewarmPortraitVectors } from './portrait-v1.ts';
 import {
+  extractMultiplayerRows,
   iconSweepCoarseSteps,
   iconSweepTailSteps,
   partitionReportCards,
@@ -1837,21 +1839,6 @@ async function recoverRosterCards(
   return recovered;
 }
 
-function isMultiPlayer(cards: Detection[], covenants: Detection[]): boolean {
-  let pairedRows = 0;
-  for (const row of detectionRows(cards)) {
-    if (row.length < 3) continue;
-    const y = median(row.map((card) => midpoint(card.xyxy)[1]));
-    const side = median(row.map((card) => card.xyxy[2] - card.xyxy[0]));
-    // Spectator panels can also detect the player's avatar at the far left.
-    // Count badges to the left of the lineup even when that avatar is in the row.
-    const lineupX = row[row.length - 3]!.xyxy[0];
-    const badges = covenants.filter((c) => c.xyxy[2] <= lineupX && Math.abs(midpoint(c.xyxy)[1] - y) <= 0.6 * side);
-    if (badges.length >= 2) pairedRows += 1;
-  }
-  return pairedRows >= 3;
-}
-
 function hasBattleTierBadges(cv: Cv, rgb: ImageData, row: Detection[]): boolean {
   let count = 0;
   for (const d of row) if (readRoman(cv, rgb, d.xyxy) !== null) count += 1;
@@ -2169,8 +2156,53 @@ export async function recognize(bitmap: ImageBitmap, config?: Partial<Config>): 
   let equipment = readingOrder(detections.filter((d) => d.kind === 'equip' || d.kind === 'equip_empty'));
   const sprites = detections.filter((d) => d.kind === 'sprite');
 
-  if (isMultiPlayer(cards, covenants)) {
-    throw new UnsupportedScreenshot('检测到多人观战面板。请上传单人战报或单人的盟约、干员截图。');
+  const multiRows = extractMultiplayerRows(cards, covenants);
+  if (multiRows.length >= 2) {
+    const multiLayout: CvScene = 'report';
+    const allRowCovenants = multiRows.flatMap((row) => row.covenants);
+    const tCov = now();
+    const multiCovResults = await reportCovenants(cv, rgb, allRowCovenants, multiLayout, cfg, text);
+    logTiming('recognize.covenants', tCov, { count: multiCovResults.length, layout: multiLayout, teams: multiRows.length });
+    const covByDetection = new Map<Detection, CvCovenant>();
+    for (const [det, fields] of multiCovResults) {
+      covByDetection.set(det, fields as unknown as CvCovenant);
+    }
+    const teamCards: CardItem[][] = multiRows.map((row) =>
+      row.cards.map((det) => ({
+        ...evidence(det),
+        operator_id: null,
+        slots: [],
+        state: null,
+        state_evidence: null,
+        detected_equipment_count: 0,
+        portrait: det.xyxy,
+      } as unknown as CardItem)),
+    );
+    const allCards = teamCards.flat();
+    const tIdentity = now();
+    await readReportIdentities(cv, rgb, allCards, [], multiLayout, cfg, portraitModel, features);
+    logTiming('recognize.identity', tIdentity, { cards: allCards.length, teams: multiRows.length });
+    const teams: CvTeam[] = multiRows.map((row, idx) => ({
+      index: row.index,
+      covenants: row.covenants
+        .map((det) => covByDetection.get(det))
+        .filter((item): item is CvCovenant => item !== undefined),
+      cards: teamCards[idx]!.map(
+        ({ portrait: _portrait, portraitOrder: _portraitOrder, portraitHints: _portraitHints, ...card }) =>
+          card as unknown as CvCard,
+      ),
+    }));
+    logTiming('recognize.total', tTotal, { scene: multiLayout, width, height, teams: teams.length });
+    return {
+      schema_version: 1,
+      scene: multiLayout,
+      image_size: [width, height],
+      covenants: teams[0]?.covenants ?? [],
+      cards: teams[0]?.cards ?? [],
+      inventory: [],
+      unassigned_equipment: [],
+      teams,
+    };
   }
 
   const tLayout = now();

@@ -57,7 +57,8 @@ export interface BinCovenant {
 export interface BinBuff {
   presetId: string;
   value: number;
-  valueMode: 0 | 1;
+  /** 0=百分比 / 1=固定值（加在白值）/ 2=固定值（最终加算）。 */
+  valueMode: 0 | 1 | 2;
   scopeMode: 0 | 1 | 2;
   keys: string[];
   enabled: 0 | 1;
@@ -826,7 +827,8 @@ export function decodeShareBinary(bytes: Uint8Array): { payload: ShareBinary; ta
     for (let i = 0; i < buffCount; i += 1) {
       const presetId = r.str();
       const value = r.number();
-      const valueMode = r.u8() === 1 ? 1 : 0;
+      const rawValueMode = r.u8();
+      const valueMode = (rawValueMode === 2 ? 2 : rawValueMode === 1 ? 1 : 0) as BinBuff['valueMode'];
       const rawScope = r.u8();
       const scopeMode = (rawScope === 1 ? 1 : rawScope === 2 ? 2 : 0) as BinBuff['scopeMode'];
       const keyCount = r.u8();

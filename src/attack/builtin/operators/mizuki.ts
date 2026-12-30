@@ -10,7 +10,7 @@ import type { Modifier } from '../../../domain/modifier.ts';
  * - 潜伏者特性：普攻对攻击范围内**所有**敌人造成伤害；50% 物理/法术闪避（Y 模组 65%）→ 闪避为生存，忽略。
  *   `fire` 对 `ctx.targets` 全部结算（单木桩=1）。
  * - 天赋 1「创伤性癔症」（A 级 `mizuki_t_1`）：每次攻击对**生命值最少**的目标额外造成法术伤害，
- *   `MAGICAL` / `_baseOnHostAtk:false`（取卡面 atk = `ctx.cardAtk()`）/ `_attackType NORMAL`。
+ *   `MAGICAL` / `_baseOnHostAtk:false`（走 `CalculateDamageBySource` 实时攻击力）/ `_attackType NORMAL`。
  *   `atk_scale` 0.5（E2）/ X 模组 Stg1 未改写（0.5）/ Stg2 0.55 / Stg3 0.6；`max_target` 1 / X Stg1 1、Stg2/3 2。
  *   S1 `talent_scale` 2.0/2.3 倍率提升第一天赋。额外段 `additional:false`（`_attackType NORMAL`）。
  *   额外目标数 = 基础（X Stg2/3 为 2，否则 1）+ (S2?1:0) + (S3?2:0)，受可用目标数上限约束。
@@ -51,19 +51,18 @@ export const mizuki = (cfg: OperatorConfig): OperatorMechanics => {
   // 天赋 2 条件标志：范围内有 hp<50% 敌人。由 update 维护。
   let lowHpInRange = false;
 
-  // 天赋 1 额外法术命中：对最低血量目标（按当前 hp 升序）结算 atkScale × cardAtk。
+  // 天赋 1 额外法术命中：对最低血量目标（按当前 hp 升序）结算 atkScale × 实时攻击力。
   const talentHit = (ctx: BattleActions, scale: number, extraTargets: number) => {
     const count = Math.max(0, talentBaseTargets + extraTargets);
     const chosen = [...ctx.targets]
       .sort((a, b) => ctx.hp(a) - ctx.hp(b))
       .slice(0, Math.min(count, ctx.targets.length));
     if (chosen.length === 0) return;
-    const cardAtk = ctx.cardAtk();
     for (const target of chosen) {
       // A 级 `_attackType: NORMAL`：额外段可触发奥术等普通攻击附伤 → `additional:false`；
       // 但它不是主击，tag 用 `proc` 避免被引擎计为 primaryAttack（影响出手间隔/DPH 统计）。
       ctx.attack(target, {
-        type: 'arts', scale, tag: 'proc', additional: false, modelId: 'mizuki.t1', atkBase: cardAtk,
+        type: 'arts', scale, tag: 'proc', additional: false, modelId: 'mizuki.t1',
       });
     }
   };
@@ -107,7 +106,7 @@ export const mizuki = (cfg: OperatorConfig): OperatorMechanics => {
     warnings: () => [
       ...(base.warnings?.() ?? []),
       '潜伏者特性：普攻对攻击范围内所有敌人造成伤害（单木桩=1）；50%（Y 模组 65%）物理/法术闪避为生存效果，未计入',
-      `天赋 1「创伤性癔症」对最低血量目标额外造成 ${talentScale * 100}% 卡面攻击力的法术伤害（atkBase=cardAtk），基础 ${talentBaseTargets} 目标`,
+      `天赋 1「创伤性癔症」对最低血量目标额外造成 ${talentScale * 100}% 攻击力的法术伤害，基础 ${talentBaseTargets} 目标`,
       `天赋 2「反移情」在范围内存在 hp<50% 敌人时攻击力 +${talent2Atk}%，按 ctx.hp/targetMaxHp 动态判定；默认木桩满血→不触发`,
       index === 2 ? 'S2「囚徒困境」的束缚为控制效果，未计入 DPS；天赋额外攻击 +1 目标' : '',
       index === 3

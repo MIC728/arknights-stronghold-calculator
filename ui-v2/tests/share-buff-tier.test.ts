@@ -43,3 +43,18 @@ test('分享链接保留额外伤害字段（伤害类型 / 独立命中）', as
   // 简化后的模型不应再带 propagate 字段。
   assert.ok(!('propagate' in (x1 as object)));
 });
+
+test('分享链接保留攻击力固定值的白值/最终加算方式', async () => {
+  const draft = emptyDraft();
+  draft.buffs = [
+    { id: 'f1', presetId: 'atk_pct', value: 50, valueMode: 'flat', flatStage: 'base', scope: { mode: 'all' }, enabled: true },
+    { id: 'f2', presetId: 'atk_pct', value: 80, valueMode: 'flat', flatStage: 'final', scope: { mode: 'all' }, enabled: true },
+  ];
+  const encoded = await encodeShare({ draft, settings: defaultScenarioSettings() });
+  const { draft: decoded } = await decodeShare(encoded);
+  assert.equal(decoded.buffs.length, 2);
+  assert.equal(decoded.buffs[0]?.valueMode, 'flat');
+  assert.equal(decoded.buffs[0]?.flatStage, undefined);
+  assert.equal(decoded.buffs[1]?.valueMode, 'flat');
+  assert.equal(decoded.buffs[1]?.flatStage, 'final');
+});

@@ -141,3 +141,84 @@ export function shouldPreloadHeadDescriptors(
   if (!portraitModel && layout !== 'game_report') return false;
   return unresolvedCards.some((card) => !card.portraitHints || card.portraitHints.length < 2);
 }
+
+export interface BoxedDetection {
+  readonly xyxy: readonly [number, number, number, number];
+}
+
+export interface MultiplayerRow<TCard extends BoxedDetection, TCov extends BoxedDetection> {
+  readonly index: number;
+  readonly cards: TCard[];
+  readonly covenants: TCov[];
+}
+
+function medianOf(values: readonly number[]): number {
+  if (values.length === 0) return 0;
+  const sorted = [...values].sort((a, b) => a - b);
+  const mid = Math.floor(sorted.length / 2);
+  return sorted.length % 2 === 1 ? sorted[mid]! : (sorted[mid - 1]! + sorted[mid]!) / 2;
+}
+
+function boxMidX(box: readonly [number, number, number, number]): number {
+  return (box[0] + box[2]) / 2;
+}
+
+function boxMidY(box: readonly [number, number, number, number]): number {
+  return (box[1] + box[3]) / 2;
+}
+
+function groupDetectionRows<T extends BoxedDetection>(detections: readonly T[]): T[][] {
+  if (detections.length === 0) return [];
+  const rowTolerance = 0.4 * medianOf(detections.map((d) => d.xyxy[3] - d.xyxy[1]));
+  const rows: { y: number; items: T[] }[] = [];
+  for (const det of [...detections].sort((a, b) => boxMidY(a.xyxy) - boxMidY(b.xyxy))) {
+    const y = boxMidY(det.xyxy);
+    if (rows.length === 0 || y - rows[rows.length - 1]!.y > rowTolerance) {
+      rows.push({ y, items: [] });
+    }
+    rows[rows.length - 1]!.items.push(det);
+  }
+  return rows.map((row) => [...row.items].sort((a, b) => boxMidX(a.xyxy) - boxMidX(b.xyxy)));
+}
+
+/**
+ * Group multiplayer spectator panel detections into per-team rows (1–4 队),
+ * filtering out top HUD covenants, far-left player avatars, and isolated far-right
+ * spectate/magnifier portraits. Returns `[]` for non-multiplayer screenshots.
+ */
+export function extractMultiplayerRows<TCard extends BoxedDetection, TCov extends BoxedDetection>(
+  cards: readonly TCard[],
+  covenants: readonly TCov[],
+): MultiplayerRow<TCard, TCov>[] {
+  const paired: MultiplayerRow<TCard, TCov>[] = [];
+  for (const row of groupDetectionRows(cards)) {
+    if (row.length < 3) continue;
+    const y = medianOf(row.map((card) => boxMidY(card.xyxy)));
+    const side = medianOf(row.map((card) => card.xyxy[2] - card.xyxy[0]));
+    if (side <= 0) continue;
+    const lineupX = row[row.length - 3]!.xyxy[0];
+    const rowCovenants = covenants
+      .filter((c) => c.xyxy[2] <= lineupX && Math.abs(boxMidY(c.xyxy) - y) <= 0.6 * side)
+      .sort((a, b) => boxMidX(a.xyxy) - boxMidX(b.xyxy));
+    if (rowCovenants.length < 2) continue;
+
+    const covRight = Math.max(...rowCovenants.map((c) => c.xyxy[2]));
+    const lineupCards = row.filter((card) => boxMidX(card.xyxy) > covRight);
+    while (lineupCards.length > 1) {
+      const prev = lineupCards[lineupCards.length - 2]!;
+      const last = lineupCards[lineupCards.length - 1]!;
+      if (last.xyxy[0] - prev.xyxy[2] > 1.5 * side) {
+        lineupCards.pop();
+      } else {
+        break;
+      }
+    }
+    if (lineupCards.length === 0) continue;
+    paired.push({
+      index: paired.length + 1,
+      cards: lineupCards,
+      covenants: rowCovenants,
+    });
+  }
+  return paired.length >= 2 ? paired : [];
+}

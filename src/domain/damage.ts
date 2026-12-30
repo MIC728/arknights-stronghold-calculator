@@ -82,9 +82,10 @@ export interface Hit {
   /**
    * 攻击力基准覆盖。
    *
-   * 客户端 `AdvancedApplyDamage._baseOnHostAtk: false` 的 BUFF 型伤害源（如塔露拉天赋2
-   * 「足迹」）不走宿主实时面板攻击力，而是走 `Deck.Card.ObscuredAttributesSnapshot::get_atk`，
-   * 即卡面白值。设置该字段后，结算基数改用这个值 × atkScale，不再叠加技能/战中攻击力加成。
+   * 用于需要固定攻击力基数的伤害段（如弹道发射瞬间缓存攻击力、召唤物自身面板、
+   * 或 `applyModifiers: false` 时显式传入实时攻击力）。设置该字段后，结算基数改用
+   * `atkBase × atkScale`。注意：客户端 `AdvancedApplyDamage._baseOnHostAtk: false` 在来源存活时
+   * 走 `CalculateDamageBySource` 读取实时 `Entity::get_atk()`，不要用卡面白值覆盖。
    */
   readonly atkBase?: number;
 }

@@ -180,7 +180,7 @@ function toBinBuff(buff: DraftBuff): BinBuff {
   return {
     presetId: buff.presetId,
     value: buff.value,
-    valueMode: buff.valueMode === 'flat' ? 1 : 0,
+    valueMode: buff.valueMode === 'flat' ? (buff.flatStage === 'final' ? 2 : 1) : 0,
     scopeMode: scope.mode === 'members' ? 1 : scope.mode === 'operators' ? 2 : 0,
     keys: scope.mode === 'members' ? [...scope.memberKeys] : scope.mode === 'operators' ? [...scope.operatorIds] : [],
     enabled: buff.enabled ? 1 : 0,
@@ -204,11 +204,14 @@ function fromBinBuff(bin: BinBuff): DraftBuff {
   const preset = presetOf(bin.presetId);
   const isExtra = preset?.kind === 'extraDamage';
   const isDmgUp = Boolean(preset?.selectableDamageTypes);
+  const isFlat = bin.valueMode === 1 || bin.valueMode === 2;
+  const flatStage = bin.valueMode === 2 && preset?.flatFinalKind ? 'final' as const : undefined;
   return {
     id: newBuffId(),
     presetId: bin.presetId,
     value: bin.value,
-    valueMode: bin.valueMode === 1 ? 'flat' : 'percent',
+    valueMode: isFlat ? 'flat' : 'percent',
+    ...(flatStage ? { flatStage } : {}),
     scope,
     enabled: bin.enabled === 1,
     ...((isExtra || isDmgUp) && damageType ? { damageType } : {}),

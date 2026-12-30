@@ -164,6 +164,22 @@ test('atkAdd 两条 +20/+30 走直接加算桶', () => {
   assert.equal(fold(frame, mods, F).atk, 150);
 });
 
+test('atkFinalAdd 走最终加算桶（不吃百分比乘区）', () => {
+  const buffs = [
+    buff({ id: 'pct', kind: 'atkPct', value: 100 }),
+    buff({ id: 'base', kind: 'atkAdd', value: 20 }),
+    buff({ id: 'final', kind: 'atkFinalAdd', value: 30 }),
+  ];
+  const mods = customModifiersFor(buffs, 'op1');
+  assert.deepEqual(mods, [
+    { k: 'atkPct', v: 100, src: 'user:pct' },
+    { k: 'atkAdd', v: 20, src: 'user:base' },
+    { k: 'atkFinalAdd', v: 30, src: 'user:final' },
+  ]);
+  // (100 + 20) * (1 + 1.0) + 30 = 270
+  assert.equal(fold(frame, mods, F).atk, 270);
+});
+
 test('targetShred flat：固定减防/减抗', () => {
   const defBuffs = [
     buff({ id: 'd1', kind: 'targetShred', value: 50, targetStat: 'def', targetMode: 'flat' }),
