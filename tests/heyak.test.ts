@@ -98,7 +98,7 @@ test('S2「群星逶迤」：每次攻击 9 连发，每发 attack@atk_scale', (
   assert.deepEqual(normal.shots.map((s) => s.modelId), ['attack.normal']);
 });
 
-test('S2：逐发命中在不同逻辑帧，后续弹沿用原施放编号', () => {
+test('S2：逐帧发射，关技时取消旧攻击协程中未发出的段', () => {
   for (const [kind, tickRate] of [['wave', 30], ['boss', 20]] as const) {
     const build = createKitBuild(id, 'golden', 2);
     const result = simulateTeamBattle({
@@ -113,8 +113,48 @@ test('S2：逐发命中在不同逻辑帧，后续弹沿用原施放编号', () 
       Array.from({ length: 9 }, (_, shot) => shot * spacing));
     assert.ok(volley.every((hit) => hit.castIndex === 0 && hit.primaryAttack));
     const skillEnd = result.main.windows[0]!.end;
-    assert.ok(shots.some((hit) => hit.t >= skillEnd && hit.castIndex === 0));
+    assert.ok(shots.every((hit) => hit.castIndex !== 0 || hit.t < skillEnd));
   }
+});
+
+test('S2 双帧率分别锁定普攻中断、首发前摇、末轮截断和普攻冷却恢复', () => {
+  for (const [tickRate, speed, lastNormal, first, last, count, resumed] of [
+    [20, 100, 168, 210, 506, 90, 553],
+    [30, 100, 253, 315, 763, 90, 830],
+    [20, 600, 198, 205, 520, 206, 525],
+    [30, 600, 299, 308, 774, 171, 788],
+  ] as const) {
+    const member: TeamMember = { slotId: 's', role: 'subject', build: createKitBuild(id, 'golden', 2, null) };
+    const result = simulateTeamBattle({
+      team: { members: [member] }, covenantMode: 'manual',
+      customBuffs: [{ id: 'speed', kind: 'aspd', value: speed - 100, scope: { mode: 'all' } }],
+      scenario: { ...scenario, phases: [{ kind: tickRate === 20 ? 'boss' : 'wave', tickRate, duration: 32 }] },
+    }).members.get('s')!;
+    const frames = (model: string) => result.events.filter(e => e.modelId === model).map(e => Math.round(e.t * tickRate));
+    const normal = frames('attack.normal');
+    const skill = frames('heyak.s2');
+    assert.equal(result.main.windows[0]!.start, 10);
+    assert.equal(result.main.windows[0]!.end, tickRate === 20 ? 26.05 : 26);
+    assert.equal(normal.filter(f => f < first).at(-1), lastNormal);
+    assert.equal(normal.find(f => f >= first), resumed);
+    assert.deepEqual([skill[0], skill.at(-1), skill.length], [first, last, count]);
+  }
+});
+
+test('S2 即使卸载中断标志为 0，关技同帧也不发出下一段', () => {
+  const s2 = factory({ index: 2, effects: { 'attack@atk_scale': 0.35 } });
+  const p = probe([0]);
+  s2.fire(p.ctx, true);
+  p.ctx.time = 0.05;
+  s2.update!(p.ctx, true, 0.05);
+  assert.equal(p.shots.length, 2);
+  p.ctx.time = 0.1;
+  s2.skillFinished!(p.ctx);
+  s2.update!(p.ctx, false, 0.05);
+  assert.equal(p.shots.length, 2);
+  p.ctx.time = 1;
+  s2.update!(p.ctx, true, 0.05);
+  assert.equal(p.shots.length, 2);
 });
 
 test('S2 首领轮查表安排首发和八次追加，582 攻速跨入 14 帧循环', () => {
@@ -144,9 +184,10 @@ test('Y 模组低于半血才施加法术脆弱，三档分别为 0%、10%、20%
     const run = (hp: number) => simulateTeamBattle({
       team: { members: [{ slotId: 's', role: 'subject', build }] },
       scenario: { ...scenario, target: { ...scenario.target, hp },
-        phases: [{ kind: 'wave', tickRate: 30, duration: 5 }] },
+        phases: [{ kind: 'wave', tickRate: 30, duration: 6 }] },
       covenantMode: 'manual', covenants: [],
     }).members.get('s')!.events;
+    // 普攻首发 F13，第四次 F157，需超过原 5 秒观测窗。
     const baseDamage = run(1e9)[0]!.amount;
     const damage = run(4 * baseDamage).map((hit) => hit.amount);
     assert.deepEqual(damage, [baseDamage, baseDamage, baseDamage, baseDamage * multiplier]);

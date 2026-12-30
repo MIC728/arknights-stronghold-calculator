@@ -15,6 +15,7 @@ import { getPotential } from '../src/data/store.ts';
 const IGNORED = new Set([
   'etlchi:damage_resistance', // 濒死自救仅影响生存。
   'etlchi:etlchi_t_2[heal].hp_ratio',
+  'brigid:prob', // 物理闪避仅影响生存。
   'clemnt:damage_resistance_normal',
   'clemnt:damage_resistance_seamonster',
   'tocka:heal_scale',

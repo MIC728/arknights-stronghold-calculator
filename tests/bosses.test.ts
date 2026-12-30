@@ -183,3 +183,26 @@ test('多人领袖生命按人数倍率，单人忽略人数', () => {
   assert.equal(four, base * 4);
   assert.equal(resolveBoss({ bossId: 'boss_1', modeId: 'mode_single_1', players: 4 })!.target.hp, 312048);
 });
+
+test('领袖阻挡数仅对铳、鳍与矩兽开放，且鳍与矩兽遵循未被阻挡条件', () => {
+  for (const boss of bosses) {
+    const modeId = modesForBoss(boss.id)[0]!.id;
+    const defaultBlock = resolveBoss({ bossId: boss.id, modeId })!.target.blockCount;
+    const toggledOff = resolveBoss({ bossId: boss.id, modeId, condition: false })!.target.blockCount;
+    if (boss.id === 'boss_2' || boss.id === 'boss_9') {
+      assert.equal(defaultBlock, 1, boss.id);
+      assert.equal(toggledOff, 1, boss.id);
+    } else if (boss.id === 'boss_13' || boss.id === 'boss_16') {
+      assert.equal(defaultBlock, Infinity, boss.id);
+      assert.equal(toggledOff, 1, boss.id);
+    } else if (boss.id === 'boss_17') {
+      assert.equal(defaultBlock, Infinity, boss.id);
+      assert.equal(toggledOff, 2, boss.id);
+    } else {
+      assert.equal(defaultBlock, Infinity, boss.id);
+      assert.equal(toggledOff, Infinity, boss.id);
+    }
+  }
+  assert.ok(resolveBoss({ bossId: 'boss_2', modeId: 'mode_single_8' })!.target.modelNotes!.some((n) => n.includes('最终之罚')));
+  assert.ok(resolveBoss({ bossId: 'boss_17', modeId: 'mode_single_8', condition: false })!.target.modelNotes!.some((n) => n.includes('2 阻挡')));
+});

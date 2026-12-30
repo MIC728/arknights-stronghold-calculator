@@ -5,12 +5,24 @@ import { getOperatorKit } from '../../src/data/kits.ts';
 import { equipmentHasGrade } from '../../src/data/store.ts';
 import type { EquipmentDef, OperatorDef } from '../../src/data/types.ts';
 import { useHoverCapable } from './components/HoverCapable.tsx';
-import { bondsByOperator, covenants, equipment, selectableGear, selectableOperators } from './lineup.ts';
+import { bondsByOperator, covenants, equipment, selectableGear, selectableOperators, supportTiers } from './lineup.ts';
 import type { RecentGear, RecentOperator } from './lineup.ts';
 import { renderRichText, stripRichText } from './richText.tsx';
-import { ItemArt, Portrait } from './visuals.tsx';
+import { ItemArt, Portrait, TierBadge } from './visuals.tsx';
 
-const roster = [...selectableOperators].sort((a, b) => Number(Boolean(getOperatorKit(b.id))) - Number(Boolean(getOperatorKit(a.id))));
+const rarityTier = (operator: OperatorDef) => Number(operator.rarity?.match(/TIER_(\d)/)?.[1]) || 0;
+const isExternal = (operator: OperatorDef) => Boolean(supportTiers(operator.id));
+/** 等阶用与编队卡一致的数据（kit.tier），无档案时回退稀有度。 */
+const operatorTier = (operator: OperatorDef) => getOperatorKit(operator.id)?.tier ?? rarityTier(operator);
+const roster = [...selectableOperators].sort((a, b) => {
+  // 外援置顶；其余按等阶从高到低，同阶按名称稳定排序。
+  const aExternal = isExternal(a);
+  const bExternal = isExternal(b);
+  if (aExternal !== bExternal) return aExternal ? -1 : 1;
+  const tierDiff = operatorTier(b) - operatorTier(a);
+  if (tierDiff !== 0) return tierDiff;
+  return a.name.localeCompare(b.name, 'zh-CN');
+});
 const bondFilters = covenants.filter((c) => roster.some((operator) => bondsByOperator.get(operator.id)?.includes(c.id)));
 
 function Search({ value, onChange, label }: { value: string; onChange: (value: string) => void; label: string }) {
@@ -27,6 +39,9 @@ function OperatorTile({ operator, grade, current, select }: {
   operator: OperatorDef; grade: 1 | 2; current: boolean; select: (id: string, grade: 1 | 2) => void;
 }) {
   const quality = grade === 2 ? '精锐' : '普通';
+  const kit = getOperatorKit(operator.id);
+  const tier = kit?.tier ?? (Number(operator.rarity?.match(/TIER_(\d)/)?.[1]) || null);
+  const external = isExternal(operator);
   const [added, setAdded] = useState(false);
   const timerRef = useRef<number | null>(null);
   useEffect(() => () => { if (timerRef.current !== null) window.clearTimeout(timerRef.current); }, []);
@@ -40,7 +55,7 @@ function OperatorTile({ operator, grade, current, select }: {
     data-added={added || undefined}
     onClick={handleSelect} title={`${operator.name} · ${quality}`} aria-label={`${operator.name} · ${quality}`}>
     <span className="operator-face"><Portrait id={operator.id} golden={grade === 2} />
-      <span className="operator-quality" aria-hidden="true">{grade === 2 ? '精' : '普'}</span>
+      {external ? null : <TierBadge tier={tier} />}
     </span>
     <span className="operator-name">{operator.name}</span>
   </button>;
@@ -157,9 +172,9 @@ function GearTile({ item, grade, current, select }: {
     <ItemArt kind="equipment" name={item.name} /><span>{item.name}</span>
   </button>;
   if (hoverCapable) {
-    // 鼠标：悬停看描述，点击选中（保持原有行为）。
-    return <Popover content={<GearTip item={item} grade={grade} />} placement="right" mouseEnterDelay={0.25}
-      overlayClassName="gear-popover" destroyOnHidden>{tile}</Popover>;
+    // 鼠标：悬停看描述，点击穿透浮层避免挡住后续装备。
+    return <Popover content={<GearTip item={item} grade={grade} />} placement="top" mouseEnterDelay={0.35}
+      overlayClassName="gear-popover" overlayStyle={{ pointerEvents: 'none' }} destroyOnHidden>{tile}</Popover>;
   }
   // 触屏：点击只选中；描述交给角落信息按钮（点击浮层，且不触发选中）。
   return <div className="gear-tile-wrap">
@@ -174,6 +189,53 @@ function GearTile({ item, grade, current, select }: {
   </div>;
 }
 
+/** 官方商店等阶（itemLevel 1–6），用于同分组内按等阶升序排列。 */
+const GEAR_TIER: Readonly<Record<string, number>> = {
+  维式重锤: 1, 坚守盾牌: 1, 源石溶剂: 1, 虹彩活血饮料: 1, 雪祀之衣: 1,
+  不屈弹射器: 2, 战栗维式重锤: 2, 萨尔贡浓茶: 2, 卫戍推荐信: 2, 聚合急救箱: 2, 灵巧涡轮手套: 2,
+  叙拉古正装: 3, 精准狙击镜: 3, 炎国短刀: 3, 迅捷作战粮: 3, 歌利亚头盔: 3, 阿戈尔重刃: 3, 奥术法阵: 3,
+  坚固维式重锤: 3, 加速维式重锤: 3, 突袭手雷: 3, 乌萨斯呼吸器: 3, 多功能补剂: 3, 伊比利亚骨刺刀: 3, 不退者之盾: 3,
+  蜂鸣器: 4, 伪装服: 4, 卡西米尔竞技旗: 4, 灼燃维式重锤: 4, 护盾无人机: 4, M3茧甲: 4, 莱塔尼亚小鼓: 4,
+  谢拉格不融冰: 4, 可靠怀表: 4, 驱逐者警棍: 4, 动能单手弩: 4, 汲取者之喙: 4,
+  双模机械臂: 5, 天马之盔: 5, 电流维式重锤: 5, 佣兵名牌: 5, 瓶装烈性反应: 5, 不退者力场: 5, 驱逐者瓦斯: 5,
+  天马之枪: 6, 变形同构体: 6, 动能加速器: 6, 汲取者之心: 6, 终极维式重锤: 6,
+  不退者卫护系统: 6, 动能轰击弩: 6, 汲取者之镰: 6, 驱逐者防暴装备: 6, 天马之耀: 6,
+};
+const SYNTH_PARTS = new Set([
+  '不退者之盾', '驱逐者警棍', '动能单手弩', '汲取者之喙', '天马之盔',
+  '不退者力场', '驱逐者瓦斯', '天马之枪', '动能加速器', '汲取者之心',
+]);
+const SYNTH_RESULTS = new Set([
+  '不退者卫护系统', '动能轰击弩', '汲取者之镰', '驱逐者防暴装备', '天马之耀',
+]);
+const NON_DPS_GEAR = new Set([
+  '虹彩活血饮料', '雪祀之衣', '卫戍推荐信', '歌利亚头盔', '多功能补剂',
+  '蜂鸣器', '伪装服', '护盾无人机', 'M3茧甲',
+]);
+
+/**
+ * 装备目录排序分组：
+ *   0 变形同构体 → 1 一般转职用装备 → 2 维式重锤 → 3 其他 DPS 装备
+ *   → 4 非 DPS 装备（生存/叠层） → 5 合成元件 → 6 合成成品
+ */
+function gearGroup(item: EquipmentDef): number {
+  if (item.name === '变形同构体') return 0;
+  if (SYNTH_PARTS.has(item.name)) return 5;
+  if (SYNTH_RESULTS.has(item.name)) return 6;
+  if (item.name.endsWith('维式重锤')) return 2;
+  if (item.bondId) return 1;
+  if (NON_DPS_GEAR.has(item.name)) return 4;
+  return 3;
+}
+
+const sortedEquipment = [...equipment].sort((a, b) => {
+  const groupDiff = gearGroup(a) - gearGroup(b);
+  if (groupDiff !== 0) return groupDiff;
+  const tierDiff = (GEAR_TIER[a.name] ?? 99) - (GEAR_TIER[b.name] ?? 99);
+  if (tierDiff !== 0) return tierDiff;
+  return a.name.localeCompare(b.name, 'zh-CN');
+});
+
 export function EquipmentCatalog({ recent, initialGrade, selected, select, remove }: {
   recent: RecentGear[]; initialGrade: 1 | 2; selected?: string; select: (id: string, grade: 1 | 2) => void; remove?: () => void;
 }) {
@@ -181,7 +243,7 @@ export function EquipmentCatalog({ recent, initialGrade, selected, select, remov
   const [grade, setGrade] = useState(initialGrade);
   const list = useRef<HTMLDivElement>(null);
   const term = query.trim().toLowerCase();
-  const matches = equipment.filter((item) => [item.name, item.id].some((value) => value.toLowerCase().includes(term)));
+  const matches = sortedEquipment.filter((item) => [item.name, item.id].some((value) => value.toLowerCase().includes(term)));
   const recentMatches = recent.flatMap(({ itemId, grade }) => {
     const item = selectableGear.get(itemId);
     return item && matches.includes(item) ? [{ item, grade }] : [];

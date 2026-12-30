@@ -12,7 +12,7 @@ Inputs:
 - assets/operators/index.json
 
 Output:
-- ui-next/public/ui-art/operators.webp
+- ui-v2/public/ui-art/operators.webp
 
 Missing source files fall back to the corresponding tile of the existing
 ``thumbs.webp`` pack (never a blank portrait) and are reported.
@@ -31,7 +31,7 @@ PACK = os.path.join(ASSETS, 'pack')
 META_PATH = os.path.join(PACK, 'meta.json')
 INDEX_PATH = os.path.join(ASSETS, 'index.json')
 PACK_WEBP = os.path.join(PACK, 'thumbs.webp')
-OUT_WEBP = os.path.join(ROOT, 'ui-next', 'public', 'ui-art', 'operators.webp')
+OUT_WEBP = os.path.join(ROOT, 'ui-v2', 'public', 'ui-art', 'operators.webp')
 
 COLUMNS = 16
 CELL = 64

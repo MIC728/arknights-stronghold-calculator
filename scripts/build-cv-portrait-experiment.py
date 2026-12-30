@@ -18,7 +18,7 @@ import onnxruntime as ort
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
-CV = ROOT / "ui-next/public/cv"
+CV = ROOT / "ui-v2/public/cv"
 PACK = ROOT / "assets/operators"
 OUT = CV / "experiments/portrait-yolo"
 MODEL = CV / "model/report_portrait_int8.onnx"

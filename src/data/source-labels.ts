@@ -39,6 +39,28 @@ function skillLabel(short: string, index: number | undefined): string | undefine
 
 const DAMAGE_MODEL_LABELS = new Map([
   ['equipment:burning', '灼燃爆发'],
+  ['lemuen.attack', '普攻'],
+  ['lemuen.s1', '技能 · 重逢问候'],
+  ['lemuen.s2', '技能 · 归乡邀约（常态）'],
+  ['lemuen.s2.aim', '技能 · 归乡邀约（狙击）'],
+  ['lemuen.s3.inner', '技能 · 礼炮·强制追思（中心）'],
+  ['lemuen.s3.outer', '技能 · 礼炮·强制追思（外圈）'],
+  ['surtr.attack', '普攻'],
+  ['surtr.s1', '技能 · 烈焰魔剑'],
+  ['surtr.s2', '技能 · 熔核巨影（多目标）'],
+  ['surtr.s2.single', '技能 · 熔核巨影（单目标）'],
+  ['surtr.s3', '技能 · 黄昏'],
+  ['irene.attack', '普攻'],
+  ['irene.s1', '技能 · 起风'],
+  ['irene.s2', '技能 · 裂潮'],
+  ['irene.s3.start', '技能 · 判决（浮空斩）'],
+  ['irene.s3.bomb', '技能 · 判决（轰炸）'],
+  ['brigid.attack', '普攻'],
+  ['brigid.s1', '技能 · 所熟知的'],
+  ['brigid.s2', '技能 · 可驯服的（主击）'],
+  ['brigid.s2.cut', '技能 · 可驯服的（切割）'],
+  ['skadi2.s3', '技能 · 潮涌，潮枯（本体）'],
+  ['skadi2.s3.token', '技能 · 潮涌，潮枯（海嗣叠加）'],
   ['blkkgt.attack', '普攻'],
   ['blkkgt.s1', '技能 · 纯粹的武力'],
   ['blkkgt.s2', '技能 · 无声的嘲笑'],
@@ -89,6 +111,14 @@ const DAMAGE_MODEL_LABELS = new Map([
   ['whitw2.s2.wolf', '技能 · 逐猎狂飙（狼群）'],
   ['whitw2.s3.wolf', '技能 · 终幕·浩劫（狼群攻击）'],
   ['whitw2.s3.dot', '技能 · 终幕·浩劫（范围法伤）'],
+  ['malist.attack', '本体攻击'],
+  ['malist.funnel', '普攻 · 浮游单元'],
+  ['malist.s2', '技能 · 神工意匠（本体）'],
+  ['malist.s2.funnel', '技能 · 神工意匠（浮游单元）'],
+  ['pasngr.attack', '普攻'],
+  ['pasngr.s1', '技能 · 电能之触'],
+  ['pasngr.s2', '技能 · 聚焦指令'],
+  ['pasngr.s3', '技能 · 辉煌裂片'],
   ['slbell.attack', '普攻'],
   ['tocka.attack', '普攻'],
   ['tocka.t2.attack', '天赋 · 雪的印痕（范围物伤）'],
@@ -142,6 +172,8 @@ const DAMAGE_MODEL_LABELS = new Map([
 ]);
 
 const ELEMENT_LABELS: Record<string, string> = {
+  nervous: '神经',
+  anger: '狂躁',
   erosion: '侵蚀',
   necrosis: '凋亡',
   burning: '灼燃',
@@ -154,7 +186,7 @@ const ELEMENT_LABELS: Record<string, string> = {
 
 /**
  * 装备虚拟来源：并非真实装备 id，`getEquipment()` 查不到，必须显式命名。
- * 对应 `middleware/equipment.ts` 的附加/溅射段、`battle.ts` 的技能攻速段、灼燃爆发。
+ * 对应 `resolve/equipment-hooks.ts` 的附加/溅射段、`battle.ts` 的技能攻速段、灼燃爆发。
  */
 const VIRTUAL_EQUIP_LABELS: Readonly<Record<string, string>> = {
   'equip:additional': '装备 · 附加伤害',

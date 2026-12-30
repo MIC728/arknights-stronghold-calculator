@@ -82,8 +82,12 @@ function ownPeak(curve: CompareCurve, seconds: number): PeakSample {
   return { seconds, dps: bestSum / seconds, damage: bestSum, start, end };
 }
 
-function toPeaks(curve: CompareCurve): PeakSample[] {
-  return COMPARE_PEAK_SECONDS.map((seconds) => ownPeak(curve, seconds));
+function toPeaks(report: DpsReport, curve: CompareCurve): PeakSample[] {
+  const bySeconds = new Map(report.peaks?.map((peak) => [peak.seconds, peak]));
+  return COMPARE_PEAK_SECONDS.map((seconds) => {
+    const exact = bySeconds.get(seconds);
+    return exact ? { seconds, dps: exact.dps, damage: exact.damage, start: exact.start, end: exact.end } : ownPeak(curve, seconds);
+  });
 }
 
 function fromRound(round: SkillRoundSample, fallback: boolean): FirstCycleSample {
@@ -163,9 +167,10 @@ function toTeamPeaks(peaks: readonly TeamPeak[], slotId: string): TeamPeakSample
 
 function buildMetrics(report: DpsReport, curve: CompareCurve, subjectPeaks: PeakSample[], result: EvaluateResult, slotId: string): CompareMetrics {
   const period = report.metrics.period;
+  const sampled = report.sampling?.member;
   return {
-    steadyDps: report.metrics.steadyDps,
-    battleDamage: report.metrics.battleDamage,
+    steadyDps: sampled?.steadyDps ?? report.metrics.steadyDps,
+    battleDamage: sampled?.battleDamage ?? report.metrics.battleDamage,
     activeDps: report.metrics.activeDps,
     cycleDps: report.metrics.cycleDps,
     cyclePeriod: Number.isFinite(period) ? period : null,
@@ -233,7 +238,7 @@ function buildTrend(member: MemberResult): CompareTrend {
 function buildSnapshotFields(member: MemberResult, result: EvaluateResult, slotId: string) {
   const report = member.report;
   const curve = downsampleSeries(report.series ?? [], COMPARE_CURVE_STEP);
-  const peaks = toPeaks(curve);
+  const peaks = toPeaks(report, curve);
   const metrics = buildMetrics(report, curve, peaks, result, slotId);
   return {
     operatorId: member.operatorId,

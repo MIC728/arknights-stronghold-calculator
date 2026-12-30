@@ -58,13 +58,13 @@ test('mizuki：普攻命中范围内全部目标（单桩=1），物理 ×1', ()
 
 // ---- 天赋 1 ----
 
-test('mizuki 天赋 1：额外法术命中取 cardAtk × 0.5（E2），附加段', () => {
+test('mizuki 天赋 1：额外法术命中走实时攻击力 × 0.5（E2），非附伤段', () => {
   const kit = mizuki(cfg({ index: 2, moduleType: undefined, stage: 0, golden: true, basicSkill: { mode: 'window', atkPct: 20, attacksWhenInactive: true, attacksWhenActive: true } }));
   const t = talentHits(fire(kit, false, [0]));
   assert.equal(t.length, 1);
   assert.equal(t[0]!.type, 'arts');
   assert.ok(close(t[0]!.scale, 0.5));
-  assert.equal(t[0]!.atkBase, CARD_ATK);
+  assert.equal(t[0]!.atkBase, undefined);
   assert.equal(t[0]!.additional, false);
 });
 
@@ -103,7 +103,7 @@ test('mizuki S1：主段 atkScale 2.3，天赋 1 倍率 ×talent_scale 2.3', () 
   assert.equal(t.length, 1);
   // talent_scale 2.3 × atk_scale 0.5（X Stg1 未改写）= 1.15
   assert.ok(close(t[0]!.scale, 0.5 * 2.3), `t1=${t[0]!.scale}`);
-  assert.equal(t[0]!.atkBase, CARD_ATK);
+  assert.equal(t[0]!.atkBase, undefined);
 });
 
 // ---- 天赋 2 ----
@@ -153,10 +153,9 @@ test('mizuki S2：activeModifiers atkPct 20 + intervalAdd -1.2（basic）', () =
 // ---- 端到端手算 ----
 
 // 注：mizuki 尚未注册 registry；直接驱动 mizuki() 模型，按整发结算核对：
-// 普攻（单桩）= atk×1.0 + 天赋 1 = cardAtk×0.5（法术）；X Stg1 atk +60。
+// 普攻（单桩）= atk×1.0 + 天赋 1 = atk×0.5（法术）；X Stg1 atk +60。
 test('mizuki 普攻 + 天赋 1 手算 DPS ≤0.5%（直接驱动模型）', () => {
   const idAtk = 692 + 60;      // E2 lv1 atk 692 + X Stg1 atk 60（frame 加）
-  const cardAtk = 692;         // 卡面攻击（不含模组/技能加成）
   const talentScale = 0.5;     // X Stg1（未改写）
   const aspd = 100;
   const period = Math.round((3.5 * 100 / aspd) * 30) / 30;
@@ -168,15 +167,15 @@ test('mizuki 普攻 + 天赋 1 手算 DPS ≤0.5%（直接驱动模型）', () =
   const shots = Math.floor(duration / period);
   let total = 0;
   for (let i = 0; i < shots; i++) {
-    // 普攻（非技能窗口）：主段物理 atk，+ 天赋1 法术 cardAtk×0.5
+    // 普攻（非技能窗口）：主段物理 atk，+ 天赋1 法术 atk×0.5
     const hits = fire(kit, false, [0]);
     for (const h of hits) {
       if (h.modelId === 'attack.normal') total += idAtk * h.scale;
-      else if (h.modelId === 'mizuki.t1') total += cardAtk * h.scale;
+      else if (h.modelId === 'mizuki.t1') total += idAtk * h.scale;
     }
   }
   const dps = total / (shots * period);
-  const expected = (idAtk + cardAtk * talentScale) / period;
+  const expected = (idAtk + idAtk * talentScale) / period;
   assert.ok(Math.abs(dps - expected) / expected <= 0.005, `dps=${dps} expected≈${expected}`);
 });
 

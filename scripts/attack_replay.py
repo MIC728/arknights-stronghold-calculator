@@ -180,6 +180,8 @@ def resolve_ability(trace, override=None):
         anim = effective_anim(object_id, tree)
         if anim:
             key = clip_key(anim)
+        elif (operator.get("operator"), operator.get("skillSlot")) == ("char_4193_lemuen", 0):
+            key = "Attack_Loop"
         elif operator.get("skillSlot") == 0:
             # Normal attacks without an explicit key use the default "Attack" clip.
             key = "Attack"
@@ -234,11 +236,22 @@ def resolve_ability(trace, override=None):
     return object_id, record, key
 
 
-def clip_seconds(trace, anim_key, override=None):
+def clip_seconds(trace, anim_key, override=None, client=None):
     if override:
         return float(override)
-    skeletons = (trace["operators"][0].get("animations") or {}).get("skeletons") or {}
+    operator = trace["operators"][0]
+    skeletons = (operator.get("animations") or {}).get("skeletons") or {}
     values = [clip[anim_key]["durationSeconds"] for clip in skeletons.values() if anim_key in clip]
+    if (not values and client is not None
+            and (operator.get("operator"), operator.get("skillSlot")) == ("char_4193_lemuen", 0)
+            and anim_key == "Attack_Loop"):
+        import trace_attack_cycle
+        from trace_operator import read_tools
+        load = read_tools(ROOT / "_scratch/ark-il2cpp/unitypy")
+        from ark_bundle import bundle_members
+        resources = trace_attack_cycle.Resources(Path(client), load, bundle_members, [])
+        loaded = (trace_attack_cycle.read_animations(resources, "char_4193_lemuen", [anim_key]) or {}).get("skeletons") or {}
+        values = [clip[anim_key]["durationSeconds"] for clip in loaded.values() if anim_key in clip]
     if not values:
         raise UnsupportedBranch(f"clip {anim_key!r} missing from trace animations; pass --clip")
     if max(values) - min(values) > 1e-4:
@@ -285,11 +298,17 @@ def baked_events_for(trace, client, anim_key, skin="defaultskin", facing=None):
 def resolve_branch(trace, client, record, anim_key, skin="defaultskin", facing=None):
     tree = record["tree"]
     routes = record.get("timingRoutes") or {}
-    if routes.get("projectileGate"):
-        raise UnsupportedBranch("projectile wait branch is not modeled")
-    extra = routes.get("additionalAttacks")
     operator = trace["operators"][0]
     form = (operator["operator"], operator.get("skillSlot"))
+    if routes.get("projectileGate") and not (
+        form in {
+            ("char_4193_lemuen", 0), ("char_4193_lemuen", 1),
+            ("char_472_pasngr", 0), ("char_472_pasngr", 1),
+        }
+        and not tree.get("_waitForAnimEndWhenProjectileInvalid")
+    ):
+        raise UnsupportedBranch("projectile wait branch is not modeled")
+    extra = routes.get("additionalAttacks")
     if (form == ("char_4027_heyak", 3) and anim_key and routes.get("preDelay") == "configured_wait"
             and not extra and tree.get("_preDelay", 0) > 0):
         return "fixed_wait", 1, [], {"source": "configured_wait"}
@@ -552,6 +571,35 @@ def replay_one(probe, replay, tree, events, base, clip, step, limits, aspd, time
     }
 
 
+def attack_group(operator, object_id):
+    """Find the mode's actual timer owner, including unflattened selector configs."""
+    for mode in operator["modes"]:
+        for attack in mode["attacks"]:
+            parent = attack["object"]
+            record = operator["objects"].get(parent, {})
+            kind = (record.get("script") or {}).get("type", "").split(".")[-1]
+            if kind not in ("AbilityRandomGroup", "AbilitySelectableGroup", "AbilityFirstSucceedGroup",
+                            "BurstAttackGroup"):
+                continue
+            tree = record["tree"]
+            children = []
+            for item in tree.get("_abilities") or tree.get("_abilityConfigs") or []:
+                ref = item.get("_ability", item)
+                if not ref.get("m_FileID") and ref.get("m_PathID"):
+                    children.append(f"{parent.split('/')[0]}/{ref['m_PathID']}")
+            if object_id not in children:
+                continue
+            index = tree.get("_coolDownAbilityIndex", -1)
+            if (tree.get("_timeMode") != 0 or not 0 <= index < len(children)
+                    or len(children) != len(tree.get("_abilities") or tree.get("_abilityConfigs"))
+                    or operator["objects"].get(children[index], {}).get("tree", {}).get("_cooldownKey") != "duration"
+                    or not tree.get("_clearInternalCooldownWhenFinish")
+                    or tree.get("_updateCooldownBySubAbilityCooldownDuringCasting")):
+                raise UnsupportedBranch(f"unverified group cooldown: {parent}")
+            return {"object": parent, "type": kind, "field": attack["field"], "mode": mode["modeIndex"]}
+    return None
+
+
 def build_plan(trace, client, fps=20, object_override=None, skin="defaultskin", clip_override=None,
                facing=None, base_interval=None, cooldown_cap=None, base_q32=None):
     operator = trace["operators"][0]
@@ -565,14 +613,20 @@ def build_plan(trace, client, fps=20, object_override=None, skin="defaultskin", 
     timed_count = count if event_timeout or kind in ("fixed_timed_volley", "mixed_timed_volley", "fixed_wait") else 0
     if kind == "fixed_timed_volley":
         anim_key = ""
-    clip = clip_seconds(trace, anim_key, clip_override) if count and anim_key else None
+    clip = clip_seconds(trace, anim_key, clip_override, client) if count and anim_key else None
     probe = NativeProbe(client)
     step = probe.from_double(DEFAULT_STEP, None) if fps == 20 else probe.from_float(probe.default_step, None)
+    group = attack_group(operator, object_id)
+    limits = probe_limits(probe)
+    if group:
+        # Normal completion passes resetCd=false to the parent. Only the child's
+        # timer is cleared early. Keep the parent's natural readiness tolerance.
+        limits = (-1, limits[1])
     return {
         "operator": operator, "object": object_id, "record": record, "tree": tree,
         "base": base, "base_q32": base_q32, "clip": clip, "events": events, "kind": kind, "count": count,
         "evidence": evidence, "timed_count": timed_count, "event_timeout": event_timeout,
-        "anim": anim_key, "probe": probe, "step": step, "limits": probe_limits(probe),
+        "anim": anim_key, "probe": probe, "step": step, "limits": limits, "group": group,
         "fps": fps, "cooldown_cap": cooldown_cap,
     }
 
@@ -683,14 +737,16 @@ def replay_trace(trace, client, aspd_range, fps=20, object_override=None, skin="
         "eventCount": plan["count"],
         "baseAttackSeconds": plan["base"], "clipSeconds": plan["clip"], "fps": fps,
         "stepSeconds": step / FP_ONE, "bossStepClock": clock,
-        "resetStrategy": plan["tree"].get("_resetCdStrategy"), "maxAnimScale": plan["tree"].get("_maxAnimScale"),
+        "resetStrategy": plan["tree"].get("_resetCdStrategy"), "cooldownGroup": plan["group"],
+        "maxAnimScale": plan["tree"].get("_maxAnimScale"),
         "animatedField": plan["tree"].get("_animKey"), "baked": plan["evidence"],
         "baselineAspd": baseline["total_aspd"], "baselineFrames": baseline["attack_interval_frames"],
         "aspd": [rows[0]["total_aspd"], rows[-1]["total_aspd"]],
         "anchors": checked, "warnings": operator.get("warnings") or [],
     }
     if breakpoints:
-        tolerance = (limits[0] / FP_ONE) if breakpoints is True else float(breakpoints)
+        # Scan resolution is independent of whether this timer can reset early.
+        tolerance = (probe_limits(probe)[0] / FP_ONE) if breakpoints is True else float(breakpoints)
         low = aspd_range[0]
         high = aspd_range[1] - aspd_step
         step_at = lambda value: attack_breakpoints.adaptive_step(value, tolerance, plan["base"])

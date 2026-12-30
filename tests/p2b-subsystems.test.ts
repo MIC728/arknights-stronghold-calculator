@@ -75,6 +75,8 @@ test('covenant-runtime: 阿戈尔吞噬链按朝向传递至非阿戈尔成员�
   const d = mk('d', 3, ['egirShip']);
   const victims = resolveAegirDevourChain(a, [a, b, c, d]);
   assert.deepEqual(victims.map((v) => v.slotId), ['b', 'c']);
+  assert.deepEqual(resolveAegirDevourChain(a, [a, b, c], new Set(['b'])), []);
+  assert.deepEqual(resolveAegirDevourChain(a, [a, b, c], new Set(['c'])), [b]);
 });
 
 test('covenant-runtime: resolvePostHitCovenantHits 输出奥术/叙拉古/卡西米尔附伤', () => {
@@ -90,7 +92,7 @@ test('covenant-runtime: resolvePostHitCovenantHits 输出奥术/叙拉古/卡西
     landedWeight: 0.5,
     weaknessAll: false,
     customWeakness: false,
-    cardAtk: 1000,
+    liveAtk: 1000,
     lastCastAt: 0,
     arcane: { id: 'arcaneShip', active: true, contributors: 3, stacks: 20 },
     arcaneDamage: { type: 'arts', atkScale: 0.4 },

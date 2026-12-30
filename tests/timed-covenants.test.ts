@@ -24,14 +24,14 @@ const run = (members: TeamMember[], covenants: CovenantState[], duration: number
 const dots = (result: ReturnType<typeof run>, slot = 'subject') => result.members.get(slot)!.events
   .filter((event) => event.modelId === 'covenant:iberiaShip');
 
-test('伊比利亚单次施加持续 10 秒，按卡面攻击跳法伤，六人伤害翻倍', () => {
+test('伊比利亚单次施加持续 10 秒，按实时攻击力跳法伤，六人伤害翻倍', () => {
   const subject = member('subject', 'char_1046_sbell2', 1, ['iberiaShip'], 5);
   const runTier = (contributors: number) => run([subject], [state('iberiaShip', 50, contributors)], 16, {
     customBuffs: [{ id: 'atk', kind: 'atkPct', value: 100, scope: { mode: 'all' } }],
   });
   const first = runTier(3);
   const second = runTier(6);
-  const atk = first.members.get('subject')!.panel.frame.atk;
+  const atk = first.members.get('subject')!.panel.atStart.atk;
   assert.deepEqual(dots(first).map((event) => event.t), Array.from({ length: 10 }, (_, i) => i + 6));
   assert.deepEqual(dots(second).map((event) => event.t), dots(first).map((event) => event.t));
   assert.ok(dots(first).every((event) => Math.abs(event.byType.arts - atk * 0.14 * 0.5) < 1e-8));
@@ -47,7 +47,7 @@ test('伊比利亚每个来源独立叠层，同帧连击受 0.2 秒冷却，持
   const normalSpeed = run([first, second], [state('iberiaShip', 0, 3), state('soloShip', 0, 1)], 2);
   assert.ok(normalSpeed.members.get('subject')!.events.filter((event) => event.t === 0).length > 1);
   for (const unit of [first, second]) {
-    const atk = result.members.get(unit.slotId)!.panel.frame.atk;
+    const atk = result.members.get(unit.slotId)!.panel.atStart.atk;
     // 空弦开场五连击只施加一层，0.9 秒的下一次攻击再施加一层。
     const firstTickStacks = unit === first ? 2 : 1;
     assert.ok(Math.abs(dots(normalSpeed, unit.slotId)[0]!.byType.arts - atk * 0.11 * firstTickStacks * 0.5) < 1e-8);
@@ -71,4 +71,21 @@ test('萨尔贡开技给盟约成员叠攻速，层数决定持续时间，非�
   const roundTimes = (times: number[]) => times.map((t) => Math.round(t * 100) / 100);
   assert.deepEqual(roundTimes(actual.filter((t) => t >= 6.4)), [6.4, 7.85, 9.15, 10.45, 11.75, 13.05, 14.5]);
   assert.deepEqual(baseline, attacks(run([subject, first, second, outsider], [], 16), outsider.slotId));
+});
+
+test('伊比利亚离场只用上一跳缓存，首跳前离场无伤害', () => {
+  const subject = member('subject', 'char_1046_sbell2', 1, ['iberiaShip'], 5);
+  const after = (at: number) => run([subject], [state('iberiaShip', 50, 3)], 10, {
+    scenario: { phases: [{ kind: 'boss', tickRate: 20, duration: 10 }],
+      target: { def: 0, res: 0, hp: 1e9 }, formula: DEFAULT_FORMULA, rounding: DEFAULT_ROUNDING,
+      battle: { events: [{ kind: 'knockout', slotId: 'subject', at }] } },
+    customBuffs: [{ id: 'atk', kind: 'atkPct', value: 100, scope: { mode: 'all' } }],
+  });
+  assert.deepEqual(dots(after(5.5)), []);
+  const result = after(6.5);
+  const ticks = dots(result);
+  assert.deepEqual(ticks.map(e => e.t), [6, 7, 8, 9]);
+  assert.equal(ticks[1]!.amount, ticks[0]!.amount);
+  assert.equal(ticks[1]!.amount, ticks[3]!.amount);
+  assert.ok(ticks[0]!.amount > result.members.get('subject')!.panel.frame.atk * 0.14);
 });

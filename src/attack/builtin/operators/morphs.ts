@@ -7,7 +7,7 @@ import type { BattleActions, OperatorConfig, OperatorMechanics, ParamSpec, Strik
 const blockParam = {
   key: 'morphsTokenBlocking', label: '目标被卡尔顿阻挡', min: 0, max: 1, step: 1, default: 1,
   optionLabels: { 0: '否', 1: '是' },
-  note: '选「否」时，停用 X 模组的阻挡加成和卡尔顿的普攻。碰撞伤害仍按落点结算。',
+  note: '选「是」时仅在目标可被阻挡且卡尔顿堆叠层数足够时生效（不可阻挡领袖或处于「未被阻挡」条件的鳍／矩兽会自动按未阻挡结算）。选「否」时停用 X 模组的阻挡加成和卡尔顿的普攻。碰撞伤害仍按落点结算。',
 } as const satisfies ParamSpec;
 const splashParam = {
   key: 'morphsPrimarySplash', label: '第二发也溅射主目标', min: 0, max: 1, step: 1, default: 0,
@@ -88,6 +88,8 @@ export function morphs({ index, stage, golden, elite, level, moduleType, effects
   const bolts: Bolt[] = [];
   const collisionArrivals: CollisionArrival[] = [];
   const nearbyTokens = new Map<number, Token>();
+  const blockedTokens = new Map<number, Token>();
+  let requiredBlock = blocksTargets ? 1 : Infinity;
   const collided = new Map<number, { next: number; skillEnd: number; eventEnd: number }>();
   const penetration = new Map<number, number>();
   const nightmares = new Map<number, { end: number; atk: number; sampleAt: number;
@@ -263,6 +265,7 @@ export function morphs({ index, stage, golden, elite, level, moduleType, effects
   return {
     ...(index === 1 ? { instant: true, chargeCount: 2, recoveryBlock: () => CAST_CLIP } : {}),
     ...(index === 3 ? { frameAttack: {
+      modeBuff: 'afterBuffTick',
       profile: ATTACK_FRAME_PROFILE,
       form: (inSkill) => inSkill ? 's3' : 'normal',
       emit(ctx, form, _segment, start) {
@@ -273,8 +276,9 @@ export function morphs({ index, stage, golden, elite, level, moduleType, effects
     } } : {}),
     modifyDamageHit(target, hit) {
       if (hit.type !== 'arts' && !hit.weakness) return hit;
-      const blocker = blocksTargets ? nearbyTokens.get(target) : undefined;
-      const atkScale = hasModule && blocker && tokens.includes(blocker) ? hit.atkScale * 1.15 : hit.atkScale;
+      const blocker = blockedTokens.get(target);
+      const atkScale = hasModule && blocker && tokens.includes(blocker) && blocker.layers >= requiredBlock
+        ? hit.atkScale * 1.15 : hit.atkScale;
       const pen = (penetration.get(target) ?? 0) * penPerHit;
       if (!pen && atkScale === hit.atkScale) return hit;
       return { ...hit, atkScale, ...(pen && { penFlat: { ...hit.penFlat, arts: (hit.penFlat?.arts ?? 0) + pen } }) };
@@ -393,11 +397,17 @@ export function morphs({ index, stage, golden, elite, level, moduleType, effects
         collided.set(target, dot);
       }
       nearbyTokens.clear();
+      blockedTokens.clear();
+      requiredBlock = blocksTargets ? Math.max(1, ctx.targetBlockCount ?? 1) : Infinity;
       for (const token of [...tokens]) {
-        const assigned = inRadius(ctx, token.cell, 0.71).filter((id) => !nearbyTokens.has(id)).slice(0, token.layers);
-        for (const id of assigned) nearbyTokens.set(id, token);
-        const target = assigned[0];
-        if (!blocksTargets || target === undefined || ctx.time + EPS < token.next) continue;
+        const inReach = inRadius(ctx, token.cell, 0.71);
+        const nearby = inReach.filter((id) => !nearbyTokens.has(id)).slice(0, token.layers);
+        for (const id of nearby) nearbyTokens.set(id, token);
+        const capacity = Number.isFinite(requiredBlock) ? Math.floor(token.layers / requiredBlock) : 0;
+        const blocked = capacity > 0 ? inReach.filter((id) => !blockedTokens.has(id)).slice(0, capacity) : [];
+        for (const id of blocked) blockedTokens.set(id, token);
+        const target = blocked[0];
+        if (target === undefined || ctx.time + EPS < token.next) continue;
         token.next = ctx.time + TOKEN_INTERVAL;
         for (let i = 0; i < token.layers && ctx.hp(target) > 0; i++) {
           const dealt = ctx.attack(target, { type: 'arts', scale: 1, tag: 'proc', atkBase: tokenAtk,
@@ -409,6 +419,7 @@ export function morphs({ index, stage, golden, elite, level, moduleType, effects
     },
     warnings: () => [
       '莫菲丝的卡尔顿用木桩坐标近似落点。无坐标时按目标集中、每个敌人附近有至多一只卡尔顿估算。未模拟地形、移动、部署压死卡尔顿及跨干员施加的沉睡。',
+      '卡尔顿阻挡受目标所需阻挡数约束：不可阻挡领袖（以及开启「未被阻挡」条件的鳍／矩兽）会自动关闭 X 模组 115% 阻挡倍率与卡尔顿普攻；1 层卡尔顿无法阻挡占 2 挡的矩兽（需堆叠至 2 层以上）。',
       '卡尔顿重生、噩梦与碰撞选敌按可复现的随机轨迹结算。无坐标时省略飞行距离。',
       '卡尔顿升级按被升级者回满生命。未单独模拟升级动作附带的最高生命值卡尔顿治疗。',
       ...(index === 1 ? ['一技能按 48 帧阻回、16 帧命中。施法结束的普攻冷却半帧复位未单独校准。'] : []),

@@ -157,3 +157,13 @@ export function IconPlus({ className, ...props }: IconProps) {
     </svg>
   );
 }
+
+export function IconTarget({ className, ...props }: IconProps) {
+  return (
+    <svg {...baseProps} {...props} className={mergeClass(className)}>
+      <circle cx="8" cy="8" r="5" />
+      <path d="M8 1.5v2.5M8 12v2.5M1.5 8H4M12 8h2.5" />
+      <circle cx="8" cy="8" r="1.2" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}

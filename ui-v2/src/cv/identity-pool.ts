@@ -210,12 +210,17 @@ export class IdentityPool {
       if (this.slots.length === 0) throw new Error('identity pool has no workers');
 
       // Hand the full image to each worker (structured clone per worker).
+      const packs = {
+        operators: input.cards.some((card) => !card.operator_id),
+        equipment: input.equipment.length > 0,
+        digits: input.layout === 'web_report' && input.cards.length > 0,
+      };
       const tDistribute = now();
       await Promise.all(
         this.slots.map((worker) =>
           this.sendAndWait(
             worker,
-            { type: 'job-start', jobId, rgb: input.rgb, layout: input.layout, config: input.config, references },
+            { type: 'job-start', jobId, rgb: input.rgb, layout: input.layout, config: input.config, references, packs },
           ),
         ),
       );

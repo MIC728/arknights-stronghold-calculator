@@ -5,7 +5,7 @@ import type { BattleActions, Strike } from '../src/attack/builtin/operators/type
 import { getOperatorKit, resolveTalents } from '../src/data/kits.ts';
 import { getPotential } from '../src/data/store.ts';
 import { simulateTeamBattle } from '../src/engine/battle.ts';
-import { calculate, createKitBuild, DEFAULT_FORMULA, DEFAULT_ROUNDING, kitVariants } from '../src/index.ts';
+import { calculate, createKitBuild, DEFAULT_FORMULA, DEFAULT_ROUNDING, kitVariants, resolveBoss } from '../src/index.ts';
 import type { BattleSetup, CalculateInput, OperatorBuild } from '../src/index.ts';
 
 const ID = 'char_4152_morphs';
@@ -49,21 +49,22 @@ test('莫菲丝开关技按组件切断出弹，关技保留已经发射的弹�
   assert.deepEqual(hitFrames(start, 'morphs.attack'), [11, 43, 75, 107, 812]);
   assert.deepEqual(hitFrames(start, 'morphs.s3.attack').slice(0, 2), [143, 175]);
 
-  // 107 攻速时：若继续技能，F772 恰好会出一发。该帧先关技，共 21 发。
+  // 107 攻速时：F133 首扣，F773 关技，F772 的第 22 发可以出手。
   const cutConfig = boss(107, 0.4);
   const cut = run(cutConfig);
-  assert.equal(Math.round(cut.main.windows[0]!.end * 20), 772);
+  assert.equal(Math.round(cut.main.windows[0]!.end * 20), 773);
   const cutFrames = hitFrames(cut, 'morphs.s3.attack');
-  assert.equal(cutFrames.length, 21);
-  assert.equal(cutFrames.at(-1), 742);
+  assert.equal(cutFrames.length, 22);
+  assert.equal(cutFrames.at(-1), 772);
   assert.equal(hitFrames(cut, 'morphs.attack').at(-1), 801);
-  assert.equal(calculate(cutConfig).skillDamage?.byModel.find(({ modelId }) => modelId === 'morphs.s3.attack')?.hits, 21);
+  assert.equal(calculate(cutConfig).skillDamage?.byModel.find(({ modelId }) => modelId === 'morphs.s3.attack')?.hits, 22);
 
-  // 102 攻速时：最后一发 F770 出弹，跨过 F772，在 F774 抵达两格外的目标。
+  // 两格外的目标不在普攻范围内，F132 待机重入，F133 起手，F771 末发，跨过 F773 在 F775 抵达。
   const distant = boss(102, 0.4, { targetPositions: [{ row: -2, col: 0 }] });
   const flying = run({ ...distant, team: { members: [{ ...distant.team.members[0]!, pos: { row: 0, col: 0 } }] } });
   const late = flying.events.filter(({ modelId }) => modelId === 'morphs.s3.attack').at(-1)!;
-  assert.equal(Math.round(late.t * 20), 774);
+  assert.equal(hitFrames(flying, 'morphs.s3.attack')[0], 148);
+  assert.equal(Math.round(late.t * 20), 775);
   assert.equal(late.castIndex, 0);
 });
 
@@ -391,4 +392,57 @@ test('二技能噩梦满半血阈值才惊醒，持续自然结束时没有爆�
     assert.equal(wakes.length, shouldWake ? 1 : 0);
     if (shouldWake) assert.equal(wakes[0]!.atkBase! * wakes[0]!.scale, 4800);
   }
+});
+
+test('领袖不可阻挡或处于未被阻挡条件时，卡尔顿默认不触发阻挡加成与普攻但保留碰撞', () => {
+  const build = { ...createKitBuild(ID, 'golden', 3, MODULE), moduleStage: 3 as const };
+  const runBoss = (bossId: string, condition?: boolean, blocking?: number) => {
+    const resolved = resolveBoss({ bossId, modeId: 'mode_single_8', ...(condition === undefined ? {} : { condition }) })!;
+    const base = input(blocking === undefined ? build : { ...build, params: { ...build.params, morphsTokenBlocking: blocking } });
+    return run({ ...base, scenario: { ...base.scenario, target: { ...resolved.target, hp: 1e9 },
+      phases: [{ kind: 'boss', duration: 42, tickRate: 20 }] } });
+  };
+
+  for (const [bossId, condition] of [['boss_1', undefined], ['boss_13', undefined], ['boss_17', undefined]] as const) {
+    const auto = runBoss(bossId, condition);
+    const open = runBoss(bossId, condition, 0);
+    assert.deepEqual(auto.events, open.events, bossId);
+    assert.equal(auto.events.some(({ modelId }) => modelId === 'morphs.token.attack'), false, bossId);
+    assert.ok(auto.events.some(({ modelId }) => modelId === 'morphs.token.collision'), bossId);
+  }
+
+  for (const [bossId, condition] of [['boss_2', undefined], ['boss_13', false]] as const) {
+    const blocked = runBoss(bossId, condition);
+    const open = runBoss(bossId, condition, 0);
+    assert.ok(blocked.events.some(({ modelId }) => modelId === 'morphs.token.attack'), bossId);
+    const sum = (res: typeof blocked) => res.events.reduce((acc, e) => acc + e.amount, 0);
+    assert.ok(sum(blocked) > sum(open) * 1.1, bossId);
+  }
+});
+
+test('卡尔顿需堆叠至目标所需阻挡数后才能阻挡（如占 2 挡的矩兽）', () => {
+  const kit = getOperatorKit(ID)!;
+  const model = morphs({ index: 1, stage: 3, golden: true, moduleType: 'X',
+    effects: kit.skills[0]![1].effects, talents: kit.talents!.golden });
+  const strikes: Strike[] = [];
+  let time = 0;
+  const state = {
+    get time() { return time; }, targets: [0], targetOffset: () => undefined, targetMaxHp: 10000, targetBlockCount: 2,
+    attack: (_target: number, strike: Strike) => { strikes.push(strike); return 100; },
+    snapshotAtk: () => 650, hp: () => 10000,
+  } as unknown as BattleActions;
+  const probe = { t: 0, type: 'arts' as const, atkScale: 1, isAdditional: false, tags: ['attack' as const], modelId: 'morphs.attack' };
+  const kill = () => model.onEnemyDefeated!(state, 0, '', {} as Parameters<NonNullable<typeof model.onEnemyDefeated>>[3]);
+
+  kill();
+  time = 1;
+  model.update!(state, false, 1 / 30);
+  assert.equal(strikes.length, 0);
+  assert.equal(model.modifyDamageHit!(0, probe).atkScale, 1);
+
+  for (let i = 0; i < 4; i++) kill();
+  time = 2;
+  model.update!(state, false, 1 / 30);
+  assert.equal(strikes.filter(({ modelId }) => modelId === 'morphs.token.attack').length, 2);
+  near(model.modifyDamageHit!(0, probe).atkScale, 1.15);
 });

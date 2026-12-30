@@ -187,11 +187,16 @@ def run_combo(job):
     override = job.get("object_override") or (variants[0] if variants else None)
     try:
         object_id, record, anim = attack_replay.resolve_ability(trace, override)
+        group = attack_replay.attack_group(operator, object_id)
     except attack_replay.UnsupportedBranch as exc:
         return {**base, "status": "skipped", "reason": str(exc)}
     source = independent_source(trace)
     # These mode entries fire the owner's projectile. The autonomous sources are timed separately.
-    host_only = (char == "char_1038_whitw2" or form == ("char_4152_morphs", 2)) and is_host_attack(operator, object_id, skill)
+    host_only = (
+        (char == "char_1038_whitw2" or form == ("char_4152_morphs", 2)) and is_host_attack(operator, object_id, skill)
+        or (form in {("char_4054_malist", 0), ("char_4054_malist", 1)} and is_host_attack(operator, object_id, 0))
+        or (form == ("char_4054_malist", 2) and object_id.endswith("/-7100181449093169718"))
+    )
     if source and not host_only:
         return {**base, "status": "skipped", "reason": f"independent_source: {source}"}
     skill_modes = [mode for mode in operator.get("modes") or [] if mode["modeIndex"] != 0]
@@ -217,14 +222,20 @@ def run_combo(job):
     if interval_delta:
         base_q32 += attack_replay.q32_from_float(interval_delta)
     variants = set(variants) | set(selector_siblings(operator, object_id))
+    # A direct attack and a group can use different clocks in the same mode.
+    alternate = None
+    if group:
+        opposite = "_attack" if group["field"] == "_combat" else "_combat"
+        alternate = next((attack["object"] for mode in operator["modes"] if mode["modeIndex"] == group["mode"]
+                          for attack in mode["attacks"] if attack["field"] == opposite), None)
     if skill == 0 and char in NORMAL_MODE_VARIANTS:
         normal_attacks = [entry for mode in operator["modes"] if mode["modeIndex"] == 0
                           for attack in mode["attacks"] for entry in (attack.get("subAbilities") or [attack])]
         animation_keys = {entry["animationKeys"].get("_animKey") for entry in normal_attacks}
         if animation_keys != NORMAL_MODE_VARIANTS[char]:
             return {**base, "status": "skipped", "reason": "normal attack variants differ from the verified inputs"}
-        variants.update(entry["object"] for entry in normal_attacks)
-    siblings = sorted(variants - {object_id})
+        variants.update(entry["object"] for entry in normal_attacks if entry["object"] != alternate)
+    siblings = sorted(variants - {object_id, alternate})
     # The probabilistic double strike has different hit offsets but shares the next start.
     cadence_only = form == ("char_4098_vvana", 2)
     try:
@@ -232,6 +243,10 @@ def run_combo(job):
                                                    object_override=override, aspd_step=ASPD_STEP,
                                                    light=not per_hit, breakpoints=True,
                                                    base_q32=base_q32, **run_options)
+        if alternate:
+            _, alternate_summary = attack_replay.replay_trace(
+                trace, client, (MIN_ASPD, MAX_ASPD + ASPD_STEP), object_override=alternate,
+                aspd_step=ASPD_STEP, light=True, breakpoints=True, base_q32=base_q32, **run_options)
         if siblings:
             integer_rows = [row for row in rows if isinstance(row["total_aspd"], int)]
             signature = frame_signature(integer_rows, cadence_only)
@@ -255,6 +270,8 @@ def run_combo(job):
         for row in rows:
             writer.writerow([fmt_aspd(row["total_aspd"]), row["attack_interval_frames"]])
     details = {}
+    if summary["cooldownGroup"]:
+        details["cooldownGroup"] = summary["cooldownGroup"]
     if host_only:
         details["hostOnly"] = True
     if interval_delta:
@@ -290,7 +307,8 @@ def run_combo(job):
             "char": char, "skill": skill, "branch": kind,
             "baseAttackSeconds": summary["baseAttackSeconds"], "animKey": summary["animKey"],
             "minimumAspd": MIN_ASPD, "maximumAspd": MAX_ASPD, "aspdScale": STEP10,
-            "runs": runs,
+            "runs": runs, "cooldownGroup": summary["cooldownGroup"],
+            **({"alternateRuns": alternate_summary["breakpoints"], "alternateObject": alternate} if alternate else {}),
         }, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
         details["breakpointsFile"] = bp_path.as_posix()
     return {**base, **outcome, "branch": kind, "animKey": summary["animKey"],

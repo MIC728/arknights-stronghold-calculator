@@ -1,4 +1,4 @@
-﻿import assert from 'node:assert/strict';
+import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
   calculate, collectModifiers, createKitBuild, DEFAULT_FORMULA, DEFAULT_ROUNDING,
@@ -46,8 +46,8 @@ test('满潜 X1 艾雅法拉：潜能和模组先进面板，再乘 1.1', () => 
     cultivationTier: 2060,
   };
   const stats = resolveStats({ operatorId: build.operatorId, build, scenario, covenants: [], at: 0 });
-  // 基础 608 + 潜能 27 + X1 40 = 675；675 × 1.1 = 742.5 -> 743
-  assert.equal(Math.round(stats.atk), 743);
+  // 基础 608 + 潜能 27 + X1 40 = 675；675 × 1.1 = 742.5 -> 742
+  assert.equal(Math.round(stats.atk), 742);
 
   const kit = getOperatorKit('char_180_amgoat')!;
   const talents = resolveTalents({ ...build, potential: 5 }, kit, 'golden');

@@ -23,12 +23,12 @@ const thresholdFor = (scenario: ScenarioProfile, t: number): number =>
   scenario.target.size === 'boss' ||
   (scenario.target.size === undefined && phaseAt(scenario, t).kind === 'boss') ? 2000 : 1000;
 
-/** 灼燃损伤爆发：7000 元素伤害 + 法抗 -20%，持续 10 秒（PRTS ba.dt.burning2） */
+/** 灼燃损伤爆发：7000 元素伤害，法抗减 20 点，基础持续 10 秒。 */
 const burningBurstHit = (t: number, modelId = 'equipment:burning'): Hit =>
   ({ t, atkScale: 0, flat: 7000, type: 'element', isAdditional: true, tags: ['env'], modelId });
 
-export const burningBurstShred = (t: number, modelId = 'equipment:burning'): TargetModifierDraft =>
-  ({ k: 'resShredFlat', v: 20, src: modelId, name: '灼燃', start: t, end: t + 10, uptime: ALWAYS });
+export const burningBurstShred = (t: number, modelId = 'equipment:burning', end = t + 10): TargetModifierDraft =>
+  ({ k: 'resShredFlat', v: 20, src: modelId, name: '灼燃', start: t, end, uptime: ALWAYS });
 
 /**
  * 可指定爆发归属的累积入口。
@@ -42,12 +42,13 @@ export function accumulateBurningSource(
   buildup: number,
   scenario: ScenarioProfile,
   modelId = 'equipment:burning',
+  speed = 1,
 ): BurningAccumulation {
   if (buildup <= 0 || t + 1e-8 < meter.readyAt) return { fired: false };
   meter.buildup += buildup;
   if (meter.buildup + 1e-8 < thresholdFor(scenario, t)) return { fired: false };
 
   meter.buildup = 0;
-  meter.readyAt = t + 10;
+  meter.readyAt = t + 10 / speed;
   return { fired: true, hit: burningBurstHit(t, modelId) };
 }

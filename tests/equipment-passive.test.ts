@@ -167,3 +167,18 @@ test('双模机械臂：weakness 标记', () => {
   const team = solo('gear_双模机械臂');
   assert.equal(resolveEquipment(team, [team]).weakness, true);
 });
+
+test('两件终极锤各自加攻，继承的同名子效果只计一次', () => {
+  const build = buildWith('gear_终极维式重锤', 'gear_终极维式重锤');
+  const mods = collectModifiers({ operatorId: build.operatorId, build, scenario, covenants: [], at: 0,
+    fieldEquipment: [...build.equipment, equip('gear_加速维式重锤')] });
+  assert.equal(sumOf(mods, 'atkPct'), 40);
+  assert.equal(sumOf(mods, 'aspd'), 30);
+});
+
+test('自身特殊锤参与计数，不再重复继承效果', () => {
+  const build = buildWith('gear_终极维式重锤', 'gear_加速维式重锤');
+  const mods = collectModifiers({ operatorId: build.operatorId, build, scenario, covenants: [], at: 0 });
+  assert.equal(sumOf(mods.filter(m => m.src === 'equip:gear_终极维式重锤'), 'atkPct'), 20);
+  assert.equal(sumOf(mods, 'aspd'), 30);
+});

@@ -1,5 +1,7 @@
 # 卫戍计算器
 
+本分支更新 [ui-v2 工作台](ui-v2/README.md) 和共享计算引擎。旧版 [ui-next](ui-next/README.md) 仍可单独运行。识别资源和分享表生成脚本默认写入 ui-v2，两个工作台共用浏览器存储键。
+
 《明日方舟》卫戍协议·规程的编队与伤害计算器，支持配装、伤害时间轴和方案分享。
 
 ## 本地运行
@@ -8,23 +10,23 @@
 
 ```powershell
 npm ci
-npm ci --prefix ui-next
-npm run --prefix ui-next dev
+npm ci --prefix ui-v2
+npm run --prefix ui-v2 dev
 ```
 
-打开 [编队工作台](http://127.0.0.1:5188/)。从干员库建队，或选择「载入示例」。
+打开 [编队工作台](http://127.0.0.1:5189/)。从干员库建队，或选择「载入示例」。
 
 ```powershell
-npm run --prefix ui-next build
+npm run --prefix ui-v2 build
 ```
 
-默认构建输出到 `ui-next/dist/`，界面使用通用占位图，可直接编队和计算。
+默认构建输出到 `ui-v2/dist/`，界面使用通用占位图，可直接编队和计算。
 
 ## 截图识别
 
 截图导入需要本地识别资源。
 
-- **已有识别包**。将 `manifest.json`、`model/`、`ort/`、`opencv/` 和 `packs/` 直接放到 `ui-next/public/cv/` 内。
+- **已有识别包**。将 `manifest.json`、`model/`、`ort/`、`opencv/` 和 `packs/` 直接放到 `ui-v2/public/cv/` 内。
 - **只有参考图片**。在 `assets/cv-reference/` 下按下面的结构放入自己准备的 PNG，并提供兼容的五类动态 INT8 ONNX 模型。干员图片的文件名见 [干员图片索引](assets/operators/index.json)，装备图片用装备名称，盟约图片用盟约 ID。只提供部分参考图片时，只能匹配该部分对象。
 
 ```text
@@ -40,22 +42,22 @@ assets/cv-reference/
 python scripts/build-cv-web-assets.py --reference-images assets/cv-reference --detector-onnx assets/models/your-detector.onnx
 ```
 
-脚本产出 `ui-next/public/cv/`。参考图用于身份匹配，检测模型用于定位卡片、装备和盟约，两者都需要。准备好资源后重启 `npm run --prefix ui-next dev`。如需构建和预览带本地资源的版本，使用 `npm run --prefix ui-next build:local` 和 `npm run --prefix ui-next preview:local`，产物在 `ui-next/dist-local/`。
+脚本产出 `ui-v2/public/cv/`。参考图用于身份匹配，检测模型用于定位卡片、装备和盟约，两者都需要。准备好资源后重启 `npm run --prefix ui-v2 dev`。如需构建和预览带本地资源的版本，使用 `npm run --prefix ui-v2 build:local` 和 `npm run --prefix ui-v2 preview:local`，产物在 `ui-v2/dist-local/`。
 
 ## 文件位置
 
-- `src/` 与 `tests/` 保存计算引擎和测试，`ui-next/` 保存前端。
+- `src/` 与 `tests/` 保存计算引擎和测试，`ui-v2/` 保存前端。
 - `scripts/` 保存数据生成、复现和校验工具。
 
-更多本地配置见 [前端说明](ui-next/README.md)。
+更多本地配置见 [前端说明](ui-v2/README.md)。
 
 ## 开发检查
 
 ```powershell
 npm run typecheck
 npm test
-npm run --prefix ui-next typecheck
-node --test 'ui-next/tests/*.test.ts'
+npm run --prefix ui-v2 typecheck
+node --test 'ui-v2/tests/*.test.ts'
 ```
 
 ## 许可

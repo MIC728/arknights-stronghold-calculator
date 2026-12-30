@@ -5,8 +5,8 @@ Uses OPAQUE crops from a real screenshot (the runtime query path), not RGBA
 sprites: canvas decoding premultiplies alpha, which is not what PIL sees.
 
 Writes:
-  ui-next/public/cv/fixtures/equipment/e00.png ...
-  ui-next/public/cv/fixtures/cheap_equipment.json
+  ui-v2/public/cv/fixtures/equipment/e00.png ...
+  ui-v2/public/cv/fixtures/cheap_equipment.json
 """
 from __future__ import annotations
 
@@ -18,8 +18,8 @@ import numpy as np
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "ui-next" / "public" / "cv" / "fixtures"
-SAMPLE = ROOT / "ui-next" / "public" / "cv" / "samples" / "sample_report.jpg"
+OUT = ROOT / "ui-v2" / "public" / "cv" / "fixtures"
+SAMPLE = ROOT / "ui-v2" / "public" / "cv" / "samples" / "sample_report.jpg"
 REF = ROOT / "out" / "cv_ref" / "web_report.json"
 sys.path.insert(0, str(ROOT / "scripts"))
 

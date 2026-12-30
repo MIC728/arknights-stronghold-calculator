@@ -1,13 +1,14 @@
 import { getOperator } from '../data/store.ts';
 import { DAMAGE_TYPES, zeroByType } from '../domain/damage.ts';
-import type { DpsReport, PhaseMetrics, SkillBuffCoverage, SkillRoundSample, TeamPeak } from '../domain/report.ts';
+import type { DpsReport, MemberPeak, PhaseMetrics, SkillBuffCoverage, SkillRoundSample, TeamPeak } from '../domain/report.ts';
 import { hasHpAmbiguity, hpForRatio, totalDuration } from '../domain/scenario.ts';
 import type { TeamMember } from '../domain/team.ts';
 import { phaseSpans, phaseWindows } from '../time/clock.ts';
-import { damageBuckets, maxHitDamage, metricsOf, peakDamageWindow, summarizeSkillDamage } from './aggregate.ts';
+import { damageBuckets, maxHitSummary, metricsOf, peakDamageWindow, summarizeSkillDamage } from './aggregate.ts';
+import { sampleBattle } from './sampling/runner.ts';
 import { simulateTeamBattle } from './battle.ts';
 import type { SkillTrace } from './battle.ts';
-import type { CalculateInput } from './evaluate.ts';
+import type { CalculateInput } from '../domain/calculate-input.ts';
 
 type Battle = ReturnType<typeof simulateTeamBattle>;
 type BattleMember = NonNullable<ReturnType<Battle['members']['get']>>;
@@ -23,7 +24,7 @@ export function battleReports(input: CalculateInput, subjects: readonly TeamMemb
   });
   const { scenario } = input;
   const duration = totalDuration(scenario);
-  const battle = simulateTeamBattle(input, skillSubject, input.includeSkillRounds ? duration : 0);
+  const { battle, reports: sampling } = sampleBattle(input, skillSubject, input.includeSkillRounds ? duration : 0);
   // 用固定参考战斗估计理论周期，避免结果受用户观测长度和分桶长度影响。
   const refPhase = scenario.phases[0]!;
   const targetHp = hpForRatio(scenario.target);
@@ -31,18 +32,25 @@ export function battleReports(input: CalculateInput, subjects: readonly TeamMemb
     ? targetHp : undefined;
   const canReuseReference = previewDefenseHp === undefined && scenario.phases.length === 1 && duration <= referenceDuration;
   const referenceTarget = { ...scenario.target, hp: Infinity, hpPooled: Infinity };
-  const reference = simulateTeamBattle({
-    ...input, scenario: { ...scenario, phases: [{ ...refPhase, duration: referenceDuration }],
-      target: referenceTarget },
-  }, skillSubject, input.includeSkillRounds && canReuseReference ? duration : 0);
-  const preview = !canReuseReference && (input.includeSkillRounds || peakWindows.length > 0)
-    ? simulateTeamBattle({ ...input, scenario: { ...scenario, target: referenceTarget } },
-        skillSubject, input.includeSkillRounds ? duration : 0, previewDefenseHp)
-    : reference;
+  const unbounded = scenario.target.hp === Infinity && (scenario.target.hpPooled ?? Infinity) === Infinity;
+  const reference = !sampling && unbounded && scenario.phases.length === 1 && duration === referenceDuration
+    ? battle
+    : simulateTeamBattle({
+        ...input, scenario: { ...scenario, phases: [{ ...refPhase, duration: referenceDuration }],
+          target: referenceTarget },
+      }, skillSubject, input.includeSkillRounds && canReuseReference ? duration : 0);
+  let preview = reference;
+  if (!canReuseReference && (input.includeSkillRounds || peakWindows.length > 0)) {
+    preview = unbounded ? battle : simulateTeamBattle({ ...input, scenario: { ...scenario, target: referenceTarget } },
+      skillSubject, input.includeSkillRounds ? duration : 0, previewDefenseHp);
+  }
   const reports = new Map(operators.map(({ slotId, operator }) => [
     slotId, battleReport(input, operator, battle, battle.members.get(slotId)!, reference.members.get(slotId)!,
       input.includeSkillRounds ? skillRoundsOf(preview.members.get(slotId)!, duration) : undefined),
   ]));
+  if (sampling) {
+    for (const [slot, report] of reports) reports.set(slot, { ...report, sampling: sampling.get(slot)! });
+  }
   const peaks: TeamPeak[] = [];
   if (peakWindows.length > 0) {
     const events = [...preview.members].flatMap(([slotId, member]) =>
@@ -61,6 +69,20 @@ export function battleReports(input: CalculateInput, subjects: readonly TeamMemb
       }
       if (best) peaks.push(best);
     }
+    for (const [slotId, report] of reports) {
+      const memberEvents = preview.members.get(slotId)?.events ?? [];
+      const memberPeaks: MemberPeak[] = [];
+      for (const seconds of peakWindows) {
+        let best: MemberPeak | undefined;
+        for (const { start, end } of spans) {
+          if (end - start < seconds) continue;
+          const sample = peakDamageWindow(memberEvents, seconds, start, end);
+          if (!best || sample.dps > best.dps) best = { seconds, ...sample };
+        }
+        if (best) memberPeaks.push(best);
+      }
+      if (memberPeaks.length) reports.set(slotId, { ...report, peaks: memberPeaks });
+    }
   }
   return { reports, peaks };
 }
@@ -71,7 +93,8 @@ function isSustainedSkill(main: BattleMember['main']): boolean {
     : skill.duration < 0 && !main.kit.rounds && !main.kit.attackSkill && !main.kit.instant;
 }
 
-function skillRoundsOf(member: BattleMember, duration: number, combatRanges?: Battle['combatRanges']): SkillRoundSample[] {
+function skillRoundsOf(member: BattleMember, duration: number, combatRanges?: Battle['combatRanges'],
+  previewRounds?: readonly SkillRoundSample[]): SkillRoundSample[] {
   const { main, events, skillTraces } = member;
   const windows = new Map(main.windows.map((window) => [window.castIndex, window]));
   const attributed = new Map<number, BattleMember['events']>();
@@ -93,36 +116,56 @@ function skillRoundsOf(member: BattleMember, duration: number, combatRanges?: Ba
     const window = main.kit.attackSkill ? undefined : windows.get(castIndex);
     const start = window?.start ?? cast;
     const windowEnd = Math.min(window?.end ?? start, duration);
-    const endedByClear = clearedAt < windowEnd - EPS;
+    let endedByClear = clearedAt < windowEnd - EPS ||
+      (!!window && !window.complete && Math.abs(windowEnd - clearedAt) <= EPS);
     const end = endedByClear ? Math.max(start, clearedAt) : windowEnd;
-    const inWindow = endedByClear ? (t: number) => t <= end + EPS : (t: number) => t < end - EPS;
+    // 技能结束同帧发出的该轮技能末发（如烛煌 S3 第 21 发）归属本轮技能期；
+    // 同帧非本轮事件（如技能结束后的普攻）仍排除，严格晚于结束帧的延迟伤害继续归 tailDamage。
+    const inRound = (event: BattleMember['events'][number]) =>
+      event.t >= start - EPS && (event.t < end - EPS ||
+        (Math.abs(event.t - end) <= EPS && (endedByClear || event.castIndex === castIndex)));
     const attributedHits = attributed.get(castIndex) ?? [];
     let hits = attributedHits;
     if (window) {
       while (events[eventIndex] && events[eventIndex]!.t < start - EPS) eventIndex++;
-      const first = eventIndex;
-      while (events[eventIndex] && inWindow(events[eventIndex]!.t)) eventIndex++;
-      hits = events.slice(first, eventIndex);
+      let cursor = eventIndex;
+      hits = [];
+      while (events[cursor] && events[cursor]!.t <= end + EPS) {
+        if (inRound(events[cursor]!)) hits.push(events[cursor]!);
+        cursor++;
+      }
+      while (events[eventIndex] && events[eventIndex]!.t < end - EPS) eventIndex++;
     }
-    const kind = !window ? 'complete' : sustained ? 'sustained'
+    let kind: SkillRoundSample['kind'] = !window ? 'complete' : sustained ? 'sustained'
       : !endedByClear && window.complete && window.end <= duration + EPS ? 'complete' : 'partial';
-    const sample = summarizeSkillDamage(hits, { start, end, kind });
+    const baseSample = summarizeSkillDamage(hits, { start, end, kind });
+    if (!window && main.kit.attackSkill === true && clearedAt < Infinity && previewRounds?.length) {
+      const preview = previewRounds.find((r) => r.castIndex === castIndex) ?? previewRounds[0];
+      const expectedHits = preview?.byModel.reduce((sum, row) => sum + row.hits, 0);
+      const actualHits = baseSample.byModel.reduce((sum, row) => sum + row.hits, 0);
+      if (expectedHits !== undefined && actualHits < expectedHits - EPS) {
+        endedByClear = true;
+        kind = 'partial';
+      }
+    }
+    const sample = kind === baseSample.kind ? baseSample : { ...baseSample, kind };
     const trace = window ? skillTraces.get(castIndex) : undefined;
     rounds.push({
       ...sample, castIndex,
       ...(endedByClear ? { endedByClear } : {}),
       dps: end > start ? sample.damage / (end - start) : null,
-      tailDamage: window ? attributedHits.reduce((sum, hit) => !inWindow(hit.t) ? sum + hit.amount : sum, 0) : 0,
-      buffs: trace ? skillBuffCoverage(trace, start, end) : [],
+      tailDamage: window ? attributedHits.reduce((sum, hit) => !inRound(hit) ? sum + hit.amount : sum, 0) : 0,
+      buffs: trace ? skillBuffCoverage(trace.buffs, start, end) : [],
+      targetDebuffs: trace ? skillBuffCoverage(trace.targetDebuffs, start, end) : [],
       panel: trace?.panel ?? null,
     });
   }
   return rounds;
 }
 
-function skillBuffCoverage(trace: SkillTrace, start: number, end: number): SkillBuffCoverage[] {
+function skillBuffCoverage(traced: SkillTrace['buffs'], start: number, end: number): SkillBuffCoverage[] {
   const grouped = new Map<string, { src: string; k: string; spans: SkillBuffCoverage['spans'][number][] }>();
-  for (const buff of trace.buffs.values()) {
+  for (const buff of traced.values()) {
     const key = JSON.stringify([buff.src, buff.k]);
     const group = grouped.get(key) ?? { src: buff.src, k: buff.k, spans: [] };
     for (const span of buff.spans) {
@@ -145,23 +188,6 @@ function skillBuffCoverage(trace: SkillTrace, start: number, end: number): Skill
 }
 
 /** 不屈 2/3 人档的口径说明；木桩没有真实阵亡，必须显式告诉用户假设。 */
-function indomWarning(scenario: CalculateInput['scenario'], covenants?: CalculateInput['covenants']): string | null {
-  const indom = covenants?.find((c) => c.id === 'indomShip');
-  const count = indom?.active ? indom.activationCount ?? indom.contributors : 0;
-  if (count === 2) {
-    const chance = Math.min(100, 18 + 0.4 * indom!.stacks);
-    return `不屈 2 人档：地面干员被击倒时按 ${chance}% 概率立即再部署；不回技力，木桩不模拟概率复活。`;
-  }
-  if (count >= 3) {
-    const interval = scenario.battle?.indomKnockoutInterval ?? 0;
-    const explicit = scenario.battle?.events?.some((event) => event.kind === 'knockout');
-    if (!(interval > 0)) return '不屈 3 人档：需显式 knockout 事件或设置「地面击倒间隔」才会触发全队 +5 技力。';
-    if (explicit) return '不屈 3 人档：场景已有显式 knockout 事件，地面击倒间隔参数不生效。';
-    return `不屈 3 人档：按「地面击倒间隔 ${interval}s」周期性给全队 +5 技力（近似场上近战炮灰倒地）。`;
-  }
-  return null;
-}
-
 function battleReport(input: CalculateInput, operator: DpsReport['operator'], battle: Battle,
   member: BattleMember, reference: BattleMember, skillRounds?: readonly SkillRoundSample[]): DpsReport {
   const { scenario } = input;
@@ -220,7 +246,8 @@ function battleReport(input: CalculateInput, operator: DpsReport['operator'], ba
     : sustainedSkill && activeSeconds > 0 ? activeDps : referenceDamage / referenceDuration;
   const steadyDps = battle.combatDuration > 0 ? overall.totalDamage / battle.combatDuration : 0;
   const series = damageBuckets(events, duration, input.bucketSeconds ?? 5);
-  const maxHit = maxHitDamage(events);
+  const maxHitDetail = maxHitSummary(events);
+  const maxHit = maxHitDetail?.amount ?? 0;
   const skillWindow = main.windows.find((w) => w.complete) ?? main.windows[0];
   const firstCast = main.casts[0];
   const skillDamage = skillWindow ? summarizeSkillDamage(events.filter((e) => e.castIndex === skillWindow.castIndex), {
@@ -230,23 +257,22 @@ function battleReport(input: CalculateInput, operator: DpsReport['operator'], ba
     start: firstCast, end: firstCast, kind: 'complete',
   });
 
-  const indomNote = indomWarning(scenario, input.covenants);
   const warnings = [
     ...member.warnings,
     ...(hasHpAmbiguity(scenario.target) ? [`斩杀按 ${scenario.target.hpRatioBasis ?? 'local'} 血量口径估算`] : []),
-    ...(indomNote ? [indomNote] : []),
     ...(scenario.target.defenses?.some((rule) => rule.trigger)
       ? ['实战稳态 DPS 和完整技能预演按设置的血量推进血线，预演击破后继续结算已触发的防御状态。'] : []),
     ...(scenario.target.modelNotes ?? []),
     ...(scenario.battle?.damageCapZero
-      ? ['限伤清0（临时模式）：单发伤害 > 30 万时整段清 0；期望命中按加权前的单发伤害判定（10% 概率造成 100 万按 0 计，而不是期望 10 万）'] : []),
+      ? ['限伤清0（临时模式）：单发伤害 >= 30 万时整段清 0；期望命中按加权前的单发伤害判定（10% 概率造成 100 万按 0 计，而不是期望 10 万）'] : []),
   ];
   return {
     operator, byType, byModel: [...byModel].map(([modelId, m]) => ({ modelId, ...m,
       share: overall.totalDamage > 0 ? m.damage / overall.totalDamage : 0 })),
     maxHit,
+    ...(maxHitDetail ? { maxHitDetail } : {}),
     skillDamage, skillRounds,
-    observedSkillRounds: input.includeSkillRounds ? skillRoundsOf(member, duration, battle.combatRanges) : undefined,
+    observedSkillRounds: input.includeSkillRounds ? skillRoundsOf(member, duration, battle.combatRanges, skillRounds) : undefined,
     overall: { ...overall, peakBurst: Math.max(phases.wave.peakBurst, phases.boss.peakBurst) }, phases,
     metrics: { activeDps, steadyDps, cycleDps, period, coverage, battleDamage: overall.totalDamage, battleDps: overall.sustained },
     target: { def: target0.def, res: target0.res, fragility: target0.fragility, flags: [...target0.flags] },

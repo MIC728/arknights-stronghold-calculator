@@ -109,7 +109,7 @@ python -X utf8 scripts/client_index.py status  --client-root <client>
 - 攻击间隔：`base × 100 / clamp(攻速, 10, 600)`，`base` 取 `characterBaseAttackSeconds`。
 - 播放速度：`scale = max(cooldown / clip, 0.1)`；`_maxAnimScale >= 0` 时再夹一次（可减速时上限为 `min(2.5, _maxAnimScale)`）；喂给动画的速度是 `1/scale`。`_maxAnimScale = -1`（贝洛内）表示不夹上限。
 - 后摇：`duration − 已过时间`，其中 `duration = scale × clip`；等待帧数 `max(1, RoundToInt(postDelay / step))`。
-- 清零：`_resetCdStrategy=1` 用 Unity 固定步长半帧（`0.033333301544/2` 减容差 ≈ `0.01665665` 秒）；策略 3 用就绪容差。
+- 清零：回放对所选能力先检查动作时长与冷却是否相等，再按策略判断。策略 1 用 Unity 固定步长半帧（扣除容差后约 `0.01665665` 秒），策略 3 用就绪容差。子能力清零不能直接推断外层能力组就绪。见[能力组复核](attack-group-audit.md)。
 - 首领轮 `step = 0.05`（20 fps）；`--fps 30` 时用 Unity 默认步长。
 - 就绪容差、取整、比较全部调用同版 DLL（`scripts/native_probe.py`），不在 Python 里重写。
 
@@ -140,7 +140,7 @@ char_4037_demetr  S1  per_hit_animation_event 100:16 200:8 300:5 400:4 500:3 581
 char_1045_svash2  S3  single_event            100:24 200:12 300:8 400:6 500:5 581:4 600:4             ok [resource]
 ```
 
-改回放内核（`attack_replay_core.c` / 分支解析）后必须跑这一条。
+贝洛内 S1 的 `500:3` 是连续回放同一技能节点的资源锚点。它没有测试普攻外层组，也没有测试四次普攻接一次 S1。改回放内核（`attack_replay_core.c` / 分支解析）后必须跑这一条，并另查实际循环。
 
 ## 10. 批量
 
@@ -170,7 +170,7 @@ python -X utf8 scripts/attack_batch.py `
 | 攻击事件 | 默认导出 `single_event`。加 `--include-per-hit` 后同时导出已支持的逐段事件连击，并写逐段表 |
 | 非顺发 | 必须存在等待动画事件的前摇和 `OnAttack` 烘焙事件；纯增益/无攻击动画的技能自然跳过 |
 | 无浮游单元 | 脚本类名含 `Funnel`/`Summon`/`Spawn`，或技能 `_extraAbilities` 指向这类能力时跳过 |
-| 攻击选择器 | 提取 `_abilities` 和 `_abilityConfigs` 的子能力，解析模式重映射与美术别名。共用表要求各候选在所有档位有相同的出手、收招和起手间隔。仇白普攻额外对照远程 `Attack` 与近战 `Combat_A`、`Combat_B`，三者一致时导出 |
+| 攻击选择器 | 提取 `_abilities` 和 `_abilityConfigs` 的子能力，解析模式重映射与美术别名。批处理在整数攻速点比较候选的出手、收招和起手间隔（薇薇安娜 S2 只比周期）。父组独立计时，仇白和丰川祥子的远程与近战分别生成断点。兄弟节点整数比较不覆盖小数档分叉或跨组件切换 |
 | 朝向 | 默认要求各朝向的事件一致。`--facing Front` 允许使用正面事件，存在差异时在清单记录所用朝向 |
 | 计时可复用 | `trigger_delta`、固定前摇、弹道等待、非半帧重置策略跳过 |
 
@@ -189,7 +189,7 @@ ok 232 / skipped 57 / replay_error 0
 - `no_event`（无动画事件）8 条：伺夜普攻、可露希尔 S3、斯卡蒂 S0–S3、鸿雪普攻、艾雅法拉 S3。命中取施法开始、后摇 = 冷却；与 `ceil(base×100/攻速/0.05)` 相比约一半档位差 ±1（如斯卡蒂 262/501），不是理论帧数，证据标 `model`。
 - 艾雅法拉 S3 用 `Skill_Loop`（无 `OnAttack`），基础间隔 `1.6 − 1.1 = 0.5` 秒。400–428 攻速为 4 帧，429 起回到 3 帧；其余档位与"借用普通 Attack 事件"的算法一致。原因是 400–428 时第 2 帧结束还剩 `0.0168–0.025s`，高于 `0.01665665` 的半帧清零线，要多等一帧。
 - 艾雅法拉普攻走真实 `Attack` 事件（1.2 秒，`OnAttack` 0.6667 秒），不需要按无事件处理。437、493、506、582 的半帧边界与莫菲丝 S3 的已验证锚点一致；427 的 8→9 是剪辑/事件差异带来的额外边界。区间为 427–436=9、437–492=7、493–505=8、506–581=6、582–600=7。
-- 上一批基础上补入仇白普攻。远程和两个近战候选在 501 档上的出手、收招和起手间隔均一致。100 和 600 攻速分别为 26、6 帧。
+- 仇白两种近战动作共用父组，远程独立。100 和 600 攻速分别为 26、6 帧；500 攻速远程 5 帧、近战 7 帧。
 - `frames-all.csv` 共 502 行（表头 + 501 档），233 列（`aspd` + 232 个组合）。
 
 ### 0.1 攻速与精确断点
@@ -197,12 +197,27 @@ ok 232 / skipped 57 / replay_error 0
 - `frames/<slug>.csv` 覆盖 **20.0–600.0** 共 5,801 行；`frames-all.csv` 仍是 100–600 的 501 行整数宽表。小数档由编译后的 C 自动机计算，整数档再跑一遍 C + Python 双实现校验。
 - 每组合另写 `breakpoints/<slug>.json`：按真实断点分段存储稳态帧数。主批次 232 条组合平均 222 段；任意小数攻速（含 105.60000000000001）直接二分命中，不做就近取整。
 - 阶段 1 基线（`scripts/check_attack_aspd_tables.py --full`）是 double 基础的历史快照；改成 `FP.FromFloat` 后，加法形态的 `.5` 端点（烛煌 S3、Mon3tr S3 等）按导入后门禁和客户端反汇编为准，不再以旧基线做 0 差异。
-- 导入：`python -X utf8 scripts/import_attack_cadence.py --batch out/attack-cycle/extras --batch out/attack-cycle/priority-frames --batch out/attack-cycle/batch-expanded --batch out/attack-cycle/batch`。导入 253 条组合、94 张去重表；`attack-cadence.json` 239.6 KB（gzip 58.9 KB）。
+- 导入：`python -X utf8 scripts/import_attack_cadence.py --batch out/attack-cycle/extras --batch out/attack-cycle/priority-frames --batch out/attack-cycle/batch-expanded --batch out/attack-cycle/batch`。导入 253 条组合、101 张去重表。[能力组计时](attack-group-audit.md)在回放时生效，导入校验另用子动作收招帧和父组就绪帧核对完整周期。
 - 导入后门禁：`python -X utf8 scripts/check_attack_imported_tables.py --client-root "<客户端>"`。量化后的表复跑 2,436,420 个 0.1 格点、262,920 个叙拉古 `100 + 0.8k` 点、232,218 个 profile 点（20–60 按 0.002）、16,603 个单技能点，0 差异。
 - TS 侧 `BigInt + Math.fround` 对拍：`tests/attack-timing-math.test.ts` 直接校验 9 个形态 × 5,801 行 = 52,209 组 Q32 冷却/时长，逐 bit 一致；冷却用组合/形态上的 `baseQ32`（`FP.FromFloat` 或加法形态的 FP 和），不取整攻速时才压到 Q32 除法与 float32 舍入边界。
 - 攻速超出 20–600 时按客户端夹取（`600.5 → 600`、`19.9 → 20`），`interval` 也必须对应夹取后的值，否则退回公式；单测在 `tests/attack-cadence.test.ts`。
 - 运行时表不逐行存 `cooldown`/`duration`，只存离散行和 `clipSeconds`/`maxAnimScale`/`affectedBySlowDown`；Q32 冷却和动作时长在运行时重算，`tests/attack-timing-math.test.ts` 已对 52,209 行做逐 bit 对拍。
-- 客户端 `hot_update_list.json` 已从 14016618 漂到 85827892，但 DLL 与 metadata 的 SHA-256 未变。批量与 profile 仍使用 14016618 的缓存 trace 与烘焙索引（`_scratch/client-index/050137925e2c636f.json`）；重跑资源提取前先确认版本。
+- 历史说明：客户端 `hot_update_list.json` 曾从 `14016618` 漂到 `85827892`，现已升级并完成 `26-12-16-17-03-02-23582173` 全量重导（见下节 `0.2`）；`GameAssembly.dll` 与 `global-metadata.dat` 的 SHA-256 始终未变。
+
+### 0.2 资源版本 26-12-16-17-03-02-23582173 全量重导记录
+
+- **版本与索引**：客户端 `versionId` 为 `26-12-16-17-03-02-23582173`，冻结烘焙索引 `_scratch/client-index/ca7affb71fb2fe71.json`。`GameAssembly.dll`（`814b3bc4344cc46df5d1e0b5817acb41510f46d22e611c509688e9829e660c81`）与 `global-metadata.dat`（`b441c2bcee7b8fd309894239156ebff019d36cf76180901f45a8a231e99b0084`）SHA-256 与 `14016618` 完全一致。
+- **备份位置**：`_scratch/attack-cycle-14016618-bak/`，保留旧版 `attack-cadence.json`（269,260 字节）、旧索引 `050137925e2c636f.json`（2,592,891 字节），以及迁出的旧批次目录 `batch`、`batch-expanded`、`priority-frames`、`extras`。
+- **脚本最小变更**：
+  - `scripts/attack_replay.py`：`projectileGate` 白名单新增 `("char_472_pasngr", 0/1)`（与 `lemuen:0/1` 一致）；`clip_seconds(..., client=None)` 为 `("char_4193_lemuen", 0)` 缺失的 `Attack_Loop` 补充从 `trace_attack_cycle.Resources` + `read_animations` 回读（经 `_scratch/ark-il2cpp/unitypy`），导出的 `lemuen-s0.csv` 与 `14016618` 备份逐字节一致（SHA-256 `9f2af22950d685c339ac4919107cbf4d1e9cc39de1a0b154b0c92bd0339129df`）。
+  - `scripts/attack_batch.py`：`host_only` 扩展至 `char_4054_malist` S0/S1/S2（S2 匹配 `-7100181449093169718`）。
+  - `scripts/import_attack_cadence.py`：`NEXT_ATTACK_ABILITIES` 改为 `(char, skill)` 元组键，覆盖 `demetr:1`、`blkkgt:1`、`malist:2`（`pasngr:1` 仅含 Mode 0，`resolve_ability` 直接选用 Mode 0 `3336707393182281205`，沿用 `surtr:1` 约定）。
+- **三批次导出结果**（旧重复目录 `out/attack-cycle/batch` 未重建，覆盖已由 `batch-expanded` 包含）：
+  - `out/attack-cycle/extras`：6/6 `ok`（含 `lemuen:0`）。
+  - `out/attack-cycle/priority-frames`：16/16 `ok`。
+  - `out/attack-cycle/batch-expanded`：289 条组合（76 人），248 `ok` / 41 `skipped` / 0 `replay_error`。
+- **合并导入与差异**（`extras` + `priority-frames` + `batch-expanded` → `src/data/json/attack-cadence.json`，272,449 字节）：共 **78 名干员、259 条组合、236 条匹配目标形态（`matches=true`）、103 张去重表**（旧版 `14016618` 为 77 人、255 条组合、102 张表）。与旧版对比 **0 条已有组合变更**；新增 5 条（均 `matches=true`）：`char_4054_malist:0/1/2`（`1.3s`，`baseQ32: 5583457280`）与 `char_472_pasngr:0/1`（`2.3s`，`baseQ32: 9878424576`）；移除 1 条：`char_4211_snhunt:1`（旧版已为 `matches=false`，运行时 `src/data/attack-cadence.ts` 本就不使用，现因 `selector attack variants have no readable clip: ['']` 跳过）。
+- **导入后门禁**：`python -X utf8 scripts/check_attack_imported_tables.py --frozen-index _scratch/client-index/ca7affb71fb2fe71.json` 通过（0 差异）：校验上述 3 个活跃批次共 247 条 `(batch, combo)` 匹配记录（`1,432,847` 个 cadence 0.1 格点、`154,622` 个叙拉古 `100 + 0.8k` 点）、`309,624` 个 profile 格点与 `16,603` 个 special 格点；`scripts/check_attack_regressions.py` 全部锚点复现（`morphs:3`、`logos:3`、`demetr:1`、`svash2:3`）。
 
 `scripts/attack_cycle.py --batch pairs.txt` 仍保留，用于"已知干员:技能 列表"的定点导出。
 

@@ -1,10 +1,11 @@
-import type { DamageAtom } from '../domain/damage.ts';
-import type { DpsBucket, PhaseMetrics, SkillDamageSample } from '../domain/report.ts';
+import type { DamageAtom, DamageType } from '../domain/damage.ts';
+import type { DpsBucket, PeakHitSummary, PhaseMetrics, SkillDamageSample } from '../domain/report.ts';
 
 export interface TimedDamage {
   readonly t: number;
   readonly amount: number;
   readonly modelId: string;
+  readonly byType?: Readonly<Record<DamageType, number>>;
   readonly hitWeight?: number;
   readonly primaryAttack?: boolean;
   /** 保留离散概率分支时，直接用于单发极值与分布统计。 */
@@ -117,20 +118,46 @@ function correlatedDamageVariance(events: readonly TimedDamage[]): number {
   return independentVariance + Math.max(0, second - mean * mean);
 }
 
-/** 单次命中最高伤害：优先取离散分支中的真实单发极值，无分支时回退到均伤还原。 */
-export function maxHitDamage(events: readonly TimedDamage[]): number {
-  let best = 0;
+function dominantDamageType(byType?: Readonly<Record<DamageType, number>>): DamageType {
+  if (!byType) return 'physical';
+  let bestType: DamageType = 'physical';
+  let bestVal = -1;
+  for (const type of ['physical', 'arts', 'true', 'element'] as const) {
+    const val = byType[type] ?? 0;
+    if (val > bestVal) {
+      bestVal = val;
+      bestType = type;
+    }
+  }
+  return bestType;
+}
+
+/** 单次命中最高伤害明细（含来源、伤害类型与时刻）：优先取离散分支中的真实单发极值，无分支时回退到均伤还原。 */
+export function maxHitSummary(events: readonly TimedDamage[]): PeakHitSummary | undefined {
+  let best: PeakHitSummary | undefined;
   for (const event of events) {
     if (event.atoms && event.atoms.length > 0) {
       for (const atom of event.atoms) {
-        if (atom.prob > 0) best = Math.max(best, atom.damage);
+        if (atom.prob > 0 && atom.damage > (best?.amount ?? 0)) {
+          best = { amount: atom.damage, t: event.t, modelId: event.modelId, damageType: atom.type };
+        }
       }
       continue;
     }
     const hits = event.hitWeight ?? 1;
-    if (hits > 0) best = Math.max(best, event.amount / hits);
+    if (hits > 0) {
+      const single = event.amount / hits;
+      if (single > (best?.amount ?? 0)) {
+        best = { amount: single, t: event.t, modelId: event.modelId, damageType: dominantDamageType(event.byType) };
+      }
+    }
   }
   return best;
+}
+
+/** 单次命中最高伤害：优先取离散分支中的真实单发极值，无分支时回退到均伤还原。 */
+export function maxHitDamage(events: readonly TimedDamage[]): number {
+  return maxHitSummary(events)?.amount ?? 0;
 }
 
 export function summarizeSkillDamage(events: readonly TimedDamage[],

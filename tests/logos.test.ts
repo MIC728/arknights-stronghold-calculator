@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
-  calculate, createKitBuild, DEFAULT_FORMULA, DEFAULT_ROUNDING, getOperatorKit, resolveStats, store,
+  calculate, calculateTeam, createKitBuild, DEFAULT_FORMULA, DEFAULT_ROUNDING, getOperatorKit, resolveStats, store,
 } from '../src/index.ts';
 import { kitMechanicsFor } from '../src/attack/builtin/operators/registry.ts';
 import type { ScenarioProfile } from '../src/index.ts';
@@ -110,4 +110,34 @@ test('Logos 模组攻击力只加一次，且先于自持有乘算', () => {
     at: 0,
   });
   assert.ok(Math.abs(stats.atk - Math.round((raw.atk + moduleAtk) * 1.1)) < 1e-9);
+});
+
+test('双逻各斯挂印保留首次挂印强度（后挂印只刷新持续时间，不覆盖数值）', () => {
+  const p1 = { ...createKitBuild('char_4133_logos', 'golden', 3), potential: 0 };
+  const p3 = { ...createKitBuild('char_4133_logos', 'golden', 3), potential: 4 };
+  const eyja = createKitBuild('char_180_amgoat', 'golden', 3);
+  const p1First = calculateTeam({
+    team: {
+      members: [
+        { slotId: 'l1', role: 'support', build: p1 },
+        { slotId: 'l2', role: 'support', build: p3 },
+        { slotId: 'e', role: 'subject', build: eyja },
+      ],
+    },
+    scenario: { ...scenario, phases: [{ kind: 'boss', tickRate: 20, duration: 5 }] },
+    bucketSeconds: 0,
+  });
+  const p3First = calculateTeam({
+    team: {
+      members: [
+        { slotId: 'l2', role: 'support', build: p3 },
+        { slotId: 'l1', role: 'support', build: p1 },
+        { slotId: 'e', role: 'subject', build: eyja },
+      ],
+    },
+    scenario: { ...scenario, phases: [{ kind: 'boss', tickRate: 20, duration: 5 }] },
+    bucketSeconds: 0,
+  });
+  // 先挂印者决定强度：p3 先挂印（165）应高于 p1 先挂印（150），而不是被后挂印者反超。
+  assert.ok(p3First.get('e')!.metrics.battleDamage > p1First.get('e')!.metrics.battleDamage);
 });

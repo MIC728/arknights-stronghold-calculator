@@ -6,7 +6,7 @@ import type { DamageType } from './damage.ts';
  * UI 只负责把「预定义模板」翻译成这个结构；引擎不区分模板名称。
  * 所有数值都保持「玩家看到的单位」：
  *   - atkPct / targetShred(percent)：百分点（20 = +20%）
- *   - atkAdd / targetShred(flat)：固定点数
+ *   - atkAdd / atkFinalAdd / targetShred(flat)：固定点数（atkAdd 加在白值，atkFinalAdd 最终加算）
  *   - aspd：攻速点数（30 = 攻速 130）
  *   - spPerSecond：点/秒
  *   - initialSp：一次性初始技力点数（战斗开始时加一次，实际不超过技力槽）
@@ -19,6 +19,7 @@ import type { DamageType } from './damage.ts';
 export type CustomBuffKind =
   | 'atkPct'
   | 'atkAdd'
+  | 'atkFinalAdd'
   | 'aspd'
   | 'targetShred'
   | 'damageMult'
@@ -50,7 +51,7 @@ export interface CustomBuffInput {
   /**
    * extraDamage 的额外伤害形态：
    * - direct：给最终类型匹配的非附加 Hit 增加 value/100 倍实时攻击力，与原伤害合并结算减伤；
-   * - hit：每个非附加 Hit 生成一次附伤，以该时刻的最终攻击力 × value/100 为基数，按所选类型独立结算。
+   * - hit：非附加 Hit 仅在造成正伤害的分支触发一次附伤，以该时刻的最终攻击力 × value/100 为基数，按所选类型独立结算。
    */
   readonly extraMode?: 'direct' | 'hit';
   /**

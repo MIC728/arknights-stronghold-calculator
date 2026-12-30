@@ -70,6 +70,11 @@ NORMAL_TALENT_PHASE = {
     'char_4152_morphs': 2,
     'char_4116_blkkgt': 2, 'char_4082_qiubai': 2, 'char_4098_vvana': 2,
     'char_4037_demetr': 2, 'char_4065_judge': 2, 'char_4010_etlchi': 2,
+    'char_4009_irene': 2, 'char_4177_brigid': 2, 'char_1012_skadi2': 2,
+    'char_350_surtr': 2,
+    'char_4193_lemuen': 2,
+    'char_4054_malist': 2,
+    'char_472_pasngr': 2,
 }
 
 MAX_POTENTIAL = 5

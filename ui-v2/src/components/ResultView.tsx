@@ -1,18 +1,20 @@
-import { Fragment, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 import type { TeamPeak } from '../../../src/domain/report.ts';
 import type { ChartView, DamageWindow, EvaluateResult, PeakWindow, PhaseBand, ScenarioSettings } from '../api/engine.ts';
-import { buildCurves, memberDetail, PEAK_WINDOWS, phaseLabel, selectedBoss } from '../api/engine.ts';
+import { buildCurves, PEAK_WINDOWS, selectedBoss } from '../api/engine.ts';
 import { memberLabels, type Draft } from '../state/draft.ts';
 import { TimelineChart } from './TimelineChart.tsx';
 import type { ChartMarker, ChartSeries } from './TimelineChart.tsx';
-import { MemberDetailPanel, colorForIndex, sourceLabel } from './MemberDetail.tsx';
+import { colorForIndex, sourceLabel } from './MemberDetail.tsx';
 import { CHART, seriesColor } from './chart-theme.ts';
 import { Tip } from './Tooltip.tsx';
 import { SectionLabel } from './SectionLabel.tsx';
-import { AnimatedNumber } from './AnimatedNumber.tsx';
-import { displayDps, displaySeconds, timeNumber } from '../time-display.ts';
+import { MetricNumber } from './MetricNumber.tsx';
+import { displayDps, timeNumber } from '../time-display.ts';
 import type { TimeDisplay } from '../time-display.ts';
+
+type MemberSortKey = 'battleDamage' | 'steadyDps' | 'peakDps' | 'uptime';
 
 export function ResultView({
   result,
@@ -26,6 +28,8 @@ export function ResultView({
   hiddenSlots,
   onToggleSlot,
   onSetHidden,
+  inspectSlotId,
+  onInspectSlot,
 }: {
   result: EvaluateResult;
   draft: Draft;
@@ -39,20 +43,20 @@ export function ResultView({
   hiddenSlots: ReadonlySet<string>;
   onToggleSlot: (slotId: string) => void;
   onSetHidden: (slots: Set<string>) => void;
+  inspectSlotId?: string | null;
+  onInspectSlot?: (slotId: string) => void;
 }) {
-  const [openWarn, setOpenWarn] = useState<Set<string>>(() => new Set());
-  const [expanded, setExpanded] = useState<Set<string>>(() => new Set());
+  const [sortBy, setSortBy] = useState<MemberSortKey>('battleDamage');
   const [view, setView] = useState<ChartView>('trend');
   const [damageWindow, setDamageWindow] = useState<DamageWindow>(1);
 
-  const { totals } = result;
+  const { totals, sampling } = result;
   const fmtDps = (dps: number) => fmt(displayDps(dps, timeDisplay));
   const combatTimeLabel = timeNumber(result.combatDuration, timeDisplay, 6);
   const peakWindowLabel = peak ? `${timeNumber(peak.start, timeDisplay)}–${timeNumber(peak.end, timeDisplay)}s` : null;
+  const maxHitDetail = totals.maxHitDetail;
   const warnCount = result.members.reduce((acc, m) => acc + m.report.warnings.length, 0);
   const frameCount = result.frameCount;
-  const fps = Math.round(1 / result.frameSeconds);
-  const phase = bands[0]?.kind ?? 'boss';
 
   // 只保留仍在结果里的成员的隐藏集，避免删除成员后残留
   const validHidden = useMemo(() => {
@@ -69,6 +73,18 @@ export function ResultView({
 
   // 同名干员编号：与顶部编队卡共用 memberLabels，仅在同 operatorId 出现多次时带 #n。
   const labelOf = useMemo(() => memberLabels(draft.members), [draft.members]);
+
+  const sortedMembers = useMemo(() => {
+    const peakOf = (slotId: string) => (peak ? (peak.damageBySlot[slotId] ?? 0) / peak.seconds : 0);
+    const dmgOf = (m: EvaluateResult['members'][number]) => m.report.sampling?.member.battleDamage ?? m.report.metrics.battleDamage;
+    const dpsOf = (m: EvaluateResult['members'][number]) => m.report.sampling?.member.steadyDps ?? m.report.metrics.steadyDps;
+    return [...result.members].sort((a, b) => {
+      if (sortBy === 'steadyDps') return dpsOf(b) - dpsOf(a) || a.slotId.localeCompare(b.slotId);
+      if (sortBy === 'peakDps') return peakOf(b.slotId) - peakOf(a.slotId) || a.slotId.localeCompare(b.slotId);
+      if (sortBy === 'uptime') return b.report.overall.skillUptime - a.report.overall.skillUptime || a.slotId.localeCompare(b.slotId);
+      return dmgOf(b) - dmgOf(a) || a.slotId.localeCompare(b.slotId);
+    });
+  }, [result.members, sortBy, peak]);
 
   const lines = useMemo<ChartSeries[]>(() => {
     const curves = buildCurves(result.members, view, validHidden, damageWindow);
@@ -88,12 +104,11 @@ export function ResultView({
   const allHidden = result.members.length > 0 && result.members.every((m) => validHidden.has(m.slotId));
   const visibleCount = result.members.length - validHidden.size;
 
-  // 累计伤害的合计线：总血量取当前 boss 的目标生命（多人已乘人数），木桩则用输入的生命。
+  // 累计伤害的合计线：仅在选定具体 Boss 时用目标总血量算血量节点与「占总血量」，自定义木桩下按全队合计伤害算百分比。
   const cumulativeTotal = useMemo(() => lines.find((line) => line.total)?.points ?? [], [lines]);
-  // 目标总血量：节点牌与「占总血量」都基于这个值。
-  const targetHp = useMemo(() => selectedBoss(settings)?.target.hp ?? settings.targetHp, [settings]);
+  const targetHp = useMemo(() => selectedBoss(settings)?.target.hp, [settings]);
   const hpMarkers = useMemo<ChartMarker[]>(() => {
-    if (!(targetHp > 0) || cumulativeTotal.length < 2) return [];
+    if (!targetHp || !(targetHp > 0) || cumulativeTotal.length < 2) return [];
     return [0.2, 0.5, 0.8, 1].flatMap((pct) => {
       const goal = targetHp * pct;
       // 合计曲线单调不减：找到首个 v >= goal 的点，在前一段之间线性插值出时刻。
@@ -108,40 +123,41 @@ export function ResultView({
     });
   }, [cumulativeTotal, targetHp]);
 
-  const toggleWarn = (slotId: string, has: boolean) =>
-    setOpenWarn((prev) => {
-      const next = new Set(prev);
-      if (has) next.delete(slotId);
-      else next.add(slotId);
-      return next;
-    });
-
-  const toggleExpand = (slotId: string) =>
-    setExpanded((prev) => {
-      const next = new Set(prev);
-      if (next.has(slotId)) next.delete(slotId);
-      else next.add(slotId);
-      return next;
-    });
-
-  function showOnly(slotId: string) {
-    onSetHidden(new Set(result.members.filter((m) => m.slotId !== slotId).map((m) => m.slotId)));
-  }
-
   return (
     <div className="rise">
+      {sampling ? (
+        <div className="sampling-strip">
+          <div className="sampling-strip-left">
+            <span className="sampling-badge is-stat">概率统计</span>
+            <span className="sampling-meta">
+              {sampling.method === 'exact' ? '精确枚举' : '分层 MC'} · <span className="mono">{sampling.samples}</span> 路径 ·{' '}
+              预演中 <span className="mono">{sampling.effectiveDraws}</span> 次随机判定
+            </span>
+          </div>
+          <div className="sampling-strip-right mono">
+            <span>击破率 {(sampling.clearProbability * 100).toFixed(1)}%</span>
+            {sampling.meanClearDuration != null ? (
+              <span>成功均时 {timeNumber(sampling.meanClearDuration, timeDisplay)}s</span>
+            ) : null}
+            <span>平均交战 {combatTimeLabel}s</span>
+          </div>
+        </div>
+      ) : null}
+
       {/* 指标卡（全员统计，不随曲线显隐变化） */}
       <div className="result-metrics">
         <Metric
           primary
           label="稳态 DPS 合计"
-          value={<AnimatedNumber value={displayDps(totals.steadyDps, timeDisplay)} format={fmt} />}
-          hint="本场交战平均。全队整场伤害除以下方显示的交战时长。击破时取击破时刻，未击破时取完整相位时长。"
-          detail={`交战 ${combatTimeLabel}s`}
+          value={<MetricNumber value={displayDps(totals.steadyDps, timeDisplay)} format={fmt} />}
+          hint={sampling
+            ? '概率统计平均：全队平均伤害除以平均交战时长（未击破样本同样计入）。'
+            : '本场交战平均。全队整场伤害除以下方显示的交战时长。击破时取击破时刻，未击破时取完整相位时长。'}
+          detail={sampling ? `概率统计 · 平均交战 ${combatTimeLabel}s` : `交战 ${combatTimeLabel}s`}
         />
         <Metric
           label="全队峰值 DPS"
-          value={<AnimatedNumber value={peak ? displayDps(peak.dps, timeDisplay) : null} format={fmt} />}
+          value={<MetricNumber value={peak ? displayDps(peak.dps, timeDisplay) : null} format={fmt} />}
           hint="在当前相位的耐久木桩预演中，找出全队伤害最高的一段窗口并除以窗口时长。预演沿用目标防御和法抗，击破后仍可继续统计爆发。"
           detail={peakWindowLabel && peak && peak.damage > 0 ? `木桩 · ${peakWindowLabel}` : '耐久木桩'}
           control={(
@@ -158,30 +174,27 @@ export function ResultView({
         />
         <Metric
           label="最强一击"
-          value={<AnimatedNumber value={totals.maxHit} format={fmtFull} />}
-          hint="全队单次命中的最高伤害，按 1 hit 计算；同一事件的多段伤害不合并。"
+          value={<MetricNumber value={totals.maxHit} format={fmtFull} />}
+          hint={sampling
+            ? '来自代表战斗：全队单次命中的最高伤害，按 1 hit 计算；同一事件的多段伤害不合并。点击可查看该干员明细。'
+            : '全队单次命中的最高伤害，按 1 hit 计算；同一事件的多段伤害不合并。点击可查看该干员明细。'}
+          detail={maxHitDetail ? (() => {
+            const dup = labelOf.get(maxHitDetail.slotId)?.duplicateIndex;
+            const who = dup ? `${maxHitDetail.name} #${dup}` : maxHitDetail.name;
+            return `${who} · ${sourceLabel(maxHitDetail.modelId, maxHitDetail.skillName)} · ${timeNumber(maxHitDetail.t, timeDisplay)}s`;
+          })() : undefined}
+          onClick={maxHitDetail && onInspectSlot ? () => onInspectSlot(maxHitDetail.slotId) : undefined}
         />
         <Metric
           label="整场伤害"
-          value={<AnimatedNumber value={totals.battleDamage} format={fmtBig} />}
-          hint={`本相位累计伤害，共 ${frameCount.toLocaleString()} 帧`}
+          value={<MetricNumber value={totals.battleDamage} format={fmtBig} />}
+          hint={sampling
+            ? `概率统计平均总伤害（${sampling.method === 'exact' ? '精确枚举' : '分层 MC'}，${sampling.samples} 路径）`
+            : `本相位累计伤害，共 ${frameCount.toLocaleString()} 帧`}
+          detail={sampling
+            ? `击破率 ${(sampling.clearProbability * 100).toFixed(1)}%${sampling.meanClearDuration != null ? ` · 均 ${timeNumber(sampling.meanClearDuration, timeDisplay)}s` : ''}`
+            : undefined}
         />
-      </div>
-
-      {/* 场景说明条 */}
-      <div className="report-meta-bar">
-        <span className="chip accent" style={{ height: 20 }}>
-          {phaseLabel(phase)}
-        </span>
-        <span className="mono">
-          {timeNumber(result.duration, timeDisplay)}s / 模拟 {fps}fps / {frameCount.toLocaleString()} 帧
-        </span>
-        <span className="jp-sep" style={{ color: 'var(--c-line)' }}>·</span>
-        <span className="jp-frame mono">一帧 {fmtMs(displaySeconds(result.frameSeconds, timeDisplay))}ms</span>
-        <span style={{ flex: 1 }} />
-        <Tip content="每个回合都是独立的一场战斗，本结果只算单段相位，从 t = 0 开始。">
-          <span style={{ borderBottom: '1px dotted var(--c-line)', cursor: 'help' }}>单段相位口径</span>
-        </Tip>
       </div>
 
       {result.errors.length > 0 ? (
@@ -198,15 +211,29 @@ export function ResultView({
         >
           <div style={{ fontWeight: 600, marginBottom: 4 }}>{result.errors.length} 名干员计算失败</div>
           {result.errors.map((e) => (
-            <div key={e.slotId} className="mono" style={{ fontSize: 11.5, lineHeight: 1.6 }}>
+            <div key={e.slotId} style={{ fontSize: 11.5, lineHeight: 1.6 }}>
               {e.slotId} · {e.message}
             </div>
           ))}
         </div>
       ) : null}
 
-      <div className="report-timeline" style={{ padding: '16px 16px 8px' }}>
-        <SectionLabel>伤害时间轴</SectionLabel>
+      {/* 伤害时间轴（紧接 KPI 下方） */}
+      <div className="report-timeline" style={{ padding: '14px 16px 8px' }}>
+        <SectionLabel
+          extra={sampling ? (
+            <div className="sampling-rep-meta">
+              <span className="sampling-badge is-rep">代表战斗 #{sampling.representativeIndex + 1}</span>
+              <span className="mono">本场伤害 {fmtBig(sampling.representativeDamage)}</span>
+              <span className="mono">本场交战 {timeNumber(sampling.representativeDuration, timeDisplay)}s</span>
+              {sampling.representativeCleared ? (
+                <span className="sampling-cleared-tag">已击破</span>
+              ) : null}
+            </div>
+          ) : undefined}
+        >
+          伤害时间轴
+        </SectionLabel>
 
         {/* 干员曲线开关 */}
         <div
@@ -224,7 +251,7 @@ export function ResultView({
             const color = colorOf.get(m.slotId) ?? 'var(--c-accent)';
             const dup = labelOf.get(m.slotId)?.duplicateIndex;
             return (
-              <div key={m.slotId} style={{ display: 'inline-flex', alignItems: 'center' }}>
+              <div key={m.slotId} className="series-item" style={{ display: 'inline-flex', alignItems: 'center' }}>
                 <button
                   type="button"
                   className="series-chip"
@@ -238,14 +265,6 @@ export function ResultView({
                   />
                   {m.name}
                   {dup ? <DupBadge index={dup} /> : null}
-                </button>
-                <button
-                  type="button"
-                  className="series-only"
-                  onClick={() => showOnly(m.slotId)}
-                  title="只显示此人"
-                >
-                  仅
                 </button>
               </div>
             );
@@ -298,14 +317,33 @@ export function ResultView({
         />
       </div>
 
+      {/* 分干员紧凑高密度总览表（点击任意行在右侧抽屉查看明细） */}
       <div style={{ padding: '8px 16px 18px' }}>
         <SectionLabel
           extra={
-            warnCount > 0 ? (
-              <span style={{ fontSize: 11.5, color: 'var(--c-ink-3)' }}>{warnCount} 条运行警告</span>
-            ) : (
-              <span style={{ fontSize: 11.5, color: 'var(--c-ok)' }}>无运行警告</span>
-            )
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+              {sampling ? <span className="sampling-badge is-stat">概率统计</span> : null}
+              {warnCount > 0 ? (
+                <span style={{ fontSize: 11.5, color: 'var(--c-warn)' }}>{warnCount} 条运行警告</span>
+              ) : (
+                <span style={{ fontSize: 11.5, color: 'var(--c-ok)' }}>无运行警告</span>
+              )}
+              <label style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 11.5, color: 'var(--c-ink-3)' }}>
+                排序
+                <select
+                  aria-label="干员排序方式"
+                  className="ctl"
+                  style={{ width: 'auto', height: 24, fontSize: 11.5, padding: '0 22px 0 7px', backgroundPosition: 'right 6px center' }}
+                  value={sortBy}
+                  onChange={(e) => setSortBy(e.currentTarget.value as MemberSortKey)}
+                >
+                  <option value="battleDamage">整场伤害</option>
+                  <option value="steadyDps">稳态 DPS</option>
+                  <option value="peakDps">峰值 DPS</option>
+                  <option value="uptime">技能覆盖</option>
+                </select>
+              </label>
+            </div>
           }
         >
           分干员
@@ -313,25 +351,26 @@ export function ResultView({
 
         <div style={{ border: '1px solid var(--c-line)', borderRadius: 8, overflow: 'hidden' }}>
           <div style={{ overflowX: 'auto' }} data-mobile-scroll>
-            <table style={{ width: '100%', minWidth: 880, borderCollapse: 'collapse', fontSize: 12.5 }}>
+            <table className="member-summary-table" style={{ width: '100%', minWidth: 880, borderCollapse: 'collapse', fontSize: 12.5 }}>
               <thead>
                 <tr>
                   {[
-                    ['', 'left'],
+                    ['#', 'center'],
                     ['干员', 'left'],
-                    ['木桩首轮 DPS', 'right'],
+                    ['占比', 'right'],
                     ['稳态 DPS', 'right'],
                     [`峰值 DPS（${timeNumber(peakWindow, timeDisplay)}s）`, 'right'],
-                    ['本相位技能覆盖', 'right'],
+                    ['木桩首轮', 'right'],
+                    ['技能覆盖', 'right'],
                     ['周期', 'right'],
                     ['整场伤害', 'right'],
-                    ['警告', 'left'],
+                    ['状态', 'right'],
                   ].map(([label, align], i) => (
                     <th
                       key={i}
                       style={{
-                        textAlign: align as 'left' | 'right',
-                        padding: '8px 12px',
+                        textAlign: align as 'left' | 'right' | 'center',
+                        padding: '8px 10px',
                         fontSize: 11,
                         fontWeight: 600,
                         letterSpacing: '0.04em',
@@ -339,7 +378,7 @@ export function ResultView({
                         background: 'var(--surface)',
                         borderBottom: '1px solid var(--c-line)',
                         whiteSpace: 'nowrap',
-                        width: i === 0 ? 30 : undefined,
+                        width: i === 0 ? 34 : undefined,
                       }}
                     >
                       {label}
@@ -348,207 +387,95 @@ export function ResultView({
                 </tr>
               </thead>
               <tbody>
-                {[...result.members]
-                  .sort(
-                    (a, b) =>
-                      b.report.metrics.battleDamage - a.report.metrics.battleDamage ||
-                      a.slotId.localeCompare(b.slotId),
-                  )
-                  .map((m, idx) => {
+                {sortedMembers.map((m, idx) => {
                   const mt = m.report.metrics;
-                  const open = openWarn.has(m.slotId);
-                  const has = m.report.warnings.length > 0;
-                  const isOpen = expanded.has(m.slotId);
+                  const sampled = m.report.sampling?.member;
+                  const memberDamage = sampled?.battleDamage ?? mt.battleDamage;
+                  const memberSteadyDps = sampled?.steadyDps ?? mt.steadyDps;
+                  const memberByModel = sampled?.byModel ?? m.report.byModel;
+                  const warnLen = m.report.warnings.length;
+                  const isInspected = inspectSlotId === m.slotId;
                   const color = colorOf.get(m.slotId) ?? 'var(--c-accent)';
                   const dup = labelOf.get(m.slotId)?.duplicateIndex;
-                  const detail = isOpen ? memberDetail(draft, m) : null;
                   const firstRound = m.report.skillRounds?.[0];
+                  const sharePct = sampled
+                    ? Math.max(0, Math.min(100, sampled.share * 100))
+                    : totals.battleDamage > 0 ? Math.max(0, Math.min(100, (memberDamage / totals.battleDamage) * 100)) : 0;
                   return (
-                    <Fragment key={m.slotId}>
-                      <tr
-                        style={{
-                          borderBottom: isOpen ? 'none' : '1px solid var(--c-line)',
-                          background: isOpen ? 'var(--surface-raised)' : undefined,
-                        }}
+                    <tr
+                      key={m.slotId}
+                      className="member-summary-row"
+                      data-active={isInspected || undefined}
+                      onClick={() => onInspectSlot?.(m.slotId)}
+                      title="点击在右侧抽屉查看该干员完整明细"
+                      style={{
+                        borderBottom: idx === sortedMembers.length - 1 ? 'none' : '1px solid var(--c-line)',
+                        cursor: onInspectSlot ? 'pointer' : undefined,
+                      }}
+                    >
+                      <td style={{ padding: '7px 6px', textAlign: 'center', fontSize: 11, color: 'var(--c-ink-3)' }} className="mono">
+                        {idx + 1}
+                      </td>
+                      <td style={{ padding: '7px 10px', fontWeight: 500 }}>
+                        <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                          <span
+                            style={{
+                              display: 'inline-block',
+                              width: 7,
+                              height: 7,
+                              borderRadius: '50%',
+                              background: color,
+                              flexShrink: 0,
+                            }}
+                          />
+                          <span>{m.name}</span>
+                          {dup ? <DupBadge index={dup} /> : null}
+                        </div>
+                        <PrimarySource byModel={memberByModel} />
+                      </td>
+                      <td style={num}>
+                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, justifyContent: 'flex-end' }}>
+                          <span style={{ width: 28, height: 4, background: 'var(--surface-raised)', overflow: 'hidden', display: 'inline-block' }}>
+                            <span style={{ display: 'block', height: '100%', width: `${sharePct}%`, background: color }} />
+                          </span>
+                          <span style={{ minWidth: 38, textAlign: 'right' }}>{sharePct.toFixed(1)}%</span>
+                        </span>
+                      </td>
+                      <td
+                        style={{ ...num, fontWeight: 600, color: 'var(--c-ink)' }}
+                        title={sampled
+                          ? `概率统计：本干员平均伤害 ÷ 平均交战 ${combatTimeLabel}s`
+                          : `本干员整场伤害 ÷ 全队交战 ${combatTimeLabel}s`}
                       >
-                        <td style={{ padding: '8px 4px 8px 8px', textAlign: 'center' }}>
-                          <button
-                            type="button"
-                            className="row-expand"
-                            onClick={() => toggleExpand(m.slotId)}
-                            aria-label={isOpen ? '收起明细' : '展开明细'}
-                            style={{
-                              width: 18,
-                              height: 18,
-                              border: 0,
-                              background: 'transparent',
-                              cursor: 'pointer',
-                              color: isOpen ? 'var(--c-accent)' : 'var(--c-ink-3)',
-                              fontSize: 10,
-                              transition: 'transform .12s',
-                              transform: isOpen ? 'rotate(90deg)' : 'none',
-                            }}
-                          >
-                            ▶
-                          </button>
-                        </td>
-                        <td style={{ padding: '8px 12px', fontWeight: 500 }}>
-                          <button
-                            type="button"
-                            className="row-expand-name"
-                            onClick={() => toggleExpand(m.slotId)}
-                            aria-label={isOpen ? '收起明细' : '展开明细'}
-                            aria-expanded={isOpen}
-                            title={isOpen ? '收起明细' : '展开伤害来源明细'}
-                            style={{
-                              display: 'inline-flex',
-                              alignItems: 'center',
-                              gap: 8,
-                              padding: 0,
-                              border: 0,
-                              background: 'transparent',
-                              cursor: 'pointer',
-                              color: 'inherit',
-                              font: 'inherit',
-                              fontWeight: 500,
-                              textAlign: 'left',
-                            }}
-                          >
-                            <span
-                              style={{
-                                display: 'inline-flex',
-                                alignItems: 'center',
-                                gap: 6,
-                              }}
-                            >
-                              <span
-                                style={{
-                                  display: 'inline-block',
-                                  width: 7,
-                                  height: 7,
-                                  borderRadius: '50%',
-                                  background: color,
-                                  verticalAlign: 'middle',
-                                }}
-                              />
-                              {m.name}
-                              {dup ? <DupBadge index={dup} /> : null}
-                            </span>
-                            <span
-                              style={{
-                                fontSize: 10.5,
-                                color: 'var(--c-ink-3)',
-                                fontWeight: 400,
-                              }}
-                            >
-                              role-{idx + 1}
-                            </span>
-                            <span
-                              style={{
-                                display: 'inline-flex',
-                                alignItems: 'center',
-                                gap: 3,
-                                fontSize: 10.5,
-                                fontWeight: 500,
-                                color: isOpen ? 'var(--c-accent)' : 'var(--c-ink-3)',
-                                border: '1px solid',
-                                borderColor: isOpen ? '#5c4532' : 'var(--c-line)',
-                                background: isOpen ? 'var(--c-accent-soft)' : 'var(--surface)',
-                                borderRadius: 10,
-                                padding: '1px 7px',
-                                lineHeight: 1.4,
-                              }}
-                            >
-                              明细
-                              <span
-                                style={{
-                                  display: 'inline-block',
-                                  transition: 'transform .12s',
-                                  transform: isOpen ? 'rotate(90deg)' : 'none',
-                                }}
-                              >
-                                ▸
-                              </span>
-                            </span>
-                          </button>
-                          <PrimarySource byModel={m.report.byModel} />
-                        </td>
-                        <td style={num} title={firstRound?.kind === 'complete'
+                        {fmtDps(memberSteadyDps)}
+                      </td>
+                      <td style={num} title={peakWindowLabel ? `本干员在全队峰值窗口 ${peakWindowLabel} 的平均 DPS` : '当前相位不足一个峰值窗口'}>
+                        {peak ? fmtDps((peak.damageBySlot[m.slotId] ?? 0) / peak.seconds) : '—'}
+                      </td>
+                      <td
+                        style={num}
+                        title={firstRound?.kind === 'complete'
                           ? `耐久木桩 · ${timeNumber(firstRound.start, timeDisplay)}–${timeNumber(firstRound.end, timeDisplay)}s`
-                          : firstRound ? '本相位木桩中未观察到完整的首轮技能' : '本相位木桩中未开技'}>
-                          {firstRound?.kind === 'complete'
-                            ? firstRound.dps === null ? `总伤 ${fmtBig(firstRound.damage)}` : fmtDps(firstRound.dps)
-                            : '—'}
-                        </td>
-                        <td style={{ ...num, fontWeight: 600, color: 'var(--c-ink)' }}
-                          title={`本干员整场伤害 ÷ 全队交战 ${combatTimeLabel}s`}>
-                          {fmtDps(mt.steadyDps)}
-                        </td>
-                        <td style={num} title={peakWindowLabel ? `本干员在全队峰值窗口 ${peakWindowLabel} 的平均 DPS` : '当前相位不足一个峰值窗口'}>
-                          {peak ? fmtDps((peak.damageBySlot[m.slotId] ?? 0) / peak.seconds) : '—'}
-                        </td>
-                        <td style={num}>
-                          <Uptime value={m.report.overall.skillUptime} />
-                        </td>
-                        <td style={num}>{Number.isFinite(mt.period) ? `${timeNumber(mt.period, timeDisplay)}s` : '∞'}</td>
-                        <td style={num} title={mt.battleDamage.toFixed(6)}>{fmtBig(mt.battleDamage)}</td>
-                        <td style={{ padding: '6px 12px' }}>
-                          {has ? (
-                            <button
-                              type="button"
-                              className="action sm warn-toggle"
-                              aria-expanded={open}
-                              onClick={() => toggleWarn(m.slotId, open)}
-                            >
-                              {open ? '▾' : '▸'} {m.report.warnings.length} 条
-                            </button>
-                          ) : (
-                            <span style={{ color: 'var(--c-ink-3)', fontSize: 12 }}>—</span>
-                          )}
-                        </td>
-                      </tr>
-                      {has && open ? (
-                        <tr>
-                          <td colSpan={9} style={{ padding: 0, background: 'var(--surface)' }}>
-                            <div
-                              style={{
-                                padding: '6px 12px 8px 34px',
-                                borderBottom: '1px solid var(--c-line)',
-                              }}
-                            >
-                              {m.report.warnings.map((w, i) => (
-                                <div
-                                  key={i}
-                                  style={{
-                                    display: 'flex',
-                                    gap: 8,
-                                    fontSize: 12,
-                                    lineHeight: 1.7,
-                                    color: 'var(--c-ink-2)',
-                                  }}
-                                >
-                                  <span style={{ color: 'var(--c-warn)', width: 12, flexShrink: 0 }}>!</span>
-                                  <span>{w}</span>
-                                </div>
-                              ))}
-                            </div>
-                          </td>
-                        </tr>
-                      ) : null}
-                      {isOpen ? (
-                        <tr>
-                          <td colSpan={9} style={{ padding: 0 }}>
-                            {detail ? (
-                              <MemberDetailPanel detail={detail} accent={color} timeDisplay={timeDisplay} />
-                            ) : (
-                              <div style={{ padding: 12, color: 'var(--c-ink-3)', fontSize: 12 }}>
-                                无法生成明细
-                              </div>
-                            )}
-                          </td>
-                        </tr>
-                      ) : null}
-                    </Fragment>
+                          : firstRound ? '本相位木桩中未观察到完整的首轮技能' : '本相位木桩中未开技'}
+                      >
+                        {firstRound?.kind === 'complete'
+                          ? firstRound.dps === null ? `单次 ${fmtBig(firstRound.damage)}` : fmtDps(firstRound.dps)
+                          : '—'}
+                      </td>
+                      <td style={num}>
+                        <Uptime value={m.report.overall.skillUptime} />
+                      </td>
+                      <td style={num}>{Number.isFinite(mt.period) ? `${timeNumber(mt.period, timeDisplay)}s` : '∞'}</td>
+                      <td style={num} title={memberDamage.toFixed(6)}>{fmtBig(memberDamage)}</td>
+                      <td style={{ padding: '7px 10px', textAlign: 'right', whiteSpace: 'nowrap' }}>
+                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                          {warnLen > 0 ? (
+                            <span className="member-rank-warn" title={`${warnLen} 条运行警告`}>! {warnLen}</span>
+                          ) : null}
+                          <span className="member-row-detail-hint">明细 ›</span>
+                        </span>
+                      </td>
+                    </tr>
                   );
                 })}
               </tbody>
@@ -592,6 +519,7 @@ function Metric({
   primary,
   control,
   detail,
+  onClick,
 }: {
   label: string;
   value: ReactNode;
@@ -599,9 +527,16 @@ function Metric({
   primary?: boolean;
   control?: ReactNode;
   detail?: string;
+  onClick?: () => void;
 }) {
   return (
-    <div className={`metric${primary ? ' is-primary' : ''}`}>
+    <div
+      className={`metric${primary ? ' is-primary' : ''}${onClick ? ' is-clickable' : ''}`}
+      role={onClick ? 'button' : undefined}
+      tabIndex={onClick ? 0 : undefined}
+      onClick={onClick}
+      onKeyDown={onClick ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onClick(); } } : undefined}
+    >
       <div className="metric-head">
         <Tip content={hint}>
           <span className="metric-label">{label}</span>
@@ -609,7 +544,7 @@ function Metric({
         {control}
       </div>
       <div className="metric-value mono">{value}</div>
-      {detail && <div className="metric-detail mono">{detail}</div>}
+      {detail && <div className="metric-detail" title={detail}>{detail}</div>}
     </div>
   );
 }
@@ -675,12 +610,7 @@ function Uptime({ value }: { value: number }) {  const pct = Math.max(0, Math.mi
 const dpsNumber = new Intl.NumberFormat('zh-CN', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 export const fmt = (n: number) => (Number.isFinite(n) ? dpsNumber.format(n) : '0.0');
 
-function fmtMs(sec: number): string {
-  const ms = sec * 1000;
-  return ms >= 10 ? ms.toFixed(0) : ms.toFixed(1);
-}
-
-function fmtBig(n: number): string {
+export function fmtBig(n: number): string {
   if (!Number.isFinite(n)) return '—';
   if (Math.abs(n) >= 1e8) return `${(n / 1e8).toFixed(2)} 亿`;
   if (Math.abs(n) >= 1e4) return `${(n / 1e4).toFixed(2)} 万`;

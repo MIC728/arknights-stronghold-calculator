@@ -10,7 +10,7 @@ import numpy as np
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
-FIX = ROOT / "ui-next" / "public" / "cv" / "fixtures"
+FIX = ROOT / "ui-v2" / "public" / "cv" / "fixtures"
 sys.path.insert(0, str(ROOT / "scripts"))
 
 from equipment_pack import read_equipment_pack  # noqa: E402

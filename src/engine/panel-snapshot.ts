@@ -11,6 +11,7 @@ export interface TracedBuff {
 export interface SkillTrace {
   readonly panel: PanelSnapshot;
   readonly buffs: Map<string, TracedBuff>;
+  readonly targetDebuffs: Map<string, TracedBuff>;
 }
 
 export interface PanelTiming {
@@ -61,37 +62,52 @@ export function buildPanelSnapshot(
   };
 }
 
-export function recordSkillBuffSpan(
-  skillTraces: Map<number, SkillTrace>,
-  lastFrameBuffs: TracedBuff[],
-  index: number,
+function recordSpanList(
+  bucket: Map<string, TracedBuff>,
+  cache: TracedBuff[],
+  items: readonly { readonly src: string; readonly k: string; readonly v: number }[],
   now: number,
   end: number,
   eps: number,
-  resolved: PanelStatsLike,
-  createPanel: () => PanelSnapshot,
 ): void {
-  let skill = skillTraces.get(index);
-  if (!skill) {
-    skill = { panel: createPanel(), buffs: new Map() };
-    skillTraces.set(index, skill);
-    lastFrameBuffs.length = 0;
-  }
-  lastFrameBuffs.length = resolved.live.length;
-  for (let i = 0; i < resolved.live.length; i++) {
-    const { src, k, v } = resolved.live[i]!;
-    let buff = lastFrameBuffs[i];
+  cache.length = items.length;
+  for (let i = 0; i < items.length; i++) {
+    const { src, k, v } = items[i]!;
+    let buff = cache[i];
     if (buff?.src !== src || buff.k !== k || buff.v !== v) {
       const key = JSON.stringify([src, k, v]);
-      buff = skill.buffs.get(key);
+      buff = bucket.get(key);
       if (!buff) {
         buff = { src, k, v, spans: [] };
-        skill.buffs.set(key, buff);
+        bucket.set(key, buff);
       }
-      lastFrameBuffs[i] = buff;
+      cache[i] = buff;
     }
     const last = buff.spans.at(-1);
     if (last && now <= last.end + eps) last.end = Math.max(last.end, end);
     else buff.spans.push({ start: now, end });
   }
+}
+
+export function recordSkillBuffSpan(
+  skillTraces: Map<number, SkillTrace>,
+  lastFrameBuffs: TracedBuff[],
+  lastFrameDebuffs: TracedBuff[],
+  index: number,
+  now: number,
+  end: number,
+  eps: number,
+  resolved: PanelStatsLike,
+  targetLive: readonly { readonly src: string; readonly k: string; readonly v: number }[],
+  createPanel: () => PanelSnapshot,
+): void {
+  let skill = skillTraces.get(index);
+  if (!skill) {
+    skill = { panel: createPanel(), buffs: new Map(), targetDebuffs: new Map() };
+    skillTraces.set(index, skill);
+    lastFrameBuffs.length = 0;
+    lastFrameDebuffs.length = 0;
+  }
+  recordSpanList(skill.buffs, lastFrameBuffs, resolved.live, now, end, eps);
+  recordSpanList(skill.targetDebuffs, lastFrameDebuffs, targetLive, now, end, eps);
 }

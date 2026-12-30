@@ -1,5 +1,5 @@
 import type { DamageAtom, DamageType, Hit, HitBranch } from '../domain/damage.ts';
-import { DAMAGE_TYPES, zeroByType } from '../domain/damage.ts';
+import { zeroByType } from '../domain/damage.ts';
 import type { AttackPowerProc } from '../domain/equipment.ts';
 import type { TargetProfile } from '../domain/scenario.ts';
 import { hpForRatio } from '../domain/scenario.ts';
@@ -29,6 +29,13 @@ export interface TargetTimelineOptions {
   readonly defense?: Pick<TargetState, 'def' | 'res' | 'defense'>;
 }
 
+export function activeTargetFlags(base: TargetProfile, flags: Iterable<TargetFlagDraft>, t: number) {
+  const flagSet = new Set<TargetFlag>();
+  if (base.isFrozen && !targetImmune(base, 'frozen')) flagSet.add('frozen');
+  for (const f of flags) if (!targetImmune(base, f.flag) && activeAt(f, t)) flagSet.add(f.flag);
+  return flagSet;
+}
+
 /** 同名效果仲裁：减防/减抗/附伤取更大；降属性倍率取更小（1 以下越低越强）；增伤倍率取更大。 */
 const preferredDraft = (next: TargetModifierDraft, current: TargetModifierDraft): boolean =>
   next.k === 'defScale' || next.k === 'resScale' ? next.v < current.v : next.v > current.v;
@@ -48,12 +55,12 @@ export function buildTargetTimeline(
   flags: readonly TargetFlagDraft[] = [],
   opts: TargetTimelineOptions = {},
 ): TargetTimeline {
-  const notes: string[] = [];
   const defense = opts.defense ?? (base.defenses?.length ? trackTargetDefense(base).at(hpForRatio(base), 0) : undefined);
 
   return {
     base,
     at(t: number): TargetState {
+      const notes: string[] = [];
       // 1) 取当前生效的数值修饰符
       const live: TargetModifierDraft[] = [];
       let defShredPct = 0, resShredPct = 0, defShredFlat = 0, resShredFlat = 0, artsFlatDamage = 0;
@@ -62,9 +69,7 @@ export function buildTargetTimeline(
       const grouped = new Map<TargetModifierKey, { full?: number; partial: { value: number; uptime: number }[] }>();
 
       // 先算当前生效的状态标记，供 `requires` 条件过滤（铃兰脆弱只对被停顿目标生效）。
-      const flagSet = new Set<TargetFlag>();
-      if (base.isFrozen && !targetImmune(base, 'frozen')) flagSet.add('frozen');
-      for (const f of flags) if (!targetImmune(base, f.flag) && activeAt(f, t)) flagSet.add(f.flag);
+      const flagSet = activeTargetFlags(base, flags, t);
 
       for (const d of numeric) {
         if (!activeAt(d, t)) continue;
@@ -313,13 +318,13 @@ export interface SettledDamage {
   readonly atoms?: readonly DamageAtom[];
 }
 
-/** 「限伤清0」临时模式阈值：单发伤害超过 30 万时该分支清 0。 */
+/** 「限伤清0」临时模式阈值：单发伤害 >= 30 万时该分支清 0。 */
 export const DAMAGE_CAP_ZERO_LIMIT = 300_000;
 
 /**
  * 临时模式「限伤清0」。
  *
- * 优先按 `damage.atoms` 逐分支判定：单发超过 30 万的分支清 0，未超限分支保留。
+ * 优先按 `damage.atoms` 逐分支判定：单发 >= 30 万的分支清 0，未超限分支保留。
  * 若输入未携带 `atoms`（兼容手工构造的测试输入），回退为按 `weight * hitChance` 还原均伤判定。
  */
 export const zeroCappedDamage = (damage: SettledDamage, weight: number, enabled: boolean): SettledDamage => {
@@ -331,7 +336,7 @@ export const zeroCappedDamage = (damage: SettledDamage, weight: number, enabled:
     const byType = zeroByType();
     const atoms: DamageAtom[] = [];
     for (const atom of damage.atoms) {
-      if (atom.damage > DAMAGE_CAP_ZERO_LIMIT) {
+      if (atom.damage >= DAMAGE_CAP_ZERO_LIMIT) {
         anyCapped = true;
         atoms.push({ ...atom, damage: 0 });
       } else {
@@ -352,7 +357,7 @@ export const zeroCappedDamage = (damage: SettledDamage, weight: number, enabled:
     };
   }
   const perHit = damage.amount / (weight * (damage.hitChance ?? 1));
-  if (!(perHit > DAMAGE_CAP_ZERO_LIMIT)) return damage;
+  if (!(perHit >= DAMAGE_CAP_ZERO_LIMIT)) return damage;
   return {
     amount: 0,
     byType: zeroByType(),

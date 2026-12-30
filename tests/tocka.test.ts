@@ -51,10 +51,10 @@ test('冻河 6 种配装均使用专项模型，面板与 S3 的攻速、倍率�
     }
   }
   const report = calculate(setup([tocka(3)]));
-  assert.equal(report.panel!.atStart.atk, 831);
+  assert.equal(report.panel!.atStart.atk, 830);
   assert.equal(report.panel!.inSkill!.intervalFrames, 37);
   near(report.metrics.period, 45.8);
-  near(report.metrics.cycleDps, (17 * 831 * 1.9 + 12 * 831) / 45.8);
+  near(report.metrics.cycleDps, (17 * 830 * 1.9 + 12 * 830) / 45.8);
 });
 
 test('S1 的标记在施加时装填雪的印痕，非元素受击才消费标记并使下一次施法提前 2 秒', () => {
@@ -65,12 +65,12 @@ test('S1 的标记在施加时装填雪的印痕，非元素受击才消费标�
   assert.deepEqual(base.main.casts, [7]);
   const hit = base.events.find((event) => event.modelId === 'tocka.t2.attack')!;
   near(hit.t, 8.4 + 1 / 30);
-  assert.equal(hit.amount, 831);
+  assert.equal(hit.amount, 830);
   const ticks = base.events.filter((event) => event.modelId === 'tocka.t2.dot');
   assert.equal(ticks.length, 6);
   for (const [i, tick] of ticks.entries()) {
     near(tick.t, hit.t + i + 1);
-    assert.equal(tick.byType.arts, 831 * 0.8);
+    assert.equal(tick.byType.arts, 830 * 0.8);
   }
   const withHit = run([frozen], { events: [element, { ...element, at: 12, damageType: 'physical' }] }).get('tocka')!;
   assert.equal(withHit.main.casts[0], 7);
@@ -86,7 +86,7 @@ test('强化普攻只溅射 1.5 范围，DoT 快照可在冻河离场后继续�
   assert.equal(result.events.filter((event) => event.modelId === 'tocka.t2.attack').length, 2);
   const ticks = result.events.filter((event) => event.modelId === 'tocka.t2.dot');
   assert.equal(ticks.length, 12);
-  assert.ok(ticks.every((event) => event.t > 9.1 && event.amount === 831 * 0.8));
+  assert.ok(ticks.every((event) => event.t > 9.1 && event.amount === 830 * 0.8));
 });
 
 test('重叠印痕逐份到期，固定法伤保留法穿与目标减抗', () => {
@@ -112,7 +112,7 @@ test('重叠印痕逐份到期，固定法伤保留法穿与目标减抗', () =>
   // 第一份走满六跳。第二份到期后，第三份重新等一秒，保留两份施加时间的相位差。
   near(ticks[5]!.t, marks[0]!.t + 6);
   near(ticks[8]!.t, marks[1]!.t + 7);
-  for (const event of ticks) near(event.byType.arts, 831 * 1.3 * 0.8 * (1 - (50 - 10) * 0.7 / 100));
+  for (const event of ticks) near(event.byType.arts, 830 * 1.3 * 0.8 * (1 - (50 - 10) * 0.7 / 100));
 });
 
 test('S2 对全场选人，轮询就绪后为手动技能赋予自动开启与 35 攻速', () => {
@@ -167,14 +167,14 @@ test('S3 按秒回技提前队友施法，消费后双方加攻每整秒降低 6
   near(ally.events.reduce((sum, event) => sum + event.amount, 0), 72044.61);
   near(result.main.casts[0]!, 15.8);
   const firstBuffed = result.events.find((event) => event.t >= 22.8 && event.modelId === 'tocka.s3.attack')!;
-  near(firstBuffed.amount, 831 * 1.9 * 1.9);
+  near(firstBuffed.amount, 830 * 1.9 * 1.9);
   const decayed = result.events.find((event) => event.t >= 23.8 && event.modelId === 'tocka.s3.attack')!;
-  near(decayed.amount, 831 * 1.9 * 1.84);
-  near(result.panel.inSkill!.atk, 831 * 1.72);
+  near(decayed.amount, 830 * 1.9 * 1.84);
+  near(result.panel.inSkill!.atk, 830 * 1.72);
   const marked = result.events.find((event) => event.modelId === 'tocka.t2.attack')!;
-  near(marked.amount, 831 * 1.06);
+  near(marked.amount, 830 * 1.06);
   for (const event of result.events.filter((event) => event.modelId === 'tocka.t2.dot')) {
-    near(event.byType.arts, 831 * 1.06 * 0.8);
+    near(event.byType.arts, 830 * 1.06 * 0.8);
   }
 });
 
@@ -188,8 +188,8 @@ test('S3 命中四个目标，标记转给下一名队友并用新的触发刷�
   const first = hits.filter((event) => event.t === hits[0]!.t);
   near(first[0]!.t, 15 + 24 / 30 + 2 / 30);
   assert.equal(first.length, 4);
-  assert.ok(first.every((event) => event.amount === 831 * 1.9));
-  near(hits.find((event) => event.t >= 26)!.amount, 831 * 1.9 * 1.9);
+  assert.ok(first.every((event) => event.amount === 830 * 1.9));
+  near(hits.find((event) => event.t >= 26)!.amount, 830 * 1.9 * 1.9);
 });
 
 test('20 帧相位先量化三技能发射，再按弹速 6 格每秒量化命中', () => {

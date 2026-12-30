@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import type { MemberDetail, PanelSnapshot } from '../api/engine.ts';
-import type { ModelBreakdown, SkillBuffCoverage } from '../../../src/domain/report.ts';
+import type { DpsBucket, ModelBreakdown, SkillBuffCoverage } from '../../../src/domain/report.ts';
 import { describeModel, describeSource } from '../../../src/data/source-labels.ts';
 import { displayDps, timeNumber } from '../time-display.ts';
 import type { TimeDisplay } from '../time-display.ts';
@@ -33,8 +33,11 @@ const fmtBig = (n: number): string => {
 };
 
 /**
- * 分干员行的展开明细。4 块：面板 / 技能 / 伤害来源 / 口径与告警。
- * 用细线分隔 + 小字号双列，不做大卡片。
+ * 单人分析抽屉主面板：
+ * 1. 折叠计算备注 + 最高单段来源胶囊
+ * 2. 伤害构成（逐轮技能 / 整场实战共用一张表 + 横向堆叠占比条）
+ * 3. 本轮输出曲线 × 敌我状态同步时间轨（悬停/点选联动）
+ * 4. 开场 → 开技面板对比卡 + 技能参数卡 + 折叠加成明细
  */
 export function MemberDetailPanel({
   detail,
@@ -46,8 +49,12 @@ export function MemberDetailPanel({
   timeDisplay: TimeDisplay;
 }) {
   const [castIndex, setCastIndex] = useState(0);
+  const [sourceScope, setSourceScope] = useState<'round' | 'battle'>('round');
+  const [showWarnings, setShowWarnings] = useState(false);
+  const [showBonuses, setShowBonuses] = useState(false);
   const rounds = detail.observedSkillRounds;
   const sample = rounds.find((round) => round.castIndex === castIndex) ?? rounds[0];
+  const effectiveScope: 'round' | 'battle' = sourceScope === 'round' && sample ? 'round' : 'battle';
   const start = detail.panelAtStart;
   const skill = detail.skill;
   const shown = sample?.panel ?? start;
@@ -55,69 +62,213 @@ export function MemberDetailPanel({
   const columnLabel = sample?.panel ? `开技 ${secondsText(sample.panel.at)}` : '开场';
   const mods = (shown?.modifiers ?? []).filter(({ k }) => Object.hasOwn(MOD_KEY_LABEL, k));
   const sampleLabel = sample?.dps === null ? '单次触发总伤' : '区间总伤';
+  const allWarnings = [...new Set([...detail.warnings, ...(start?.warnings ?? [])])];
+  const roundStatus = [
+    sample && sample.end > sample.start ? `${secondsText(sample.start)}–${secondsText(sample.end)}` : null,
+    sample?.endedByClear ? '击破' : sample?.kind === 'partial' ? '未完成' : sample?.kind === 'sustained' ? '持续观察' : null,
+  ].filter(Boolean).join(' · ');
+
+  const sampling = detail.sampling;
+  const activeModels = effectiveScope === 'round' && sample
+    ? sample.byModel
+    : (sampling?.member.byModel ?? detail.battleByModel);
+  const activeDamage = effectiveScope === 'round' && sample
+    ? sample.damage
+    : (sampling?.member.battleDamage ?? detail.metrics.battleDamage);
+  const peakHit = detail.maxHitDetail;
 
   return (
     <div
+      className="member-detail-panel"
       style={{
-        padding: '4px 16px 16px 34px',
+        padding: '12px 14px 18px',
         background: 'var(--surface)',
         borderLeft: `3px solid ${accent}`,
         display: 'grid',
         gap: 14,
+        minWidth: 0,
       }}
     >
-      <Block title="逐轮技能">
-        {sample ? (
-          <>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 10 }}>
+      {allWarnings.length > 0 ? (
+        <div className="detail-warn-bar">
+          <button
+            type="button"
+            className="detail-warn-toggle"
+            aria-expanded={showWarnings}
+            onClick={() => setShowWarnings((v) => !v)}
+          >
+            <span>⚠ {allWarnings.length} 条计算备注</span>
+            <span className="detail-warn-action">{showWarnings ? '收起 ▴' : '展开 ▾'}</span>
+          </button>
+          {showWarnings ? (
+            <div className="detail-warn-body">
+              {allWarnings.map((w, i) => (
+                <div key={i} className="detail-warn-item">· {w}</div>
+              ))}
+            </div>
+          ) : null}
+        </div>
+      ) : null}
+
+      {peakHit ? (
+        <div className="detail-peak-strip">
+          <span className="detail-peak-tag">{sampling ? '代表战斗 · 最高单段' : '最高单段'}</span>
+          <strong className="mono detail-peak-val">{fmtInt(peakHit.amount)}</strong>
+          <span className="detail-peak-meta">
+            {sourceLabel(peakHit.modelId, skill?.name ?? null)}
+            {' · '}
+            {DMG_LABEL[peakHit.damageType] ?? peakHit.damageType}
+            {' · '}
+            <span className="mono">{secondsText(peakHit.t)}</span>
+          </span>
+        </div>
+      ) : null}
+
+      <div className="detail-card">
+        <div className="detail-card-head">
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0, flexWrap: 'wrap' }}>
+            <span className="detail-card-title">伤害构成</span>
+            {sampling ? (
+              <span className={`sampling-badge ${effectiveScope === 'battle' ? 'is-stat' : 'is-rep'}`}>
+                {effectiveScope === 'battle' ? '概率统计' : '代表战斗'}
+              </span>
+            ) : null}
+          </div>
+          <div className="detail-seg" role="tablist" aria-label="伤害构成范围">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={effectiveScope === 'round'}
+              className={effectiveScope === 'round' ? 'is-on' : undefined}
+              onClick={() => setSourceScope('round')}
+              disabled={!sample}
+            >
+              逐轮技能
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={effectiveScope === 'battle'}
+              className={effectiveScope === 'battle' ? 'is-on' : undefined}
+              onClick={() => setSourceScope('battle')}
+            >
+              整场实战
+            </button>
+          </div>
+        </div>
+
+        {effectiveScope === 'round' && sample ? (
+          <div className="detail-round-bar">
+            <div className="detail-round-pick">
               {rounds.length > 1 ? (
-                <select aria-label={`${detail.name}技能轮次`} className="ctl" style={{ width: 'auto' }}
-                  value={sample.castIndex} onChange={(event) => setCastIndex(Number(event.currentTarget.value))}>
+                <select
+                  aria-label={`${detail.name}技能轮次`}
+                  className="ctl"
+                  style={{ width: 'auto', height: 26, fontSize: 12 }}
+                  value={sample.castIndex}
+                  onChange={(event) => setCastIndex(Number(event.currentTarget.value))}
+                >
                   {rounds.map((round) => (
                     <option key={round.castIndex} value={round.castIndex}>
                       第 {round.castIndex + 1} 次 · {secondsText(round.start)}
                     </option>
                   ))}
                 </select>
-              ) : <span>第 {sample.castIndex + 1} 次</span>}
-              <span className="mono" style={{ fontSize: 11.5, color: 'var(--c-ink-3)' }}>
-                {sample.start === sample.end ? secondsText(sample.start)
-                  : `${secondsText(sample.start)}–${secondsText(sample.end)}`}
-                {sample.endedByClear ? ' · 击破' : sample.kind === 'partial' ? ' · 未完成' : sample.kind === 'sustained' ? ' · 持续观察' : ''}
-              </span>
+              ) : (
+                <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--c-ink-2)' }}>
+                  第 {sample.castIndex + 1} 次 · {secondsText(sample.start)}
+                </span>
+              )}
+              {roundStatus ? <span className="detail-muted-inline">{roundStatus}</span> : null}
             </div>
-            <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap', marginBottom: 8 }}>
+            <div className="detail-round-kpis">
               {sample.dps === null ? null : (
                 <Stat label={sample.kind === 'complete' ? '本轮 DPS' : '观察区间 DPS'} value={fmtF(displayDps(sample.dps, timeDisplay))} emphasis />
               )}
-              <Stat label="技能内 DPH" value={fmtF(sample.dph)} sub={sample.dph === null ? '区间内无主攻击命中' : '主攻击单次命中均值'} />
-              <Stat label={sampleLabel} value={fmtBig(sample.damage)} emphasis={sample.dps === null}
-                sub={sample.dps === null ? undefined : '按命中时间统计，含开技前出手、区间内落地的伤害'} />
+              <Stat label="技能内 DPH" value={fmtF(sample.dph)} sub={sample.dph === null ? '无主攻击命中' : '主攻击均值'} />
+              <Stat label={sampleLabel} value={fmtBig(sample.damage)} emphasis={sample.dps === null} />
               {sample.tailDamage > 0 ? <Stat label="窗口外尾伤" value={fmtBig(sample.tailDamage)} /> : null}
             </div>
-            {sample.byModel.length > 0 && <DamageSourceTable models={sample.byModel} damage={sample.damage}
-              skillName={skill?.name ?? null} />}
-          </>
-        ) : <Muted>本场实战未开技。</Muted>}
-      </Block>
+          </div>
+        ) : null}
 
-      {detail.battleByModel.length > 0 ? (
-        <details>
-          <summary style={{ cursor: 'pointer', fontSize: 12, color: 'var(--c-ink-2)', marginBottom: 6 }}>实战整场伤害来源</summary>
-          <DamageSourceTable models={detail.battleByModel} damage={detail.metrics.battleDamage} skillName={skill?.name ?? null} />
-        </details>
+        {activeModels.length > 0 ? (
+          <>
+            <DamageShareBar models={activeModels} skillName={skill?.name ?? null} />
+            <DamageSourceTable models={activeModels} damage={activeDamage} skillName={skill?.name ?? null} />
+          </>
+        ) : (
+          <Muted>{effectiveScope === 'round' ? '本轮暂无伤害记录。' : '暂无伤害记录。'}</Muted>
+        )}
+      </div>
+
+      {sample && sample.end > sample.start ? (
+        <div className="detail-card">
+          <div className="detail-card-head">
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0, flexWrap: 'wrap' }}>
+              <span className="detail-card-title">输出与状态同步时间轨</span>
+              {sampling ? <span className="sampling-badge is-rep">代表战斗</span> : null}
+              <span className="detail-muted-inline">{roundStatus}</span>
+            </div>
+            {rounds.length > 1 ? (
+              <select
+                aria-label={`${detail.name}时间轨轮次`}
+                className="ctl"
+                style={{ width: 'auto', height: 24, fontSize: 11.5 }}
+                value={sample.castIndex}
+                onChange={(event) => setCastIndex(Number(event.currentTarget.value))}
+              >
+                {rounds.map((round) => (
+                  <option key={round.castIndex} value={round.castIndex}>
+                    第 {round.castIndex + 1} 次 · {secondsText(round.start)}
+                  </option>
+                ))}
+              </select>
+            ) : null}
+          </div>
+          <SyncedRoundTimeline
+            start={sample.start}
+            end={sample.end}
+            series={detail.series}
+            buffs={sample.buffs}
+            targetDebuffs={sample.targetDebuffs ?? []}
+            accent={accent}
+            timeDisplay={timeDisplay}
+          />
+        </div>
       ) : null}
 
-      <Block title="输出面板">
+      <div className="detail-card">
+        <div className="detail-card-head">
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0, flexWrap: 'wrap' }}>
+            <span className="detail-card-title">攻防面板</span>
+            {sampling ? <span className="sampling-badge is-rep">代表战斗</span> : null}
+          </div>
+          {shown ? (
+            <span className="detail-muted-inline">
+              {start && shown !== start ? `开场 → ${columnLabel}` : columnLabel} · {Math.round(shown.final.tickRate)}fps
+            </span>
+          ) : null}
+        </div>
         {shown ? (
-          <PanelTable panel={shown} startPanel={start} columnLabel={columnLabel} timeDisplay={timeDisplay} />
+          <PanelCompareCard
+            panel={shown}
+            startPanel={start}
+            detail={detail}
+            sample={sample}
+            timeDisplay={timeDisplay}
+          />
         ) : (
           <Muted>无面板快照（该干员未成功解析）</Muted>
         )}
-      </Block>
+      </div>
 
-      {skill && (
-        <Block title={skill.name} hint={`Rank ${skill.rank} · ${DMG_LABEL[skill.damageType] ?? skill.damageType}`}>
+      {skill ? (
+        <div className="detail-card">
+          <div className="detail-card-head">
+            <span className="detail-card-title">{skill.name}</span>
+            <span className="detail-muted-inline">Rank {skill.rank} · {DMG_LABEL[skill.damageType] ?? skill.damageType}</span>
+          </div>
           <KVGrid rows={[
             ['初始 / 消耗技力', `${skill.initSp} / ${skill.spCost}`],
             ...(skill.duration !== 0 ? [['持续', skill.duration < 0 ? '持续至结束' : secondsText(skill.duration)] as [string, string]] : []),
@@ -126,108 +277,365 @@ export function MemberDetailPanel({
             ...(skill.aspd ? [['攻速', fmtSigned(skill.aspd)] as [string, string]] : []),
             ...(skill.resPenFlat ? [['法穿', String(skill.resPenFlat)] as [string, string]] : []),
           ]} />
-        </Block>
-      )}
-
-      <details>
-        <summary style={{ cursor: 'pointer', fontSize: 12, color: 'var(--c-ink-2)', marginBottom: 6 }}>输出加成与计算说明</summary>
-        <div style={{ display: 'flex', gap: 20, flexWrap: 'wrap', marginBottom: 8, fontSize: 12 }}>
-          {detail.target ? (
-            <span>
-              <Tag>目标</Tag> DEF {fmtInt(detail.target.def)} · RES {fmtInt(detail.target.res)} · 脆弱{' '}
-              {fmtF(detail.target.fragility.physical, 0)}/
-              {fmtF(detail.target.fragility.arts, 0)}/
-              {fmtF(detail.target.fragility.true, 0)}%
-            </span>
-          ) : null}
-          {detail.battle ? (
-            <span style={{ lineHeight: 1.7 }}>
-              <Tag>技能</Tag> 窗口 {detail.battle.skillWindows?.length ?? 0} · 释放{' '}
-              {detail.battle.skillCasts?.length ?? 0} 次
-              {detail.battle.ursusTemporaryStacks
-                ? ` · 乌萨斯临时层 ${detail.battle.ursusTemporaryStacks}`
-                : ''}
-              {Object.keys(detail.battle.covenantStacks ?? {}).length > 0 ? (
-                <>
-                  {' · '}
-                  <Tag>盟约层</Tag>
-                  {Object.entries(detail.battle.covenantStacks).map(([id, n]) => `${id}×${n}`).join('，')}
-                </>
-              ) : null}
-            </span>
-          ) : null}
         </div>
-
-        {mods.length > 0 ? (
-          <ModifierGroups
-            mods={mods}
-            atkPctTotal={shown?.final.atkPctTotal ?? null}
-            timeDisplay={timeDisplay}
-          />
-        ) : null}
-
-        {(detail.warnings.length > 0 || (start?.warnings.length ?? 0) > 0) ? (
-          <div
-            style={{
-              padding: '8px 10px',
-              background: 'var(--c-warn-soft)',
-              border: '1px solid var(--c-warn-soft)',
-              borderRadius: 6,
-              display: 'grid',
-              gap: 3,
-            }}
-          >
-            {[...new Set([...detail.warnings, ...(start?.warnings ?? [])])].map((w, i) => (
-              <div key={i} style={{ fontSize: 11.5, color: 'var(--c-warn)', lineHeight: 1.5 }}>
-                · {w}
-              </div>
-            ))}
-          </div>
-        ) : (
-          <Muted>无告警。</Muted>
-        )}
-      </details>
-      {sample && sample.end > sample.start ? (
-        <Block title="本轮 Buff 覆盖" hint="攻击方修饰">
-          <RoundBuffTable buffs={sample.buffs} timeDisplay={timeDisplay} />
-        </Block>
       ) : null}
+
+      <div className="detail-fold">
+        <button
+          type="button"
+          className="detail-fold-toggle"
+          aria-expanded={showBonuses}
+          onClick={() => setShowBonuses((v) => !v)}
+        >
+          <span>{showBonuses ? '▾' : '▸'} 输出加成与计算说明</span>
+          <span className="mono detail-fold-count">{mods.length} 条加成</span>
+        </button>
+        {showBonuses ? (
+          <div style={{ marginTop: 8 }}>
+            <div style={{ display: 'flex', gap: '6px 16px', flexWrap: 'wrap', marginBottom: 8, fontSize: 12 }}>
+              {detail.target ? (
+                <span>
+                  <Tag>目标初值</Tag> DEF {fmtInt(detail.target.def)} · RES {fmtInt(detail.target.res)} · 脆弱{' '}
+                  {fmtF(detail.target.fragility.physical, 0)}/
+                  {fmtF(detail.target.fragility.arts, 0)}/
+                  {fmtF(detail.target.fragility.true, 0)}%
+                </span>
+              ) : null}
+              {detail.battle ? (
+                <span style={{ lineHeight: 1.7 }}>
+                  <Tag>技能</Tag> 窗口 {detail.battle.skillWindows?.length ?? 0} · 释放{' '}
+                  {detail.battle.skillCasts?.length ?? 0} 次
+                  {detail.battle.ursusTemporaryStacks
+                    ? ` · 乌萨斯临时层 ${detail.battle.ursusTemporaryStacks}`
+                    : ''}
+                  {Object.keys(detail.battle.covenantStacks ?? {}).length > 0 ? (
+                    <>
+                      {' · '}
+                      <Tag>盟约层</Tag>
+                      {Object.entries(detail.battle.covenantStacks).map(([id, n]) => `${id}×${n}`).join('，')}
+                    </>
+                  ) : null}
+                </span>
+              ) : null}
+            </div>
+
+            {mods.length > 0 ? (
+              <ModifierGroups
+                mods={mods}
+                atkPctTotal={shown?.final.atkPctTotal ?? null}
+                timeDisplay={timeDisplay}
+              />
+            ) : <Muted>无额外攻击方修饰。</Muted>}
+          </div>
+        ) : null}
+      </div>
     </div>
   );
 }
 
-function RoundBuffTable({ buffs, timeDisplay }: { buffs: readonly SkillBuffCoverage[]; timeDisplay: TimeDisplay }) {
-  if (!buffs.length) return <Muted>这段时间没有生效的攻击方修饰。</Muted>;
+function DamageShareBar({
+  models,
+  skillName,
+}: {
+  models: readonly ModelBreakdown[];
+  skillName: string | null;
+}) {
+  const rows = [...models]
+    .filter((m) => m.share > 0)
+    .sort((a, b) => b.damage - a.damage || (a.modelId < b.modelId ? -1 : a.modelId > b.modelId ? 1 : 0));
+  if (!rows.length) return null;
   return (
-    <div style={{ overflowX: 'auto' }} data-mobile-scroll>
-      <table style={{ borderCollapse: 'collapse', width: 'auto', maxWidth: '100%', fontSize: 11.5 }}>
-        <thead>
-          <tr style={{ color: 'var(--c-ink-3)' }}>
-            <th style={thLeft}>来源</th>
-            <th style={thLeft}>效果</th>
-            <th style={{ ...thRight, whiteSpace: 'nowrap' }}>覆盖率</th>
-          </tr>
-        </thead>
-        <tbody>
-          {buffs.map(({ src, k, coverage, spans }) => {
-            const valueText = (value: number) => modValueText(k, MULT_KEYS.has(k), value, timeDisplay);
-            const label = MOD_KEY_LABEL[k] ?? k;
+    <div className="detail-share-wrap">
+      <div className="detail-share-bar" role="img" aria-label="伤害来源占比">
+        {rows.map((m, i) => (
+          <span
+            key={m.modelId}
+            className="detail-share-seg"
+            style={{
+              width: `${Math.max(1.5, m.share * 100)}%`,
+              background: seriesColor(i),
+            }}
+            title={`${sourceLabel(m.modelId, skillName)} ${(m.share * 100).toFixed(1)}%`}
+          />
+        ))}
+      </div>
+      <div className="detail-share-legend">
+        {rows.slice(0, 5).map((m, i) => (
+          <span key={m.modelId} className="detail-share-item">
+            <span className="detail-share-dot" style={{ background: seriesColor(i) }} />
+            <span>{sourceLabel(m.modelId, skillName)}</span>
+            <span className="mono">{(m.share * 100).toFixed(1)}%</span>
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+const SURVIVAL_MOD_KEYS = new Set([
+  'defPct', 'defBaseMult', 'defFinalAdd', 'hpPct', 'hpAdd', 'hpBaseMult', 'hpFinalAdd', 'healPct',
+]);
+
+function buffRelevanceRank(item: SkillBuffCoverage): number {
+  let rank = 0;
+  // 动态波动（非 100% 覆盖）的增益最值得关注，排在最前。
+  if (item.coverage < 0.999) rank -= 40;
+  if (item.k === 'damageMult' || item.k === 'damageMultIndependent') rank -= 20;
+  else if (item.k.startsWith('ignore') || item.k === 'penPct') rank -= 15;
+  else if (item.k === 'atkPct' || item.k === 'atkAdd' || item.k === 'atkFinalAdd' || item.k === 'aspd') rank -= 10;
+  else if (item.k === 'atkBaseMult') rank += 15;
+  if (item.src.includes('cultivation') || item.src === 'self') rank += 25;
+  return rank;
+}
+
+/** 本轮输出曲线 × 敌我状态同步时间轨：共享时间轴与悬停游标，直观看到 Buff/Debuff 开关与输出起伏的因果关系。 */
+function SyncedRoundTimeline({
+  start,
+  end,
+  series,
+  buffs,
+  targetDebuffs,
+  accent,
+  timeDisplay,
+}: {
+  start: number;
+  end: number;
+  series: readonly DpsBucket[] | undefined;
+  buffs: readonly SkillBuffCoverage[];
+  targetDebuffs: readonly SkillBuffCoverage[];
+  accent: string;
+  timeDisplay: TimeDisplay;
+}) {
+  const spanDuration = Math.max(1e-6, end - start);
+  const offensiveBuffs = useMemo(
+    () => buffs
+      .filter((b) => !SURVIVAL_MOD_KEYS.has(b.k))
+      .sort((a, b) => buffRelevanceRank(a) - buffRelevanceRank(b)),
+    [buffs],
+  );
+  const sortedDebuffs = useMemo(
+    () => [...targetDebuffs].sort((a, b) => (a.coverage < 0.999 ? -1 : 0) - (b.coverage < 0.999 ? -1 : 0)),
+    [targetDebuffs],
+  );
+  const [expandChips, setExpandChips] = useState(false);
+  const points = useMemo(() => {
+    const raw = (series ?? []).filter((b) => b.end > start && b.start < end);
+    if (!raw.length) return [];
+    // 若桶数过多（如 20fps × 60s = 1200 帧），按等宽聚合到 <= 96 个点，既保留阶跃又渲染丝滑。
+    const step = Math.max(1, Math.ceil(raw.length / 96));
+    const out: { t: number; dps: number }[] = [];
+    for (let i = 0; i < raw.length; i += step) {
+      const slice = raw.slice(i, i + step);
+      let dmg = 0;
+      let dur = 0;
+      for (const b of slice) {
+        const bStart = Math.max(start, b.start);
+        const bEnd = Math.min(end, b.end);
+        const w = Math.max(0, bEnd - bStart);
+        const fullW = Math.max(1e-6, b.end - b.start);
+        dmg += b.damage * (w / fullW);
+        dur += w;
+      }
+      const mid = (Math.max(start, slice[0]!.start) + Math.min(end, slice[slice.length - 1]!.end)) / 2;
+      out.push({ t: mid, dps: dur > 0 ? displayDps(dmg / dur, timeDisplay) : 0 });
+    }
+    return out;
+  }, [series, start, end, timeDisplay]);
+
+  const peakPoint = useMemo(() => {
+    let best: { t: number; dps: number } | null = null;
+    for (const p of points) {
+      if (!best || p.dps > best.dps) best = p;
+    }
+    return best;
+  }, [points]);
+
+  const [hoverT, setHoverT] = useState<number | null>(null);
+  const cursorT = hoverT ?? peakPoint?.t ?? start;
+  const cursorPct = Math.max(0, Math.min(100, ((cursorT - start) / spanDuration) * 100));
+
+  const cursorDps = useMemo(() => {
+    if (!points.length) return null;
+    let nearest = points[0]!;
+    let bestDist = Math.abs(nearest.t - cursorT);
+    for (const p of points) {
+      const dist = Math.abs(p.t - cursorT);
+      if (dist < bestDist) {
+        bestDist = dist;
+        nearest = p;
+      }
+    }
+    return nearest.dps;
+  }, [points, cursorT]);
+
+  const activeAtCursor = (items: readonly SkillBuffCoverage[]) =>
+    items.flatMap((item) => {
+      const hit = item.spans.find((s) => cursorT >= s.start - 1e-4 && cursorT <= s.end + 1e-4);
+      if (!hit) return [];
+      const label = MOD_KEY_LABEL[item.k] ?? TARGET_DEBUFF_LABEL[item.k] ?? item.k;
+      const val = formatEffectValue(item.k, hit.v, timeDisplay);
+      return [{ id: `${item.src}|${item.k}`, text: `${modSourceLabel(item.src)} ${label}${val}` }];
+    });
+
+  const liveBuffs = useMemo(() => activeAtCursor(offensiveBuffs), [offensiveBuffs, cursorT, timeDisplay]);
+  const liveDebuffs = useMemo(() => activeAtCursor(sortedDebuffs), [sortedDebuffs, cursorT, timeDisplay]);
+  const allLiveChips = useMemo(
+    () => [
+      ...liveDebuffs.map((d) => ({ ...d, tone: 'debuff' as const })),
+      ...liveBuffs.map((b) => ({ ...b, tone: 'buff' as const })),
+    ],
+    [liveBuffs, liveDebuffs],
+  );
+  const visibleChips = expandChips ? allLiveChips : allLiveChips.slice(0, 5);
+  const hiddenChipCount = Math.max(0, allLiveChips.length - visibleChips.length);
+
+  const maxDps = Math.max(1, ...points.map((p) => p.dps));
+  const W = 520;
+  const H = 82;
+  const PAD_T = 8;
+  const PAD_B = 6;
+  const plotH = H - PAD_T - PAD_B;
+  const xOf = (t: number) => ((Math.max(start, Math.min(end, t)) - start) / spanDuration) * W;
+  const yOf = (dps: number) => PAD_T + plotH * (1 - Math.max(0, dps) / maxDps);
+
+  const linePath = points.length
+    ? points.map((p, i) => `${i === 0 ? 'M' : 'L'} ${xOf(p.t).toFixed(1)} ${yOf(p.dps).toFixed(1)}`).join(' ')
+    : '';
+  const areaPath = points.length
+    ? `${linePath} L ${xOf(points[points.length - 1]!.t).toFixed(1)} ${(H - PAD_B).toFixed(1)} L ${xOf(points[0]!.t).toFixed(1)} ${(H - PAD_B).toFixed(1)} Z`
+    : '';
+
+  const updateCursorFromClientX = (clientX: number, rect: DOMRect) => {
+    if (rect.width <= 0) return;
+    const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+    setHoverT(start + ratio * spanDuration);
+  };
+
+  const renderTrackGroup = (title: string, items: readonly SkillBuffCoverage[], tone: 'buff' | 'debuff') => (
+    <div className="sync-group">
+      <div className="sync-group-title">
+        <span className={`sync-group-dot is-${tone}`} />
+        <span>{title}</span>
+        <span className="mono">{items.length}</span>
+      </div>
+      {items.length === 0 ? (
+        <div className="sync-empty">{tone === 'buff' ? '本轮无额外我方增益' : '本轮无敌方减益生效'}</div>
+      ) : (
+        <div className="sync-rows">
+          {items.map(({ src, k, coverage, spans }) => {
+            const label = MOD_KEY_LABEL[k] ?? TARGET_DEBUFF_LABEL[k] ?? k;
             const values = spans.map(({ v }) => v);
             const low = Math.min(...values);
             const high = Math.max(...values);
+            const valText = low === high
+              ? formatEffectValue(k, low, timeDisplay)
+              : `${formatEffectValue(k, low, timeDisplay)}~${formatEffectValue(k, high, timeDisplay)}`;
             return (
-              <tr key={JSON.stringify([src, k])} style={{ borderTop: '1px solid var(--c-line)' }}>
-                <td style={{ padding: '5px 12px 5px 0', overflowWrap: 'anywhere' }}>{modSourceLabel(src)}</td>
-                <td style={{ padding: '5px 12px 5px 0', overflowWrap: 'anywhere' }}>
-                  {label}{' '}
-                  <span className="mono">{low === high ? valueText(low) : `${valueText(low)} 至 ${valueText(high)}`}</span>
-                </td>
-                <td style={{ ...rightCell, whiteSpace: 'nowrap' }} className="mono">{(coverage * 100).toFixed(1)}%</td>
-              </tr>
+              <div key={`${src}|${k}`} className="sync-row">
+                <div className="sync-row-label" title={`${modSourceLabel(src)} · ${label} ${valText}`}>
+                  <span className="sync-row-src">{modSourceLabel(src)}</span>
+                  <span className="sync-row-eff">{label} {valText}</span>
+                </div>
+                <div
+                  className="sync-track"
+                  onMouseMove={(e) => updateCursorFromClientX(e.clientX, e.currentTarget.getBoundingClientRect())}
+                  onMouseLeave={() => setHoverT(null)}
+                  onClick={(e) => updateCursorFromClientX(e.clientX, e.currentTarget.getBoundingClientRect())}
+                >
+                  {spans.map((s, idx) => {
+                    const left = Math.max(0, Math.min(100, ((s.start - start) / spanDuration) * 100));
+                    const width = Math.max(0.8, Math.min(100 - left, ((s.end - s.start) / spanDuration) * 100));
+                    return (
+                      <span
+                        key={idx}
+                        className={`sync-span is-${tone}`}
+                        style={{ left: `${left}%`, width: `${width}%` }}
+                      />
+                    );
+                  })}
+                  <span className="sync-cursor-line" style={{ left: `${cursorPct}%` }} />
+                </div>
+                <span className="sync-row-pct mono">{(coverage * 100).toFixed(0)}%</span>
+              </div>
             );
           })}
-        </tbody>
-      </table>
+        </div>
+      )}
+    </div>
+  );
+
+  return (
+    <div className="synced-timeline">
+      <div className="sync-readout">
+        <span className="mono sync-readout-time">
+          {hoverT === null ? '峰值' : '时刻'} {timeNumber(cursorT, timeDisplay)}s
+        </span>
+        {cursorDps !== null ? (
+          <span className="mono sync-readout-dps">瞬时 DPS {fmtF(cursorDps)}</span>
+        ) : null}
+        <div className="sync-readout-chips">
+          {visibleChips.map((c) => (
+            <span key={c.id} className={`sync-chip is-${c.tone}`} title={c.text}>{c.text}</span>
+          ))}
+          {hiddenChipCount > 0 ? (
+            <button
+              type="button"
+              className="sync-chip sync-chip-toggle"
+              onClick={() => setExpandChips(true)}
+            >
+              +{hiddenChipCount} 展开
+            </button>
+          ) : expandChips && allLiveChips.length > 5 ? (
+            <button
+              type="button"
+              className="sync-chip sync-chip-toggle"
+              onClick={() => setExpandChips(false)}
+            >
+              收起
+            </button>
+          ) : null}
+        </div>
+      </div>
+
+      {points.length > 0 ? (
+        <div className="sync-row is-curve">
+          <div className="sync-row-label">
+            <span className="sync-row-src">本轮输出</span>
+            <span className="sync-row-eff mono">峰 {fmtBig(maxDps)}</span>
+          </div>
+          <div
+            className="sync-curve-box"
+            onMouseMove={(e) => updateCursorFromClientX(e.clientX, e.currentTarget.getBoundingClientRect())}
+            onMouseLeave={() => setHoverT(null)}
+            onClick={(e) => updateCursorFromClientX(e.clientX, e.currentTarget.getBoundingClientRect())}
+          >
+            <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className="sync-curve-svg" aria-label="本轮输出曲线">
+              <line x1="0" y1={PAD_T + plotH * 0.5} x2={W} y2={PAD_T + plotH * 0.5} stroke="var(--c-line)" strokeDasharray="3 4" strokeWidth="1" />
+              <path d={areaPath} fill={accent} fillOpacity="0.16" />
+              <path d={linePath} fill="none" stroke={accent} strokeWidth="2" vectorEffect="non-scaling-stroke" />
+              <line
+                x1={(cursorPct / 100) * W}
+                y1={0}
+                x2={(cursorPct / 100) * W}
+                y2={H}
+                stroke="var(--c-accent)"
+                strokeDasharray="3 3"
+                strokeWidth="1.2"
+                vectorEffect="non-scaling-stroke"
+              />
+            </svg>
+            <div className="sync-axis-ticks mono">
+              <span>{timeNumber(start, timeDisplay)}s</span>
+              <span>{timeNumber((start + end) / 2, timeDisplay)}s</span>
+              <span>{timeNumber(end, timeDisplay)}s</span>
+            </div>
+          </div>
+          <span className="sync-row-pct">DPS</span>
+        </div>
+      ) : null}
+
+      {renderTrackGroup('我方输出增益', offensiveBuffs, 'buff')}
+      {renderTrackGroup('敌方减益', sortedDebuffs, 'debuff')}
     </div>
   );
 }
@@ -239,83 +647,170 @@ function intervalText(panel: PanelSnapshot['final'], mode: TimeDisplay): string 
   return `${timeNumber(intervalFrames / tickRate, mode)}s / ${intervalFrames}帧`;
 }
 
-function PanelTable({
+/** 双列底边线攻防面板：去掉嵌套卡片框与进度条，同屏集中呈现面板演进、循环命中与目标防抗。 */
+function PanelCompareCard({
   panel,
   startPanel,
-  columnLabel,
+  detail,
+  sample,
   timeDisplay,
 }: {
   panel: PanelSnapshot;
   startPanel: PanelSnapshot | null;
-  columnLabel: string;
+  detail: MemberDetail;
+  sample: MemberDetail['observedSkillRounds'][number] | undefined;
   timeDisplay: TimeDisplay;
 }) {
   const fin = panel.final;
+  const base = panel.base ?? startPanel?.base ?? null;
   const startFin = startPanel && panel !== startPanel ? startPanel.final : null;
-  const fps = Math.round(fin.tickRate);
+  const secondsText = (s: number) => `${timeNumber(s, timeDisplay)}s`;
 
-  const startInterval = startFin ? intervalText(startFin, timeDisplay) : null;
-  const targetInterval = intervalText(fin, timeDisplay);
+  type StatCell = {
+    label: string;
+    value: string;
+    sub?: string;
+    delta?: string;
+    accent?: boolean;
+  };
 
-  // 每行：label + 基础字符串（可选）+ 目标（技能中 / 常态）字符串
-  type Row = { label: string; base?: string; value: string; strong?: boolean };
-  const rows: Row[] = [
-    { label: '攻击力', base: startFin ? fmtInt(startFin.atk) : undefined, value: fmtInt(fin.atk) },
+  // 1. 局内攻击力
+  const atkStart = startFin?.atk;
+  const atkChanged = atkStart !== undefined && Math.abs(fin.atk - atkStart) >= 0.5;
+  const atkSubParts: string[] = [];
+  if (base) atkSubParts.push(`白值 ${fmtInt(base.atk)}`);
+  if (atkChanged) atkSubParts.push(`开场 ${fmtInt(atkStart)}`);
+  else if (fin.atkPctTotal !== 0) atkSubParts.push(`攻击力 ${fmtSigned(fin.atkPctTotal)}%`);
+
+  // 2. 攻击间隔
+  const startInt = startFin ? intervalText(startFin, timeDisplay) : undefined;
+  const curInt = intervalText(fin, timeDisplay);
+  const intChanged = startInt !== undefined && startInt !== curInt;
+  const intSubParts: string[] = [];
+  if (base) intSubParts.push(`基础 ${secondsText(base.interval)}`);
+  if (intChanged) intSubParts.push(`开场 ${startInt}`);
+  else intSubParts.push(`逻辑帧率 ${Math.round(fin.tickRate)} 帧/秒`);
+
+  // 3. 局内攻速
+  const aspdStart = startFin?.aspd;
+  const aspdChanged = aspdStart !== undefined && Math.abs(fin.aspd - aspdStart) >= 0.1;
+  const aspdSub = aspdChanged
+    ? `基础 100 · 开场 ${fmtF(aspdStart)}`
+    : '基础 100';
+
+  // 4. 伤害倍率 / 暴击
+  const multChanged = startFin != null && Math.abs(fin.damageMult - startFin.damageMult) >= 0.001;
+  const multSubParts: string[] = [];
+  if (multChanged) multSubParts.push(`开场 ${fmtF(startFin!.damageMult, 3)}×`);
+  if (fin.critRate > 0) {
+    multSubParts.push(
+      fin.critDmg > 0
+        ? `暴击 ${fmtF(fin.critRate, 1)}% / 暴伤 ${fmtF(fin.critDmg, 0)}%`
+        : `暴击 ${fmtF(fin.critRate, 1)}%`,
+    );
+  }
+  if (!multSubParts.length) multSubParts.push('无额外暴击乘区');
+
+  // 5. 穿透 / 无视防抗
+  const penParts = [
+    fin.ignoreDefPct > 0 ? `无视 ${fmtF(fin.ignoreDefPct, 0)}%` : null,
+    fin.penPhys > 0 ? `物穿 ${fmtInt(fin.penPhys)}` : null,
+    fin.penArts > 0 ? `法穿 ${fmtInt(fin.penArts)}` : null,
+  ].filter((x): x is string => x !== null);
+
+  // 6. 技能循环
+  const castCount = detail.battle?.skillCasts?.length ?? 0;
+  const covText = `${(detail.metrics.coverage * 100).toFixed(1)}%`;
+  const periodText = detail.metrics.period > 0 && Number.isFinite(detail.metrics.period)
+    ? secondsText(detail.metrics.period)
+    : '—';
+  const combatDurText = detail.battle ? secondsText(detail.battle.combatDuration) : '—';
+
+  // 7. 整场 / 本轮命中
+  const battleHits = detail.battleByModel.reduce((s, m) => s + m.hits, 0);
+  const roundHits = sample ? sample.byModel.reduce((s, m) => s + m.hits, 0) : null;
+  const hitsVal = roundHits !== null
+    ? `整场 ${fmtHits(battleHits)} · 本轮 ${fmtHits(roundHits)} 段`
+    : `整场 ${fmtHits(battleHits)} 段`;
+  const hitsSub = sample?.dph != null
+    ? `本轮主攻 DPH ${fmtF(sample.dph)}`
+    : '含概率期望折算';
+
+  // 8. 目标防御 / 法抗初值
+  const target = detail.target;
+  const frag = target?.fragility;
+  const hasFrag = frag != null && (frag.physical !== 0 || frag.arts !== 0 || frag.true !== 0);
+  const targetSub = !target
+    ? '无目标快照'
+    : hasFrag
+      ? `初始脆弱 物${fmtF(frag!.physical, 0)}% · 法${fmtF(frag!.arts, 0)}% · 真${fmtF(frag!.true, 0)}%`
+      : '无初始脆弱（动态减益见上方时间轨）';
+
+  const cells: StatCell[] = [
+    {
+      label: '局内攻击力',
+      value: fmtInt(fin.atk),
+      sub: atkSubParts.join(' · ') || undefined,
+      delta: atkChanged && atkStart! > 0
+        ? `${fin.atk >= atkStart! ? '+' : ''}${(((fin.atk - atkStart!) / atkStart!) * 100).toFixed(1)}%`
+        : undefined,
+      accent: atkChanged,
+    },
     {
       label: '攻击间隔',
-      base: startInterval ?? undefined,
-      value: targetInterval,
-      strong: true,
+      value: curInt,
+      sub: intSubParts.join(' · '),
+      accent: intChanged,
+    },
+    {
+      label: '局内攻速',
+      value: fmtF(fin.aspd),
+      sub: aspdSub,
+      delta: aspdChanged
+        ? `${fin.aspd >= aspdStart! ? '+' : ''}${(fin.aspd - aspdStart!).toFixed(1)}`
+        : undefined,
+      accent: aspdChanged,
+    },
+    {
+      label: '伤害倍率 / 暴击',
+      value: `${fmtF(fin.damageMult, 3)}×`,
+      sub: multSubParts.join(' · '),
+      accent: multChanged,
+    },
+    {
+      label: '穿透 / 无视防抗',
+      value: penParts.length ? penParts.join(' · ') : '—',
+      sub: penParts.length ? '攻击侧穿防与无视防抗' : '无攻击侧穿透',
+    },
+    {
+      label: '技能循环',
+      value: detail.battle ? `释放 ${castCount} 次 · 覆盖 ${covText}` : '—',
+      sub: `周期 ${periodText} · 实战 ${combatDurText}`,
+    },
+    {
+      label: '命中段数',
+      value: hitsVal,
+      sub: hitsSub,
+    },
+    {
+      label: '目标防御 / 法抗',
+      value: target ? `${fmtInt(target.def)} / ${fmtInt(target.res)}` : '—',
+      sub: targetSub,
     },
   ];
-  if (fin.aspd !== 100 || (startFin && startFin.aspd !== 100)) {
-    rows.push({ label: '攻速', base: startFin ? fmtF(startFin.aspd) : undefined, value: fmtF(fin.aspd) });
-  }
-  if (fin.damageMult !== 1 || (startFin && startFin.damageMult !== 1)) {
-    rows.push({ label: '伤害倍率', base: startFin ? `${fmtF(startFin.damageMult, 3)}×` : undefined,
-      value: `${fmtF(fin.damageMult, 3)}×` });
-  }
-  const showBase = startFin !== null;
+
   return (
-    <div>
-      <table style={{ borderCollapse: 'collapse', fontSize: 12, minWidth: 340 }}>
-        <thead>
-          <tr style={{ color: 'var(--c-ink-3)', fontSize: 11 }}>
-            <th style={thLeft}>属性</th>
-            {showBase ? <th style={thRight}>开场</th> : null}
-            <th style={thRight}>
-              {columnLabel}
-              <span style={{ fontWeight: 400, marginLeft: 6, fontFamily: 'var(--mono)' }}>模拟 {fps}fps</span>
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((r) => {
-            const changed = r.base != null && r.base !== r.value;
-            return (
-              <tr key={r.label} style={{ borderTop: '1px solid var(--c-line)' }}>
-                <td
-                  style={{
-                    padding: '3px 12px 3px 0',
-                    color: r.strong ? 'var(--c-ink)' : 'var(--c-ink-2)',
-                    fontWeight: r.strong ? 600 : 400,
-                  }}
-                >
-                  {r.label}
-                </td>
-                {showBase ? (
-                  <td style={{ ...rightCell, color: 'var(--c-ink-3)' }} className="mono">
-                    {r.base ?? '—'}
-                  </td>
-                ) : null}
-                <td style={{ ...rightCell, fontWeight: 600 }} className="mono">
-                  {changed ? <span style={{ color: 'var(--c-accent)' }}>{r.value}</span> : r.value}
-                </td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
+    <div className="panel-kpi-grid">
+      {cells.map((c) => (
+        <div key={c.label} className="panel-kpi-cell">
+          <div className="panel-kpi-head">
+            <span className="panel-kpi-label">{c.label}</span>
+            {c.delta ? <span className="panel-compare-delta mono">{c.delta}</span> : null}
+          </div>
+          <div className={`panel-kpi-val mono${c.accent ? ' is-accent' : ''}`}>{c.value}</div>
+          {c.sub ? <div className="panel-kpi-sub mono">{c.sub}</div> : null}
+        </div>
+      ))}
     </div>
   );
 }
@@ -340,19 +835,20 @@ function DamageSourceTable({
   );
   const hitsTotal = models.reduce((s, m) => s + m.hits, 0);
   const headCells = [
-    ['来源', 'left'],
-    ['伤害', 'right'],
-    ['命中段数', 'right'],
-    ['占比', 'left'],
+    ['来源', 'left', undefined],
+    ['伤害', 'right', undefined],
+    ['命中段数', 'right', '含概率触发折算的期望命中段数'],
+    ['占比', 'left', undefined],
   ] as const;
   return (
     <div style={{ border: '1px solid var(--c-line)', borderRadius: 6, overflowX: 'auto' }}>
-      <table style={{ width: '100%', minWidth: 520, borderCollapse: 'collapse', fontSize: 12 }} className="mono">
+      <table style={{ width: '100%', minWidth: 440, borderCollapse: 'collapse', fontSize: 12 }} className="mono">
         <thead>
           <tr style={{ background: 'var(--surface)' }}>
-            {headCells.map(([h, align]) => (
+            {headCells.map(([h, align, tip]) => (
               <th
                 key={h}
+                title={tip}
                 style={{
                   textAlign: align,
                   padding: '6px 10px',
@@ -361,18 +857,23 @@ function DamageSourceTable({
                   color: 'var(--c-ink-3)',
                   whiteSpace: 'nowrap',
                   fontFamily: 'var(--font)',
+                  cursor: tip ? 'help' : undefined,
                 }}
               >
                 {h}
+                {tip ? <span style={{ marginLeft: 3, opacity: 0.65 }}>?</span> : null}
               </th>
             ))}
           </tr>
         </thead>
         <tbody>
-          {rows.map((m) => (
+          {rows.map((m, idx) => (
             <tr key={m.modelId} style={{ borderTop: '1px solid var(--c-line)' }}>
               <td title={m.modelId} style={{ padding: '5px 10px', fontFamily: 'var(--font)', fontWeight: 500 }}>
-                {sourceLabel(m.modelId, skillName)}
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                  <span className="detail-share-dot" style={{ background: seriesColor(idx) }} />
+                  <span>{sourceLabel(m.modelId, skillName)}</span>
+                </span>
               </td>
               <td style={right}>{fmtInt(m.damage)}</td>
               <td style={right}>{fmtHits(m.hits)}</td>
@@ -419,6 +920,45 @@ function DamageSourceTable({
       </table>
     </div>
   );
+}
+
+/** 目标侧减益 key → 中文标签。 */
+const TARGET_DEBUFF_LABEL: Record<string, string> = {
+  defShred: '减防%',
+  defShredFlat: '减防',
+  resShred: '减法抗%',
+  resShredFlat: '减法抗',
+  defScale: '防御倍率',
+  resScale: '法抗倍率',
+  fragility: '脆弱',
+  physicalFragility: '物理脆弱',
+  artsFragility: '法术脆弱',
+  elementFragility: '元素脆弱',
+  damageScale: '易伤倍率',
+  physicalDamageScale: '物理易伤',
+  artsDamageScale: '法术易伤',
+  elementDamageScale: '元素易伤',
+  trueDamageScale: '真伤易伤',
+  artsFlatDamage: '法术附伤',
+};
+
+const TARGET_MULT_KEYS = new Set([
+  'defScale', 'resScale', 'damageScale', 'physicalDamageScale', 'artsDamageScale', 'elementDamageScale', 'trueDamageScale',
+]);
+const TARGET_PCT_KEYS = new Set([
+  'defShred', 'resShred', 'fragility', 'physicalFragility', 'artsFragility', 'elementFragility',
+]);
+const TARGET_MINUS_KEYS = new Set(['defShred', 'defShredFlat', 'resShred', 'resShredFlat']);
+
+function formatEffectValue(k: string, v: number, timeDisplay: TimeDisplay): string {
+  if (TARGET_MULT_KEYS.has(k)) return `×${v.toFixed(2)}`;
+  if (TARGET_MINUS_KEYS.has(k)) {
+    const abs = Math.abs(v);
+    const num = Number.isInteger(abs) ? `${abs}` : abs.toFixed(1);
+    return `-${num}${TARGET_PCT_KEYS.has(k) ? '%' : ''}`;
+  }
+  if (TARGET_PCT_KEYS.has(k)) return `${fmtSigned(v)}%`;
+  return modValueText(k, MULT_KEYS.has(k), v, timeDisplay);
 }
 
 /** 修饰符 key → 中文标签。 */
@@ -576,27 +1116,12 @@ function fmtSigned(v: number): string {
   return v >= 0 ? `+${s}` : s;
 }
 
-const thLeft = { textAlign: 'left' as const, padding: '4px 12px 4px 0', fontWeight: 600 };
-const thRight = { textAlign: 'right' as const, padding: '4px 0', fontWeight: 600 };
 const right: React.CSSProperties = {
   padding: '5px 10px',
   textAlign: 'right',
   fontFamily: 'var(--mono)',
   fontVariantNumeric: 'tabular-nums',
 };
-const rightCell: React.CSSProperties = { padding: '3px 0 3px 14px', textAlign: 'right', fontVariantNumeric: 'tabular-nums' };
-
-function Block({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
-  return (
-    <div>
-      <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, marginBottom: 6 }}>
-        <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--c-ink)' }}>{title}</span>
-        {hint ? <span style={{ fontSize: 11, color: 'var(--c-ink-3)' }}>{hint}</span> : null}
-      </div>
-      {children}
-    </div>
-  );
-}
 
 function KVGrid({ rows }: { rows: [string, string][] }) {
   return (

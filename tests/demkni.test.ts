@@ -138,7 +138,7 @@ test('模拟层：S3 停止攻击使自身伤害低于 S1；S3 不产独立技�
 });
 
 test('跨干员：塞雷娅 S3 的法术伤害倍率抬高队友（术师）的法术伤害', () => {
-  const mageId = 'char_472_pasngr'; // 异客（链术师，非专属模型，普攻法术）
+  const mageId = 'char_472_pasngr'; // 异客（链术师，专属模型，普攻法术）
   const mage: TeamMember = { slotId: 'm', role: 'subject', build: createKitBuild(mageId, 'golden', 1) };
   const alone = calculateTeam({ team: { members: [mage] }, scenario, bucketSeconds: 0 }).get('m')!;
   const withSaria = calculateTeam({

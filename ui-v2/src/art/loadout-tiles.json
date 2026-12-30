@@ -218,7 +218,8 @@
     ],
     "aliases": {
       "uniequip_002_pithst": "__default__",
-      "uniequip_002_acrbot": "__default__"
+      "uniequip_002_acrbot": "__default__",
+      "uniequip_003_lemuen": "__default__"
     }
   },
   "moduleTypes": {
@@ -1216,6 +1217,11 @@
       "icon": "uny-y",
       "color": "red",
       "type": "Y"
+    },
+    "uniequip_003_lemuen": {
+      "icon": "dea-x",
+      "color": "red",
+      "type": "X"
     },
     "uniequip_003_lisa": {
       "icon": "dec-y",

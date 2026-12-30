@@ -14,7 +14,7 @@ const cetsyr: TeamMember = {
 const input = (members: readonly TeamMember[]): CalculateInput => ({
   team: { members }, bucketSeconds: 0, covenantMode: 'manual',
   scenario: {
-    phases: [{ kind: 'wave', tickRate: 30, duration: 90 }],
+    phases: [{ kind: 'wave', tickRate: 30, duration: 120 }],
     target: { def: 0, res: 0, hp: 1e9 }, rounding: DEFAULT_ROUNDING, formula: DEFAULT_FORMULA,
   },
 });
@@ -30,17 +30,27 @@ test('鼓舞使用给予者攻击力，作为最终加算施加给队友', () =>
   const withSupport = calculateTeam({ ...input([attacker, skadi]), covenants: [covenant] });
   const giver = withSupport.get(skadi.slotId)!.panel.atStart;
   const receiver = withSupport.get(subject.slotId)!.panel.atStart;
-  near(receiver.atk, base.get(subject.slotId)!.panel.atStart.atk + 0.6 * giver.atk);
+  near(receiver.atk, base.get(subject.slotId)!.panel.atStart.atk);
   near(giver.atk, base.get(skadi.slotId)!.panel.atStart.atk);
+  const buff = withSupport.get(subject.slotId)!.battle.support.find(
+    (m) => m.src.includes('浊心斯卡蒂') && m.k === 'atkFinalAdd',
+  )!;
+  assert.ok(buff);
+  assert.ok(Math.abs(buff.start - 64) < 0.1, `start=${buff.start}`);
+  assert.equal(buff.end, Infinity);
+  near(buff.v, 0.45 * giver.atk);
 });
 
 test('浊心斯卡蒂和魔王的鼓舞重叠时只保留更高倍率', () => {
   const compareInput = { ...input([subject, skadi, cetsyr]), bucketSeconds: 0.1 };
   const combined = calculateTeam(compareInput).get(subject.slotId)!;
   const bardOnly = calculateTeam({ ...compareInput, team: { members: [subject, cetsyr] } }).get(subject.slotId)!;
-  const buff = combined.battle.support.find((m) => m.src.includes('魔王') && m.k === 'atkFinalAdd')!;
-  assert.ok(combined.battle.support.some((m) => m.src.includes('浊心斯卡蒂') && m.k === 'atkFinalAdd'));
-  const overlap = combined.series!.filter((b) => b.start >= buff.start && b.end < buff.end && b.damage > 0);
+  const skadiBuff = combined.battle.support.find((m) => m.src.includes('浊心斯卡蒂') && m.k === 'atkFinalAdd')!;
+  assert.ok(skadiBuff);
+  const buff = combined.battle.support.find((m) => m.src.includes('魔王') && m.k === 'atkFinalAdd' && m.end > skadiBuff.start)!;
+  assert.ok(buff);
+  const overlapStart = Math.max(buff.start, skadiBuff.start);
+  const overlap = combined.series!.filter((b) => b.start >= overlapStart && b.end < buff.end && b.damage > 0);
   assert.ok(overlap.length > 0);
   for (const bucket of overlap) near(bucket.damage, bardOnly.series!.find((b) => b.start === bucket.start)!.damage);
 });

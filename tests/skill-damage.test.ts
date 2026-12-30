@@ -110,9 +110,19 @@ test('实战逐轮统计保留击破帧，独立相位各自截断并保留木�
 });
 
 test('逐轮 DPS 仅含时间窗内伤害，该轮晚落地的弹独立归入尾伤', () => {
-  const build = createKitBuild('char_4027_heyak', 'golden', 2);
-  const report = run(build.operatorId, 2, 28, {
-    team: { members: [{ slotId: 'subject', role: 'subject', build }] },
+  // 莫菲丝 F770 已发射，F772 关技，F774 落地。未发射的连击不能充当尾伤。
+  const build = createKitBuild('char_4152_morphs', 'golden', 3, null);
+  const report = run(build.operatorId, 3, 41, {
+    team: { members: [{ slotId: 'subject', role: 'subject', build: { ...build, ownCultivation: 'none' },
+      pos: { row: 0, col: 0 } }] },
+    scenario: { phases: [{ kind: 'boss', tickRate: 20, duration: 41 }],
+      formula: DEFAULT_FORMULA, rounding: DEFAULT_ROUNDING, target: { hp: Infinity, def: 0, res: 0 },
+      battle: { targetPositions: [{ row: -2, col: 0 }] } },
+    covenantMode: 'manual',
+    customBuffs: [
+      { id: 'speed', kind: 'aspd', value: 2, scope: { mode: 'all' } },
+      { id: 'initial', kind: 'initialSp', value: 0.4, scope: { mode: 'all' } },
+    ],
     includeSkillRounds: true,
   });
   const round = report.skillRounds![0]!;

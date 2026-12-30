@@ -8,14 +8,14 @@ import type { Modifier, TimeWindow } from '../domain/modifier.ts';
 import type { ScenarioProfile } from '../domain/scenario.ts';
 import type { TargetFlagDraft, TargetModifierDraft } from '../domain/target.ts';
 import type { TeamMember } from '../domain/team.ts';
-import type { EquipmentHooks } from '../middleware/equipment.ts';
+import type { EquipmentHooks } from '../resolve/equipment-hooks.ts';
 import { covenantSkillCost, receivesCovenant } from '../resolve/covenant-state.ts';
 import { resolveEquipment } from '../resolve/equipment.ts';
 import type { AttackFrameSchedule } from '../timing/attack-frame-schedule.ts';
 import { burningMeter } from './burning.ts';
 import type { IberiaDot } from './covenant-runtime.ts';
 import { customExtrasFor, customInitialSpFor, customModifiersFor, customSpPerSecondFor, customWeaknessFor } from './custom-buff.ts';
-import type { CalculateInput } from './evaluate.ts';
+import type { CalculateInput } from '../domain/calculate-input.ts';
 import { createElementState } from './element-system.ts';
 import type { ElementState } from './element-system.ts';
 import { trackTargetDefense } from './target-defense.ts';
@@ -56,6 +56,8 @@ export interface Actor {
   nextAttack: number;
   earliestAttackFrame: number;
   attackFrames?: AttackFrameSchedule;
+  /** Set only for an audited switch that mounted after this owner's Ability tick. */
+  lateModeMount?: number;
   since: number;
   end: number;
   ammo: number;

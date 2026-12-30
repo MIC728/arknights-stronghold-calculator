@@ -1,75 +1,141 @@
-import { genericKitMechanics } from './generic.ts';
+import { mod } from './helpers.ts';
 import type { BattleActions, OperatorConfig, OperatorMechanics } from './types.ts';
+
+const EPS = 1e-8;
+const BASE_ATTACK_INTERVAL = 1.3;
+const INIT_SCALE = 0.2;
+const DELTA_SCALE = 0.15;
+const S2_HIT_FRACTIONS = [10 / 39, 16 / 39] as const;
+
+interface QueuedS2Shot {
+  readonly at: number;
+  readonly target: number;
+  readonly castIndex: number | null;
+}
 
 /**
  * 至简（char_4054_malist，术师／驭械术师，普通攻击法术，tier-3）。
  *
- * 证据等级：
- * - B：`character_table.char_4054_malist.trait.candidates[0].blackboard`
- *   浮游单元同目标连续命中叠伤：`init_atk_scale 0.2`、`delta_atk_scale 0.15`、
- *   `max_atk_scale 1.1`、`max_stack_cnt 6`（描述「最高造成干员 110% 攻击力的伤害」）。
- *   与卡达（cammou）同分支同参数，沿用 `cammou.ts` 的叠层口径。
- * - B：天赋 1「忽有所悟」`character_table.talents`（E2、0 潜）：25% 概率当次攻击攻击力提升至 150%。
- * - B：`battle_equip_table.uniequip_002_malist`（Y）
- *   - `attributeBlackboard.atk = 20/25/30`（frame 已加，不重复）。
- *   - Stg.1/2/3 `overrideTraitDataBundle` 把叠伤上限 1.1→1.2、层数上限 6→7。
- *   - Stg.2 `addOrOverrideTalentDataBundle`：天赋改为 30% × 155%；Stg.3 改为 30% × 160%。
- * - B：`skill_table`
- *   - S1 `skcom_quickattack[3]`：35 秒窗口攻击力 +27%/+34%、攻速 +25/+35（generic 处理）。
- *   - S2 `skchr_malist_2`：下次攻击造成 130%/160% 攻击力法术伤害，并连续攻击两次；可充能 2/3 次。
- *
- * 建模范围：浮游单元同目标连续命中叠伤（每命中 +1 层，切换目标重置）、天赋暴击按期望结算、
- * S2 两连击与充能、模组叠伤/天赋改写。单元独立弹道/索敌频率不在引擎内，按「等于干员自身普攻」估算。
+ * 证据等级（A 级：`char_4054_malist.7f297d.ab`、`[uc]skills.9ad938.ab`、`buff_template_holder.a2bb13.ab`；
+ * 数值表 B 级：`character_table`、`skill_table`、`battle_equip_table`）：
+ * - 本体 `RangedAttack`（`-6027145717244080580`）与浮游单元 `MultiFunnelNormalAttack`
+ *   `Funnel`（`4490310067924651580`）/`Funnel_s2`（`-2408162207599903286`）均为 `_attackType: 1`（NORMAL）、
+ *   `_damageType: 2`（法术）；`AbstractBasicAttack::get_attackType` 未被覆写，
+ *   `MultiFunnelNormalAttack::OnOutputAttackOrHeal` 为空实现（不触发攻击回技事件 22）。
+ * - `malist_tr`（`overrideKey: "malist_funnel"`, `priority: 0`）与 `malist_s_2`（`priority: 1`）
+ *   在事件 19（`OnCastOnTarget`）触发 `Funnel` / `Funnel_s2`；`malist_s_2` 事件 14 仅对 `Funnel_s2`
+ *   乘算 `atk_scale`。`MultiFunnelTrait::SetNormalAtkScale` 在 `Funnel` 与 `Funnel_s2` 间共享
+ *   `lastTarget` 与 `stack`（`0.2 + 0.15×层`，上限 `1.1 / 6`；Y 模组 `1.2 / 7`）。
+ * - S2 `skchr_malist_2`：`MultiRangedAttack`（`-7100181449093169718`），`_animKey: "Skill_2"`
+ *   （`1.3s`，`_timeMode: 0` `FROM_ATTACK_TIME`），`_additionalTimes: 1`、
+ *   `_waitAttackEventForAllAttacks: 1`、`_castToFirstRoundTargetLocationsAtProjectileBirth: 0`，
+ *   两段 `OnAttack` 位于 `10/30s` 与 `16/30s`（占比 `10/39`、`16/39`），每段各触发一次 `Funnel_s2`
+ *   （单次 S2 共 2 本体 + 2 浮游单元）。
+ * - `Skill_2` 动画时长等于基础攻击间隔 `1.3s`，省略 `recoveryBlock` 使引擎 `a.end === a.nextAttack`，
+ *   避免帧取整导致 `a.nextAttack < a.end` 时误判 `active` 触发幻影二次 S2。
+ * - 天赋「忽有所悟」（`malist_t_1`）：事件 14 无能力过滤，本体与浮游单元各自独立按
+ *   `prob × atk_scale` 期望结算；5 潜（`requiredPotentialRank: 4`）`prob +0.05`；
+ *   Y2 `0.30/0.35 × 1.55`、Y3 `0.30/0.35 × 1.60`。
+ * - S0/S1/S2 20 fps 精确起手帧表已导入 `attack-cadence.json`（`hostOnly`，20→130、100→26、600→6）；
+ *   S2 内部两段仍按 `10/39`、`16/39` 随攻速缩放。
  */
-export const malist = (cfg: OperatorConfig): OperatorMechanics => {
-  const base = genericKitMechanics(cfg);
-  const { index, stage } = cfg;
-  const moduleOn = stage > 0;
-  const type = cfg.basicAttack?.damageType ?? 'arts';
-
-  // 浮游单元叠伤：基础 0.2 + 0.15×层，首次取 init；Y 模组把上限提到 1.2 / 7 层。
-  const init = 0.2;
-  const delta = 0.15;
+export function malist({
+  index, stage, moduleType, effects: e, talents: t = {},
+}: OperatorConfig): OperatorMechanics {
+  const moduleOn = moduleType === 'Y' && stage > 0;
   const maxScale = moduleOn ? 1.2 : 1.1;
   const maxStack = moduleOn ? 7 : 6;
-  // 天赋「忽有所悟」：E2 基础 25%×1.5；模组 Stg.2 30%×1.55、Stg.3 30%×1.6。
-  const crit = stage >= 3 ? { probability: 0.3, multiplier: 1.6 }
-    : stage === 2 ? { probability: 0.3, multiplier: 1.55 }
-      : { probability: 0.25, multiplier: 1.5 };
+  const baseProb = t.prob ?? 0.25;
+  const hasPot5 = baseProb >= 0.29;
+  const crit = {
+    probability: moduleOn && stage >= 2 ? (hasPot5 ? 0.35 : 0.3) : baseProb,
+    multiplier: moduleOn && stage >= 3 ? 1.6 : moduleOn && stage === 2 ? 1.55 : (t.atk_scale ?? 1.5),
+  };
 
+  const queued: QueuedS2Shot[] = [];
   let lastTarget = -1;
   let stack = 0;
 
+  const strike = (
+    ctx: BattleActions,
+    target: number,
+    isS2: boolean,
+    bodyTag: 'attack' | 'skill',
+    castIndex?: number | null,
+  ) => {
+    if (ctx.hp(target) <= 0) return;
+    if (target !== lastTarget) {
+      lastTarget = target;
+      stack = 0;
+    }
+    const skillScale = isS2 ? e.atk_scale! : 1;
+    const funnelScale = Math.min(maxScale, INIT_SCALE + DELTA_SCALE * stack);
+    ctx.attack(target, {
+      type: 'arts',
+      scale: skillScale,
+      tag: bodyTag,
+      additional: false,
+      primaryAttack: true,
+      castIndex,
+      modelId: isS2 ? 'malist.s2' : 'malist.attack',
+      expectation: { critical: crit },
+    });
+    if (ctx.hp(target) <= 0) return;
+    stack = Math.min(maxStack, stack + 1);
+    ctx.attack(target, {
+      type: 'arts',
+      scale: funnelScale * skillScale,
+      tag: 'proc',
+      additional: false,
+      castIndex,
+      modelId: isS2 ? 'malist.s2.funnel' : 'malist.funnel',
+      expectation: { critical: crit },
+    });
+  };
+
   return {
-    ...base,
-    fire(ctx: BattleActions, active: boolean) {
+    ...(index === 2 ? {
+      attackSkill: true,
+      chargeCount: Math.max(1, Math.round(e.ct ?? 1)),
+    } : {}),
+    activeModifiers: () => index === 1
+      ? [mod('atkPct', e.atk! * 100), mod('aspd', e.attack_speed!)]
+      : [],
+    battleStart() {
+      lastTarget = -1;
+      stack = 0;
+      queued.length = 0;
+    },
+    canAttack: () => true,
+    fire(ctx, active) {
       const target = ctx.targets[0];
       if (target === undefined) return;
-      if (target !== lastTarget) {
-        lastTarget = target;
-        stack = 0;
+      if (index === 2 && active) {
+        const speed = ctx.attackSpeed ?? 100;
+        const action = BASE_ATTACK_INTERVAL * 100 / speed;
+        const castIndex = ctx.castIndex ?? null;
+        for (const fraction of S2_HIT_FRACTIONS) {
+          queued.push({ target, at: ctx.time + action * fraction, castIndex });
+        }
+        queued.sort((a, b) => a.at - b.at);
+        return;
       }
-      // S2「神工意匠」：下次攻击 130%/160% 并连续攻击两次；其余攻击取 100% 攻击力。
-      const isS2 = index === 2 && active;
-      const hits = isS2 ? 2 : 1;
-      const skillScale = isS2 ? cfg.basicSkill?.atkScale ?? 1 : 1;
-      for (let h = 0; h < hits; h++) {
-        const funnel = Math.min(maxScale, init + delta * stack);
-        stack = Math.min(maxStack, stack + 1);
-        ctx.attack(target, {
-          type, scale: funnel * skillScale, tag: isS2 ? 'skill' : 'attack', additional: false,
-          modelId: isS2 ? 'malist.s2' : 'attack.normal',
-          expectation: { critical: crit },
-        });
+      strike(ctx, target, false, active ? 'skill' : 'attack');
+    },
+    update(ctx) {
+      while (queued[0] && queued[0].at <= ctx.time + EPS) {
+        const event = queued.shift()!;
+        strike(ctx, event.target, true, 'skill', event.castIndex);
       }
     },
     warnings: () => [
-      ...(base.warnings?.() ?? []),
-      `浮游单元按「同一目标连续命中叠伤」估算：${init.toFixed(2)} + ${delta.toFixed(2)}×层，上限 ${maxScale}（${maxStack} 层）；切换目标重置`,
-      '浮游单元视为干员自身普攻，未单独建模单元独立攻击频率/弹道',
-      `天赋「忽有所悟」按期望结算：${(crit.probability * 100).toFixed(0)}% 概率攻击力 ×${crit.multiplier}（非单发暴击，天赋增量并入普攻/技能归因）`,
-      ...(moduleOn ? ['Y 模组把叠伤上限提到 1.2 / 7 层；固定生命上限 +60/85/100 为生存忽略'] : []),
-      index === 2 ? 'S2「神工意匠」两连击与充能次数已计入；卫戍特质「购买价格为 1」为非 DPS' : '',
-    ].filter(Boolean),
+      `浮游单元（Funnel / Funnel_s2）共享同目标连续命中叠层：${INIT_SCALE.toFixed(2)} + ${DELTA_SCALE.toFixed(2)}×层，上限 ${maxScale}（${maxStack} 层）；切换目标重置。`,
+      '本体与浮游单元投射物均为 SimpleProjectile（速度 10 格/秒，无额外起飞/命中延迟），本模型忽略飞行时间并按攻击事件即时结算；S2 若首段击倒目标，次段沿用锁定目标跳过（未重选次目标）。',
+      '浮游单元按客户端 A 级 _attackType: 1（NORMAL）设为 additional: false（tag: proc，不触发攻击回技），与荒芜拉普兰德常态狼（additional: true）的旧约定不同。',
+      `天赋「忽有所悟」按期望结算（本体与浮游单元独立判定）：${(crit.probability * 100).toFixed(0)}% 概率攻击力 ×${crit.multiplier}（增量并入对应来源）。`,
+      'S0/S1/S2 20 fps 精确起手帧表已导入 attack-cadence.json（hostOnly，20→130、100→26、600→6）；S2 内部两段仍按 10/39、16/39 随攻速缩放。',
+      ...(moduleOn ? ['Y 模组「“新家园”」固定生命上限 +60/85/100 为生存属性忽略；固定攻击力 +20/25/30 已由基础面板计入。'] : []),
+      ...(index === 2 ? ['S2「神工意匠」单次施放计入 2 次本体 + 2 次浮游单元及充能次数；卫戍特质「购买价格为 1」为非 DPS。'] : ['卫戍特质「购买价格为 1」为非 DPS。']),
+    ],
   };
-};
+}

@@ -75,8 +75,8 @@ export function judge({ index, stage, moduleType, effects: e, talents: t = {}, s
         ctx.attack(target, { type: 'physical',
           scale: charged ? e['judge_s_1_enhance_checker.atk_scale']! : 1, tag: 'skill',
           modelId: 'judge.s1', castIndex, primaryAttack: true });
-        ctx.attack(target, { type: 'arts', scale: e.atk_scale_2!, atkBase: ctx.cardAtk(),
-          skipSourceEvents: true, tag: 'skill', modelId: 'judge.s1.arts', castIndex });
+        ctx.attack(target, { type: 'arts', scale: e.atk_scale_2!, tag: 'skill',
+          modelId: 'judge.s1.arts', castIndex });
         if (charged) ctx.stun?.(target, e.stun!);
       }
       if (ctx.time + 1e-8 >= nextHit) {
@@ -100,7 +100,8 @@ export function judge({ index, stage, moduleType, effects: e, talents: t = {}, s
       if (target === undefined) return;
       if (index === 1 && active) {
         const charged = ctx.sp >= ctx.cost - 1e-8;
-        if (charged) ctx.recover(-ctx.sp);
+        // 客户端 ClearCharacterSp 位于蓄力标记判断之后，两种释放均清空余量。
+        if (ctx.sp > 0) ctx.recover(-ctx.sp);
         const speed = ctx.attackSpeed ?? 100;
         const row = ctx.frameStep === 1 / s1Timing.tickRate
           ? attackActionRow(s1Timing, speed) : undefined;

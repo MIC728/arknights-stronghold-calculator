@@ -68,6 +68,8 @@ export function whitw2({ index, stage, moduleType, effects: e, talents = {}, tea
     ctx.attack(target, {
       type: 'arts', scale: Math.min(cap, initScale + chain.repeats * 0.15),
       tag: 'proc', additional: mode === 0, modelId: mode === 0 ? 'whitw2.wolf' : `whitw2.s${mode}.wolf`,
+      // 技能期锁敌狼为独立攻击能力（客户端 EVENT 16 + ATTACK_OR_SKILL），与本体同样推进攻击叠层。
+      countsAsAttack: mode !== 0,
       // 普攻弹道在开技前发射，即使在技能期间命中也归属普攻。
       castIndex: mode === 0 ? null : undefined,
     });

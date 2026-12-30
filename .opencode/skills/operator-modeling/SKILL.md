@@ -36,7 +36,7 @@ description: 在卫戍计算器中建模或审查干员时使用。新增/修改
 
 **反例（真实踩过的坑）**：
 - 看 PRTS 写「每0.3秒」就以为伤害间隔 0.3s，实际客户端里 `oxi_t_2_fire_break_detector` 把它 `_copyFromKey: "field_interval"` 复制过去，而另一层 buff 的 `triggerInterval: 0.5` 是别的东西。两个值都在，得看清哪个才是伤害节拍。
-- 以为簇火吃 S3 的 `atk+140%`，实际客户端 `oxi_shared_fire_field_damage` 写着 `_baseOnHostAtk: false` → 走 `Deck.Card.ObscuredAttributesSnapshot::get_atk`（卡面白值），**不吃**。
+- 早期曾把 `AdvancedApplyDamage` 的 `_baseOnHostAtk: false` 误读为「走 `Deck.Card` 卡面白值、不吃加攻」；反汇编 `AdvancedApplyDamage::Execute`（RVA `0x1152240`）证实：只有 `_baseOnHostAtk: true` 才调用 `Character::TryGetAtkAsHostBased`（RVA `0xac31f0`，召唤物读召唤者攻击，仅在召唤者离场时回退 `Deck.Card`），而 `_baseOnHostAtk: false` 在来源存活且未强制缓存时直接进入 `CalculateDamageBySource` 读实时 `Entity::get_atk()`（**吃加攻**）。
 - 以为足迹只是「折算成灼燃累积」，实际它是个独立 `AdvancedApplyDamage`，**本身要产 Hit**。漏了整整一条伤害来源。
 
 **「查不到」≠「可以不查」。** 如果用 A 级证据挖不出来，必须：
@@ -229,7 +229,7 @@ Hit 语义：
   - `NORMAL` → 可以触发奥术附伤
   - `ADDITION` → 不触发
   - `BUFF` → 通常是独立伤害源（自己产 Hit、自己独立 modelId）
-- `atkBase`：覆盖攻击力基数（卡面白值）。客户端 `_baseOnHostAtk: false` 时**必须**传，否则会错吃技能加成。
+- `atkBase`：覆盖攻击力基数（如发射瞬间缓存快照、召唤物面板或离场缓存）。客户端 `_baseOnHostAtk: false` 在来源存活时走实时 `Entity::get_atk()`，**不要**传 `ctx.cardAtk()`。
 - 奥术自己的附加段是 `ADDITION`，所以不会递归。
 
 **新增 `BattleActions` 方法后，所有手写 mock ctx 的测试和 `generic.ts` 都要同步补。**
@@ -338,7 +338,7 @@ kitVariants(operatorId) // 每个技能 × 普通 / 精锐无模组 / 精锐每�
 | `_damageType` | `MAGICAL` / `PHYSICAL` / `TRUE` / `ELEMENT` | 别拿 PRTS 中文反推，看字段 |
 | `_attackType` | `NORMAL` / `ADDITION` / `BUFF` | 决定能否触发奥术附伤；`BUFF` 一般是独立伤害源 |
 | `_atkScaleVar` | 倍率取的 BB key，如 `field_atk_scale` | 别和同名字段的**百分比显示**混淆 |
-| `_baseOnHostAtk` | **`false` = 不基于宿主实时攻击力** | 设 false 时走卡面白值，**不吃技能加成** |
+| `_baseOnHostAtk` | **`true` = 召唤物尝试基于召唤者攻击力**（`TryGetAtkAsHostBased`） | 设 `false` 且来源存活时走 `CalculateDamageBySource` 实时 `Entity::get_atk()`（**吃加攻**），不要错传 `cardAtk()` |
 | `_forceUseProjectileCachedAtk` | 是否用弹道缓存攻击力 | 簇火这类周期生成物的关键 |
 | `_getCachedAtkFromBlackboard` / `_cachedAtkKey` | 从 BB 取缓存攻击力 | |
 | `_useSourceWhenUseCachedAtk` | 缓存 vs 实时 | |
@@ -350,7 +350,7 @@ kitVariants(operatorId) // 每个技能 × 普通 / 精锐无模组 / 精锐每�
 
 #### 6.2.3 反汇编确认语义
 
-沿 `_baseOnHostAtk` 的分支检查取值来自 `Entity::get_atk` 还是 `Deck.Card.ObscuredAttributesSnapshot::get_atk`。工具与步骤见 [客户端追踪说明](../../../docs/client-mechanics.md#如何从配置追到客户端代码)。
+沿 `AdvancedApplyDamage::Execute` 的 `_baseOnHostAtk` / `_forceUseProjectileCachedAtk` / `_getCachedAtkFromBlackboard` / `_noSource` 分支确认实际取值路径（实时 `Entity::get_atk`、弹道缓存、黑板缓存还是离场回退 `Deck.Card.ObscuredAttributesSnapshot::get_atk`）。工具与步骤见 [客户端追踪说明](../../../docs/client-mechanics.md#如何从配置追到客户端代码)。
 
 ### 6.3 数据生成脚本的纪律 ⚠️
 

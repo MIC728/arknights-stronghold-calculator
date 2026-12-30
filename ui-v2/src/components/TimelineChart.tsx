@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { init, use } from 'echarts/core';
 import { BarChart, CustomChart, LineChart } from 'echarts/charts';
 import { DataZoomComponent, GridComponent, LegendComponent as Legend, MarkAreaComponent, TooltipComponent } from 'echarts/components';
@@ -99,13 +99,11 @@ function labelBoxWidth(textWidth: number): number {
  * 标签列基线 y。标签列统一左对齐到右栏，各自尽量贴近端点高度；相邻过近就往下推，
  * 整列越界时再均匀收拢到 [top, bottom]。返回与输入同序的 y 数组。
  */
-function dodgeEndLabels(naturalYs: readonly number[], chH: number): number[] {
+function dodgeEndLabels(naturalYs: readonly number[], top: number, bottom: number): number[] {
   const n = naturalYs.length;
   if (!n) return [];
   const V_GAP = 3;
   const PITCH = END_LABEL_H + V_GAP;
-  const top = 10;
-  const bottom = chH - 10;
   const ys = naturalYs.slice();
   for (let i = 1; i < n; i++) ys[i] = Math.max(ys[i]!, ys[i - 1]! + PITCH);
   for (let i = n - 2; i >= 0; i--) ys[i] = Math.min(ys[i]!, ys[i + 1]! - PITCH);
@@ -113,7 +111,7 @@ function dodgeEndLabels(naturalYs: readonly number[], chH: number): number[] {
   const last = ys[n - 1]!;
   if (first < top || last > bottom) {
     const span = Math.max(last - first, (n - 1) * PITCH);
-    const use = Math.min(span, bottom - top);
+    const use = Math.min(span, Math.max(0, bottom - top));
     const startY = Math.max(top, Math.min(bottom - use, first - (use - (last - first)) / 2));
     const step = n > 1 ? use / (n - 1) : 0;
     for (let i = 0; i < n; i++) ys[i] = startY + i * step;
@@ -249,8 +247,9 @@ const VIEWS: { key: ChartView; label: string }[] = [
 const VIEW_HINT: Record<ChartView, string> = {
   trend: '用相互重叠的短窗口估计 DPS，保留技能起落。',
   windowDamage: '每根柱是这个区间的总伤害，颜色区分干员。',
-  cumulative: '每条线是可见干员从开战到当前时刻的累计伤害；线尾标签是该干员累计伤害占目标总血量的百分比，节点牌是合计伤害达到目标血量的进度。',
+  cumulative: '每条线是可见干员从开战到当前时刻的累计伤害；线尾标签是该干员累计伤害占当前可见全队合计的百分比。',
 };
+const CUMULATIVE_BOSS_HINT = '每条线是可见干员从开战到当前时刻的累计伤害；线尾标签是该干员累计伤害占目标总血量的百分比，节点牌是合计伤害达到目标血量的进度。';
 
 /** 累计线末端的占比标签（该干员累计伤害 / 目标总血量；无目标血量时退回同一时刻合计伤害）。 */
 interface ShareLabel {
@@ -322,10 +321,12 @@ export function TimelineChart({
   const unit = view === 'trend' ? 'DPS' : '伤害';
   // 窄屏：端点标签 + 血量节点牌会挤满画布（曲线上留给数据的宽度所剩无几），
   // 这里改成「只画线、不画浮动标签」，占比/节点信息仍可在提示框里看到。
-  const narrowRef = useRef(false);
+  const [narrow, setNarrow] = useState(() =>
+    typeof window !== 'undefined' ? window.matchMedia('(max-width: 640px)').matches : false,
+  );
   useEffect(() => {
     const media = window.matchMedia('(max-width: 640px)');
-    const sync = () => { narrowRef.current = media.matches; };
+    const sync = () => setNarrow(media.matches);
     sync();
     media.addEventListener('change', sync);
     return () => media.removeEventListener('change', sync);
@@ -379,7 +380,6 @@ export function TimelineChart({
     };
 
     // 窄屏（≤ 640）下端点占比标签与节点牌会占掉大半画布，只保留曲线本身。
-    const narrow = narrowRef.current;
     // 累计视图：合计曲线首次达到 20/50/80/100% 总血量的交点（阈值/时刻由 ResultView 算好，这里只负责画）。
     const markerList = isCumulative && !narrow ? markers ?? [] : [];
 
@@ -394,10 +394,9 @@ export function TimelineChart({
       return display.reduce((sum, l) => sum + valueAt(l.points, t), 0);
     };
 
-    // 累计视图：每条「干员」线末端挂「干员名 xx%」标签，xx% = 该干员累计伤害 / 目标总血量。
-    // （目标血量未知时退回「占同一时刻合计伤害」的旧口径。）
+    // 累计视图：每条线（含合计线）末端挂「名称 xx%」标签，xx% = 累计伤害 / 目标总血量（未知时占合计伤害）。
     const wantEndLabels = isCumulative && !narrow && display.some((l) => !l.total) && display.length >= 2;
-    const shareLabels: ShareLabel[] = wantEndLabels ? display.filter((l) => !l.total).map((l) => {
+    const shareLabels: ShareLabel[] = wantEndLabels ? display.map((l) => {
       const end = l.points.at(-1);
       const t = end?.t ?? 0;
       const denom = sumAt(t);
@@ -405,7 +404,7 @@ export function TimelineChart({
       return {
         seriesId: l.id,
         name: l.name,
-        color: l.color,
+        color: l.total ? CUMULATIVE_TOTAL : l.color,
         share: targetHp && targetHp > 0 ? value / targetHp : denom > 0 ? value / denom : 0,
       };
     }) : [];
@@ -559,9 +558,11 @@ export function TimelineChart({
       // 标签列统一贴到右栏：盒右边缘留 END_LABEL_PAD；列左边缘 = 右边缘 - 最宽盒宽。
       const maxBox = entries.reduce((m, e) => Math.max(m, labelBoxWidth(e.entry.width)), 0);
       const colX = Math.max(END_LABEL_PAD, w - END_LABEL_PAD - maxBox);
-      // 按锚点自然高度排序后做纵向避让，避免标签互相压住。
+      // 按锚点自然高度排序后做纵向避让，避免标签互相压住或贴底裁切。
       const order = [...entries].sort((a, b) => a.entry.anchorY - b.entry.anchorY);
-      const placedYs = dodgeEndLabels(order.map((o) => o.entry.anchorY), h);
+      const labelTop = Math.max(gridTop, 10 + END_LABEL_H / 2);
+      const labelBottom = Math.max(labelTop, h - gridBottom + 2 - END_LABEL_H / 2);
+      const placedYs = dodgeEndLabels(order.map((o) => o.entry.anchorY), labelTop, labelBottom);
       const layout = new Map<string, EndLayoutEntry>();
       order.forEach((o, i) => {
         o.entry.labelX = colX;
@@ -654,9 +655,9 @@ export function TimelineChart({
             const sum = totalEntry ? Number(totalEntry.value![1]) : operators.reduce((n, p) => n + p.v, 0);
             const shareCell = (v: number) =>
               targetHp && targetHp > 0
-                ? `<span style="font-family:'IBM Plex Mono',monospace;color:#8f97a1;margin-left:10px;min-width:46px;text-align:right">占总血量 ${((v / targetHp) * 100).toFixed(1)}%</span>`
+                ? `<span style="font-family:Inter,'Microsoft YaHei UI','PingFang SC',sans-serif;color:#8f97a1;margin-left:10px;min-width:46px;text-align:right">占总血量 ${((v / targetHp) * 100).toFixed(1)}%</span>`
                 : sum > 0
-                  ? `<span style="font-family:'IBM Plex Mono',monospace;color:#8f97a1;margin-left:10px;min-width:46px;text-align:right">占比 ${((v / sum) * 100).toFixed(1)}%</span>`
+                  ? `<span style="font-family:Inter,'Microsoft YaHei UI','PingFang SC',sans-serif;color:#8f97a1;margin-left:10px;min-width:46px;text-align:right">占比 ${((v / sum) * 100).toFixed(1)}%</span>`
                   : '';
             // 窄屏提示框（≤ 640）里「干员 + 数值 + 占比」一行放不下，让干员名换行而不是把提示框撑出屏幕。
             const rowStyle = narrow
@@ -669,7 +670,7 @@ export function TimelineChart({
                   `<div style="${rowStyle}">` +
                   `<span style="color:#c7cbd1;min-width:0;overflow-wrap:anywhere">${p.marker}${p.name}</span>` +
                   `<span style="display:inline-flex;align-items:baseline">` +
-                  `<span style="font-family:'IBM Plex Mono',monospace;color:#fff">${valueFormat(p.v)}</span>` +
+                  `<span style="font-family:Inter,'Microsoft YaHei UI','PingFang SC',sans-serif;color:#fff">${valueFormat(p.v)}</span>` +
                   shareCell(p.v) +
                   `</span></div>`,
               )
@@ -678,7 +679,7 @@ export function TimelineChart({
               operators.length >= 1
                 ? `<div style="display:flex;align-items:baseline;justify-content:space-between;margin-top:5px;padding-top:5px;border-top:1px solid #3a4048">` +
                   `<span style="color:#e9ebee;font-weight:600">合计</span>` +
-                  `<span style="font-family:'IBM Plex Mono',monospace;color:#fff;font-weight:600">${valueFormat(sum)}</span></div>`
+                  `<span style="font-family:Inter,'Microsoft YaHei UI','PingFang SC',sans-serif;color:#fff;font-weight:600">${valueFormat(sum)}</span></div>`
                 : '';
             // 顶部把「当前合计伤害」再折算成占总血量的百分比（目标血量 >0 时才加）。
             const hpSuffix = targetHp && targetHp > 0
@@ -692,7 +693,7 @@ export function TimelineChart({
               (p) =>
                 `<div style="display:flex;align-items:center;gap:6px;justify-content:space-between;min-width:${narrow ? 0 : 180}px;margin-top:2px">` +
                 `<span style="color:#c7cbd1;min-width:0;overflow-wrap:anywhere">${p.marker ?? ''}${p.seriesName ?? ''}</span>` +
-                `<span style="font-family:'IBM Plex Mono',monospace;color:#fff">${valueFormat(Number(p.value![1]))}</span>` +
+                `<span style="font-family:Inter,'Microsoft YaHei UI','PingFang SC',sans-serif;color:#fff">${valueFormat(Number(p.value![1]))}</span>` +
                 `</div>`,
             )
             .join('');
@@ -745,7 +746,7 @@ export function TimelineChart({
     const keepZoom = isWindowDamage && lastWindowData.current === display;
     lastWindowData.current = isWindowDamage ? display : undefined;
     chart.setOption(option, !keepZoom);
-  }, [display, bands, unit, valueFormat, damageWindow, isCumulative, isWindowDamage, markers, targetHp, timeDisplay]);
+  }, [display, bands, unit, valueFormat, damageWindow, isCumulative, isWindowDamage, markers, targetHp, timeDisplay, narrow]);
 
   return (
     <div className="timeline">
@@ -792,7 +793,7 @@ export function TimelineChart({
           marginBottom: 6,
         }}
       >
-        {VIEW_HINT[view]}
+        {isCumulative && targetHp && targetHp > 0 ? CUMULATIVE_BOSS_HINT : VIEW_HINT[view]}
       </div>
 
       {!hasPoints ? (

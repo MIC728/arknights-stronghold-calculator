@@ -1,5 +1,5 @@
-import { AppstoreOutlined, BgColorsOutlined, CloseOutlined, DeleteOutlined, InfoOutlined, LoginOutlined, LogoutOutlined, PlusOutlined, SwapOutlined, TeamOutlined, WarningOutlined } from '@ant-design/icons';
-import { Popover } from 'antd';
+import { AppstoreOutlined, BarChartOutlined, BgColorsOutlined, CloseOutlined, DeleteOutlined, EllipsisOutlined, InfoOutlined, LoginOutlined, LogoutOutlined, PlusOutlined, SwapOutlined, TeamOutlined, WarningOutlined } from '@ant-design/icons';
+import { Dropdown, Popover } from 'antd';
 import { useState } from 'react';
 import { useHoverCapable } from './components/HoverCapable.tsx';
 import type { ParamSpec } from '../../src/attack/builtin/operators/types.ts';
@@ -10,9 +10,24 @@ import { LoadoutSummary, ModulePicker, SkillPicker } from './components/LoadoutP
 import { Tip } from './components/Tooltip.tsx';
 import { defaultProgress, type DraftMember } from './state/draft.ts';
 import { GradeSwitch } from './Catalog.tsx';
-import { bondsByOperator } from './lineup.ts';
+import { bondsByOperator, supportTiers } from './lineup.ts';
 import { renderRichText, stripRichText } from './richText.tsx';
-import { ItemArt, Portrait } from './visuals.tsx';
+import { GearGradeBadge, ItemArt, Portrait } from './visuals.tsx';
+
+function SupportTier({ member, name, patch }: {
+  member: DraftMember;
+  name: string;
+  patch: (patch: Partial<DraftMember>) => void;
+}) {
+  const tiers = supportTiers(member.operatorId);
+  if (!tiers) return member.tier ? <span className="bond-tag">{member.tier === 5 ? 'Ⅴ' : 'Ⅵ'} 阶</span> : null;
+  const current = member.tier ?? (member.moduleStage === 1 ? 5 : member.moduleStage === 3 ? 6 : null);
+  return <div className="support-tier" role="group" aria-label={`${name}外援等阶`}>
+    {tiers.map(tier => <button key={tier} type="button" aria-pressed={current === tier}
+      title={tier === 5 ? '选择五阶，精锐默认模组一级' : '选择六阶，精锐默认模组三级'}
+      onClick={() => patch({ tier })}>{tier === 5 ? 'Ⅴ阶' : 'Ⅵ阶'}</button>)}
+  </div>;
+}
 
 function NumericParamInput({ spec, value, onCommit }: {
   spec: ParamSpec; value: number; onCommit: (value: number) => void;
@@ -48,7 +63,30 @@ function EquippedTip({ itemId, grade }: { itemId: string; grade: 1 | 2 }) {
  * 紧凑干员卡：头像、名字、普通/精锐、技能、装备。
  * 模组等级、建模参数、识别详情等低频内容在编辑弹窗里。
  */
-export function MemberCard({ member: m, duplicateIndex, editing, patch, pickGear, setGearGrade, removeGear, remove, openEditor }: {
+function canSwitchGrade(def: ReturnType<typeof store.getEquipment>) {
+  return !!def && store.equipmentHasGrade(def, 1) && store.equipmentHasGrade(def, 2);
+}
+
+const dpsFormatter = new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 1 });
+function MemberDps({ value, onInspect }: { value?: number; onInspect?: () => void }) {
+  if (onInspect && value != null) {
+    return (
+      <button
+        type="button"
+        className="member-dps member-dps-btn mono"
+        title="查看该干员伤害明细"
+        aria-label="查看该干员伤害明细"
+        onClick={onInspect}
+      >
+        {dpsFormatter.format(value)}<small>DPS</small>
+      </button>
+    );
+  }
+  return <span className="member-dps mono">{value == null ? '—' : dpsFormatter.format(value)}<small>DPS</small></span>;
+}
+
+export function MemberCard({ dps, member: m, duplicateIndex, editing, patch, pickGear, setGearGrade, removeGear, remove, openEditor, onInspect }: {
+  dps?: number;
   member: DraftMember; duplicateIndex?: number; editing: boolean;
   patch: (patch: Partial<DraftMember>) => void;
   pickGear: (index: number) => void;
@@ -56,7 +94,9 @@ export function MemberCard({ member: m, duplicateIndex, editing, patch, pickGear
   removeGear: (index: number) => void;
   remove: () => void;
   openEditor: () => void;
+  onInspect?: () => void;
 }) {  const operator = m.operatorId ? store.getOperator(m.operatorId) : undefined;
+  const kit = m.operatorId ? getOperatorKit(m.operatorId) : undefined;
   const name = operator?.name ?? m.operatorName ?? '待选择干员';
   const skills = skillOptions(m);
   const modules = operatorModules(m.operatorId);
@@ -75,7 +115,9 @@ export function MemberCard({ member: m, duplicateIndex, editing, patch, pickGear
     <header className="member-head">
       <button type="button" className="member-identity" onClick={openEditor}
         title="编辑干员" aria-label={`编辑干员 · ${name}`}>
-        <Portrait id={m.operatorId} golden={m.state === 'golden'} />
+        <span className="portrait-wrap">
+          <Portrait id={m.operatorId} golden={m.state === 'golden'} />
+        </span>
         <span className="member-name">
           <strong>{name}</strong>
           {duplicateIndex ? <span className="member-dup" title="同名干员编号">#{duplicateIndex}</span> : null}
@@ -83,26 +125,49 @@ export function MemberCard({ member: m, duplicateIndex, editing, patch, pickGear
         </span>
       </button>
       {warnings.length > 0 && <Tip content={
-        <div><div>干员 {Math.round(m.confidence * 100)}% · 档位 {Math.round(m.stateConfidence * 100)}%</div>
+        <div><div>干员 {Math.round(m.confidence * 100)}%{m.stateConfidence > 0 ? ` · 档位 ${Math.round(m.stateConfidence * 100)}%` : ''}</div>
           {m.equipmentConfidence.map((value, i) => <div key={i}>装备 {i + 1} · {Math.round(value * 100)}%</div>)}
           {warnings.map((warning) => <div key={warning.text}>{warning.text}</div>)}
         </div>
       }><span className="member-flag-warn" aria-label={`${warnings.length} 条识别告警`}>
         <WarningOutlined /></span></Tip>}
-      <GradeSwitch grade={m.state === 'golden' ? 2 : 1} onChange={(grade) => patch({ state: grade === 2 ? 'golden' : 'normal' })}
-        label={`${name}档位`} className="card-grade" goldenLabel="精锐" />
-      <button type="button" className="icon-control away-control" data-away={away}
-        title={away ? '归队' : '暂离'}
-        aria-label={away ? `${name}归队` : `${name}暂离`}
-        aria-pressed={away}
-        onClick={() => patch({ away: !away })}>
-        {away ? <LoginOutlined /> : <LogoutOutlined />}
-      </button>
-      <button type="button" className="icon-control remove-control" title="移除干员"
-        aria-label={`移除${name}`} onClick={remove}><CloseOutlined /></button>
+      {!away && <MemberDps value={dps} onInspect={onInspect} />}
+      <Dropdown trigger={['click']} placement="bottomRight" menu={{
+        items: [
+          ...(onInspect ? [{ key: 'inspect', icon: <BarChartOutlined />, label: '伤害明细', onClick: onInspect }] : []),
+          { key: 'away', icon: away ? <LoginOutlined /> : <LogoutOutlined />, label: away ? '归队' : '暂离', onClick: () => patch({ away: !away }) },
+          { key: 'remove', icon: <DeleteOutlined />, label: '移除干员', danger: true, onClick: remove },
+        ],
+        className: 'mobile-member-menu',
+      }}>
+        <button type="button" className="mobile-member-more" aria-label={`${name}更多操作`} aria-haspopup="menu">
+          <EllipsisOutlined />
+        </button>
+      </Dropdown>
+      <div className="member-quick-actions">
+        {onInspect && (
+          <button type="button" className="icon-control inspect-control"
+            title="查看伤害明细" aria-label={`查看${name}伤害明细`} onClick={onInspect}>
+            <BarChartOutlined />
+          </button>
+        )}
+        <button type="button" className="icon-control away-control" data-away={away}
+          title={away ? '归队' : '暂离'}
+          aria-label={away ? `${name}归队` : `${name}暂离`}
+          aria-pressed={away}
+          onClick={() => patch({ away: !away })}>
+          {away ? <LoginOutlined /> : <LogoutOutlined />}
+        </button>
+        <button type="button" className="icon-control remove-control" title="移除干员"
+          aria-label={`移除${name}`} onClick={remove}><CloseOutlined /></button>
+      </div>
     </header>
-    <LoadoutSummary member={m} skills={skills} modules={modules} size="sm"
-      onSkillChange={(id) => patch({ activeSkill: id })} onModuleChange={changeModule} />
+    <div className="compact-kit">
+      <LoadoutSummary member={m} skills={skills} modules={modules} size="sm"
+        onSkillChange={(id) => patch({ activeSkill: id })} onModuleChange={changeModule} />
+      <GradeSwitch grade={m.state === 'golden' ? 2 : 1} onChange={(grade) => patch({ state: grade === 2 ? 'golden' : 'normal' })}
+        label={`${name}档位`} className="card-grade" goldenLabel="精锐" normalLabel="普通" />
+    </div>
     <div className="member-gear" aria-label={`${name}的装备`}>
       {m.equipment.map((item, index) => {
         const def = store.getEquipment(item.itemId);
@@ -115,12 +180,12 @@ export function MemberCard({ member: m, duplicateIndex, editing, patch, pickGear
           <button type="button" role="menuitem" onClick={() => { setOpenGear(null); pickGear(index); }}>
             <SwapOutlined aria-hidden="true" />更换装备
           </button>
-          <button type="button" role="menuitem" onClick={() => {
+          {canSwitchGrade(def) && <button type="button" role="menuitem" onClick={() => {
             setOpenGear(null);
             setGearGrade(index, item.grade === 2 ? 1 : 2);
           }}>
             <BgColorsOutlined aria-hidden="true" />切换为{item.grade === 2 ? '普通' : '金色'}
-          </button>
+          </button>}
           <button type="button" role="menuitem" className="danger" onClick={() => {
             setOpenGear(null);
             removeGear(index);
@@ -133,33 +198,33 @@ export function MemberCard({ member: m, duplicateIndex, editing, patch, pickGear
           open={openGear === index} onOpenChange={(open) => setOpenGear(open ? index : null)}
           overlayClassName="gear-popover gear-menu-popover" destroyOnHidden>
           <button type="button" className="gear-slot" data-grade={item.grade}
-            aria-haspopup="menu" aria-expanded={openGear === index}
+            aria-haspopup="menu" aria-expanded={openGear === index} title={`${title} · ${item.grade === 2 ? '金色' : '普通'}`}
             aria-label={`${title} · ${item.grade === 2 ? '金色' : '普通'}，点击选择更换、切换品质或删除`}>
-            <span className="gear-slot-box">
+            <span className="gear-slot-box" data-grade={item.grade}>
               <ItemArt kind="equipment" name={title} />
-              <span className="gear-slot-grade" aria-hidden="true">{item.grade === 2 ? '金' : '普'}</span>
+              <GearGradeBadge grade={item.grade} />
             </span>
-            <span className="gear-slot-name">{title}</span>
           </button>
         </Popover>;
       })}
-      <button className="gear-add" type="button" onClick={() => pickGear(m.equipment.length)}>
+      <button className="gear-add" type="button" title="添加装备" aria-label="添加装备" onClick={() => pickGear(m.equipment.length)}>
         <span className="gear-slot-box"><PlusOutlined aria-hidden="true" /></span>
-        <span className="gear-slot-name">装备</span>
       </button>
+      {!away && <MemberDps value={dps} onInspect={onInspect} />}
     </div>
   </article>;
 }
 
 /**
- * 展开版干员卡：沿用 ui-next 的完整配装卡布局。
+ * 展开版干员卡：完整配装卡布局。
  * 头像 / 名字打开编辑弹窗，右侧 ⇄ 直接替换干员。
  */
-export function ExpandedMemberCard({ member: m, team, duplicateIndex, editing, patch, pickOperator, pickGear, setGearGrade, remove, openEditor }: {
-  member: DraftMember; team: readonly DraftMember[]; duplicateIndex?: number; editing: boolean;
+export function ExpandedMemberCard({ dps, member: m, team, duplicateIndex, editing, patch, pickOperator, pickGear, setGearGrade, remove, openEditor, onInspect }: {
+  dps?: number; member: DraftMember; team: readonly DraftMember[]; duplicateIndex?: number; editing: boolean;
   patch: (patch: Partial<DraftMember>) => void;
   pickOperator: () => void; pickGear: (index: number) => void;
   setGearGrade: (index: number, grade: 1 | 2) => void; remove: () => void; openEditor: () => void;
+  onInspect?: () => void;
 }) {
   const operator = m.operatorId ? store.getOperator(m.operatorId) : undefined;
   const name = operator?.name ?? m.operatorName ?? '待选择干员';
@@ -181,7 +246,9 @@ export function ExpandedMemberCard({ member: m, team, duplicateIndex, editing, p
     <header className="member-head">
       <button type="button" className="member-identity" onClick={openEditor}
         title="编辑干员" aria-label={`编辑干员 · ${name}`}>
-        <Portrait id={m.operatorId} golden={m.state === 'golden'} />
+        <span className="portrait-wrap">
+          <Portrait id={m.operatorId} golden={m.state === 'golden'} />
+        </span>
         <span className="member-name">
           <strong>{name}</strong>
           {duplicateIndex ? <span className="member-dup" title="同名干员编号">#{duplicateIndex}</span> : null}
@@ -191,6 +258,10 @@ export function ExpandedMemberCard({ member: m, team, duplicateIndex, editing, p
         onChange={(grade) => patch({ state: grade === 2 ? 'golden' : 'normal' })}
         label={`${name}档位`} goldenLabel="精锐" />
       <div className="member-actions">
+        {onInspect && (
+          <button type="button" className="icon-control inspect-control"
+            aria-label={`查看${name}伤害明细`} title="查看伤害明细" onClick={onInspect}><BarChartOutlined /></button>
+        )}
         <button type="button" className="icon-control member-replace"
           aria-label={`替换干员 · ${name}`} title="替换干员" onClick={pickOperator}><SwapOutlined /></button>
         <button type="button" className="icon-control away-control" data-away={away}
@@ -204,31 +275,30 @@ export function ExpandedMemberCard({ member: m, team, duplicateIndex, editing, p
           aria-label={`移除${name}`} onClick={remove}><CloseOutlined /></button>
       </div>
     </header>
-    {(away || m.tier || bonds.length > 0 || warnings.length > 0 || m.origin === 'cv') && <div className="member-bonds">
+    <div className="member-summary">
+      <div className="member-bonds">
       {away && <span className="bond-tag member-away-tag" title="暂离：不参与战斗，仍计入盟约人数">暂离</span>}
-      {m.tier && <span className="bond-tag">{m.tier === 5 ? 'V' : 'VI'} 阶</span>}
+      <SupportTier member={m} name={name} patch={patch} />
       {bonds.map((id) => <span className="bond-tag" key={id}>
         <ItemArt kind="covenants" name={id} />{store.getCovenant(id)?.name ?? id}</span>)}
       {(warnings.length > 0 || m.origin === 'cv') && <Tip content={
-        <div><div>干员 {Math.round(m.confidence * 100)}% · 档位 {Math.round(m.stateConfidence * 100)}%</div>
+        <div><div>干员 {Math.round(m.confidence * 100)}%{m.stateConfidence > 0 ? ` · 档位 ${Math.round(m.stateConfidence * 100)}%` : ''}</div>
           {m.equipmentConfidence.map((value, i) => <div key={i}>装备 {i + 1} · {Math.round(value * 100)}%</div>)}
           {warnings.map((warning) => <div key={warning.text}>{warning.text}</div>)}
         </div>
       }><span tabIndex={0} className={warnings.length ? 'cv-warning' : 'cv-confidence'}>
         {warnings.length ? <><WarningOutlined /> 核对</> : '已识别'}
       </span></Tip>}
-    </div>}
-    <div className="build-fields">
-      {kit?.diyTiers && <label>等阶<select className="ctl"
-        value={m.tier ?? ''} onChange={(event) => patch({ tier: event.target.value === '5' ? 5 : 6 })}>
-        {m.tier == null && <option value="" disabled>按模组等级</option>}
-        {kit.diyTiers.map((tier) => <option key={tier} value={tier}>{tier === 5 ? 'Ⅴ' : 'Ⅵ'} 阶</option>)}
-      </select></label>}
+      </div>
+      {!away && <MemberDps value={dps} onInspect={onInspect} />}
+    </div>
+    <div className="build-fields loadout-fields">
       <div className="build-field skill-field">
         <span>技能</span>
         <SkillPicker size="md" options={skills} value={m.activeSkill}
           onChange={(id) => patch({ activeSkill: id })} />
       </div>
+      <div className="module-group">
       <div className="build-field module-field">
         <span>模组</span>
         <ModulePicker size="md" options={modules} value={selectedModule}
@@ -244,6 +314,7 @@ export function ExpandedMemberCard({ member: m, team, duplicateIndex, editing, p
         onChange={(e) => patch({ moduleStage: Number(e.target.value) as DraftMember['moduleStage'] })}>
         {['无', 'I', 'II', 'III'].map((text, index) => <option key={text} value={index} disabled={index > maxStage}>{text}</option>)}
       </select></label>}
+      </div>
     </div>
     {params.length > 0 && <div className="build-fields param-fields">
       {params.map((spec) => {
@@ -272,6 +343,15 @@ export function ExpandedMemberCard({ member: m, team, duplicateIndex, editing, p
         const min = typeof spec.min === 'number' ? spec.min : 0;
         const max = typeof spec.max === 'number' ? spec.max : min;
         const options = Array.from({ length: (max - min) / step + 1 }, (_, i) => min + i * step);
+        if (options.length === 2 && spec.optionLabels?.[min] === '否' && spec.optionLabels?.[max] === '是') {
+          return <div className="param-toggle" key={spec.key} title={spec.note ?? spec.label}>
+            {spec.label}
+            <button type="button" role="switch" className="grade-switch" aria-label={spec.label}
+              aria-checked={value === max} onClick={() => onCommit(value === max ? min : max)}>
+              <span className="grade-track" />{value === max ? '是' : '否'}
+            </button>
+          </div>;
+        }
         return <label key={spec.key} title={spec.note ?? spec.label}>
           {spec.label}
           <select className="ctl" value={value} onChange={(e) => onCommit(Number(e.target.value))}>
@@ -287,6 +367,13 @@ export function ExpandedMemberCard({ member: m, team, duplicateIndex, editing, p
         const title = def?.name ?? item.itemId;
         const desc = item.grade === 2 ? def?.desc?.gold ?? def?.desc?.basic : def?.desc?.basic ?? def?.desc?.gold;
         const tip = <EquippedTip itemId={item.itemId} grade={item.grade} />;
+        const art = <>
+          <span className="gear-slot-box" data-grade={item.grade}>
+            <ItemArt kind="equipment" name={title} />
+            <GearGradeBadge grade={item.grade} />
+          </span>
+          <span className="gear-slot-name" title={title}>{title}</span>
+        </>;
         return <div key={index} className="equipped" data-grade={item.grade}>
           {hoverCapable ? (
             <Popover content={tip} placement="right" mouseEnterDelay={0.25}
@@ -294,7 +381,7 @@ export function ExpandedMemberCard({ member: m, team, duplicateIndex, editing, p
               <button type="button" className="equipped-art"
                 aria-label={desc ? `更换装备 · ${title}：${stripRichText(desc)}` : `更换装备 · ${title}`}
                 onClick={() => pickGear(index)}>
-                <ItemArt kind="equipment" name={title} /><span>{title}</span>
+                {art}
               </button>
             </Popover>
           ) : (
@@ -302,7 +389,7 @@ export function ExpandedMemberCard({ member: m, team, duplicateIndex, editing, p
               <button type="button" className="equipped-art"
                 aria-label={desc ? `更换装备 · ${title}：${stripRichText(desc)}` : `更换装备 · ${title}`}
                 onClick={() => pickGear(index)}>
-                <ItemArt kind="equipment" name={title} /><span>{title}</span>
+                {art}
               </button>
               <Popover content={tip} trigger="click" placement="right"
                 overlayClassName="gear-popover" destroyOnHidden>
@@ -313,12 +400,15 @@ export function ExpandedMemberCard({ member: m, team, duplicateIndex, editing, p
               </Popover>
             </>
           )}
-          <GradeSwitch grade={item.grade} label={`${title}金色品质`} className="equipment-grade"
-            onChange={(grade) => setGearGrade(index, grade)} />
+          {canSwitchGrade(def)
+            ? <GradeSwitch grade={item.grade} label={`${title}金色品质`} className="equipment-grade"
+                onChange={(grade) => setGearGrade(index, grade)} />
+            : <span className="fixed-grade">{item.grade === 2 ? '金色' : '普通'}</span>}
         </div>;
       })}
-      <button className="expanded-gear-add" type="button" onClick={() => pickGear(m.equipment.length)}>
-        <PlusOutlined /><span>装备</span>
+      <button className="expanded-gear-add" type="button" title="添加装备" aria-label="添加装备"
+        onClick={() => pickGear(m.equipment.length)}>
+        <PlusOutlined />
       </button>
     </div>
   </article>;
@@ -328,12 +418,13 @@ export function ExpandedMemberCard({ member: m, team, duplicateIndex, editing, p
  * 干员编辑弹窗内容：完整配装 + 识别信息。
  * 换人沿用同一个「选择干员」弹窗，改完立刻回到当前工作区重算。
  */
-export function MemberEditor({ member: m, team, duplicateIndex, patch, pickOperator, pickGear, setGearGrade, removeGear, remove }: {
-  member: DraftMember; team: readonly DraftMember[]; duplicateIndex?: number;
+export function MemberEditor({ dps, member: m, team, duplicateIndex, patch, pickOperator, pickGear, setGearGrade, removeGear, remove, onInspect }: {
+  dps?: number; member: DraftMember; team: readonly DraftMember[]; duplicateIndex?: number;
   patch: (patch: Partial<DraftMember>) => void;
   pickOperator: () => void; pickGear: (index: number) => void;
   setGearGrade: (index: number, grade: 1 | 2) => void; removeGear: (index: number) => void;
   remove: () => void;
+  onInspect?: () => void;
 }) {
   const operator = m.operatorId ? store.getOperator(m.operatorId) : undefined;
   const name = operator?.name ?? m.operatorName ?? '待选择干员';
@@ -358,20 +449,27 @@ export function MemberEditor({ member: m, team, duplicateIndex, patch, pickOpera
           <small><SwapOutlined aria-hidden="true" /> 更换干员</small>
         </span>
       </button>
+      {!away && <MemberDps value={dps} onInspect={onInspect} />}
       <GradeSwitch grade={m.state === 'golden' ? 2 : 1}
         onChange={(grade) => patch({ state: grade === 2 ? 'golden' : 'normal' })}
         label={`${name}档位`} className="card-grade" goldenLabel="精锐" />
     </header>
     <div className="me-scroll">
       <div className="me-actions">
-        <button type="button" className="text-action" onClick={() => patch({ away: !away })}>
-          {away ? <><LoginOutlined /> 归队</> : <><LogoutOutlined /> 暂离</>}
-        </button>
+        <div className="me-actions-group">
+          <button type="button" className="text-action" onClick={() => patch({ away: !away })}>
+            {away ? <><LoginOutlined /> 归队</> : <><LogoutOutlined /> 暂离</>}
+          </button>
+          {onInspect && <button type="button" className="text-action" onClick={onInspect}
+            title="查看伤害明细" aria-label={`查看${name}伤害明细`}>
+            <BarChartOutlined /> 伤害明细
+          </button>}
+        </div>
         <button type="button" className="text-action danger" onClick={remove}><DeleteOutlined /> 移除干员</button>
       </div>
 
-      {(bonds.length > 0 || m.tier || warnings.length > 0) && <div className="me-tags">
-        {m.tier && <span className="bond-tag">{m.tier === 5 ? 'V' : 'VI'} 阶</span>}
+      {(bonds.length > 0 || m.tier || supportTiers(m.operatorId) || warnings.length > 0) && <div className="me-tags">
+        <SupportTier member={m} name={name} patch={patch} />
         {bonds.map((id) => <span className="bond-tag" key={id}>
           <ItemArt kind="covenants" name={id} />{store.getCovenant(id)?.name ?? id}</span>)}
         {warnings.length > 0 && <span className="bond-tag me-warn-tag"><WarningOutlined /> {warnings.length} 条告警</span>}
@@ -388,11 +486,6 @@ export function MemberEditor({ member: m, team, duplicateIndex, patch, pickOpera
       <section className="me-section">
         <h3>模组</h3>
         <div className="me-fields">
-          {kit?.diyTiers && <label>等阶<select className="ctl"
-            value={m.tier ?? ''} onChange={(event) => patch({ tier: event.target.value === '5' ? 5 : 6 })}>
-            {m.tier == null && <option value="" disabled>按模组等级</option>}
-            {kit.diyTiers.map((tier) => <option key={tier} value={tier}>{tier === 5 ? 'Ⅴ' : 'Ⅵ'} 阶</option>)}
-          </select></label>}
           <ModulePicker size="lg" showLabels options={modules} value={selectedModule}
             disabled={m.state !== 'golden'} onChange={(id) => {
               const mod = modules.find((candidate) => candidate.id === id);
@@ -460,8 +553,10 @@ export function MemberEditor({ member: m, team, duplicateIndex, patch, pickOpera
                 <span className="gear-edit-name"><strong>{title}</strong></span>
                 <SwapOutlined className="gear-edit-swap" aria-hidden="true" />
               </button>
-              <GradeSwitch grade={item.grade} label={`${title}金色品质`} className="gear-edit-grade"
-                onChange={(grade) => setGearGrade(index, grade)} />
+              {canSwitchGrade(def)
+                ? <GradeSwitch grade={item.grade} label={`${title}金色品质`} className="gear-edit-grade"
+                    onChange={(grade) => setGearGrade(index, grade)} />
+                : <span className="fixed-grade">{item.grade === 2 ? '金色' : '普通'}</span>}
               <button type="button" className="icon-control gear-edit-remove" aria-label={`移除${title}`} title="移除装备"
                 onClick={() => removeGear(index)}><DeleteOutlined /></button>
             </div>;
@@ -476,8 +571,8 @@ export function MemberEditor({ member: m, team, duplicateIndex, patch, pickOpera
         <h3>识别信息</h3>
         <div className="me-confidence">
           <span>干员 {Math.round(m.confidence * 100)}%</span>
-          <span>档位 {Math.round(m.stateConfidence * 100)}%</span>
-          {m.equipment.map((_, i) => <span key={i}>装备 {i + 1} {Math.round(m.equipmentConfidence[i] ?? 0)}%</span>)}
+          {m.stateConfidence > 0 && <span>档位 {Math.round(m.stateConfidence * 100)}%</span>}
+          {m.equipment.map((_, i) => <span key={i}>装备 {i + 1} {Math.round((m.equipmentConfidence[i] ?? 0) * 100)}%</span>)}
         </div>
         {warnings.length > 0 && <ul className="me-warnings">
           {warnings.map((warning) => <li key={warning.text}>{warning.text}</li>)}

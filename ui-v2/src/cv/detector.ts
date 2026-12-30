@@ -10,7 +10,7 @@ import * as ort from 'onnxruntime-web/wasm';
 import { logTiming, now } from './perf.ts';
 import { cvModelUrl } from './version.ts';
 
-export type DetectionKind = 'covenant' | 'card' | 'equip' | 'portrait' | 'covenant_level' | 'covenant_stacks';
+export type DetectionKind = 'covenant' | 'card' | 'equip' | 'portrait' | 'covenant_level' | 'covenant_stacks' | 'sprite';
 
 export interface Detection {
   readonly kind: DetectionKind;
@@ -25,20 +25,28 @@ export interface DetectOptions {
   conf?: number;
   scene?: 'auto' | 'report' | 'battle';
   imgsz?: number;
+  /** Override rectangular letterbox selection for wide screenshots. */
+  rect?: boolean;
   source?: string;
   offset?: readonly [number, number];
 }
 
+type DetectorKind = 'legacy_int8' | 'portrait_int8' | 'allinone_int8';
+
 const CLASSES: readonly DetectionKind[] = ['covenant', 'card', 'equip'];
 const PORTRAIT_CLASSES: readonly DetectionKind[] = ['covenant', 'portrait', 'equip', 'covenant_level', 'covenant_stacks'];
+const ALLINONE_CLASSES: readonly DetectionKind[] = ['covenant', 'portrait', 'equip', 'covenant_level', 'covenant_stacks', 'sprite'];
 const DEFAULT_INPUT = 640;
+/** Rectangular input size that recovers occluded field sprites better than 960 on widescreen battles. */
+export const WIDE_SPRITE_INPUT = 768;
 const DEFAULT_CONF = 0.30;
+const SPRITE_CONF = 0.15;
 const CARD_CANDIDATE_CONF = 0.045;
 const NMS_IOU = 0.70; // ultralytics predict default
 const MERGE_IOU = 0.55; // Python detect() same-kind merge
 const MAX_DET = 300;
 
-let modelPromise: Promise<{ session: ort.InferenceSession; portrait: boolean }> | null = null;
+let modelPromise: Promise<{ session: ort.InferenceSession; kind: DetectorKind }> | null = null;
 let portraitFeatureModel: Promise<ort.InferenceSession> | null = null;
 export const PORTRAIT_EXPERIMENT_ROOT = '/cv/experiments/portrait-yolo';
 const PORTRAIT_FEATURE_OUTPUT = 'portrait_p3';
@@ -53,21 +61,30 @@ export function configureOrt(): { threads: number; isolated: boolean } {
   return { threads, isolated };
 }
 
-function loadModel(): Promise<{ session: ort.InferenceSession; portrait: boolean }> {
+function loadModel(): Promise<{ session: ort.InferenceSession; kind: DetectorKind }> {
   configureOrt();
   if (!modelPromise) {
     modelPromise = (async () => {
       const manifest = await fetch(cvModelUrl('/cv/manifest.json'))
         .then(response => response.ok ? response.json() : null).catch(() => null);
-      const portrait = manifest?.detector === 'portrait_int8';
-      const file = portrait ? 'report_portrait_int8.onnx' : 'report_int8.onnx';
+      const rawKind = manifest?.detector;
+      const kind: DetectorKind = rawKind === 'allinone_int8'
+        ? 'allinone_int8'
+        : rawKind === 'portrait_int8'
+          ? 'portrait_int8'
+          : 'legacy_int8';
+      const file = kind === 'allinone_int8'
+        ? 'report_allinone_int8.onnx'
+        : kind === 'portrait_int8'
+          ? 'report_portrait_int8.onnx'
+          : 'report_int8.onnx';
       const session = await ort.InferenceSession.create(cvModelUrl(`/cv/model/${file}`), {
         executionProviders: ['wasm'],
         graphOptimizationLevel: 'all',
       });
       // The first screenshot is already the first inference. A synthetic
       // warm-up here adds another full run to the first import.
-      return { session, portrait };
+      return { session, kind };
     })().catch(error => {
       modelPromise = null;
       throw error;
@@ -81,7 +98,7 @@ export async function loadDetector(): Promise<ort.InferenceSession> {
 }
 
 export async function usesPortraitDetector(): Promise<boolean> {
-  return (await loadModel()).portrait;
+  return (await loadModel()).kind !== 'legacy_int8';
 }
 
 interface Letterboxed {
@@ -230,9 +247,9 @@ function nmsUltralytics(boxes: RawBox[], iouThr: number, maxDet: number, classes
 
 export async function detect(bitmap: ImageBitmap, options: DetectOptions = {}): Promise<Detection[]> {
   const tLoad = now();
-  const { session, portrait } = await loadModel();
-  logTiming('detect.loadModel', tLoad, { portrait });
-  return (await infer(bitmap, options, session, portrait, false)).detections;
+  const { session, kind } = await loadModel();
+  logTiming('detect.loadModel', tLoad, { kind, portrait: kind !== 'legacy_int8' });
+  return (await infer(bitmap, options, session, kind, false)).detections;
 }
 
 /** Run the same portrait detector with a backbone activation exposed as a second output. */
@@ -247,16 +264,21 @@ export async function detectWithPortraitFeatures(
     portraitFeatureModel = null;
     throw new Error('无法加载实验头像模型，请先生成实验资源包', { cause: error });
   });
-  const result = await infer(bitmap, options, await portraitFeatureModel, true, true);
+  const result = await infer(bitmap, options, await portraitFeatureModel, 'portrait_int8', true);
   if (!result.features) throw new Error('实验头像模型缺少骨干特征输出');
   return { detections: result.detections, features: result.features };
 }
 
 async function infer(
-  bitmap: ImageBitmap, options: DetectOptions, session: ort.InferenceSession, portrait: boolean, captureFeatures: boolean,
+  bitmap: ImageBitmap, options: DetectOptions, session: ort.InferenceSession, kind: DetectorKind, captureFeatures: boolean,
 ): Promise<{ detections: Detection[]; features?: PortraitFeatureMap }> {
-  const classes = portrait ? PORTRAIT_CLASSES : CLASSES;
-  const wide = portrait && bitmap.width >= bitmap.height * 1.4 && options.imgsz === undefined;
+  const portrait = kind !== 'legacy_int8';
+  const classes = kind === 'allinone_int8'
+    ? ALLINONE_CLASSES
+    : kind === 'portrait_int8'
+      ? PORTRAIT_CLASSES
+      : CLASSES;
+  const wide = portrait && bitmap.width >= bitmap.height * 1.4 && (options.rect ?? options.imgsz === undefined);
   const size = options.imgsz ?? (wide ? 960 : DEFAULT_INPUT);
   const scene = options.scene ?? 'auto';
   const confidence = options.conf ?? DEFAULT_CONF;
@@ -278,6 +300,10 @@ async function infer(
   }
   const tPost = now();
   const raw = decodeRaw(data, anchors, lb, floor, classes).filter(candidate => {
+    if (candidate.kind === 'sprite') {
+      if (scene === 'report') return false;
+      return candidate.score >= (options.conf ?? SPRITE_CONF);
+    }
     if (candidate.kind === 'covenant_level') return candidate.score >= 0.10;
     if (candidate.kind === 'covenant_stacks') return candidate.score >= 0.20;
     return candidate.score >= confidence || (keepCardCandidates && candidate.kind === 'card');

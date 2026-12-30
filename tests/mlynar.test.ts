@@ -46,7 +46,7 @@ test('玛恩纳三技能 × 三种常用配装均走专项模型，开技前不�
 
 test('S1 防御和伤害独立，模组各档与游侠的近身计数按具体数值结算', () => {
   const measured = [
-    [0, 371, 1.1, 1.15, 100], [1, 391, 1.1, 1.15, 105],
+    [0, 371, 1.1, 1.15, 100], [1, 390, 1.1, 1.15, 105],
     [2, 400, 1.15, 1.2, 106], [3, 409, 1.2, 1.25, 107],
   ] as const;
   for (const [stage, base, ordinary, crowded, speed] of measured) {
@@ -71,12 +71,12 @@ test('S2 的两段使用单独动画事件，击倒保留蓄力，空打会清�
   near(durable.panel.inSkill!.interval, 1.5 / 1.05);
   near(durable.events[0]!.t - cast, 8 / 30);
   near(durable.events[1]!.t - cast, 16 / 30);
-  for (const event of durable.events.slice(0, 2)) near(event.amount, 391 * 3 * 1.6 * 1.1);
+  for (const event of durable.events.slice(0, 2)) near(event.amount, 390 * 3 * 1.6 * 1.1);
   const input = inputs([model], { targetCount: 20 });
   const kills = run({ ...input, scenario: { ...input.scenario, target: { hp: 1, def: 0, res: 0 } } });
   const second = kills.events.find((event) => event.castIndex === 1)!;
-  near(second.amount, 391 * 3 * 1.6 * 1.15);
-  near(durable.events.find((event) => event.castIndex === 1)!.amount, 391 * 2.5 * 1.6 * 1.1);
+  near(second.amount, 390 * 3 * 1.6 * 1.15);
+  near(durable.events.find((event) => event.castIndex === 1)!.amount, 390 * 2.5 * 1.6 * 1.1);
 });
 
 test('反伤频率按事件推进，实时蓄力作用于预计算真伤', () => {
@@ -127,12 +127,12 @@ test('S3 逐轮分开统计自身和原生卡西米尔队友触发的真伤', ()
   const allyBonus = self.events.filter((event) => event.modelId === 'mlynar.s3.additional.ally');
   const trait = self.events.find((event) => event.modelId === 'mlynar.reflect')!;
   assert.equal(trait.t, 30);
-  near(trait.amount, 1955 * 0.15);
+  near(trait.amount, 1950 * 0.15);
   assert.deepEqual(ownBonus.map((event) => event.t).sort((a, b) => a - b),
     [...physical.map((event) => event.t), trait.t].sort((a, b) => a - b));
-  near(ownBonus[0]!.amount, 1955 * 0.11);
-  near(allyBonus[0]!.amount, 1955 * 0.11);
-  near(physical[0]!.amount, 1955 * 1.5 * 1.1);
+  near(ownBonus[0]!.amount, 1950 * 0.11);
+  near(allyBonus[0]!.amount, 1950 * 0.11);
+  near(physical[0]!.amount, 1950 * 1.5 * 1.1);
 
   const report = calculateTeam({ ...input, includeSkillRounds: true }).get(model.slotId)!;
   const [first, second] = report.skillRounds!;
@@ -152,8 +152,8 @@ test('S3 同一剑五个目标共用旧加成，击倒后下一剑扣 50 个加�
     const result = run({ ...input, scenario: { ...input.scenario, target: { hp, def: 0, res: 0 } } });
     const hits = result.events.filter((event) => event.modelId === 'mlynar.s3.attack');
     assert.equal(hits.length, 6);
-    for (const hit of hits.slice(0, 5)) near(hit.amount, 391 * 5 * 1.15 * 1.5);
-    near(hits[5]!.amount, 391 * 4.5 * 1.1 * 1.5);
+    for (const hit of hits.slice(0, 5)) near(hit.amount, 390 * 5 * 1.15 * 1.5);
+    near(hits[5]!.amount, 390 * 4.5 * 1.1 * 1.5);
   }
 });
 

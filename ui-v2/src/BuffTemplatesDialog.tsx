@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { DeleteOutlined, PlusOutlined } from '@ant-design/icons';
-import { presetOf, unitText } from './buff-presets.ts';
+import { presetOf, supportsFlatStage, unitText } from './buff-presets.ts';
 import type { BuffTemplate, BuffTemplateBuff } from './buff-templates.ts';
 import {
   BUILTIN_BUFF_TEMPLATES, addCustomBuffTemplate, createTemplateFromBuffs, deleteCustomBuffTemplate,
@@ -15,7 +15,9 @@ function buffSummary(buff: BuffTemplateBuff): string {
   const mode: 'percent' | 'flat' = buff.valueMode ?? 'percent';
   const unit = unitText(preset, mode);
   const value = preset.unit === 'switch' ? '' : `${buff.value}${unit}`;
-  return value ? `${preset.label} +${value}` : preset.label;
+  const stage = mode === 'flat' && supportsFlatStage(preset)
+    ? (buff.flatStage === 'final' ? '·最终加算' : '·加在白值') : '';
+  return value ? `${preset.label} +${value}${stage}` : preset.label;
 }
 
 function TemplateCard({ template, onApply, onDelete }: {

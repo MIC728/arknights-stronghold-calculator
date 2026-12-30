@@ -4325,7 +4325,10 @@
    "aspd": 0,
    "resPenFlat": 0,
    "attacksWhenInactive": true,
-   "effects": {}
+   "effects": {
+    "atk_scale": 1.1,
+    "times": 2
+   }
   },
   {
    "id": "brigid.s1.r7",
@@ -4343,7 +4346,10 @@
    "aspd": 0,
    "resPenFlat": 0,
    "attacksWhenInactive": true,
-   "effects": {}
+   "effects": {
+    "atk_scale": 1.15,
+    "times": 3
+   }
   },
   {
    "id": "brigid.s2.r4",
@@ -4361,7 +4367,14 @@
    "aspd": 0,
    "resPenFlat": 0,
    "attacksWhenInactive": true,
-   "effects": {}
+   "effects": {
+    "atk": 0.2,
+    "attack@interval": 0.25,
+    "attack@cut_duration": 1,
+    "attack@sluggish": 1,
+    "attack@projectile_delay_time": 1,
+    "attack@cut_scale": 1
+   }
   },
   {
    "id": "brigid.s2.r7",
@@ -4379,7 +4392,14 @@
    "aspd": 0,
    "resPenFlat": 0,
    "attacksWhenInactive": true,
-   "effects": {}
+   "effects": {
+    "atk": 0.35,
+    "attack@interval": 0.25,
+    "attack@cut_duration": 1,
+    "attack@sluggish": 1,
+    "attack@projectile_delay_time": 1,
+    "attack@cut_scale": 1
+   }
   },
   {
    "id": "archet.s1.r4",
@@ -5073,7 +5093,10 @@
    "aspd": 25,
    "resPenFlat": 0,
    "attacksWhenInactive": true,
-   "effects": {}
+   "effects": {
+    "atk": 0.27,
+    "attack_speed": 25
+   }
   },
   {
    "id": "malist.s1.r7",
@@ -5091,7 +5114,10 @@
    "aspd": 35,
    "resPenFlat": 0,
    "attacksWhenInactive": true,
-   "effects": {}
+   "effects": {
+    "atk": 0.34,
+    "attack_speed": 35
+   }
   },
   {
    "id": "malist.s2.r4",
@@ -5109,7 +5135,10 @@
    "aspd": 0,
    "resPenFlat": 0,
    "attacksWhenInactive": true,
-   "effects": {}
+   "effects": {
+    "atk_scale": 1.3,
+    "ct": 2
+   }
   },
   {
    "id": "malist.s2.r7",
@@ -5127,7 +5156,10 @@
    "aspd": 0,
    "resPenFlat": 0,
    "attacksWhenInactive": true,
-   "effects": {}
+   "effects": {
+    "atk_scale": 1.6,
+    "ct": 3
+   }
   },
   {
    "id": "alga.s1.r4",
@@ -7851,7 +7883,11 @@
    "aspd": 0,
    "resPenFlat": 0,
    "attacksWhenInactive": true,
-   "effects": {}
+   "effects": {
+    "pasngr_s_1.atk_scale": 1.8,
+    "pasngr_s_1.sluggish": 1.5,
+    "pasngr_s_1.max_target": 4
+   }
   },
   {
    "id": "pasngr.s1.r7",
@@ -7869,7 +7905,11 @@
    "aspd": 0,
    "resPenFlat": 0,
    "attacksWhenInactive": true,
-   "effects": {}
+   "effects": {
+    "pasngr_s_1.atk_scale": 2.1,
+    "pasngr_s_1.sluggish": 1.5,
+    "pasngr_s_1.max_target": 4
+   }
   },
   {
    "id": "pasngr.s2.r4",
@@ -7887,7 +7927,12 @@
    "aspd": 0,
    "resPenFlat": 0,
    "attacksWhenInactive": true,
-   "effects": {}
+   "effects": {
+    "base_attack_time": -0.3,
+    "ability_range_forward_extend": 1,
+    "atk": 0.15,
+    "attack@max_target": 5
+   }
   },
   {
    "id": "pasngr.s2.r7",
@@ -7905,7 +7950,12 @@
    "aspd": 0,
    "resPenFlat": 0,
    "attacksWhenInactive": true,
-   "effects": {}
+   "effects": {
+    "base_attack_time": -0.4,
+    "ability_range_forward_extend": 1,
+    "atk": 0.2,
+    "attack@max_target": 5
+   }
   },
   {
    "id": "pasngr.s3.r4",
@@ -7917,13 +7967,21 @@
    "spCost": 35,
    "initSp": 0,
    "spRate": 1,
-   "atkScale": 1,
+   "atkScale": 1.15,
    "damageType": "arts",
    "atkPct": 0,
    "aspd": 0,
    "resPenFlat": 0,
    "attacksWhenInactive": true,
-   "effects": {}
+   "effects": {
+    "atk_scale": 1.15,
+    "duration": 4,
+    "ct": 2,
+    "projectile_delay_time": 4,
+    "interval": 0.5,
+    "chain.max_target": 4,
+    "sluggish": 0.5
+   }
   },
   {
    "id": "pasngr.s3.r7",
@@ -7935,13 +7993,21 @@
    "spCost": 34,
    "initSp": 0,
    "spRate": 1,
-   "atkScale": 1,
+   "atkScale": 1.3,
    "damageType": "arts",
    "atkPct": 0,
    "aspd": 0,
    "resPenFlat": 0,
    "attacksWhenInactive": true,
-   "effects": {}
+   "effects": {
+    "atk_scale": 1.3,
+    "duration": 4,
+    "ct": 2,
+    "projectile_delay_time": 4,
+    "interval": 0.5,
+    "chain.max_target": 4,
+    "sluggish": 0.5
+   }
   },
   {
    "id": "aglina.s1.r4",
@@ -8421,13 +8487,16 @@
    "spCost": 6,
    "initSp": 0,
    "spRate": 0,
-   "atkScale": 1,
+   "atkScale": 1.3,
    "damageType": "physical",
    "atkPct": 0,
    "aspd": 0,
    "resPenFlat": 0,
    "attacksWhenInactive": true,
-   "effects": {}
+   "effects": {
+    "atk_scale": 1.3,
+    "levitate": 1
+   }
   },
   {
    "id": "irene.s1.r7",
@@ -8439,13 +8508,16 @@
    "spCost": 5,
    "initSp": 0,
    "spRate": 0,
-   "atkScale": 1,
+   "atkScale": 1.6,
    "damageType": "physical",
    "atkPct": 0,
    "aspd": 0,
    "resPenFlat": 0,
    "attacksWhenInactive": true,
-   "effects": {}
+   "effects": {
+    "atk_scale": 1.6,
+    "levitate": 1
+   }
   },
   {
    "id": "irene.s2.r4",
@@ -8457,13 +8529,18 @@
    "spCost": 11,
    "initSp": 0,
    "spRate": 0,
-   "atkScale": 1,
+   "atkScale": 3.1,
    "damageType": "physical",
    "atkPct": 0,
    "aspd": 0,
    "resPenFlat": 0,
    "attacksWhenInactive": true,
-   "effects": {}
+   "effects": {
+    "atk_scale": 3.1,
+    "levitate": 2,
+    "max_target": 5,
+    "value": 3
+   }
   },
   {
    "id": "irene.s2.r7",
@@ -8475,13 +8552,18 @@
    "spCost": 10,
    "initSp": 0,
    "spRate": 0,
-   "atkScale": 1,
+   "atkScale": 3.4,
    "damageType": "physical",
    "atkPct": 0,
    "aspd": 0,
    "resPenFlat": 0,
    "attacksWhenInactive": true,
-   "effects": {}
+   "effects": {
+    "atk_scale": 3.4,
+    "levitate": 3,
+    "max_target": 6,
+    "value": 3
+   }
   },
   {
    "id": "irene.s3.r4",
@@ -8489,17 +8571,23 @@
    "skillId": "skchr_irene_3",
    "name": "S3 判决",
    "rank": 4,
-   "duration": 0,
+   "duration": 4.1,
    "spCost": 32,
    "initSp": 8,
    "spRate": 0,
-   "atkScale": 1,
+   "atkScale": 2.5,
    "damageType": "physical",
    "atkPct": 0,
    "aspd": 0,
    "resPenFlat": 0,
    "attacksWhenInactive": true,
-   "effects": {}
+   "effects": {
+    "atk_scale": 2.5,
+    "levitate": 2,
+    "multi_atk_scale": 2,
+    "multi_times": 10,
+    "multi_hit_interval": 0.3
+   }
   },
   {
    "id": "irene.s3.r7",
@@ -8507,17 +8595,23 @@
    "skillId": "skchr_irene_3",
    "name": "S3 判决",
    "rank": 7,
-   "duration": 0,
+   "duration": 4.1,
    "spCost": 30,
    "initSp": 16,
    "spRate": 0,
-   "atkScale": 1,
+   "atkScale": 2.5,
    "damageType": "physical",
    "atkPct": 0,
    "aspd": 0,
    "resPenFlat": 0,
    "attacksWhenInactive": true,
-   "effects": {}
+   "effects": {
+    "atk_scale": 2.5,
+    "levitate": 3,
+    "multi_atk_scale": 2.3,
+    "multi_times": 10,
+    "multi_hit_interval": 0.3
+   }
   },
   {
    "id": "thorns.s1.r4",
@@ -11324,12 +11418,16 @@
    "initSp": 30,
    "spRate": 1,
    "atkScale": 1,
-   "damageType": "physical",
+   "damageType": "arts",
    "atkPct": 0,
    "aspd": 0,
    "resPenFlat": 0,
    "attacksWhenInactive": false,
-   "effects": {}
+   "effects": {
+    "max_hp": 1.1,
+    "attack@atk_to_hp_recovery_ratio": 0.5,
+    "damage_resistance": 0.5
+   }
   },
   {
    "id": "skadi2.s1.r7",
@@ -11342,12 +11440,16 @@
    "initSp": 30,
    "spRate": 1,
    "atkScale": 1,
-   "damageType": "physical",
+   "damageType": "arts",
    "atkPct": 0,
    "aspd": 0,
    "resPenFlat": 0,
    "attacksWhenInactive": false,
-   "effects": {}
+   "effects": {
+    "max_hp": 1.4,
+    "attack@atk_to_hp_recovery_ratio": 0.6,
+    "damage_resistance": 0.5
+   }
   },
   {
    "id": "skadi2.s2.r4",
@@ -11360,12 +11462,16 @@
    "initSp": 0,
    "spRate": 1,
    "atkScale": 1,
-   "damageType": "physical",
-   "atkPct": 0,
+   "damageType": "arts",
+   "atkPct": 30,
    "aspd": 0,
    "resPenFlat": 0,
    "attacksWhenInactive": false,
-   "effects": {}
+   "effects": {
+    "atk": 0.3,
+    "def": 0.3,
+    "attack@atk_to_hp_recovery_ratio": 0.16
+   }
   },
   {
    "id": "skadi2.s2.r7",
@@ -11378,12 +11484,16 @@
    "initSp": 0,
    "spRate": 1,
    "atkScale": 1,
-   "damageType": "physical",
-   "atkPct": 0,
+   "damageType": "arts",
+   "atkPct": 45,
    "aspd": 0,
    "resPenFlat": 0,
    "attacksWhenInactive": false,
-   "effects": {}
+   "effects": {
+    "atk": 0.45,
+    "def": 0.45,
+    "attack@atk_to_hp_recovery_ratio": 0.17
+   }
   },
   {
    "id": "skadi2.s3.r4",
@@ -11395,13 +11505,17 @@
    "spCost": 39,
    "initSp": 15,
    "spRate": 1,
-   "atkScale": 1,
-   "damageType": "physical",
-   "atkPct": 0,
+   "atkScale": 0.4,
+   "damageType": "true",
+   "atkPct": 65,
    "aspd": 0,
    "resPenFlat": 0,
    "attacksWhenInactive": false,
-   "effects": {}
+   "effects": {
+    "atk_scale": 0.4,
+    "atk": 0.65,
+    "hp_ratio": 0.05
+   }
   },
   {
    "id": "skadi2.s3.r7",
@@ -11413,13 +11527,17 @@
    "spCost": 38,
    "initSp": 15,
    "spRate": 1,
-   "atkScale": 1,
-   "damageType": "physical",
-   "atkPct": 0,
+   "atkScale": 0.55,
+   "damageType": "true",
+   "atkPct": 80,
    "aspd": 0,
    "resPenFlat": 0,
    "attacksWhenInactive": false,
-   "effects": {}
+   "effects": {
+    "atk_scale": 0.55,
+    "atk": 0.8,
+    "hp_ratio": 0.05
+   }
   },
   {
    "id": "clemnt.s1.r4",
@@ -12551,7 +12669,9 @@
    "aspd": 0,
    "resPenFlat": 0,
    "attacksWhenInactive": true,
-   "effects": {}
+   "effects": {
+    "atk_scale": 2.2
+   }
   },
   {
    "id": "surtr.s1.r7",
@@ -12569,7 +12689,9 @@
    "aspd": 0,
    "resPenFlat": 0,
    "attacksWhenInactive": true,
-   "effects": {}
+   "effects": {
+    "atk_scale": 2.4
+   }
   },
   {
    "id": "surtr.s2.r4",
@@ -12587,7 +12709,12 @@
    "aspd": 0,
    "resPenFlat": 0,
    "attacksWhenInactive": true,
-   "effects": {}
+   "effects": {
+    "atk": 0.65,
+    "ability_range_forward_extend": 1,
+    "attack@max_target": 2,
+    "attack@surtr_s_2[critical].atk_scale": 1.4
+   }
   },
   {
    "id": "surtr.s2.r7",
@@ -12605,7 +12732,12 @@
    "aspd": 0,
    "resPenFlat": 0,
    "attacksWhenInactive": true,
-   "effects": {}
+   "effects": {
+    "atk": 0.8,
+    "ability_range_forward_extend": 1,
+    "attack@max_target": 2,
+    "attack@surtr_s_2[critical].atk_scale": 1.5
+   }
   },
   {
    "id": "surtr.s3.r4",
@@ -12623,7 +12755,15 @@
    "aspd": 0,
    "resPenFlat": 0,
    "attacksWhenInactive": true,
-   "effects": {}
+   "effects": {
+    "atk": 2.1,
+    "ability_range_forward_extend": 2,
+    "max_hp": 5000,
+    "interval": 0.2,
+    "hp_ratio": 0.2,
+    "duration": 60,
+    "attack@max_target": 3
+   }
   },
   {
    "id": "surtr.s3.r7",
@@ -12641,7 +12781,15 @@
    "aspd": 0,
    "resPenFlat": 0,
    "attacksWhenInactive": true,
-   "effects": {}
+   "effects": {
+    "atk": 2.4,
+    "ability_range_forward_extend": 2,
+    "max_hp": 5000,
+    "interval": 0.2,
+    "hp_ratio": 0.2,
+    "duration": 60,
+    "attack@max_target": 3
+   }
   },
   {
    "id": "blkkgt.s1.r4",
@@ -13179,13 +13327,16 @@
    "spCost": 11,
    "initSp": 0,
    "spRate": 0,
-   "atkScale": 1,
+   "atkScale": 1.65,
    "damageType": "physical",
    "atkPct": 0,
    "aspd": 0,
    "resPenFlat": 0,
    "attacksWhenInactive": true,
-   "effects": {}
+   "effects": {
+    "attack@atk_scale": 1.65,
+    "attack@trigger_time": 5
+   }
   },
   {
    "id": "lemuen.s1.r7",
@@ -13197,13 +13348,16 @@
    "spCost": 10,
    "initSp": 0,
    "spRate": 0,
-   "atkScale": 1,
+   "atkScale": 1.8,
    "damageType": "physical",
    "atkPct": 0,
    "aspd": 0,
    "resPenFlat": 0,
    "attacksWhenInactive": true,
-   "effects": {}
+   "effects": {
+    "attack@atk_scale": 1.8,
+    "attack@trigger_time": 5
+   }
   },
   {
    "id": "lemuen.s2.r4",
@@ -13217,11 +13371,21 @@
    "spRate": 1,
    "atkScale": 1,
    "damageType": "physical",
-   "atkPct": 0,
-   "aspd": 0,
+   "atkPct": 40.0,
+   "aspd": 50,
    "resPenFlat": 0,
    "attacksWhenInactive": true,
-   "effects": {}
+   "effects": {
+    "attack_speed": 50,
+    "atk": 0.4,
+    "attack@trigger_time": 6,
+    "attack@aim_duration": 2.5,
+    "attack@trig_cnt": 10,
+    "attack@interval": 0.25,
+    "attack@ex_atk_scale": 0.175,
+    "attack@main_atk_scale": 1.8,
+    "attack@fin_atk_scale": 3.55
+   }
   },
   {
    "id": "lemuen.s2.r7",
@@ -13235,11 +13399,21 @@
    "spRate": 1,
    "atkScale": 1,
    "damageType": "physical",
-   "atkPct": 0,
-   "aspd": 0,
+   "atkPct": 50.0,
+   "aspd": 65,
    "resPenFlat": 0,
    "attacksWhenInactive": true,
-   "effects": {}
+   "effects": {
+    "attack_speed": 65,
+    "atk": 0.5,
+    "attack@trigger_time": 6,
+    "attack@aim_duration": 3,
+    "attack@trig_cnt": 12,
+    "attack@interval": 0.25,
+    "attack@ex_atk_scale": 0.175,
+    "attack@main_atk_scale": 1.8,
+    "attack@fin_atk_scale": 3.9
+   }
   },
   {
    "id": "lemuen.s3.r4",
@@ -13257,7 +13431,17 @@
    "aspd": 0,
    "resPenFlat": 0,
    "attacksWhenInactive": true,
-   "effects": {}
+   "effects": {
+    "attack@trigger_time": 5,
+    "attack@projectile_range": 1.5,
+    "attack@aim_interval": 0.5,
+    "attack@emit_offset": 0.2,
+    "attack@proj_atk_scale_1": 3.6,
+    "attack@dist_1": 0.8,
+    "attack@proj_atk_scale_2": 2.4,
+    "attack@dist_2": 1.5,
+    "attack@limited_hit_time": 1
+   }
   },
   {
    "id": "lemuen.s3.r7",
@@ -13275,7 +13459,17 @@
    "aspd": 0,
    "resPenFlat": 0,
    "attacksWhenInactive": true,
-   "effects": {}
+   "effects": {
+    "attack@trigger_time": 5,
+    "attack@projectile_range": 1.5,
+    "attack@aim_interval": 0.5,
+    "attack@emit_offset": 0.2,
+    "attack@proj_atk_scale_1": 3.9,
+    "attack@dist_1": 0.8,
+    "attack@proj_atk_scale_2": 2.7,
+    "attack@dist_2": 1.5,
+    "attack@limited_hit_time": 1
+   }
   },
   {
    "id": "mlyss.s1.r4",

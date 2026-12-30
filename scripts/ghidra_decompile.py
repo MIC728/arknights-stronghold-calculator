@@ -55,15 +55,17 @@ def tool(name):
 def run_ghidra(dll, tokens, out_file, refresh_project=False):
     java = os.environ.get("JAVA_HOME")
     if not java:
-        raise SystemExit("JAVA_HOME is not set (Ghidra 12 needs JDK 25+)")
+        raise SystemExit("Set JAVA_HOME to the JDK required by your Ghidra installation")
     env = dict(os.environ, JAVA_HOME=java, MAXMEM="6G")
     headless = tool("analyzeHeadless.bat" if os.name == "nt" else "analyzeHeadless")
     output = out_file.as_posix()
-    common = [str(headless), str(PROJECT), "AttackCycle"]
-    if PROJECT.exists() and not refresh_project:
+    project_name = "AttackRanges_" + dll_key(dll)
+    PROJECT.mkdir(parents=True, exist_ok=True)
+    common = [str(headless), str(PROJECT), project_name, "-noanalysis"]
+    if (PROJECT / (project_name + ".gpr")).exists() and not refresh_project:
         mode = ["-process", dll.name]
     else:
-        mode = ["-import", str(dll), "-noanalysis"]
+        mode = ["-import", str(dll)] + (["-overwrite"] if refresh_project else [])
     command = common + mode + ["-scriptPath", str(SCRIPT_DIR), "-postScript", "DecompTargets.java", output, *tokens]
     print(" ".join(command))
     subprocess.run(command, check=True, env=env)
@@ -82,15 +84,24 @@ def main():
     client = args.client_root.resolve(strict=True)
     dll = client / "GameAssembly.dll"
     metadata = client / "Arknights_Data/il2cpp_data/Metadata/global-metadata.dat"
-    code = NativeCode(dll, metadata, "objdump")
+    code = None
     key = dll_key(dll)
     directory = CACHE / key
     directory.mkdir(parents=True, exist_ok=True)
 
+    index = directory / "meta.json"
+    entries = json.loads(index.read_text(encoding="utf-8")) if index.exists() else {}
     plan = {}
     for text in args.rva:
         rva = int(text, 16)
-        start, end, methods = function_range(code, rva)
+        cached = entries.get(f"{rva:x}")
+        if cached and not (args.refresh or args.refresh_project or args.dry_run):
+            start, end = (int(value, 16) for value in cached["token"].split(":"))
+            methods = cached["methods"]
+        else:
+            if code is None:
+                code = NativeCode(dll, metadata, "objdump")
+            start, end, methods = function_range(code, rva)
         plan[rva] = {"token": f"{start:x}:{end:x}", "methods": methods,
                      "cache": directory / f"{rva:x}.c"}
         print(f"{rva:#x} -> {start:#x}-{end:#x} {' | '.join(methods) or '(no il2cpp symbol)'}")
@@ -98,23 +109,36 @@ def main():
         return
 
     missing = [rva for rva, item in plan.items()
-               if args.refresh or not item["cache"].exists()]
+               if args.refresh or args.refresh_project or not item["cache"].exists()]
     if missing:
         tokens = [plan[rva]["token"] for rva in missing]
-        temporary = directory / "combined.c"
+        temporary = directory / f"combined-{os.getpid()}.c"
         run_ghidra(dll, tokens, temporary, args.refresh_project)
+        if not temporary.exists():
+            raise SystemExit("Ghidra did not write output. Check the headless script log.")
         text = temporary.read_text(encoding="utf-8")
+        temporary.unlink()
         chunks = text.split("==== ")
+        written = set()
         for chunk in chunks[1:]:
             header, _, body = chunk.partition("\n")
+            if header.startswith("summary "):
+                continue
+            if "FAILED" in header or "(no function)" in header or "DECOMPILE FAILED:" in body:
+                print(header, file=sys.stderr)
+                continue
             start_hex = header.split("-")[0].strip()
             start = int(start_hex, 16)
             for rva, item in plan.items():
                 if int(item["token"].split(":")[0], 16) == start:
                     item["cache"].write_text("==== " + chunk.rstrip() + "\n", encoding="utf-8")
-        (directory / "meta.json").write_text(json.dumps(
-            {f"{rva:x}": {"token": item["token"], "methods": item["methods"]} for rva, item in plan.items()},
-            indent=2), encoding="utf-8")
+                    written.add(rva)
+        entries.update({f"{rva:x}": {"token": item["token"], "methods": item["methods"]}
+                        for rva, item in plan.items() if item["cache"].exists()})
+        index.write_text(json.dumps(entries, indent=2), encoding="utf-8")
+        failed = set(missing) - written
+        if failed:
+            raise SystemExit("Missing decompilation for " + ", ".join(map(hex, sorted(failed))))
 
     combined = "".join(plan[rva]["cache"].read_text(encoding="utf-8") for rva in plan)
     if args.out:

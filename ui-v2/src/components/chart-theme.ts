@@ -25,8 +25,8 @@ export const SERIES_COLORS = [
 export const CHART = {
   /** 合计线：不用序列色，避免和某条干员线撞色。 */
   total: '#f0f2f5',
-  /** 累计合计线与血量节点：同一紫系。 */
-  cumulative: '#b197db',
+  /** 累计合计线与血量节点：合计线用高对比浅灰白避免与干员紫线撞色，节点牌用紫系。 */
+  cumulative: '#f0f2f5',
   marker: '#b197db',
   markerLabel: '#c9b8f5',
   /** 区域底色：领袖轮暖色、道中轮冷色。 */

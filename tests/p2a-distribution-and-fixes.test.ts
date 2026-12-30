@@ -303,7 +303,7 @@ test('duration = 0 时 panel.atStart 使用战前 initialPanels 快照，不回�
 });
 
 test('[P1回归] 混合分支限伤清 0 时，奥术附伤与后续触发仅按未清 0 分支比例结算（端到端）', () => {
-  // 灰喉 S2 暴击分支 15%（1.5x），给足自定义攻击力使暴击单发 > 300,000、非暴击单发 <= 300,000
+  // 灰喉 S2 暴击分支 15%（1.5x），给足自定义攻击力使暴击单发 >= 300,000、非暴击单发 < 300,000
   const run = (damageCapZero: boolean) => {
     const scenario: ScenarioProfile = {
       phases: [{ kind: 'boss', tickRate: 30, duration: 25 }],

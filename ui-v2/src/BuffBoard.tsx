@@ -3,7 +3,7 @@ import { Segmented } from './components/Segmented.tsx';
 import { IconBuff, IconPlus } from './components/TacticalIcons.tsx';
 import { useState } from 'react';
 import type { DamageType } from '../../src/domain/damage.ts';
-import { DAMAGE_TYPE_LABEL, DMG_UP_TYPE_OPTIONS, EXTRA_DAMAGE_TYPES, FRAGILITY_TYPE_OPTIONS, defaultValueFor, extraSummary, multiExtraDamageNote, presetOf, supportsFlat, unitText } from './buff-presets.ts';
+import { DAMAGE_TYPE_LABEL, DMG_UP_TYPE_OPTIONS, EXTRA_DAMAGE_TYPES, FRAGILITY_TYPE_OPTIONS, defaultValueFor, extraSummary, multiExtraDamageNote, presetOf, supportsFlat, supportsFlatStage, unitText } from './buff-presets.ts';
 import type { BuffPreset } from './buff-presets.ts';
 import { Tip } from './components/Tooltip.tsx';
 import { SubPanel } from './components/SubPanel.tsx';
@@ -22,7 +22,7 @@ export function BuffValueInput({ preset, valueMode, value, onCommit }: {
   const integer = valueMode === 'flat' || preset.unit === 'points';
   return <label className="buff-field buff-value">
     <span className="buff-field-label">数值<em className="buff-unit">{unit}</em></span>
-    <input className="ctl mono" type="number" step={integer ? (preset.kind === 'spPerSecond' ? 0.05 : 1) : 'any'}
+    <input className="ctl" type="number" step={integer ? (preset.kind === 'spPerSecond' ? 0.05 : 1) : 'any'}
       aria-label={`${preset.label}数值${unit}`} value={editing ?? String(value)}
       onFocus={(event) => { setEditing(String(value)); event.currentTarget.select(); }}
       onChange={(event) => setEditing(event.currentTarget.value)}
@@ -46,6 +46,20 @@ export function ValueModeSwitch({ preset, valueMode, onChange }: {
     <Segmented role="group" aria-label="数值单位">
       <button type="button" aria-pressed={valueMode === 'percent'} onClick={() => onChange('percent')}>百分比</button>
       <button type="button" aria-pressed={valueMode === 'flat'} onClick={() => onChange('flat')}>固定值</button>
+    </Segmented>
+  </div>;
+}
+
+/** 固定值加算位置切换：加在白值（乘区前）/ 最终加算（乘区后）。 */
+export function FlatStageSwitch({ preset, valueMode, flatStage, onChange }: {
+  preset: BuffPreset; valueMode: 'percent' | 'flat'; flatStage: 'base' | 'final'; onChange: (stage: 'base' | 'final') => void;
+}) {
+  if (valueMode !== 'flat' || !supportsFlatStage(preset)) return null;
+  return <div className="buff-mode">
+    <span className="buff-field-label">方式</span>
+    <Segmented role="group" aria-label="固定值加算位置">
+      <button type="button" aria-pressed={flatStage === 'base'} onClick={() => onChange('base')}>加在白值</button>
+      <button type="button" aria-pressed={flatStage === 'final'} onClick={() => onChange('final')}>最终加算</button>
     </Segmented>
   </div>;
 }
@@ -133,8 +147,8 @@ export function ScopeEditor({ draft, scope, onChange }: {
     const next = new Set(selected);
     if (checked) next.add(key);
     else next.delete(key);
-    // 一个都没选时回退到「全部」，避免静默无效的 Buff。
-    onChange(next.size ? { mode: 'members', memberKeys: [...next] } : { mode: 'all' });
+    // 保持指定干员模式：清空目标后暂不生效，不静默回退到全队。
+    onChange({ mode: 'members', memberKeys: [...next] });
   }
 
   return <div className="buff-scope">
@@ -152,7 +166,7 @@ export function ScopeEditor({ draft, scope, onChange }: {
             onChange={(event) => pick(entry.key, event.currentTarget.checked)} />
           <span>{entry.label}</span>
         </label>)}
-        {!selected.size && <span className="buff-scope-note">未选择干员，暂按全部干员处理。</span>}
+        {!selected.size && <span className="buff-scope-note">未选择干员，当前不生效。</span>}
       </div>
       : <span className="buff-scope-note">当前编队没有可选干员。</span>)}
   </div>;
@@ -162,8 +176,8 @@ export function ScopeEditor({ draft, scope, onChange }: {
 export function scopeSummaryOf(buff: DraftBuff): string | null {
   const preset = presetOf(buff.presetId);
   if (preset?.global) return null;
-  if (buff.scope.mode === 'members') return buff.scope.memberKeys.length ? `指定 ${buff.scope.memberKeys.length} 名干员` : null;
-  if (buff.scope.mode === 'operators') return buff.scope.operatorIds.length ? `指定 ${buff.scope.operatorIds.length} 名干员` : null;
+  if (buff.scope.mode === 'members') return buff.scope.memberKeys.length ? `指定 ${buff.scope.memberKeys.length} 名干员` : '未指定干员（不生效）';
+  if (buff.scope.mode === 'operators') return buff.scope.operatorIds.length ? `指定 ${buff.scope.operatorIds.length} 名干员` : '未指定干员（不生效）';
   return null;
 }
 
@@ -180,6 +194,9 @@ function BuffCard({ draft, buff, onEdit, onRemove }: {
   const extraText = preset ? extraSummary(preset, buff) : null;
   const valueMode = buff.valueMode
     ?? (preset && supportsFlat(preset) ? preset.valueModes?.[0] ?? 'percent' : 'percent');
+  const flatStage: 'base' | 'final' = buff.flatStage === 'final' ? 'final' : 'base';
+  const flatStageBadge = preset && supportsFlatStage(preset) && valueMode === 'flat'
+    ? (flatStage === 'final' ? '最终加算' : '加在白值') : null;
 
   return <article className="bond-card buff-card" data-active={buff.enabled}>
     <div className="bond-head">
@@ -187,6 +204,7 @@ function BuffCard({ draft, buff, onEdit, onRemove }: {
         {preset?.hint
           ? <Tip content={preset.hint}><strong tabIndex={0}>{title}</strong></Tip>
           : <strong>{title}</strong>}
+        {flatStageBadge && <span className="buff-scope-badge">{flatStageBadge}</span>}
         {extraText && <span className="buff-scope-badge">{extraText}</span>}
         {hasDmgTypePicker && buff.damageType && <span className="buff-scope-badge">{DAMAGE_TYPE_LABEL[buff.damageType]}</span>}
         {!isExtra && !hasDmgTypePicker && scopeSummary && <span className="buff-scope-badge">{scopeSummary}</span>}
@@ -212,6 +230,8 @@ function BuffCard({ draft, buff, onEdit, onRemove }: {
             }} />
           <BuffValueInput preset={preset} valueMode={valueMode} value={buff.value}
             onCommit={(value) => onEdit({ ...buff, value })} />
+          <FlatStageSwitch preset={preset} valueMode={valueMode} flatStage={flatStage}
+            onChange={(next) => onEdit({ ...buff, flatStage: next })} />
         </>}
     </div>}
 
@@ -249,8 +269,8 @@ export function BuffBoard({ draft, onAdd, onOpenTemplates, onEdit, onRemove, onC
   return <SubPanel id="buffs" title="自定义 Buff" icon={<IconBuff />} empty={!buffs.length}
     count={buffs.length > 0 ? <span className="count">{enabledCount}/{buffs.length}</span> : null}
     controls={<>
-      {buffs.length > 0 && <button type="button" className="action" onClick={onClear}>清空 Buff</button>}
-      <button type="button" className="action" onClick={onOpenTemplates}><ProfileOutlined /> 常用模板</button>
+      {buffs.length > 0 && <button type="button" className="action sub-clear" onClick={onClear}>清空 Buff</button>}
+      <button type="button" className="action sub-templates" onClick={onOpenTemplates}><ProfileOutlined /> 常用模板</button>
       <button type="button" className="action" onClick={onAdd}><IconPlus /> 添加 Buff</button>
     </>}>
     {multiExtraNote && <p className="buff-notice" role="status">

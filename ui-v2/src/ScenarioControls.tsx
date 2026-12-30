@@ -286,6 +286,49 @@ export function ScenarioControls({ settings, update, showUrsus, showSteadfast, r
         <NumberField label="不屈地面击倒间隔" unit="秒" fallback="关闭" fieldKey="indomKnockoutInterval" max={60}
           hint="仅不屈 3 人档：按该周期近似「地面干员被击倒」，给全队 +5 技力（阵亡者不吃、开技中不回）。默认关闭；场景已有 knockout 事件时以事件为准。"
           value={settings.indomKnockoutInterval} change={(indomKnockoutInterval) => update({ indomKnockoutInterval })} />)}
+      <div className="scenario-field scenario-field-wide">
+        <span className="scenario-label">
+          <Tip content="六炎逐次抽取五种元素，和迅捷一起用分层蒙特卡洛估算均值与击破率。仅有少量迅捷判定时精确枚举。时间轴展示一场代表战斗。关闭时六炎只模拟固定的一场，迅捷取平均回技。">
+            <span className="scenario-label-text">随机效果采样</span>
+          </Tip>
+        </span>
+        <div className="switch" role="group" aria-label="随机效果采样精度">
+          {([
+            ['off', '关闭'],
+            ['low', '快速'],
+            ['medium', '均衡'],
+            ['high', '高精度'],
+          ] as const).map(([val, label]) => (
+            <button
+              type="button"
+              key={val}
+              aria-pressed={(settings.sampling ?? 'off') === val}
+              onClick={() => update({ sampling: val })}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="scenario-field">
+        <span className="scenario-label">
+          <Tip content="临时模式：单发伤害超过 30 万时整段清 0；期望命中按加权前的单发伤害判定（10% 概率造成 100 万按 0 计，而非期望 10 万）。">
+            <span className="scenario-label-text">限伤清0</span>
+          </Tip>
+        </span>
+        <div className="switch" role="group" aria-label="限伤清0">
+          {([[false, '关闭'], [true, '开启']] as const).map(([val, label]) => (
+            <button
+              type="button"
+              key={String(val)}
+              aria-pressed={(settings.damageCapZero === true) === val}
+              onClick={() => update({ damageCapZero: val })}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      </div>
     </div>
     {onShowAll && <div className="scenario-assumptions">
       <span className="scenario-assumptions-text">{hiddenCount > 0
@@ -316,7 +359,7 @@ function NumberField({ label, unit, hint, value, min = 0, max, fallback, fieldKe
       {resettable && <button type="button" className="scenario-reset" title={`重置为默认（${fallback ?? '0'}）`}
         aria-label={`重置${label}为默认（${fallback ?? '0'}）`} onClick={reset}>重置</button>}
     </span>
-    <input className="ctl mono" type="number" id={fieldKey ? `${fieldKey}-input` : undefined}
+    <input className="ctl" type="number" id={fieldKey ? `${fieldKey}-input` : undefined}
       defaultValue={value ?? ''} min={min} max={max} placeholder={fallback}
       onFocus={(e) => { setEditing(true); e.currentTarget.select(); }}
       onChange={(e) => {

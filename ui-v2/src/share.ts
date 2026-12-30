@@ -11,6 +11,7 @@
 import type { Draft, DraftBuff, DraftBuffScope, DraftCovenant, DraftEquipment } from './state/draft.ts';
 import { defaultCultivationNum, defaultMemberCultivationTier, emptyDraft, emptyMember, makeCovenant, newBuffId } from './state/draft.ts';
 import type { ScenarioSettings } from './api/engine.ts';
+import { toCovenants } from './api/engine.ts';
 import { defaultScenarioSettings } from './lineup.ts';
 import * as store from '../../src/data/store.ts';
 import { SPECIAL_HEAVY_HAMMERS } from '../../src/domain/equipment.ts';
@@ -179,7 +180,7 @@ function toBinBuff(buff: DraftBuff): BinBuff {
   return {
     presetId: buff.presetId,
     value: buff.value,
-    valueMode: buff.valueMode === 'flat' ? 1 : 0,
+    valueMode: buff.valueMode === 'flat' ? (buff.flatStage === 'final' ? 2 : 1) : 0,
     scopeMode: scope.mode === 'members' ? 1 : scope.mode === 'operators' ? 2 : 0,
     keys: scope.mode === 'members' ? [...scope.memberKeys] : scope.mode === 'operators' ? [...scope.operatorIds] : [],
     enabled: buff.enabled ? 1 : 0,
@@ -203,11 +204,14 @@ function fromBinBuff(bin: BinBuff): DraftBuff {
   const preset = presetOf(bin.presetId);
   const isExtra = preset?.kind === 'extraDamage';
   const isDmgUp = Boolean(preset?.selectableDamageTypes);
+  const isFlat = bin.valueMode === 1 || bin.valueMode === 2;
+  const flatStage = bin.valueMode === 2 && preset?.flatFinalKind ? 'final' as const : undefined;
   return {
     id: newBuffId(),
     presetId: bin.presetId,
     value: bin.value,
-    valueMode: bin.valueMode === 1 ? 'flat' : 'percent',
+    valueMode: isFlat ? 'flat' : 'percent',
+    ...(flatStage ? { flatStage } : {}),
     scope,
     enabled: bin.enabled === 1,
     ...((isExtra || isDmgUp) && damageType ? { damageType } : {}),
@@ -217,15 +221,26 @@ function fromBinBuff(bin: BinBuff): DraftBuff {
 }
 
 function toBinary({ draft, settings }: ShareSnapshot): ShareBinary {
-  const members: BinMember[] = draft.members.map((member) => {
+  const indices = new Map(draft.members.map((m, i) => [m.slotId, i]));
+  const usesSampling = toCovenants(draft).some(s => s.active &&
+    (s.id === 'swiftShip' || (s.id === 'yanShip' && (s.activationCount ?? s.contributors) >= 6)));
+  const members: BinMember[] = draft.members.map((member, memberIndex) => {
     let skill: BinMember['skill'] = 0;
     if (member.activeSkill) {
       const match = getOperatorKit(member.operatorId ?? '') ? SKILL_SLOT_RE.exec(member.activeSkill) : null;
       const slot = match ? Number(match[1]) : 0;
       skill = slot === 1 || slot === 2 || slot === 3 ? slot : member.activeSkill;
     }
+    const memberParams = Object.entries(member.params ?? {}).flatMap(([key, value]): [string, number][] => {
+      if (typeof value !== 'string' || value === 'self') return [];
+      const targetIndex = indices.get(value);
+      return targetIndex !== undefined && targetIndex !== memberIndex ? [[key, targetIndex]] : [];
+    });
     return {
       operatorId: refVarOf(operatorIndex, member.operatorId),
+      ...(member.egirTarget && { egirTarget: indices.get(member.egirTarget) }),
+      ...(member.egirNeighbors && { egirNeighbors: member.egirNeighbors.flatMap(id => indices.get(id) ?? []).slice(0, 4) }),
+      ...(memberParams.length ? { memberParams } : {}),
       state: member.state === 'golden' ? 1 : 0,
       level: member.level,
       elite: member.elite,
@@ -235,7 +250,6 @@ function toBinary({ draft, settings }: ShareSnapshot): ShareBinary {
       modules: member.modules.map((id) => ref8Of(moduleIndex, id)),
       equipment: member.equipment.map(toBinEquip),
       skill,
-      // 二进制格式只能承载数字参数；字符串参数（member 下拉）不进二进制，回退为默认。
       params: Object.entries(member.params ?? {}).filter((entry): entry is [string, number] => typeof entry[1] === 'number'),
       away: member.away === true ? 1 : 0,
       cultivationTier: member.cultivationTier ?? defaultCultivationNum(),
@@ -289,6 +303,8 @@ function toBinary({ draft, settings }: ShareSnapshot): ShareBinary {
       paralysisCoverage: settings.paralysisCoverage,
       lethania6Aspd: settings.lethania6Aspd,
       indomKnockoutInterval: settings.indomKnockoutInterval,
+      ...(usesSampling && { sampling: settings.sampling ?? 'off' }),
+      ...(settings.damageCapZero && { damageCapZero: true }),
       kazimierzExtraDeployments: settings.kazimierzExtraDeployments,
       terminalHammerMode: settings.terminalHammerMode === 'manual' ? 1 : 0,
       terminalHammerMask: SPECIAL_HEAVY_HAMMERS.reduce((mask, itemId, index) =>
@@ -362,6 +378,18 @@ function fromBinary(result: { payload: ShareBinary; tableVersion: number }): Sha
     return m;
   });
 
+  payload.members.forEach((bin, i) => {
+    if (bin.egirTarget != null) members[i]!.egirTarget = members[bin.egirTarget]!.slotId;
+    if (bin.egirNeighbors) members[i]!.egirNeighbors = bin.egirNeighbors.map(j => members[j]!.slotId);
+    if (bin.memberParams?.length) {
+      const next = { ...(members[i]!.params ?? {}) };
+      for (const [key, targetIndex] of bin.memberParams) {
+        const target = members[targetIndex];
+        if (target) next[key] = target.slotId;
+      }
+      members[i]!.params = next;
+    }
+  });
   const covenants: DraftCovenant[] = payload.covenants.map((bin) => {
     const id = resolve8(bin.id, table.covenants) ?? '';
     const level = bin.level === 1 || bin.level === 2 ? bin.level : null;
@@ -415,6 +443,8 @@ function fromBinary(result: { payload: ShareBinary; tableVersion: number }): Sha
     paralysisCoverage: s.paralysisCoverage,
     lethania6Aspd: s.lethania6Aspd,
     indomKnockoutInterval: s.indomKnockoutInterval ?? null,
+    ...(s.sampling && { sampling: s.sampling }),
+    ...(s.damageCapZero && { damageCapZero: true }),
     ...(s.kazimierzExtraDeployments !== undefined ? { kazimierzExtraDeployments: s.kazimierzExtraDeployments } : {}),
     terminalHammerMode: s.terminalHammerMode === 1 ? 'manual' : 'auto',
     terminalHammers: s.terminalHammerMode === 1

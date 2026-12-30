@@ -1,6 +1,7 @@
 /** 场景：分相位、分帧率、目标参数、公式假设 */
 
-import type { TargetDefense, TargetImmunity } from './target.ts';
+import type { TargetProfile } from './target.ts';
+export type { TargetProfile } from './target.ts';
 
 /**
  * 逻辑帧率。卫戍协议道中 30 帧、Boss 阶段 20 帧。
@@ -15,47 +16,6 @@ export interface Phase {
   readonly tickRate: TickRate;
   /** 秒 */
   readonly duration: number;
-}
-
-export interface TargetProfile {
-  readonly def: number;
-  readonly res: number;
-  /** 元素抗性，缺省 0 */
-  readonly elementRes?: number;
-  /** 损伤抵抗 EP_RESISTANCE，降低元素条累积，缺省 0。 */
-  readonly elementBuildupRes?: number;
-  /**
-   * 本地血量：自己客户端上显示与结算的那一份。
-   * 单人模式即为唯一血量；多人 Boss 还有一份全队血量（见 hpPooled）。
-   */
-  readonly hp: number;
-  /** 多人 Boss 的全队/服务器血量。缺省视为等于 hp（单人） */
-  readonly hpPooled?: number;
-  /**
-   * 「按血量百分比」类效果以哪一份血量为基准。
-   *
-   * 默认 'local'：多人 Boss 的本地血量与全队血量不一致，而 PRTS 只记载了
-   * 「领袖轮所有玩家剩余的目标生命值合并」，并未记载 Boss 血量的判定口径。
-   * 因此这一项**只能是估算**，报告里必须带 warning。
-   */
-  readonly hpRatioBasis?: 'local' | 'pooled';
-  /** 谢拉格对冻结目标额外加成 */
-  readonly isFrozen?: boolean;
-  readonly freezeImmune?: boolean;
-  readonly immunities?: readonly TargetImmunity[];
-  readonly defenses?: readonly TargetDefense[];
-  readonly modelNotes?: readonly string[];
-  /**
-   * 目标的**固定弱点**类型（客户端 `common_weak_damage_flag` + `weak_damage_type`：
-   * 1 = PHYSICAL，2 = MAGICAL）。
-   *
-   * 弱点伤害的选型顺序是「先看目标有没有固定弱点，有就直接用；否则比较理论物理/法术」。
-   * 木桩通常没有固定弱点，留空即可。
-   */
-  readonly weakness?: 'physical' | 'arts';
-  readonly size?: 'normal' | 'elite' | 'boss';
-  /** 来自哪个预设（targets.json），便于 UI 回显 */
-  readonly presetId?: string;
 }
 
 /** 百分比类效果应当使用的血量 */
@@ -156,7 +116,7 @@ export interface BattleSetup {
   /** 同质木桩的可选地面坐标，供溅射判定。 */
   readonly targetPositions?: readonly { readonly row: number; readonly col: number }[];
   /**
-   * 临时模式「限伤清0」：单发伤害超过 30 万时整段清 0。
+   * 临时模式「限伤清0」：单发伤害 >= 30 万时整段清 0。
    * 判定基于**加权前的单发伤害**，所以 10% 概率造成 100 万会清成 0，
    * 而不是保留期望 10 万。
    */

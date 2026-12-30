@@ -43,7 +43,15 @@ export const PORTRAIT_FACE_REGIONS: readonly Region[] = [
   [0.4, 0.36, 0.8, 0.76],
   [0.36, 0.43, 0.91, 0.89],
 ];
-export const HAMMER_HEAD_VARIANTS: readonly string[] = ['维式重锤', '加速维式重锤', '电流维式重锤'];
+export const HAMMER_HEAD_VARIANTS: readonly string[] = [
+  '维式重锤',
+  '加速维式重锤',
+  '坚固维式重锤',
+  '战栗维式重锤',
+  '灼燃维式重锤',
+  '电流维式重锤',
+  '终极维式重锤',
+];
 
 const EPS = 1e-6;
 const THUMB_CACHE = 1536;
@@ -642,7 +650,7 @@ function grayFingerprint(cv: Cv, image: ImageData): Float32Array {
 }
 
 /** Rank avatar templates against several plausible face positions in the native card. */
-export async function rankNativeFaces(cv: Cv, frame: ImageData, limit = 10): Promise<string[]> {
+export async function rankNativeFaces(cv: Cv, frame: ImageData, limit = 24): Promise<string[]> {
   nativeFaceDescriptors ??= (async () => (await operatorRows() ?? []).map(row => ({
     row,
     vector: grayFingerprint(cv, headReference(row.tile, TALL_FACE_REGION)),
@@ -689,10 +697,19 @@ async function rankHeads(cv: Cv, crop: ImageData, bank?: HeadDescriptorBank): Pr
   return new Map([...scores].sort((a, b) => b[1] - a[1]));
 }
 
+/** Combine leading descriptor-ranked keys with optional embedding shortlist hints. */
+export function expandPortraitCandidates(
+  order: readonly string[], limit = HEAD_LIMIT, hints?: readonly string[],
+): Set<string> {
+  const expanded = new Set(order.slice(0, limit));
+  for (const key of hints ?? []) expanded.add(key);
+  return expanded;
+}
+
 /** Score all face descriptors, then verify only the leading distinct operators. */
 export async function matchPortrait(
   cv: Cv, crop: ImageData, minScore: number, minMargin: number, frame?: ImageData, native = false,
-  heads?: HeadDescriptorBank, candidateOrder?: readonly string[],
+  heads?: HeadDescriptorBank, candidateOrder?: readonly string[], hints?: readonly string[],
 ): Promise<MatchResult> {
   if (Math.min(crop.width, crop.height) < 16) return { top: null, candidates: [] };
   const order = candidateOrder ?? [...(await rankHeads(cv, crop, heads)).keys()];
@@ -715,7 +732,7 @@ export async function matchPortrait(
   if (best && next && best.id === order[0] && best.score >= minScore + .04 && best.score - next.score >= minMargin * .6) {
     return { top: best, candidates: primary.candidates };
   }
-  const expanded = new Set(order.slice(0, HEAD_LIMIT));
+  const expanded = expandPortraitCandidates(order, HEAD_LIMIT, hints);
   if (frame && Math.min(frame.width, frame.height) >= 24) {
     if (!candidateOrder) {
       const pack = await loadOperatorPack();
@@ -1385,36 +1402,80 @@ export function equipmentTile(cv: Cv, crop: ImageData): ImageData {
     cols[x] = ce > cs ? sum / (ce - cs) : 0;
   }
 
-  let top = argmax(rows, pyRound(h * 0.2));
-  let bottom = pyRound(h * 0.8);
-  let left = argmax(cols, pyRound(w * 0.2));
-  let right = pyRound(w * 0.8);
-  bottom += argmax(rows.subarray(bottom), rows.length - bottom);
-  right += argmax(cols.subarray(right), cols.length - right);
-  if (
-    top < 0 || top >= rows.length || bottom < 0 || bottom >= rows.length ||
-    left < 0 || left >= cols.length || right < 0 || right >= cols.length
-  ) {
-    return crop;
+  const tops = borderRuns(rows, 0, pyRound(h * 0.2));
+  const bottoms = borderRuns(rows, pyRound(h * 0.8), h);
+  const lefts = borderRuns(cols, 0, pyRound(w * 0.2));
+  const rights = borderRuns(cols, pyRound(w * 0.8), w);
+  if (!tops.length || !bottoms.length || !lefts.length || !rights.length) return crop;
+
+  // When padding spills onto an adjacent slot's white border (or a bright icon
+  // edge enters the search band), pick the most square border box, breaking
+  // ties by total border coverage and proximity to the crop center.
+  const cx = (w - 1) * 0.5;
+  const cy = (h - 1) * 0.5;
+  let top = tops[0]![0];
+  let bottom = bottoms[0]![0];
+  let left = lefts[0]![0];
+  let right = rights[0]![0];
+  let bestAspect = Infinity;
+  let bestStrength = -Infinity;
+  let bestCenter = Infinity;
+  for (const [l, lv] of lefts) {
+    for (const [r, rv] of rights) {
+      const bw = r - l;
+      if (bw <= 0) continue;
+      for (const [t, tv] of tops) {
+        for (const [b, bv] of bottoms) {
+          const bh = b - t;
+          if (bh <= 0) continue;
+          const aspect = Math.abs(bw - bh);
+          const strength = lv + rv + tv + bv;
+          const center = Math.abs((l + r) * 0.5 - cx) + Math.abs((t + b) * 0.5 - cy);
+          if (
+            aspect < bestAspect ||
+            (aspect === bestAspect && (strength > bestStrength || (strength === bestStrength && center < bestCenter)))
+          ) {
+            bestAspect = aspect;
+            bestStrength = strength;
+            bestCenter = center;
+            left = l;
+            right = r;
+            top = t;
+            bottom = b;
+          }
+        }
+      }
+    }
   }
-  const threshold = Math.min(rows[top]!, rows[bottom]!, cols[left]!, cols[right]!);
-  if (threshold < 0.45) return crop;
   const margin = Math.max(1, pyRound(Math.min(h, w) * 0.021));
   return cropImageData(crop, left + margin, top + margin, right - margin + 1, bottom - margin + 1);
 }
 
-/** `arr[:n].argmax()` as an index into [0, n); 0 for empty ranges. */
-function argmax(arr: Float64Array, length = arr.length): number {
-  let best = -Infinity;
-  let index = 0;
-  const n = Math.min(arr.length, Math.max(0, length));
-  for (let i = 0; i < n; i++) {
-    if (arr[i]! > best) {
-      best = arr[i]!;
-      index = i;
+const BORDER_WHITE_THRESHOLD = 0.45;
+
+/** Contiguous runs in `[start, end)` with value `>= 0.45`, each as `[peakIndex, peakValue]`. */
+function borderRuns(arr: Float64Array, start: number, end: number): [number, number][] {
+  const hi = Math.min(arr.length, end);
+  const runs: [number, number][] = [];
+  let i = Math.max(0, start);
+  while (i < hi) {
+    if (arr[i]! < BORDER_WHITE_THRESHOLD) {
+      i += 1;
+      continue;
     }
+    let peakIndex = i;
+    let peakValue = arr[i]!;
+    i += 1;
+    while (i < hi && arr[i]! >= BORDER_WHITE_THRESHOLD) {
+      if (arr[i]! > peakValue) {
+        peakValue = arr[i]!;
+        peakIndex = i;
+      }
+      i += 1;
+    }
+    runs.push([peakIndex, peakValue]);
   }
-  return index;
+  return runs.length > 4 ? runs.sort((a, b) => b[1] - a[1]).slice(0, 4) : runs;
 }
 
 // ────────────────────────────── equipment_grade ──────────────────────────────
@@ -1930,40 +1991,135 @@ export async function matchEquipmentDetail(
 
 // ────────────────────────────── hammer head ──────────────────────────────
 
-/**
- * `pooled_hammer_head(rgb)` ->?24 cells (3 groups × 8 columns) of
- * `rgb[8:35, 12:76]`, red excess `max(R-G-32, 0)`, `mean + 0.18*max` per 8×8 cell.
- */
-export function pooledHammerHead(rgb: ImageData): Float32Array {
-  const rows = 35 - 8; // 27
-  const cols = 76 - 12; // 64
-  const red = new Float32Array(rows * cols);
-  for (let y = 0; y < rows; y++) {
-    for (let x = 0; x < cols; x++) {
-      const src = ((8 + y) * rgb.width + (12 + x)) * 4;
-      const v = rgb.data[src]! - rgb.data[src + 1]! - 32;
-      red[y * cols + x] = v > 0 ? v : 0;
+const HAMMER_BASE_NAME = '维式重锤';
+const HAMMER_ACCEL_NAME = '加速维式重锤';
+const HAMMER_TREMOR_NAME = '战栗维式重锤';
+const HAMMER_RED_VARIANTS: readonly string[] = [
+  '坚固维式重锤',
+  '战栗维式重锤',
+  '灼燃维式重锤',
+  '电流维式重锤',
+  '终极维式重锤',
+];
+const HAMMER_VARIANT_SET = new Set<string>(HAMMER_HEAD_VARIANTS);
+const HAMMER_SCALES: readonly number[] = [56, 62, 68, 74, 80];
+const HAMMER_SHIFTS: readonly number[] = [-8, -4, 0, 4, 8];
+const HAMMER_RED_GRID = 16;
+const HAMMER_RED_BLUR = 2.4;
+const HAMMER_RED_THRESH = 20;
+const HAMMER_RED_MIN_STRENGTH = 6.3;
+const HAMMER_RED_MIN_COS = 0.78;
+const HAMMER_RED_MIN_GAP = 0.08;
+const HAMMER_RED_HIGH_COS = 0.84;
+const HAMMER_RED_HIGH_GAP = 0.15;
+const HAMMER_COARSE_DROP = 0.08;
+const HAMMER_COARSE_DROP_HI = 0.14;
+const HAMMER_TRUST_RED_COS = 0.85;
+const HAMMER_TRUST_RED_GAP = 0.25;
+const HAMMER_TRUST_RED_STRENGTH = 25;
+const HAMMER_MIN_COARSE = 0.72;
+const HAMMER_FAMILY_GAP = 0.04;
+const HAMMER_BASE_MAX_STRENGTH = 5;
+const HAMMER_STRAY_COS = 0.65;
+const HAMMER_DETAIL_BLOCK_STRENGTH = 30;
+const HAMMER_UP_SHIFT_RAD = 10;
+const HAMMER_UP_OFFSETS: readonly number[] = [-1, 0, 1];
+const HAMMER_UP_W_GRAY = 0.5;
+const HAMMER_UP_W_FLAME = 0.4;
+const HAMMER_UP_TREMOR_PENALTY = 0.06;
+const HAMMER_UP_MIN_GAP = 0.06;
+const HAMMER_UP_MIN_PEAK = 0.68;
+const HAMMER_UP_AGREE_BASE_MAX = 0.015;
+const HAMMER_UP_AGREE_ACCEL_MAX = 0.03;
+
+function isHammerVariant(name: string): boolean {
+  return HAMMER_VARIANT_SET.has(name);
+}
+
+function redAccent(r: number, g: number, b: number): number {
+  return (r - g) - 0.4 * Math.max(g - b, 0);
+}
+
+/** Median matching `np.median` (averages the two middle elements when even). */
+function medianValue(values: number[]): number {
+  values.sort((a, b) => a - b);
+  const mid = values.length >> 1;
+  return values.length % 2 === 1 ? values[mid]! : (values[mid - 1]! + values[mid]!) * 0.5;
+}
+
+/** Median background red-accent offset sampled from outer non-hammer margins. */
+function hammerBackgroundOffset(rgb: ImageData): number {
+  const { width, data } = rgb;
+  const samples: number[] = [];
+  const push = (x0: number, x1: number, y0: number, y1: number) => {
+    for (let y = y0; y < y1; y++) {
+      for (let x = x0; x < x1; x++) {
+        const i = (y * width + x) * 4;
+        samples.push(redAccent(data[i]!, data[i + 1]!, data[i + 2]!));
+      }
+    }
+  };
+  push(0, 4, 0, 4);
+  push(SIDE - 4, SIDE, 0, 4);
+  push(0, 6, 25, 45);
+  push(SIDE - 6, SIDE, 25, 45);
+  return samples.length > 0 ? medianValue(samples) : 0;
+}
+
+/** Pool an 80×80 float32 red-accent map onto 16×16 via GaussianBlur + 5×5 box average. */
+function poolRedGrid(cv: Cv, srcMat: MatLike, blMat: MatLike, ra80: Float32Array, ksize: unknown): Float32Array {
+  srcMat.data32F!.set(ra80);
+  ext(cv).GaussianBlur(srcMat, blMat, ksize, HAMMER_RED_BLUR);
+  const blurred = blMat.data32F!;
+  const out = new Float32Array(HAMMER_RED_GRID * HAMMER_RED_GRID);
+  const cell = SIDE / HAMMER_RED_GRID; // 5 (matches INTER_AREA for 80 -> 16)
+  const invArea = 1 / (cell * cell);
+  for (let gy = 0; gy < HAMMER_RED_GRID; gy++) {
+    const y0 = gy * cell;
+    for (let gx = 0; gx < HAMMER_RED_GRID; gx++) {
+      const x0 = gx * cell;
+      let sum = 0;
+      for (let dy = 0; dy < cell; dy++) {
+        const row = (y0 + dy) * SIDE + x0;
+        for (let dx = 0; dx < cell; dx++) sum += blurred[row + dx]!;
+      }
+      out[gy * HAMMER_RED_GRID + gx] = sum * invArea;
     }
   }
-  // red.reshape(3, 9, 8, 8): 3 groups of 9 rows × 8 columns of 8×8 cells.
-  const groupRows = 9;
-  const cell = 8;
-  const groups = Math.floor(rows / groupRows); // 3
-  const cols8 = Math.floor(cols / cell); // 8
-  const out = new Float32Array(groups * cols8);
-  for (let g = 0; g < groups; g++) {
-    for (let cx = 0; cx < cols8; cx++) {
+  return out;
+}
+
+/**
+ * Full-tile (8×8 cells of 10×10 px on an 80×80 RGB tile) pooled yellow-suppressed
+ * red-accent map (`max((R-G) - 0.4*max(G-B, 0) - bg - 20, 0)`, `mean + 0.18*max`),
+ * masking the bottom-right grade badge (`y >= 58, x >= 52`). Retained for tests.
+ */
+export function pooledHammerHead(rgb: ImageData, subtractBackground = false): Float32Array {
+  const offset = subtractBackground ? hammerBackgroundOffset(rgb) : 0;
+  const grid = 8;
+  const cell = SIDE / grid; // 10
+  const out = new Float32Array(grid * grid);
+  const { width, data } = rgb;
+  for (let gy = 0; gy < grid; gy++) {
+    for (let gx = 0; gx < grid; gx++) {
       let sum = 0;
       let max = 0;
-      for (let yy = 0; yy < cell; yy++) {
-        const row = g * groupRows + yy;
-        for (let xx = 0; xx < cell; xx++) {
-          const v = red[row * cols + cx * cell + xx]!;
-          sum += v;
-          if (v > max) max = v;
+      const y0 = gy * cell;
+      const x0 = gx * cell;
+      for (let dy = 0; dy < cell; dy++) {
+        const y = y0 + dy;
+        for (let dx = 0; dx < cell; dx++) {
+          const x = x0 + dx;
+          if (y >= 58 && x >= 52) continue;
+          const i = (y * width + x) * 4;
+          const v = redAccent(data[i]!, data[i + 1]!, data[i + 2]!) - offset - HAMMER_RED_THRESH;
+          if (v > 0) {
+            sum += v;
+            if (v > max) max = v;
+          }
         }
       }
-      out[g * cols8 + cx] = sum / (cell * cell) + 0.18 * max;
+      out[gy * grid + gx] = sum / (cell * cell) + 0.18 * max;
     }
   }
   return out;
@@ -1971,51 +2127,88 @@ export function pooledHammerHead(rgb: ImageData): Float32Array {
 
 interface HammerProfile {
   readonly name: string;
-  readonly variants: readonly Float32Array[]; // L2-normalized 24-vectors
+  /** L2-normalized 256-vectors aligned to `HAMMER_SCALES × HAMMER_SHIFTS × HAMMER_SHIFTS`. */
+  readonly variants: readonly Float32Array[];
+  /** Contiguous backing buffer (`125 * 256`) for cache-friendly shared-pose scoring. */
+  readonly flat: Float32Array;
 }
 
 let hammerHeadProfilesCache: HammerProfile[] | null = null;
 let hammerHeadProfilesPromise: Promise<HammerProfile[]> | null = null;
 
 /**
- * `hammer_head_profiles()` ->?for `(*HAMMER_HEAD_VARIANTS[1:], 灼燃->? 终极->?`,
- * resize the premultiplied art to sides (62,68,74,80), warp with 9 offsets
- * (±4 px), pool the head, normalize.
+ * Build shared-pose 16×16 blurred red-accent templates for the 5 red-accented
+ * hammer variants across 5 scales × 5×5 shifts (125 poses covering ±8 px).
+ * Stores only JS TypedArrays (no cached OpenCV Mats).
  */
 export function hammerHeadProfiles(cv: Cv): Promise<HammerProfile[]> {
   if (hammerHeadProfilesCache) return Promise.resolve(hammerHeadProfilesCache);
   if (!hammerHeadProfilesPromise) {
     hammerHeadProfilesPromise = (async () => {
-      const names = [...HAMMER_HEAD_VARIANTS.slice(1), '灼燃维式重锤', '终极维式重锤'];
+      const dim = HAMMER_RED_GRID * HAMMER_RED_GRID;
+      const poseCount = HAMMER_SCALES.length * HAMMER_SHIFTS.length * HAMMER_SHIFTS.length;
+      const srcMat = new (ext(cv).Mat)(SIDE, SIDE, constant<number>(cv, 'CV_32FC1'));
+      const blMat = new (ext(cv).Mat)();
+      const ksize = new cv.Size(0, 0);
+      const buf = new Float32Array(SIDE * SIDE);
       const profiles: HammerProfile[] = [];
-      for (const name of names) {
-        const premul = await premultipliedEquipment(name);
-        if (!premul) continue;
-        // asset = premultiplied_equipment(...)[:, :, :3] * 255 (clipped via Uint8)
-        const assetRgb = new ImageData(premul.width, premul.height);
-        for (let i = 0; i < premul.width * premul.height; i++) {
-          assetRgb.data[i * 4] = premul.rgba[i * 4]! * 255;
-          assetRgb.data[i * 4 + 1] = premul.rgba[i * 4 + 1]! * 255;
-          assetRgb.data[i * 4 + 2] = premul.rgba[i * 4 + 2]! * 255;
-          assetRgb.data[i * 4 + 3] = 255;
-        }
-        const variants: Float32Array[] = [];
-        for (const side of [62, 68, 74, 80]) {
-          const art = resizeRgb(cv, assetRgb, side, side, cv.INTER_AREA);
-          const center = Math.trunc((SIDE - side) / 2);
-          for (const dy of [center - 4, center, center + 4]) {
-            for (const dx of [center - 4, center, center + 4]) {
-              const warped = warpAffineRgb(cv, art, dx, dy);
-              const feature = pooledHammerHead(warped);
-              let norm = 0;
-              for (let i = 0; i < feature.length; i++) norm += feature[i]! * feature[i]!;
-              norm = Math.max(EPS, Math.sqrt(norm));
-              for (let i = 0; i < feature.length; i++) feature[i] = feature[i]! / norm;
-              variants.push(feature);
+      try {
+        for (const name of HAMMER_RED_VARIANTS) {
+          const premul = await premultipliedEquipment(name);
+          if (!premul) continue;
+          const assetRgb = new ImageData(premul.width, premul.height);
+          for (let i = 0; i < premul.width * premul.height; i++) {
+            assetRgb.data[i * 4] = premul.rgba[i * 4]! * 255;
+            assetRgb.data[i * 4 + 1] = premul.rgba[i * 4 + 1]! * 255;
+            assetRgb.data[i * 4 + 2] = premul.rgba[i * 4 + 2]! * 255;
+            assetRgb.data[i * 4 + 3] = 255;
+          }
+          const flat = new Float32Array(poseCount * dim);
+          const variants: Float32Array[] = [];
+          let poseIdx = 0;
+          for (const side of HAMMER_SCALES) {
+            const art = resizeRgb(cv, assetRgb, side, side, cv.INTER_AREA);
+            const ra0 = new Float32Array(side * side);
+            for (let i = 0; i < side * side; i++) {
+              const v = redAccent(art.data[i * 4]!, art.data[i * 4 + 1]!, art.data[i * 4 + 2]!) - HAMMER_RED_THRESH;
+              if (v > 0) ra0[i] = v;
+            }
+            const center = Math.trunc((SIDE - side) / 2);
+            for (const dy of HAMMER_SHIFTS) {
+              for (const dx of HAMMER_SHIFTS) {
+                buf.fill(0);
+                const x0 = center + dx;
+                const y0 = center + dy;
+                const sx0 = Math.max(0, -x0);
+                const sy0 = Math.max(0, -y0);
+                const dx0 = Math.max(0, x0);
+                const dy0 = Math.max(0, y0);
+                const cw = Math.min(side - sx0, SIDE - dx0);
+                const ch = Math.min(side - sy0, SIDE - dy0);
+                for (let ry = 0; ry < ch; ry++) {
+                  const dstRow = (dy0 + ry) * SIDE + dx0;
+                  const srcRow = (sy0 + ry) * side + sx0;
+                  for (let rx = 0; rx < cw; rx++) buf[dstRow + rx] = ra0[srcRow + rx]!;
+                }
+                for (let y = 58; y < SIDE; y++) {
+                  for (let x = 52; x < SIDE; x++) buf[y * SIDE + x] = 0;
+                }
+                const feat = poolRedGrid(cv, srcMat, blMat, buf, ksize);
+                let normSq = 0;
+                for (let i = 0; i < dim; i++) normSq += feat[i]! * feat[i]!;
+                const invNorm = 1 / Math.max(EPS, Math.sqrt(normSq));
+                const off = poseIdx * dim;
+                for (let i = 0; i < dim; i++) flat[off + i] = feat[i]! * invNorm;
+                variants.push(flat.subarray(off, off + dim));
+                poseIdx += 1;
+              }
             }
           }
+          profiles.push({ name, variants, flat });
         }
-        profiles.push({ name, variants });
+      } finally {
+        blMat.delete();
+        srcMat.delete();
       }
       hammerHeadProfilesCache = profiles;
       return profiles;
@@ -2024,60 +2217,563 @@ export function hammerHeadProfiles(cv: Cv): Promise<HammerProfile[]> {
   return hammerHeadProfilesPromise;
 }
 
-/** `warpAffine(art, [[1,0,x],[0,1,y]], (SIDE, SIDE))` on an RGB image. */
-function warpAffineRgb(cv: Cv, art: ImageData, x: number, y: number): ImageData {
-  const src = rgb3Mat(cv, art);
-  const m = affineMat(cv, [1, 0, x, 0, 1, y]);
-  const dst = new (ext(cv).Mat)();
-  try {
-    ext(cv).warpAffine(src, dst, m, new cv.Size(SIDE, SIDE));
-    return mat3ToRgb(dst);
-  } finally {
-    dst.delete();
-    m.delete();
-    src.delete();
+interface RedMatchResult {
+  readonly strength: number;
+  readonly bestScore: number;
+  readonly bestName: string | null;
+  readonly gap: number;
+}
+
+async function matchRedShared(cv: Cv, squareRgb: ImageData): Promise<RedMatchResult> {
+  const offset = hammerBackgroundOffset(squareRgb);
+  const ra = new Float32Array(SIDE * SIDE);
+  const { width, data } = squareRgb;
+  for (let y = 0; y < SIDE; y++) {
+    for (let x = 0; x < SIDE; x++) {
+      if (y >= 58 && x >= 52) continue;
+      const i = (y * width + x) * 4;
+      const v = redAccent(data[i]!, data[i + 1]!, data[i + 2]!) - offset - HAMMER_RED_THRESH;
+      if (v > 0) ra[y * SIDE + x] = v;
+    }
   }
+  const srcMat = new (ext(cv).Mat)(SIDE, SIDE, constant<number>(cv, 'CV_32FC1'));
+  const blMat = new (ext(cv).Mat)();
+  let feat: Float32Array;
+  try {
+    feat = poolRedGrid(cv, srcMat, blMat, ra, new cv.Size(0, 0));
+  } finally {
+    blMat.delete();
+    srcMat.delete();
+  }
+  const dim = HAMMER_RED_GRID * HAMMER_RED_GRID;
+  let normSq = 0;
+  for (let i = 0; i < dim; i++) normSq += feat[i]! * feat[i]!;
+  const strength = Math.sqrt(normSq);
+  if (strength < EPS) return { strength, bestScore: 0, bestName: null, gap: 0 };
+  const inv = 1 / strength;
+  for (let i = 0; i < dim; i++) feat[i] = feat[i]! * inv;
+
+  const profiles = await hammerHeadProfiles(cv);
+  let bestScore = -Infinity;
+  let bestProf = -1;
+  let bestPose = 0;
+  for (let p = 0; p < profiles.length; p++) {
+    const prof = profiles[p]!;
+    const count = prof.variants.length;
+    const flat = prof.flat;
+    for (let k = 0; k < count; k++) {
+      const off = k * dim;
+      let dot = 0;
+      for (let i = 0; i < dim; i++) dot += flat[off + i]! * feat[i]!;
+      if (dot > bestScore) {
+        bestScore = dot;
+        bestProf = p;
+        bestPose = k;
+      }
+    }
+  }
+  if (bestProf < 0) return { strength, bestScore: 0, bestName: null, gap: 0 };
+  // Evaluate the runner-up strictly at the winning pose (shared-pose rel_tol = 0)
+  // so 灼燃 cannot slide onto 电流's jagged lightning silhouette.
+  let secondScore = -Infinity;
+  const winOff = bestPose * dim;
+  for (let p = 0; p < profiles.length; p++) {
+    if (p === bestProf) continue;
+    const flat = profiles[p]!.flat;
+    let dot = 0;
+    for (let i = 0; i < dim; i++) dot += flat[winOff + i]! * feat[i]!;
+    if (dot > secondScore) secondScore = dot;
+  }
+  const gap = secondScore > -Infinity ? bestScore - secondScore : bestScore;
+  return { strength, bestScore, bestName: profiles[bestProf]!.name, gap };
+}
+
+interface HammerUpperTemplate {
+  readonly side: number;
+  readonly bgU8: Uint8Array;
+  readonly coreMask: Uint8Array;
+  readonly upperX: Uint16Array;
+  readonly upperY: Uint16Array;
+  readonly bPm: Float32Array;
+  readonly bInvA: Float32Array;
+  readonly aPm: Float32Array;
+  readonly aInvA: Float32Array;
+  readonly zPm: Float32Array;
+  readonly zInvA: Float32Array;
+  readonly bgRingX: Uint16Array;
+  readonly bgRingY: Uint16Array;
+  readonly flameX: Uint16Array;
+  readonly flameY: Uint16Array;
+  readonly flameW: Float32Array;
+}
+
+let hammerUpperTemplatesCache: HammerUpperTemplate[] | null = null;
+let hammerUpperTemplatesPromise: Promise<HammerUpperTemplate[]> | null = null;
+
+function hammerUpperTemplates(cv: Cv): Promise<HammerUpperTemplate[]> {
+  if (hammerUpperTemplatesCache) return Promise.resolve(hammerUpperTemplatesCache);
+  if (!hammerUpperTemplatesPromise) {
+    hammerUpperTemplatesPromise = (async () => {
+      const [basePm, accelPm, tremorPm] = await Promise.all([
+        premultipliedEquipment(HAMMER_BASE_NAME),
+        premultipliedEquipment(HAMMER_ACCEL_NAME),
+        premultipliedEquipment(HAMMER_TREMOR_NAME),
+      ]);
+      if (!basePm || !accelPm || !tremorPm) return [];
+      const prep = (pm: Premultiplied, side: number): { rgb: Float32Array; a: Float32Array } => {
+        const src = floatRgbaMat(cv, pm.rgba, pm.width, pm.height);
+        let resized: CvMat | null = null;
+        let blurred: MatLike | null = null;
+        try {
+          resized = resizeMat(cv, src, side, side, cv.INTER_AREA);
+          blurred = new (ext(cv).Mat)();
+          ext(cv).GaussianBlur(resized as unknown as MatLike, blurred, new cv.Size(0, 0), 0.6);
+          const data = blurred.data32F!;
+          const n = side * side;
+          const rgb = new Float32Array(n * 3);
+          const a = new Float32Array(n);
+          for (let i = 0; i < n; i++) {
+            rgb[i * 3] = data[i * 4]!;
+            rgb[i * 3 + 1] = data[i * 4 + 1]!;
+            rgb[i * 3 + 2] = data[i * 4 + 2]!;
+            const av = data[i * 4 + 3]!;
+            a[i] = av < 0 ? 0 : av > 1 ? 1 : av;
+          }
+          return { rgb, a };
+        } finally {
+          if (blurred) blurred.delete();
+          if (resized) resized.delete();
+          src.delete();
+        }
+      };
+      const list: HammerUpperTemplate[] = [];
+      for (const side of HAMMER_SCALES) {
+        const b = prep(basePm, side);
+        const a = prep(accelPm, side);
+        const z = prep(tremorPm, side);
+        const n = side * side;
+        const bgU8 = new Uint8Array(n);
+        const coreMask = new Uint8Array(n);
+        const brY = pyRound(side * 0.72);
+        const brX = pyRound(side * 0.68);
+        const tlY = pyRound(side * 0.18);
+        const tlX = pyRound(side * 0.18);
+        const upperEnd = pyRound(side * 0.52);
+        const ringMaxX = pyRound(side * 0.88);
+        const uX: number[] = [];
+        const uY: number[] = [];
+        const rX: number[] = [];
+        const rY: number[] = [];
+        const fX: number[] = [];
+        const fY: number[] = [];
+        const fW: number[] = [];
+        for (let y = 0; y < side; y++) {
+          for (let x = 0; x < side; x++) {
+            const i = y * side + x;
+            const ba = b.a[i]!;
+            const aa = a.a[i]!;
+            const za = z.a[i]!;
+            const bl = 0.299 * b.rgb[i * 3]! + 0.587 * b.rgb[i * 3 + 1]! + 0.114 * b.rgb[i * 3 + 2]!;
+            const bv = (bl / Math.max(ba, EPS)) * 255;
+            bgU8[i] = bv <= 0 ? 0 : bv >= 255 ? 255 : Math.trunc(bv);
+            if (ba > 0.55 && aa > 0.55 && za > 0.55 && !(y >= brY && x >= brX) && !(y < tlY && x < tlX)) {
+              coreMask[i] = 255;
+            }
+            if (y < upperEnd) {
+              if (ba > 0.15 || aa > 0.15 || za > 0.15) {
+                uX.push(x);
+                uY.push(y);
+              } else if (ba < 0.05 && aa < 0.05 && za < 0.05 && x < ringMaxX) {
+                rX.push(x);
+                rY.push(y);
+              }
+              const fw = (a.rgb[i * 3]! - a.rgb[i * 3 + 2]!) - (b.rgb[i * 3]! - b.rgb[i * 3 + 2]!) - 0.12;
+              if (fw > 0) {
+                fX.push(x);
+                fY.push(y);
+                fW.push(fw > 1 ? 1 : fw);
+              }
+            }
+          }
+        }
+        const uLen = uX.length;
+        const bPm = new Float32Array(uLen * 3);
+        const bInvA = new Float32Array(uLen);
+        const aPm = new Float32Array(uLen * 3);
+        const aInvA = new Float32Array(uLen);
+        const zPm = new Float32Array(uLen * 3);
+        const zInvA = new Float32Array(uLen);
+        for (let k = 0; k < uLen; k++) {
+          const i = uY[k]! * side + uX[k]!;
+          bPm[k * 3] = b.rgb[i * 3]!;
+          bPm[k * 3 + 1] = b.rgb[i * 3 + 1]!;
+          bPm[k * 3 + 2] = b.rgb[i * 3 + 2]!;
+          bInvA[k] = 1 - b.a[i]!;
+          aPm[k * 3] = a.rgb[i * 3]!;
+          aPm[k * 3 + 1] = a.rgb[i * 3 + 1]!;
+          aPm[k * 3 + 2] = a.rgb[i * 3 + 2]!;
+          aInvA[k] = 1 - a.a[i]!;
+          zPm[k * 3] = z.rgb[i * 3]!;
+          zPm[k * 3 + 1] = z.rgb[i * 3 + 1]!;
+          zPm[k * 3 + 2] = z.rgb[i * 3 + 2]!;
+          zInvA[k] = 1 - z.a[i]!;
+        }
+        list.push({
+          side,
+          bgU8,
+          coreMask,
+          upperX: Uint16Array.from(uX),
+          upperY: Uint16Array.from(uY),
+          bPm,
+          bInvA,
+          aPm,
+          aInvA,
+          zPm,
+          zInvA,
+          bgRingX: Uint16Array.from(rX),
+          bgRingY: Uint16Array.from(rY),
+          flameX: Uint16Array.from(fX),
+          flameY: Uint16Array.from(fY),
+          flameW: Float32Array.from(fW),
+        });
+      }
+      hammerUpperTemplatesCache = list;
+      return list;
+    })();
+  }
+  return hammerUpperTemplatesPromise;
+}
+
+async function findCorePose(
+  cv: Cv,
+  squareRgb: ImageData,
+): Promise<{ readonly template: HammerUpperTemplate; readonly dx: number; readonly dy: number; readonly sqBl: ImageData } | null> {
+  const tpls = await hammerUpperTemplates(cv);
+  if (tpls.length === 0) return null;
+  const sqBl = gaussianBlurRgba(cv, squareRgb, 0.6);
+  const gray = grayMat(cv, sqBl);
+  const pad = HAMMER_UP_SHIFT_RAD + 2;
+  const pSide = SIDE + pad * 2;
+  const padMat = new (ext(cv).Mat)(pSide, pSide, constant<number>(cv, 'CV_8UC1'));
+  let bestVal = -1;
+  let bestTpl = tpls[2] ?? tpls[0]!;
+  let bestDx = 0;
+  let bestDy = 0;
+  try {
+    const gData = (gray as unknown as MatLike).data;
+    const pData = padMat.data;
+    for (let y = 0; y < pSide; y++) {
+      const sy = y < pad ? 0 : y >= pad + SIDE ? SIDE - 1 : y - pad;
+      const sRow = sy * SIDE;
+      const dRow = y * pSide;
+      for (let x = 0; x < pSide; x++) {
+        const sx = x < pad ? 0 : x >= pad + SIDE ? SIDE - 1 : x - pad;
+        pData[dRow + x] = gData[sRow + sx]!;
+      }
+    }
+    const method = constant<number>(cv, 'TM_CCOEFF_NORMED');
+    for (const tpl of tpls) {
+      const s = tpl.side;
+      const c0 = pad + Math.trunc((SIDE - s) / 2);
+      const roi = (padMat as unknown as { roi(rect: Roi): CvMat }).roi({
+        x: c0 - HAMMER_UP_SHIFT_RAD,
+        y: c0 - HAMMER_UP_SHIFT_RAD,
+        width: s + HAMMER_UP_SHIFT_RAD * 2,
+        height: s + HAMMER_UP_SHIFT_RAD * 2,
+      });
+      const tMat = bytesToMat(cv, tpl.bgU8, s, s);
+      const mMat = bytesToMat(cv, tpl.coreMask, s, s);
+      try {
+        const res = runMatchTemplate(cv, roi, tMat, method, mMat);
+        let localBest = -Infinity;
+        let localIdx = 0;
+        for (let i = 0; i < res.data.length; i++) {
+          const v = res.data[i]!;
+          if (v > localBest) {
+            localBest = v;
+            localIdx = i;
+          }
+        }
+        if (localBest > bestVal && res.cols > 0) {
+          bestVal = localBest;
+          bestTpl = tpl;
+          bestDx = (localIdx % res.cols) - HAMMER_UP_SHIFT_RAD;
+          bestDy = Math.floor(localIdx / res.cols) - HAMMER_UP_SHIFT_RAD;
+        }
+      } finally {
+        mMat.delete();
+        tMat.delete();
+        roi.delete();
+      }
+    }
+  } finally {
+    padMat.delete();
+    gray.delete();
+  }
+  return { template: bestTpl, dx: bestDx, dy: bestDy, sqBl };
+}
+
+function scoreUpper3WayRgb(
+  sqBl: ImageData,
+  tpl: HammerUpperTemplate,
+  dx: number,
+  dy: number,
+): { readonly sb: number; readonly sa: number; readonly sz: number; readonly flame: number } {
+  const data = sqBl.data;
+  const cx = Math.trunc((SIDE - tpl.side) / 2) + dx;
+  const cy = Math.trunc((SIDE - tpl.side) / 2) + dy;
+  const allR: number[] = [];
+  const allG: number[] = [];
+  const allB: number[] = [];
+  const okR: number[] = [];
+  const okG: number[] = [];
+  const okB: number[] = [];
+  for (let i = 0; i < tpl.bgRingX.length; i++) {
+    const px = cx + tpl.bgRingX[i]!;
+    const py = cy + tpl.bgRingY[i]!;
+    if (px < 0 || px >= SIDE || py < 0 || py >= SIDE) continue;
+    const qi = (py * SIDE + px) * 4;
+    const r = data[qi]! / 255;
+    const g = data[qi + 1]! / 255;
+    const b = data[qi + 2]! / 255;
+    allR.push(r);
+    allG.push(g);
+    allB.push(b);
+    const lm = (r + g + b) / 3;
+    if (lm > 0.1 && lm < 0.72) {
+      okR.push(r);
+      okG.push(g);
+      okB.push(b);
+    }
+  }
+  let bgR = 0.28;
+  let bgG = 0.28;
+  let bgB = 0.28;
+  if (allR.length >= 15) {
+    const useOk = okR.length >= 10;
+    bgR = medianValue(useOk ? okR : allR);
+    bgG = medianValue(useOk ? okG : allG);
+    bgB = medianValue(useOk ? okB : allB);
+  }
+  const bgRb = bgR - bgB;
+
+  // Pre-composite upper-half templates onto the estimated local plate color.
+  const uLen = tpl.upperX.length;
+  const buildChannels = (pm: Float32Array, invA: Float32Array): Float32Array => {
+    const out = new Float32Array(uLen * 3);
+    for (let i = 0; i < uLen; i++) {
+      const ia = invA[i]!;
+      const r = pm[i * 3]! + ia * bgR;
+      const g = pm[i * 3 + 1]! + ia * bgG;
+      const b = pm[i * 3 + 2]! + ia * bgB;
+      out[i * 3] = (r + g + b) / 3;
+      out[i * 3 + 1] = r - g;
+      out[i * 3 + 2] = r - b;
+    }
+    return out;
+  };
+  const cb = buildChannels(tpl.bPm, tpl.bInvA);
+  const ca = buildChannels(tpl.aPm, tpl.aInvA);
+  const cz = buildChannels(tpl.zPm, tpl.zInvA);
+  const ux = tpl.upperX;
+  const uy = tpl.upperY;
+
+  let bestPeak = -Infinity;
+  let bestB = 0;
+  let bestA = 0;
+  let bestZ = 0;
+  let bestFl = 0;
+  const inv255 = 1 / 255;
+  for (const oy of HAMMER_UP_OFFSETS) {
+    const by = cy + oy;
+    for (const ox of HAMMER_UP_OFFSETS) {
+      const bx = cx + ox;
+      let n = 0;
+      let sql = 0, sqrg = 0, sqrb = 0, sqll = 0, sqrgg = 0, sqrbb = 0;
+      let sbl = 0, sbrg = 0, sbrb = 0, sbll = 0, sbrgg = 0, sbrbb = 0, cbl = 0, cbrg = 0, cbrb = 0;
+      let sal = 0, sarg = 0, sarb = 0, sall = 0, sargg = 0, sarbb = 0, cal = 0, carg = 0, carb = 0;
+      let szl = 0, szrg = 0, szrb = 0, szll = 0, szrgg = 0, szrbb = 0, czl = 0, czrg = 0, czrb = 0;
+      for (let i = 0; i < uLen; i++) {
+        const px = bx + ux[i]!;
+        const py = by + uy[i]!;
+        if (px < 0 || px >= SIDE || py < 0 || py >= SIDE) continue;
+        const qi = (py * SIDE + px) * 4;
+        const r = data[qi]! * inv255;
+        const g = data[qi + 1]! * inv255;
+        const b = data[qi + 2]! * inv255;
+        const ql = (r + g + b) / 3;
+        const qrg = r - g;
+        const qrb = r - b;
+        n += 1;
+        sql += ql; sqrg += qrg; sqrb += qrb;
+        sqll += ql * ql; sqrgg += qrg * qrg; sqrbb += qrb * qrb;
+        const ti = i * 3;
+        const bl = cb[ti]!, brg = cb[ti + 1]!, brb = cb[ti + 2]!;
+        sbl += bl; sbrg += brg; sbrb += brb;
+        sbll += bl * bl; sbrgg += brg * brg; sbrbb += brb * brb;
+        cbl += ql * bl; cbrg += qrg * brg; cbrb += qrb * brb;
+        const al = ca[ti]!, arg = ca[ti + 1]!, arb = ca[ti + 2]!;
+        sal += al; sarg += arg; sarb += arb;
+        sall += al * al; sargg += arg * arg; sarbb += arb * arb;
+        cal += ql * al; carg += qrg * arg; carb += qrb * arb;
+        const zl = cz[ti]!, zrg = cz[ti + 1]!, zrb = cz[ti + 2]!;
+        szl += zl; szrg += zrg; szrb += zrb;
+        szll += zl * zl; szrgg += zrg * zrg; szrbb += zrb * zrb;
+        czl += ql * zl; czrg += qrg * zrg; czrb += qrb * zrb;
+      }
+      if (n < 40) continue;
+      const invN = 1 / n;
+      const vql = Math.max(0, sqll - sql * sql * invN);
+      const vqrg = Math.max(0, sqrgg - sqrg * sqrg * invN);
+      const vqrb = Math.max(0, sqrbb - sqrb * sqrb * invN);
+      const zncc3 = (
+        sl: number, srg: number, srb: number,
+        sll: number, srgg: number, srbb: number,
+        cl: number, crg: number, crb: number,
+      ): number => {
+        const vtl = Math.max(0, sll - sl * sl * invN);
+        const vtrg = Math.max(0, srgg - srg * srg * invN);
+        const vtrb = Math.max(0, srbb - srb * srb * invN);
+        return (
+          0.5 * ((cl - sql * sl * invN) / Math.max(EPS, Math.sqrt(vql * vtl))) +
+          0.25 * ((crg - sqrg * srg * invN) / Math.max(EPS, Math.sqrt(vqrg * vtrg))) +
+          0.25 * ((crb - sqrb * srb * invN) / Math.max(EPS, Math.sqrt(vqrb * vtrb)))
+        );
+      };
+      const sb = zncc3(sbl, sbrg, sbrb, sbll, sbrgg, sbrbb, cbl, cbrg, cbrb);
+      const sa = zncc3(sal, sarg, sarb, sall, sargg, sarbb, cal, carg, carb);
+      const sz = zncc3(szl, szrg, szrb, szll, szrgg, szrbb, czl, czrg, czrb);
+      const pk = Math.max(sb, sa, sz);
+      if (pk > bestPeak) {
+        bestPeak = pk;
+        bestB = sb;
+        bestA = sa;
+        bestZ = sz;
+        let fwSum = 0;
+        let flNum = 0;
+        for (let i = 0; i < tpl.flameX.length; i++) {
+          const px = bx + tpl.flameX[i]!;
+          const py = by + tpl.flameY[i]!;
+          if (px < 0 || px >= SIDE || py < 0 || py >= SIDE) continue;
+          const w = tpl.flameW[i]!;
+          const qi = (py * SIDE + px) * 4;
+          fwSum += w;
+          flNum += w * ((data[qi]! - data[qi + 2]!) * inv255 - bgRb);
+        }
+        bestFl = fwSum > 1.5 ? flNum / fwSum : 0;
+      }
+    }
+  }
+  return { sb: bestB, sa: bestA, sz: bestZ, flame: bestFl };
+}
+
+interface HammerResolution {
+  readonly candidate: MatchCandidate | null;
+  /** `-1` when red-accent matching was not evaluated yet. */
+  readonly redStrength: number;
+}
+
+async function resolveHammerVariant(
+  cv: Cv,
+  squareRgb: ImageData,
+  coarse: readonly MatchCandidate[],
+  tileWidth: number,
+  tileHeight: number,
+): Promise<HammerResolution> {
+  const top = coarse[0];
+  if (!top || !isHammerVariant(top.name)) return { candidate: null, redStrength: -1 };
+  const topScore = typeof top.score === 'number' ? top.score : 0;
+  let nonHammerBest = 0;
+  for (const item of coarse) {
+    if (!isHammerVariant(item.name) && item.score > nonHammerBest) nonHammerBest = item.score;
+  }
+  if (topScore < HAMMER_MIN_COARSE || (nonHammerBest > 0 && topScore - nonHammerBest < HAMMER_FAMILY_GAP)) {
+    return { candidate: null, redStrength: -1 };
+  }
+
+  const byName = new Map<string, MatchCandidate>();
+  for (const item of coarse) if (!byName.has(item.name)) byName.set(item.name, item);
+
+  const red = await matchRedShared(cv, squareRgb);
+  if (
+    red.bestName &&
+    red.strength >= HAMMER_RED_MIN_STRENGTH &&
+    red.bestScore >= HAMMER_RED_MIN_COS &&
+    red.gap >= HAMMER_RED_MIN_GAP
+  ) {
+    const cDrop =
+      red.bestScore >= HAMMER_RED_HIGH_COS && red.gap >= HAMMER_RED_HIGH_GAP
+        ? HAMMER_COARSE_DROP_HI
+        : HAMMER_COARSE_DROP;
+    const matched = byName.get(red.bestName);
+    const cs = matched ? matched.score : 0;
+    const trustStrong =
+      red.bestScore >= HAMMER_TRUST_RED_COS &&
+      red.gap >= HAMMER_TRUST_RED_GAP &&
+      red.strength >= HAMMER_TRUST_RED_STRENGTH;
+    if (cs >= Math.max(HAMMER_MIN_COARSE - 0.06, topScore - cDrop) || trustStrong) {
+      const baseItem: MatchCandidate = matched ?? {
+        id: equipmentCatalogIndex().get(red.bestName) ?? red.bestName,
+        name: red.bestName,
+        score: round3(cs),
+      };
+      return {
+        candidate: { ...baseItem, gray_score: baseItem.score, hammer_head_score: round3(red.bestScore) },
+        redStrength: red.strength,
+      };
+    }
+  }
+
+  // Low-red branch: core-aligned upper-half 3-way {维式重锤, 加速, 战栗} ZNCC.
+  if (red.strength < HAMMER_BASE_MAX_STRENGTH || red.bestScore < HAMMER_STRAY_COS) {
+    const pose = await findCorePose(cv, squareRgb);
+    if (pose) {
+      const u3 = scoreUpper3WayRgb(pose.sqBl, pose.template, pose.dx, pose.dy);
+      const candB = byName.get(HAMMER_BASE_NAME);
+      const candA = byName.get(HAMMER_ACCEL_NAME);
+      const candZ = byName.get(HAMMER_TREMOR_NAME);
+      const gb = candB ? candB.score : 0;
+      const ga = candA ? candA.score : 0;
+      const gz = candZ ? candZ.score : 0;
+      const isCropped = Math.min(tileWidth, tileHeight) / Math.max(1, tileWidth, tileHeight) < 0.88;
+      const ranked = [
+        { u: u3.sb + HAMMER_UP_W_GRAY * gb, name: HAMMER_BASE_NAME, l: u3.sb, g: gb, cand: candB },
+        { u: u3.sa + HAMMER_UP_W_GRAY * ga + HAMMER_UP_W_FLAME * u3.flame, name: HAMMER_ACCEL_NAME, l: u3.sa, g: ga, cand: candA },
+        { u: u3.sz + HAMMER_UP_W_GRAY * gz - (isCropped ? 0 : HAMMER_UP_TREMOR_PENALTY), name: HAMMER_TREMOR_NAME, l: u3.sz, g: gz, cand: candZ },
+      ].sort((x, y) => y.u - x.u);
+      const first = ranked[0]!;
+      const second = ranked[1]!;
+      const agreeOk =
+        !(first.name === HAMMER_BASE_NAME && ga - gb > HAMMER_UP_AGREE_BASE_MAX) &&
+        !(first.name === HAMMER_ACCEL_NAME && gb - ga > HAMMER_UP_AGREE_ACCEL_MAX);
+      if (agreeOk && first.cand && first.u - second.u >= HAMMER_UP_MIN_GAP && Math.max(first.l, first.g) >= HAMMER_UP_MIN_PEAK) {
+        if (!(first.name === HAMMER_TREMOR_NAME && !isCropped && (u3.sz - u3.sb < 0.08 || red.strength < 1))) {
+          return {
+            candidate: { ...first.cand, gray_score: first.cand.score, hammer_head_score: round3(first.l) },
+            redStrength: red.strength,
+          };
+        }
+      }
+    }
+  }
+  return { candidate: null, redStrength: red.strength };
 }
 
 /**
- * `match_hammer_head(square, coarse, min_score)`. `square` is SIDE×SIDE RGB.
- * Feature norm must be `>= 7`; profile cosines must beat 0.88 with a 0.12 margin
- * and the matched variant must be in `coarse` at `>= max(0.80, min_score, top-0.06)`.
+ * Resolve any 维式重锤 variant via shared-pose 16×16 blurred red-accent matching
+ * over the 5 red-accented hammers, falling back to core-aligned upper-half
+ * 3-way `{维式重锤, 加速维式重锤, 战栗维式重锤}` ZNCC when red accent is weak.
  */
 export async function matchHammerHead(
-  cv: Cv, square: ImageData, coarse: readonly MatchCandidate[], minScore: number,
+  cv: Cv,
+  square: ImageData,
+  coarse: readonly MatchCandidate[],
+  _minScore: number,
+  tileWidth = SIDE,
+  tileHeight = SIDE,
 ): Promise<MatchCandidate | null> {
-  if (coarse.length === 0 || !HAMMER_HEAD_VARIANTS.includes(coarse[0]!.name)) return null;
-  const feature = pooledHammerHead(square);
-  let strength = 0;
-  for (let i = 0; i < feature.length; i++) strength += feature[i]! * feature[i]!;
-  strength = Math.sqrt(strength);
-  if (strength < 7) return null;
-  for (let i = 0; i < feature.length; i++) feature[i] = feature[i]! / strength;
-
-  const profiles = await hammerHeadProfiles(cv);
-  const ranked: [number, string][] = [];
-  for (const profile of profiles) {
-    let best = -Infinity;
-    for (const variant of profile.variants) {
-      let dot = 0;
-      for (let i = 0; i < feature.length; i++) dot += variant[i]! * feature[i]!;
-      if (dot > best) best = dot;
-    }
-    ranked.push([best, profile.name]);
-  }
-  ranked.sort((a, b) => b[0] - a[0]);
-  if (ranked.length === 0) return null;
-  const [score, name] = ranked[0]!;
-  if (!HAMMER_HEAD_VARIANTS.includes(name) || score < 0.88) return null;
-  if (ranked.length > 1 && score - ranked[1]![0] < 0.12) return null;
-  for (const item of coarse) {
-    const itemScore = typeof item.score === 'number' ? item.score : 0;
-    if (item.name === name && itemScore >= Math.max(0.8, minScore, (coarse[0]!.score as number) - 0.06)) {
-      return { ...item, gray_score: item.score, hammer_head_score: round3(score) };
-    }
-  }
-  return null;
+  const { candidate } = await resolveHammerVariant(cv, square, coarse, tileWidth, tileHeight);
+  return candidate;
 }
 
 // ────────────────────────────── verify_equipment_tile ──────────────────────────────
@@ -2086,22 +2782,25 @@ export async function matchHammerHead(
  * `verify_equipment_tile(tile, coarse, min_score, min_margin, grade)`. Branch
  * order: hammer head ->?colour ->?corroborated ->?cool foreground (grade 1/2) ->? * detail. Returns `{ top, candidates }`.
  */
-export async function verifyEquipmentTile(
+function toEquipmentSquareRgb(cv: Cv, tile: ImageData): ImageData {
+  const interp = Math.min(tile.width, tile.height) < SIDE ? cv.INTER_LINEAR : cv.INTER_AREA;
+  return toRgb(resizeRgba(cv, tile, SIDE, SIDE, interp));
+}
+
+function wrapHammerResult(variant: MatchCandidate, coarse: readonly MatchCandidate[]): MatchResult {
+  return { top: variant, candidates: [variant, ...coarse.filter((item) => item.id !== variant.id)].slice(0, 3) };
+}
+
+async function verifyEquipmentFallback(
   cv: Cv,
   tile: ImageData,
+  squareRgb: ImageData,
   coarse: readonly MatchCandidate[],
   minScore: number,
   minMargin: number,
   grade: number | null,
+  redStrength: number,
 ): Promise<MatchResult> {
-  const square = resizeRgba(cv, tile, SIDE, SIDE, cv.INTER_AREA);
-  const squareRgb = toRgb(square);
-
-  const variant = await matchHammerHead(cv, squareRgb, coarse, minScore);
-  if (variant) {
-    return { top: variant, candidates: [variant, ...coarse.filter((item) => item.id !== variant.id)].slice(0, 3) };
-  }
-
   const queryColors = chroma(squareRgb);
   const color: [number, MatchCandidate][] = [];
   for (const item of coarse) {
@@ -2154,9 +2853,31 @@ export async function verifyEquipmentTile(
   }
   const detail = await matchEquipmentDetail(cv, tile, color, minScore, minMargin);
   if (detail) {
+    if (
+      (detail.name === HAMMER_BASE_NAME || detail.name === HAMMER_ACCEL_NAME) &&
+      coarse[0] &&
+      isHammerVariant(coarse[0].name)
+    ) {
+      const st = redStrength >= 0 ? redStrength : (await matchRedShared(cv, squareRgb)).strength;
+      if (st >= HAMMER_DETAIL_BLOCK_STRENGTH) return { top: null, candidates };
+    }
     return { top: detail, candidates: [detail, ...candidates.filter((entry) => entry.id !== detail.id)].slice(0, 3) };
   }
   return { top: null, candidates };
+}
+
+export async function verifyEquipmentTile(
+  cv: Cv,
+  tile: ImageData,
+  coarse: readonly MatchCandidate[],
+  minScore: number,
+  minMargin: number,
+  grade: number | null,
+): Promise<MatchResult> {
+  const squareRgb = toEquipmentSquareRgb(cv, tile);
+  const { candidate, redStrength } = await resolveHammerVariant(cv, squareRgb, coarse, tile.width, tile.height);
+  if (candidate) return wrapHammerResult(candidate, coarse);
+  return verifyEquipmentFallback(cv, tile, squareRgb, coarse.slice(0, 8), minScore, minMargin, grade, redStrength);
 }
 
 function projectColor(score: number, item: MatchCandidate): MatchCandidate {
@@ -2179,13 +2900,35 @@ export async function verifyEquipmentCandidates(
   bank: readonly TemplateRow[],
   minScore: number,
   minMargin: number,
+  hasHammer = false,
 ): Promise<MatchResult> {
-  const { candidates: coarse } = match(cv, crop, bank, minScore, minMargin, 8, 8);
+  const { candidates: coarse } = match(cv, crop, bank, minScore, minMargin, hasHammer ? 10 : 8, hasHammer ? 12 : 8);
   if (coarse.length < 2) return { top: null, candidates: coarse };
-  const verified = await verifyEquipmentTile(cv, tile, coarse, minScore, minMargin, grade);
+  const topCoarse = coarse[0]!;
+  const tileSq = toEquipmentSquareRgb(cv, tile);
+  const primaryHammer = await resolveHammerVariant(cv, tileSq, coarse, tile.width, tile.height);
+  if (primaryHammer.candidate) return wrapHammerResult(primaryHammer.candidate, coarse);
+
+  // Try the cheap hammer matcher on `alternateTile` before launching `colorScore`/`detailError`
+  // on `tile`, avoiding ~450 ms of fallback work when `alternateTile` resolves directly.
+  let altSq: ImageData | null = null;
+  let altRedStrength = -1;
+  if (alternateTile !== null && isHammerVariant(topCoarse.name)) {
+    altSq = toEquipmentSquareRgb(cv, alternateTile);
+    const altHammer = await resolveHammerVariant(cv, altSq, coarse, alternateTile.width, alternateTile.height);
+    altRedStrength = altHammer.redStrength;
+    if (altHammer.candidate && altHammer.candidate.id === topCoarse.id) {
+      return wrapHammerResult(altHammer.candidate, coarse);
+    }
+  }
+
+  // Cap expensive color/detail verification at top-8 so `hasHammer` rank-12 only widens hammer checks.
+  const fallbackCoarse = coarse.slice(0, 8);
+  const verified = await verifyEquipmentFallback(cv, tile, tileSq, fallbackCoarse, minScore, minMargin, grade, primaryHammer.redStrength);
   if (verified.top || alternateTile === null) return verified;
-  const alternate = await verifyEquipmentTile(cv, alternateTile, coarse, minScore, minMargin, grade);
-  if (alternate.top && alternate.top.id === coarse[0]!.id) return alternate;
+  if (altSq === null) altSq = toEquipmentSquareRgb(cv, alternateTile);
+  const alternate = await verifyEquipmentFallback(cv, alternateTile, altSq, fallbackCoarse, minScore, minMargin, grade, altRedStrength);
+  if (alternate.top && alternate.top.id === topCoarse.id) return alternate;
   return { top: null, candidates: verified.candidates };
 }
 
@@ -2287,7 +3030,7 @@ export async function matchEquipment(
     ? ranking.filter(r => r.name.endsWith('维式重锤')).map(r => r.name) : [];
   const alignedNames = [...new Set([...ranking.slice(0, 12).map(r => r.name), ...hammerFamily])];
   const aligned = await matchAlignedEquipment(cv, tile, alignedNames, minScore, minMargin, tile !== crop);
-  if (aligned) return aligned;
+  if (aligned && (!aligned.top || !isHammerVariant(aligned.top.name))) return aligned;
 
   const originalTile = options.tile ? equipmentTile(cv, crop) : tile;
   const alternate = imageDataEqual(originalTile, tile) ? null : originalTile;
@@ -2297,7 +3040,7 @@ export async function matchEquipment(
     const names = new Set([...ranking.slice(0, size).map(row => row.name), ...hammerFamily]);
     const selected = await equipmentBank(cv, names);
     const tVerify = now();
-    const result = await verifyEquipmentCandidates(cv, crop, tile, alternate, grade, selected, minScore, minMargin);
+    const result = await verifyEquipmentCandidates(cv, crop, tile, alternate, grade, selected, minScore, minMargin, hammerFamily.length > 0);
     logTiming('identity.equipment.verify', tVerify, { shortlist: size, templates: selected.length, id: result.top?.id ?? '-' });
     if (result.top) return result;
     pending = result;
@@ -2334,6 +3077,8 @@ export function clearIdentityCaches(): void {
   equipmentTemplates.clear();
   hammerHeadProfilesCache = null;
   hammerHeadProfilesPromise = null;
+  hammerUpperTemplatesCache = null;
+  hammerUpperTemplatesPromise = null;
   headDescriptors = null;
   nativeFaceDescriptors = null;
   headTemplates = new WeakMap();

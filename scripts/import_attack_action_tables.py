@@ -25,8 +25,8 @@ def main():
             raise ValueError(f"{name}: invalid run table")
         micros = quantize_micros([start for start, _ in runs])
         baseline_path = ROOT / "src/data/json" / f"{name}-timing.json"
-        event_seconds = []
-        if baseline_path.exists():
+        event_seconds = document.get("eventSeconds")
+        if event_seconds is None and baseline_path.exists():
             event_seconds = json.loads(baseline_path.read_text(encoding="utf-8")).get("eventSeconds") or []
         output = {
             "version": document["version"],
@@ -36,9 +36,10 @@ def main():
             "maximumAspd": document["maximumAspd"],
             "aspdScale": 10**6,
             "baseAttackSeconds": document["baseAttackSeconds"],
+            "baseQ32": document["baseQ32"],
             "cooldownCap": document["cooldownCap"],
             "animation": document["animation"],
-            "eventSeconds": event_seconds,
+            "eventSeconds": event_seconds or [],
             "uniqueRows": unique,
             "starts": delta_encode(micros),
         }

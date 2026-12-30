@@ -4,7 +4,7 @@
 
 本地导出使用 Ultralytics YOLO26s，其代码和官方模型适用 [AGPL-3.0 或 Ultralytics 商业许可](https://www.ultralytics.com/license)。微调、导出或量化后的模型仍需核对原模型的适用许可。浏览器推理通过 ONNX Runtime Web 加载用户提供的兼容模型。
 
-> **更新**：这是最初的独立 `cv-web/` 实验记录；最终实现已并入 `ui-next/src/cv/`，`cv-web/` 已移除。集成方式、构建、体积与已知 CV 差异见 [`docs/cv-handoff.md`](./cv-handoff.md)。
+> **更新**：这是最初的独立 `cv-web/` 实验记录；最终实现已并入 `ui-v2/src/cv/`，`cv-web/` 已移除。集成方式、构建、体积与已知 CV 差异见 [`docs/cv-handoff.md`](./cv-handoff.md)。
 
 ## 0. 结论先行
 
@@ -192,7 +192,7 @@ Cross-Origin-Resource-Policy: same-origin
 | 代码（html/js/css/serve） | ~0.03 MB | — | — |
 | **合计** | **24.28 MB** | **11.51 MB** | **10.80 MB** |
 
-> 加上现有静态站 `ui-next/dist`（2.91 MB），纯前端完整站点约 **13–14 MB 传输**（brotli）。
+> 加上现有静态站 `ui-v2/dist`（2.91 MB），纯前端完整站点约 **13–14 MB 传输**（brotli）。
 
 ## 9. 已知坑清单
 

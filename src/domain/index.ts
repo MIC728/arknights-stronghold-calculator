@@ -24,3 +24,5 @@ export type * from './target.ts';
 export { ALWAYS, NEVER, fixed, fromTimeline, effectiveUptime } from './target.ts';
 export type * from './team.ts';
 export { subjectOf } from './team.ts';
+
+export type { SamplingQuality } from './calculate-input.ts';

@@ -183,16 +183,26 @@ export const swiftProbability = (stacks: number): number =>
  * 两次判定按**独立**处理（PRTS 未说明是独立还是同一次判定，先按“额外”取独立）。
  * remaining 是当前离满技力还差多少；每个结果各自截断。
  */
-export const swiftExpectedRecovery = (
+export const swiftRecovery = (
   state: CovenantState | undefined,
   isSwiftMember: boolean,
   remaining: number,
+  random?: (kind: 'own' | 'team') => number,
+  observe?: (p: number, draws: number) => void,
 ): number => {
   if (!state?.active || remaining <= 0) return 0;
   const p = swiftProbability(state.stacks);
   const own = isSwiftMember ? SWIFT_OWN_RECOVERY : 0;
   const team = state.stacks >= SWIFT_TEAM_STACKS ? SWIFT_TEAM_RECOVERY : 0;
   if (own === 0 && team === 0) return 0;
+  if (p === 1) return Math.min(remaining, own + team);
+  if (p === 0) return 0;
+  observe?.(p, Number(own > 0) + Number(team > 0));
+  if (random) {
+    const first = own && random('own') < p ? own : 0;
+    const second = team && random('team') < p ? team : 0;
+    return Math.min(remaining, first + second);
+  }
   // 恰好一次成功：own-only 或 team-only（两者互斥，期望相加）。
   const exactlyOne = p * (1 - p) * (Math.min(remaining, own) + Math.min(remaining, team));
   // 两次都成功。
@@ -232,3 +242,6 @@ export function steadfastFragility(state: CovenantState | undefined, members: re
   const uptime = scenario.battle?.steadfastUptime ?? 1;
   return { byTarget, fallback: { ...draft, uptime: fixed(uptime) } };
 }
+
+export const swiftExpectedRecovery = (state: CovenantState | undefined, member: boolean, remaining: number) =>
+  swiftRecovery(state, member, remaining);

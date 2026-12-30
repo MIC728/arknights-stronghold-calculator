@@ -1,4 +1,5 @@
 import { genericKitMechanics } from './generic.ts';
+import { egirDeploymentBuff } from './egir.ts';
 import type { BattleActions, OperatorConfig, OperatorMechanics } from './types.ts';
 
 /**
@@ -25,17 +26,18 @@ export const udflow = (cfg: OperatorConfig): OperatorMechanics => {
   const TALENT_DURATION = 3;
   const S2_MAX_TARGETS = 3;
 
-  let dotEnd = -Infinity;
-  let nextTick = Infinity;
+  const dots = new Map<number, { end: number; next: number }>();
 
   const applyDot = (ctx: BattleActions, target: number | undefined) => {
     if (target === undefined) return;
-    if (ctx.time > dotEnd + 1e-8) nextTick = ctx.time + 1;
-    dotEnd = ctx.time + TALENT_DURATION;
+    const dot = dots.get(target);
+    if (dot && ctx.time <= dot.end + 1e-8) dot.end = ctx.time + TALENT_DURATION;
+    else dots.set(target, { end: ctx.time + TALENT_DURATION, next: ctx.time + 1 });
   };
 
   return {
     ...base,
+    battleStart: ctx => egirDeploymentBuff(ctx, cfg.golden, 'aspd'),
     fire(ctx: BattleActions, active: boolean) {
       if (active && index === 2) {
         // S2：穿透最多 3 个目标。
@@ -50,13 +52,13 @@ export const udflow = (cfg: OperatorConfig): OperatorMechanics => {
       applyDot(ctx, ctx.targets[0]);
     },
     update(ctx: BattleActions) {
-      while (nextTick <= dotEnd + 1e-8 && ctx.time + 1e-8 >= nextTick) {
-        for (const target of ctx.targets) {
+      for (const [target, dot] of dots) {
+        while (dot.next <= dot.end + 1e-8 && ctx.time + 1e-8 >= dot.next) {
           ctx.attack(target, { type: 'arts', scale: 0, flat: TALENT_FLAT, tag: 'dot', modelId: 'udflow.talent.dot' });
+          dot.next += 1;
         }
-        nextTick += 1;
+        if (ctx.time > dot.end + 1e-8) dots.delete(target);
       }
-      if (ctx.time > dotEnd + 1e-8) nextTick = Infinity;
     },
     warnings: () => [
       ...(base.warnings?.() ?? []),
@@ -67,7 +69,6 @@ export const udflow = (cfg: OperatorConfig): OperatorMechanics => {
         : index === 2
           ? 'S2「行动能力剥夺」攻击力 +40%、攻速 +30 由窗口处理；穿透最多 3 个目标已建模，停顿为控制效果忽略'
           : '',
-      '卫戍特质（战场/阻挡相关）与停顿控制为非伤害效果，忽略',
       'X 模组固定 atk/def 由框架自动追加',
     ].filter(Boolean),
   };

@@ -26,7 +26,7 @@ test('共享组件保留同一轮连击，替换组件取消剩余段并独立�
   const seen: unknown[] = [];
   const emit: EmitAttackFrame = (key, segment, context) => seen.push([key, segment, context]);
   schedule.sync(0, 'normal', multi);
-  schedule.start(0, 'normal', multi, start);
+  schedule.start(0, 'normal', multi, start, emit);
   schedule.advance(1, 'normal', emit);
   schedule.sync(2, 'boost', single);
   schedule.advance(2, 'boost', emit);

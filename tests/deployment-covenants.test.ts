@@ -105,7 +105,7 @@ test('叙拉古按本体和技能狼群的每段普通伤害计算真伤期望',
   }
 });
 
-test('卡西米尔六人开技能刷新 30 秒附伤，取卡面攻击且不吃攻击方增伤', () => {
+test('卡西米尔六人开技能刷新 30 秒附伤，取实时攻击力且不吃攻击方增伤', () => {
   const subject: TeamMember = {
     ...member, covenantIds: ['kazimierzShip', 'victoriaShip', 'kjeragShip', 'arcaneShip'],
     build: { ...build, equipment: [{ source: 'slot', itemId: 'gear_维式重锤', grade: 1 }],
@@ -119,8 +119,15 @@ test('卡西米尔六人开技能刷新 30 秒附伤，取卡面攻击且不吃�
   assert.ok(!firstTier.events.some((event) => event.modelId === 'covenant:kazimierzShip'));
   assert.ok(proc.some((event) => event.t < 30));
   assert.ok(proc.some((event) => event.t > 35));
-  assert.ok(proc.every((event) => (event.t < 30 || event.t >= 35 && event.t < 65) &&
-    Math.abs(event.byType.true - secondTier.panel.frame.atk * 0.55) < 1e-9));
+  const win = secondTier.main.windows[0]!;
+  assert.ok(proc.every((event) => {
+    const inWindow = event.t >= win.start && event.t <= win.end;
+    const inPeriod = event.t < 30 || event.t >= 35 && event.t < 65;
+    if (!inPeriod) return false;
+    return inWindow
+      ? event.byType.true > secondTier.panel.atStart.atk * 0.55
+      : Math.abs(event.byType.true - secondTier.panel.atStart.atk * 0.55) < 1e-9;
+  }));
   assert.deepEqual(secondTier.events.filter((event) => event.modelId === 'covenant:arcaneShip'),
     firstTier.events.filter((event) => event.modelId === 'covenant:arcaneShip'));
 });

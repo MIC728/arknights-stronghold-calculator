@@ -19,6 +19,12 @@ import { readEquipmentIdentity, readOperatorIdentity } from './recognize.ts';
 import { logTiming, now } from './perf.ts';
 import type { CvScene } from '../api/cv.ts';
 
+export interface IdentityWorkerPacks {
+  readonly operators: boolean;
+  readonly equipment: boolean;
+  readonly digits: boolean;
+}
+
 /** Messages sent from the pool to this worker. */
 export type IdentityWorkerRequest =
   | { readonly type: 'init' }
@@ -29,6 +35,7 @@ export type IdentityWorkerRequest =
     readonly layout: CvScene;
     readonly config: Config;
     readonly references?: IdentityReferences;
+    readonly packs?: IdentityWorkerPacks;
   }
   | {
     readonly type: 'task';
@@ -89,7 +96,6 @@ function ensureReady(): Promise<void> {
     readyPromise = (async () => {
       cvPromise ??= loadOpenCv();
       await cvPromise;
-      await Promise.all([loadOperatorPack(), loadEquipmentPack(), loadDigits()]);
     })().catch((error: unknown) => {
       readyPromise = null; // allow a retry after a transient failure
       throw error;
@@ -128,12 +134,18 @@ scope.onmessage = ({ data }) => {
           await ensureReady();
           scope.postMessage({ type: 'ready' });
           return;
-        case 'job-start':
+        case 'job-start': {
           // A new job replaces any previous one; the pool only starts a job
-          // after the prior one ended.
+          // after the prior one ended. Load only the packs this job uses.
           job = data;
+          const loads: Promise<unknown>[] = [];
+          if (data.packs?.operators) loads.push(loadOperatorPack());
+          if (data.packs?.equipment) loads.push(loadEquipmentPack());
+          if (data.packs?.digits) loads.push(loadDigits());
+          if (loads.length) await Promise.all(loads);
           scope.postMessage({ type: 'job-ready', jobId: data.jobId });
           return;
+        }
         case 'task':
           scope.postMessage(await handleTask(data));
           return;

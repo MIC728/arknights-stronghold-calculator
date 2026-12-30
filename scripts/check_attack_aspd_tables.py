@@ -88,7 +88,8 @@ def check_cadence(batch, baseline, problems):
 
 PROFILE_CASES = [
     ("chen3-attack-frames.json", "chen3-attack-frames-0.1.json", "chen3-attack-frames.json", ["normal", "s3"]),
-    ("heyak-s2-attack-frames.json", "heyak-s2-attack-frames-0.1.json", "heyak-s2-attack-frames.json", ["s2"]),
+    ("heyak-s2-attack-frames.json", "heyak-20-0.1.json", "heyak-20.json", ["normal", "s2"]),
+    ("heyak-s2-wave-frames.json", "heyak-30-0.1.json", "heyak-30.json", ["normal", "s2"]),
     ("morphs-attack-frames.json", "morphs-attack-frames-0.1.json", "morphs-attack-frames.json", ["normal", "s3"]),
     ("angel2-timing.json", "angel2-s1-0.1.json", "angel2-s1.json", ["s1"]),
     ("angel2-timing.json", "angel2-s3-0.1.json", "angel2-s3.json", ["s3"]),
@@ -99,7 +100,8 @@ PROFILE_CASES = [
 # Trace used to rebuild the automaton for each compact profile table.
 PROFILE_TRACES = {
     "chen3-attack-frames.json": ("out/attack-cycle/chen3-s3-integration/trace.json", 20),
-    "heyak-s2-attack-frames.json": ("out/attack-cycle/batch-expanded/traces/heyak-s2.json", 20),
+    "heyak-20.json": ("out/attack-cycle/batch-expanded/traces/heyak-s2.json", 20),
+    "heyak-30.json": ("out/attack-cycle/batch-expanded/traces/heyak-s2.json", 30),
     "morphs-attack-frames.json": ("out/attack-cycle/morphs-s3.json", 20),
     "angel2-s1.json": ("out/attack-cycle/regenerated/angel2-s1.json", 20),
     "angel2-s3.json": ("out/attack-cycle/regenerated/angel2-s3.json", 20),

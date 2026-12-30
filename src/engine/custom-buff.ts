@@ -14,7 +14,7 @@ import { ALWAYS } from '../domain/target.ts';
 
 const srcOf = (buff: CustomBuffInput): string => `user:${buff.id}`;
 
-/** 攻击方修饰符（atkPct / atkAdd / aspd / damageMult / damageMultIndependent）。 */
+/** 攻击方修饰符（atkPct / atkAdd / atkFinalAdd / aspd / damageMult / damageMultIndependent）。 */
 export function customModifiersFor(
   buffs: readonly CustomBuffInput[],
   operatorId: string,
@@ -30,6 +30,9 @@ export function customModifiersFor(
         break;
       case 'atkAdd':
         out.push({ k: 'atkAdd', v: buff.value, src });
+        break;
+      case 'atkFinalAdd':
+        out.push({ k: 'atkFinalAdd', v: buff.value, src });
         break;
       case 'aspd':
         out.push({ k: 'aspd', v: buff.value, src });
@@ -128,7 +131,7 @@ export function customSpPerSecondFor(
 const EXTRA_MODEL_PREFIX = 'user.extra:';
 export const customExtraModelId = (buff: CustomBuffInput): string => `${EXTRA_MODEL_PREFIX}${buff.id}`;
 
-/** 额外一击：每次宿主命中额外发射一次独立附加命中。 */
+/** 额外一击：每次宿主命中造成伤害后额外发射一次独立附加命中。 */
 export interface CustomExtraHit {
   readonly id: string;
   readonly value: number;

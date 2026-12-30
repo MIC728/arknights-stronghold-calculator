@@ -1,4 +1,5 @@
 import attackFrameData from '../../../data/json/heyak-s2-attack-frames.json' with { type: 'json' };
+import waveFrameData from '../../../data/json/heyak-s2-wave-frames.json' with { type: 'json' };
 import type { AttackFrameProfile } from '../../../timing/attack-frame-schedule.ts';
 import type { OperatorConfig, OperatorMechanics } from './types.ts';
 import { mod, strike } from './helpers.ts';
@@ -38,7 +39,7 @@ export function heyak({ index, effects: e, moduleType, stage }: OperatorConfig):
   const pen = moduleType === 'X' || moduleType === 'A' ? 10 : 0;
   const shotInterval = 0.05;
   const volleys: {
-    target: number; remaining: number; next: number; castIndex: number | null; schedule?: readonly number[];
+    target: number; remaining: number; next: number; castIndex: number | null;
   }[] = [];
   // S3：Skill_3_Begin 0.2667s + 每轮攻击父组件 0.5s 定时前摇。
   let s3FirstAt = -Infinity;
@@ -97,15 +98,33 @@ export function heyak({ index, effects: e, moduleType, stage }: OperatorConfig):
             continue;
           }
           // 等待到下一可用逻辑帧，再从本发起算下一次等待。
-          volley.next = volley.schedule?.[volley.schedule.length - volley.remaining] ?? ctx.time + shotInterval;
+          volley.next = ctx.time + shotInterval;
         }
         i++;
       }
     },
     ...(index === 2 ? {
-      frameAttack: { profile: S2_ATTACK_FRAME_PROFILE, form: (active) => active ? 's2' : 'normal' },
+      frameAttack: {
+        modeBuff: 'afterBuffTick',
+        profile: S2_ATTACK_FRAME_PROFILE,
+        alternateProfile: waveFrameData as unknown as AttackFrameProfile,
+        form: (active) => active ? 's2' : 'normal',
+        emit(ctx, form, _segment, start) {
+          const target = start.targets[0];
+          if (target === undefined || ctx.hp(target) <= 0) return;
+          if (form === 's2') {
+            ctx.attack(target, { ...shot, castIndex: start.castIndex });
+          } else {
+            if (eliteSp && ctx.eliteTarget) ctx.recover(1);
+            fireHit(ctx, target, 1, 'attack', 'attack.normal');
+          }
+        },
+      },
+      // MultiRangedAttack waits between shots inside _DoCast. DoDetach always
+      // cleans up that coroutine, even when _interruptAbilityOnDetach is false.
+      skillFinished() { volleys.length = 0; },
     } : {}),
-    fire(ctx, active, emissions) {
+    fire(ctx, active) {
       const target = ctx.targets[0];
       if (target === undefined) return;
       // Y 模组「普通攻击命中精英或领袖敌人时获得 1 点技力」。
@@ -118,12 +137,7 @@ export function heyak({ index, effects: e, moduleType, stage }: OperatorConfig):
         return;
       }
       if (index === 2 && active) {
-        if (emissions?.length) {
-          const schedule = emissions.map((offset) => ctx.time + offset * ctx.frameStep);
-          volleys.push({ target, remaining: schedule.length, next: schedule[0]!,
-            castIndex: ctx.castIndex ?? null, schedule });
-          return;
-        }
+        // 非标准基础间隔没有适用帧表，保留按时间推进的回退路径。
         ctx.attack(target, shot);
         if (ctx.hp(target) > 0) {
           volleys.push({ target, remaining: 8, next: ctx.time + shotInterval, castIndex: ctx.castIndex ?? null });

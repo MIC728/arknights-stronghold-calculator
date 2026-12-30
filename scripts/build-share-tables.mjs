@@ -1,5 +1,5 @@
 /**
- * 生成分享链接的版本化查找表：ui-next/src/share-tables.v1.json
+ * 生成分享链接的版本化查找表：ui-v2/src/share-tables.v1.json
  *
  * 规则（重要）：索引一旦分配就**永不重排、永不删除**，只允许在末尾追加新 ID。
  * 这样旧分享链接里的数字索引始终指向同一个字符串。数据更新后重新运行本脚本即可追加。
@@ -25,7 +25,7 @@ const bossesJson = readJson('src/data/json/bosses.json');
 const bosses = bossesJson.bosses.map((row) => row.id);
 const modes = bossesJson.modes.map((row) => row.id);
 
-const outPath = join(root, 'ui-next/src/share-tables.v1.json');
+const outPath = join(root, 'ui-v2/src/share-tables.v1.json');
 const previous = existsSync(outPath) ? JSON.parse(readFileSync(outPath, 'utf8')) : {};
 
 /** 保留旧顺序，只追加新 ID。 */
